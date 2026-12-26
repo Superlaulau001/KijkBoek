@@ -168,6 +168,13 @@ export function maakProeven({ kijk, gelijk, tot }) {
     await o.A.ev(EERSTE + even(60) + EERSTE + even(600)); gelijk('twee eraf', o.wereld.makers.deze.films.length, 4); await kijk(o, 'films-te-weinig');
   });
 
+  proef('Films: op een ander toestel ook gekozen, en samen past het niet', () => quizWereld('2027-01-16', '10:00', { films: 3, vragen: 0 }), async o => {
+    const daar = ['Maanpost', 'Theepauze', 'Baan vier', 'Negen lepels', 'De kaasdief', 'Tante Tornado', 'De goudvis zwijgt'].map(filmNr);
+    const { A } = o, s = o.wereld.makers; await week(o); await films(o); s.deze.films = daar;
+    await A.ev(tik('.qbfilms button:not(.on)') + tik('.qbfilms button:not(.on)') + even(900)); await kijk(o, 'films-samen-vol');
+    gelijk('dat staat er', await A.ev(`return /Acht is|Eight is/.test($('#qb-filmstand').textContent)`), true);
+    gelijk('alles van het andere toestel staat er nog', [daar.every(id => s.deze.films.includes(id)), s.deze.films.length], [true, 8]);
+  });
   proef('Films: het zoeken gaat mis, en geen internet', () => quizWereld('2027-01-16', '10:00', { films: 3, vragen: 0 }), async o => {
     const { A } = o, FOUT = '#qb-keuze .poort-fout', vind = tel('.qbzoek button', '>0') + even(300), s = o.wereld.makers;
     s.deze.films = [filmNr('Kermis in maart'), 9999999]; await week(o);
@@ -248,6 +255,23 @@ export function maakProeven({ kijk, gelijk, tot }) {
     await A.ev(vraag(5) + midden('[data-act="qbVraagWeg"]') + act('qbVraagWeg') + even(200)); await kijk(o, 'vraag-weg');
     await A.ev(`${even(600)}${act('qbVraagWeg')}await tot(()=>$('.qblijst')&&/15/.test($('.qbkop p')?.textContent||''));${even(300)}`);
     await kijk(o, 'vragen-laatste-uur'); gelijk('de server houdt ze alle vijftien', s.deze.vragen.length, 15);
+  });
+  proef('Nog niet bewaard: de app gaat dicht, en daarna gaat alles vanzelf mee', () => quizWereld('2027-01-19', '20:00', { vragen: 0 }), async o => {
+    const { A } = o, s = o.wereld.makers, daar = () => [s.deze.films.length, s.deze.vragen.length], NEE = '[data-act="uitloggen"]';
+    s.stuk = naam => (naam === 'quiz_zet' ? 'voor' : null); await week(o); await films(o);
+    await A.ev(tik('.qbfilms button:not(.on)') + zie('#qb-filmstand .poort-fout') + TERUG); await vragen(o);
+    await A.ev(plakken(TEKST) + act('qbNeemOver') + zieAct('qbBewaar') + even(700)); await kijk(o, 'los-vragen');
+    await A.ev(TERUG); await kijk(o, 'los-week', { heel: true }); await A.ev(TERUG); await kijk(o, 'los-overzicht');
+    await A.ev(TERUG + midden('[data-act="qbOpen"]')); await kijk(o, 'los-blok', { past: false });
+    await A.ev(tik(NEE) + zie(NEE + '.dng') + midden(NEE)); await kijk(o, 'los-uitloggen', { past: false }); gelijk('nog niets op de server', daar(), [6, 0]);
+    s.stuk = null; await A.herlaad(); for (let i = 0; i < 80 && s.deze.vragen.length < 15; i++) await A.ev(even(100));
+    await A.ev(even(700)); gelijk('zonder iets te openen', [...daar(), await A.ev(`return localStorage.getItem('kb-quizvragen')`)], [7, 15, null]);
+  });
+  proef('Vragen: een verbetering die niet klopt', () => quizWereld('2027-01-19', '20:00'), async o => {
+    const { A } = o, s = o.wereld.makers; await week(o); await vragen(o);
+    await A.ev(vraag(9) + vul('#qb-a0', 'Een maand, want hij hoort pas in april te komen') + TERUG_VRAGEN + even(2600)); await kijk(o, 'mis-vragen');
+    await A.ev(TERUG); await kijk(o, 'mis-week', { heel: true }); await A.ev(TERUG); await kijk(o, 'mis-overzicht');
+    gelijk('de spelers houden de oude', s.deze.vragen[9].antwoorden[0], 'Een maand');
   });
   proef('Vragen: ze zelf spelen, zoals een speler ze ziet', () => quizWereld('2027-01-18', '10:00'), async o => {
     const { A } = o, s = o.wereld.makers, was = JSON.stringify(s.deze.vragen); await week(o); await vragen(o);

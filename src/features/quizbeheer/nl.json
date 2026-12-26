@@ -9,6 +9,7 @@
     "films": { "kop": "Kies de films", "nog": { "one": "Kies nog 1 film", "other": "Kies nog {n} films" }, "onder": "Vijf tot acht, vóór {tot}. Dan zien de spelers ze.", "laat": "Ze hadden er {tot} moeten staan. De spelers wachten erop.", "knop": "Films kiezen" },
     "vragen": { "kop": "Zet de vragen klaar", "nog": { "one": "Nog 1 vraag", "other": "Nog {n} vragen" }, "onder": "Alle 15 vóór {tot}. Anders gaat de quiz niet door.", "laat": "Alle 15 hadden er {tot} moeten staan.", "redden": "De quiz is afgezegd omdat ze er niet stonden. Staan alle 15 er vóór {tot}, dan kan hij nog doorgaan.", "knop": "Naar de vragen" },
     "nieuw": { "kop": { "one": "Zet 1 nieuwe vraag klaar", "other": "Zet {n} nieuwe vragen klaar" }, "onder": "Vóór {tot}. De spelers zagen de oude al, dus die tellen niet meer mee.", "alles": "Vóór {tot}. De spelers zagen de oude al. Zonder nieuwe gaat de quiz niet door.", "laat": "Ze hadden er {tot} moeten staan. De spelers zagen de oude al.", "redden": "De quiz is afgezegd omdat de spelers de oude al zagen. Staan er vóór {tot} nieuwe, dan kan hij nog doorgaan.", "knop": "Naar de vragen" },
+    "hier": { "onder": "De spelers krijgen de oude.", "knop": "Naar de vragen" }, "keuze": { "onder": "De spelers krijgen de oude.", "knop": "Films kiezen" },
     "door": { "kop": "Laat de quiz toch doorgaan", "redden": "Alle 15 vragen staan er nu. Doorgaan kan tot {tot}.", "knop": "Bekijk de week" },
     "nakijken": { "kop": "Kijk de quiz na", "onder": "Dat kan tot {tot}. Dan staat de uitslag vast.", "knop": "Nakijken" },
     "antwoorden": { "kop": "{naam} schreef je", "knop": "Lees het bericht" },
@@ -22,11 +23,11 @@
   },
   "reden": { "te-weinig": "Er waren te weinig aanmeldingen.", "maar": { "one": "Er was maar 1 aanmelding.", "other": "Er waren maar {n} aanmeldingen." }, "geen": "Niemand gaf zich op.", "geen-vragen": "De vragen stonden niet op tijd klaar.", "zelf": "Je hebt hem afgezegd.", "overslaan": "Je slaat deze week over." },
   "kort": {
-    "overgeslagen": "Overgeslagen", "gaatNiet": "Gaat niet door", "gingNiet": "Ging niet door", "klaar": "Klaar", "niets": "Nog niets", "deels": "{films}, {vragen}", "films": { "one": "1 film", "other": "{n} films" }, "vragen": { "one": "1 vraag", "other": "{n} vragen" },
+    "overgeslagen": "Overgeslagen", "gaatNiet": "Gaat niet door", "gingNiet": "Ging niet door", "klaar": "Klaar", "hier": "Nog niet bewaard", "niets": "Nog niets", "deels": "{films}, {vragen}", "films": { "one": "1 film", "other": "{n} films" }, "vragen": { "one": "1 vraag", "other": "{n} vragen" },
     "gespeeld": "Gespeeld", "wacht": "Wacht op de winnaar", "kopen": "Kaartjes kopen", "door": "Kaartjes doorgeven", "onderweg": "Bezig met versturen", "mislukt": "Versturen lukte niet", "gestuurd": "Kaartjes verstuurd", "stil": "Winnaar reageerde niet", "geenWinnaar": "Geen winnaar"
   },
   "rij": {
-    "genre": "Genre", "films": "Films", "vragen": "Vragen", "mensen": "Aanmeldingen", "spelers": "Spelers", "quiz": "De quiz", "uitslag": "Uitslag", "kaartjes": "Kaartjes", "van": "{n} van {max}", "minstens": "{n} van minstens {max}", "gekozen": "{n} gekozen",
+    "genre": "Genre", "films": "Films", "vragen": "Vragen", "mensen": "Aanmeldingen", "spelers": "Spelers", "quiz": "De quiz", "uitslag": "Uitslag", "kaartjes": "Kaartjes", "van": "{n} van {max}", "minstens": "{n} van minstens {max}", "gekozen": "{n} gekozen", "hier": "{n} alleen op dit toestel", "hierAnders": { "one": "1 wijziging alleen op dit toestel", "other": "{n} wijzigingen alleen op dit toestel" },
     "voor": "vóór {tot}", "laat": "te laat", "vanaf": "vanaf {wanneer}", "tot": "tot {tot}", "wijzig": "te wijzigen tot {tot}", "dicht": "dicht", "nodig": "minstens {n} nodig, tot {tot}"
   },
   "zonder": { "geen": "Geen", "uitleg": "deze week valt er niets te winnen", "lijst": "zonder kaartjes" },
@@ -61,6 +62,7 @@
   "vragen": {
     "klaar": "Alle 15 vragen staan klaar", "verdeling": "{makkelijk} makkelijk, {gemiddeld} gemiddeld en {moeilijk} moeilijk.", "leeg": "Nog leeg", "zonder": "Zonder vraag", "los": { "one": "1 vraag is nog niet bewaard", "other": "{n} vragen zijn nog niet bewaard" }, "opToestel": { "one": "Hij staat wel op dit toestel.", "other": "Ze staan wel op dit toestel." }, "speel": "Speel ze zelf", "zelf": "Typ ze zelf",
     "nieuweNog": { "one": "Nog 1 nieuwe vraag", "other": "Nog {n} nieuwe vragen" }, "nieuweUitleg": "De spelers zagen de oude al. Nieuwe worden bewaard zodra alle 15 er staan.",
+    "alleenHier": { "one": "Hij staat alleen op dit toestel.", "other": "Ze staan alleen op dit toestel." }, "kloptNiet": { "one": "Vraag {nrs} klopt nog niet", "other": "Vraag {nrs} kloppen nog niet" },
     "losNiet": "Je wijziging is nog niet bewaard", "blijft": "Wat je klaarzette, blijft staan.",
     "anders": { "one": "Welke vraag wil je houden?", "other": "Welke vragen wil je houden?" }, "andersUitleg": { "one": "1 vraag is op een ander toestel anders. Wat je niet kiest, gaat weg.", "other": "{n} vragen zijn op een ander toestel anders. Wat je niet kiest, gaat weg." },
     "houd": "Die op dit toestel", "nieuw": "Die van het andere toestel", "houdZeker": "Tik nogmaals om die te houden", "daar": "Op het andere toestel: {tekst}", "daarLeeg": "Op het andere toestel is deze leeg", "geen": { "film": "geen film", "niveau": "geen niveau", "bron": "geen bron" },
@@ -92,6 +94,8 @@
   },
   "films": {
     "gekozen": "Gekozen films", "nog": { "one": "Nog 1 film, vóór {tot}", "other": "Nog {n} films, vóór {tot}" }, "nogLaat": { "one": "Nog 1 film. De spelers wachten erop.", "other": "Nog {n} films. De spelers wachten erop." }, "vol": "Acht is het maximum. Haal er eerst een weg.", "zichtbaar": "De spelers zien dit meteen.",
+    "los": "Je keuze van films is nog niet bewaard", "alleenHier": "Die staat alleen op dit toestel.", "pas": "Je keuze wordt pas bewaard als het er vijf zijn.",
+    "haalWeg": { "one": "Haal 1 film weg", "other": "Haal {n} films weg" }, "teVeel": "Acht is het maximum, en op een ander toestel koos je ook films.", "nietBij": { "one": "{films} staat er nog niet bij.", "other": "{films} staan er nog niet bij." },
     "vast": "De quiz is begonnen. De films staan vast.", "weg": "Haal {film} weg", "zoek": "Zoek een film", "bekend": "Bekende {genre}", "meer": "Meer films", "fout": "De lijst met films kwam niet binnen."
   },
   "prijs": {
@@ -102,6 +106,7 @@
     "meerTijd": "Geef meer tijd", "meerTijdUitleg": "{naam} kan het invulkaartje dan nog invullen tot {tot}, en krijgt een mail.",
     "door": "Geef de kaartjes aan {naam}", "doorZeker": "Tik nogmaals om ze door te geven", "doorUitleg": "{naam} staat op plek {plek} en krijgt meteen bericht. Terugdraaien kan niet.", "niemand": "Er is niemand meer om de kaartjes aan te geven."
   },
+  "uit": { "kloptNiet": { "one": "Vraag {nrs} voor de filmquiz klopt nog niet.", "other": "Vraag {nrs} voor de filmquiz kloppen nog niet." }, "nietAf": "De filmquiz is nog niet af." },
   "dagdeel": { "middag": "’s Middags", "avond": "’s Avonds", "maakt-niet-uit": "Maakt niet uit" },
   "bewaard": "Bewaard.", "bewaren": "Bewaren…", "gekopieerd": "Gekopieerd", "nog": "nog {n}", "teVeel": "{n} te veel", "deFilm": "deze film",
   "fout": {

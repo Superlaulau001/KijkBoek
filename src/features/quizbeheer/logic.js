@@ -39,7 +39,7 @@ export const weekVan = id => weken().find(q => q.id === id) || null;
 export const heleWeek = id => stand().heel.get(id) || null;
 /** Alles wat er nog in het geheugen staat, ook als er al iemand anders is ingelogd: om op te ruimen. */
 export const heleWeken = () => [...s.heel.values()];
-export const taken = () => { const { beheer, heel } = stand(); return beheer ? alleTaken(beheer, nu(), heel) : [] };
+export const taken = (hier, films) => { const { beheer, heel } = stand(); return beheer ? alleTaken(beheer, nu(), heel, hier, films) : [] };
 
 /** Op dit bericht hoeft geen antwoord: dan staat het nergens meer als iets wat nog moet. Bij kaartjes: die gingen vanaf dit toestel (stil.js). */
 export const nietsTerug = b => { b.stil = true; zetStil(b.id) };

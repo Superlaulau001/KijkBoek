@@ -178,7 +178,7 @@ export const store = {
     try { await haalWeg(() => local.wisAlles()); await wisKopie(); } finally { legen(); bijgewerkt(standNu()); meld(); emit({ type: 'wis' }); }
   },
 
-  /** Luister naar wijzigingen ({type:'init'|'films'|'lists'|'prefs'|'wis'|'weg'|'sync', ...}). Geeft een stop-functie terug.
+  /** Luister naar wijzigingen ({type:'init'|'films'|'lists'|'prefs'|'wis'|'weg'|'sync', ...}; bij 'wis' ook account). Geeft een stop-functie terug.
    *  'sync' = er kwam iets van elders: van de server, of (met tabblad: true) uit een ander tabblad. */
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
@@ -227,7 +227,7 @@ export const store = {
     const id = user.id; if (id === LOKAAL.id) return;
     if (!ookKopie) await ruimKopieOp(id, telNu(), { uitloggen: true, nietVerstuurd: store.status().nietVerstuurd }).catch(e => console.warn('Kopie opruimen mislukt:', e));
     try { await haalWeg(() => verwijderVan(local, id), LOKAAL); }
-    finally { laatsteSync = null; geweigerd = []; wisCursors(id, { helemaal: ookKopie }); meld(); emit({ type: 'wis' }); if (ookKopie) await wisKopieVan(id); }
+    finally { laatsteSync = null; geweigerd = []; wisCursors(id, { helemaal: ookKopie }); meld(); emit({ type: 'wis', account: id }); if (ookKopie) await wisKopieVan(id); }
   },
 
   /**
@@ -239,7 +239,7 @@ export const store = {
     await stopSync(); stopSync = () => {};
     const id = user.id; if (id === LOKAAL.id) return;
     await haalWeg(() => verwijderVan(local, id)); wisCursors(id, { gewist: gewistOp }); meld(); await wisKopieVan(id);
-    geweigerd = []; emit({ type: 'wis' });
+    geweigerd = []; emit({ type: 'wis', account: id });
   },
 
   /** Records van andere accounts op dit toestel weg, als alles van dat account verstuurd is (onderhoud.js). Daarna het seintje {type:'weg', accounts}. */

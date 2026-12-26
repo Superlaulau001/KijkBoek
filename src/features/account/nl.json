@@ -62,6 +62,10 @@
     "one": "1 wijziging staat nog niet op je account (geen internet?). Log je nu uit, dan ben je die kwijt.",
     "other": "{n} wijzigingen staan nog niet op je account (geen internet?). Log je nu uit, dan ben je die kwijt."
   },
+  "uitWaarschuwingOm": {
+    "one": "1 wijziging staat nog niet op je account. {waarom} Log je nu uit, dan ben je die wijziging kwijt.",
+    "other": "{n} wijzigingen staan nog niet op je account. {waarom} Log je nu uit, dan ben je die wijzigingen kwijt."
+  },
   "uitTochKnop": "Toch uitloggen",
   "geweigerd": {
     "one": "1 wijziging kan niet op je account worden opgeslagen. Gooi je hem weg, dan zie je weer wat er op je account staat.",

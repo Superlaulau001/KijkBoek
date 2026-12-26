@@ -9,7 +9,7 @@ const UUR = 3_600_000, DAG = 24 * UUR;
 /** Dan moeten de 15 vragen er staan. Zo niet, dan zegt de server de quiz zelf af. */
 export const vragenVoor = q => q.startOp - UUR;
 
-/** Een maand na de quiz haalt de server weg wie er meedeed (migratie 40). Dan weten we ook niet meer of er een winnaar was. */
+/** Een maand na de quiz haalt de server weg wie er meedeed (migratie 41). Dan weten we ook niet meer of er een winnaar was. */
 export const isGewist = (q, nu) => nu >= q.sluitOp + 30 * DAG;
 
 /** De week die bovenaan hoort: de eerste die nog niet voorbij is. Een overgeslagen week telt niet. */
@@ -83,23 +83,28 @@ function prijsTaken(q, d, nu) {
 /**
  * Wat er voor deze week nog moet, het eerste vooraan: [{wat, voor, laat?, dag?, redden?, alles?}]. voor = wanneer het klaar moet zijn (null: zo snel mogelijk).
  * laat: dat moment is al geweest, maar het kan nog. redden: de server zegde de quiz af omdat de vragen er niet stonden, en tot de start kan hij nog doorgaan.
- * wat: films, vragen, nieuw (n vragen vervangen die de spelers al zagen; alles: dat zijn ze allemaal), door (toch laten doorgaan), nakijken, sturen (kaartjes
- * die je net verstuurde; hoe: zie zendStand), antwoorden, doorgeven of kopen.
+ * wat: films, vragen, nieuw (n vragen vervangen die de spelers al zagen; alles: dat zijn ze allemaal), hier en keuze (de vragen of de films staan er, maar op
+ * dit toestel zijn ze anders), door (toch laten doorgaan), nakijken, sturen (kaartjes die je net verstuurde; hoe: zie zendStand), antwoorden, doorgeven of
+ * kopen. hier en films = wat er van de vragen en de films alleen op dit toestel staat (alleenHier in vragen.js, filmsHier in films.js); een taak die
+ * daarover gaat krijgt dat mee als hier.
  */
-export function takenVan(q, nu, d = null) {
-  const n = alGezien(q, nu, d), alles = n > 0 && !vragenKlaar(q, nu, d), nieuw = { wat: 'nieuw', n, ...(alles && { alles }) };
-  if (q.afgezegd === 'geen-vragen' && nu < q.startOp) return [{ ...(q.vragen < VRAGEN ? { wat: 'vragen' } : alles ? nieuw : { wat: 'door' }), voor: q.startOp, redden: true }];
+export function takenVan(q, nu, d = null, hier = null, films = null) {
+  const n = alGezien(q, nu, d), alles = n > 0 && !vragenKlaar(q, nu, d);
+  const vragen = { ...(q.vragen < VRAGEN ? { wat: 'vragen' } : { wat: 'nieuw', n, ...(alles && { alles }) }), ...(hier && { hier }) };
+  const door = { wat: 'door', ...(hier && { hier }) };
+  if (q.afgezegd === 'geen-vragen' && nu < q.startOp) return [{ ...(q.vragen < VRAGEN || alles ? vragen : door), voor: q.startOp, redden: true }];
   if (q.afgezegd) return [];
   if (q.uitslag) return prijsTaken(q, d, nu);
   if (nu >= q.startOp) return nu >= eindVan(q) && nu < q.uitslagOp ? [{ wat: 'nakijken', voor: q.uitslagOp }] : [];
-  const tot = vragenTot(q, nu, d);
-  return [
-    ...(q.films.length < MIN_FILMS ? [{ wat: 'films', voor: q.filmsOp, laat: nu >= q.filmsOp }] : []),
-    ...(q.vragen < VRAGEN || n ? [{ ...(q.vragen < VRAGEN ? { wat: 'vragen' } : nieuw), voor: tot, laat: nu >= tot }] : [])
-  ];
+  const tot = vragenTot(q, nu, d), laat = nu >= q.filmsOp, weinig = q.films.length < MIN_FILMS;
+  const film = weinig ? { wat: 'films', voor: q.filmsOp, laat, ...(films && { hier: films }) }
+    : films && { wat: 'keuze', voor: laat ? q.startOp : q.filmsOp, hier: films };
+  const vraag = q.vragen < VRAGEN || n ? { ...vragen, voor: tot, laat: nu >= tot } : hier && { wat: 'hier', voor: q.startOp, hier };
+  return (weinig || !laat ? [film, vraag] : [vraag, film]).filter(Boolean);   // zien de spelers de films al, dan gaan de vragen voor
 }
-/** Alles over alle weken, het dringendste vooraan: [{q, wat, voor, …}]. Staat de quiz uit, dan telt een week waar niemand aan meedoet niet. */
-export function alleTaken({ weken, aan }, nu, details = new Map()) {
+/** Alles over alle weken, het dringendste vooraan: [{q, wat, voor, …}]. Staat de quiz uit, dan telt een week waar niemand aan meedoet niet. hier(week) en
+ *  films(week) geven wat er van die week alleen op dit toestel staat (zie takenVan). */
+export function alleTaken({ weken, aan }, nu, details = new Map(), hier = () => null, films = () => null) {
   const telt = q => aan || q.uitslag || (nu >= q.openOp && q.bezet > 0), overmorgen = tijdstip(plusDagen(inNederland(nu).dag, 2), '00:00');
   // Wat de winnaar wil gaat snel, maar wat vandaag of morgen klaar moet zijn gaat voor: anders gaat de quiz niet door omdat er een 'dank je wel' binnenkwam
   const rang = t => {
@@ -107,7 +112,8 @@ export function alleTaken({ weken, aan }, nu, details = new Map()) {
     if (t.voor === null) return Math.min(overmorgen, t.erna ? rang(t.erna) : Infinity);
     return t.wat === 'kopen' ? Math.max(t.voor - 2 * DAG, Math.min(t.voor, overmorgen)) : t.voor;   // kaartjes koop je liefst twee dagen van tevoren
   };
-  return weken.filter(telt).flatMap(q => takenVan(q, nu, details.get(q.id)).map(t => ({ q, ...t }))).sort((a, b) => rang(a) - rang(b));
+  const van = q => takenVan(q, nu, details.get(q.id), hier(q.id), films(q.id)).map(t => ({ q, ...t }));
+  return weken.filter(telt).flatMap(van).sort((a, b) => rang(a) - rang(b));
 }
 
 // ---------- wat kan er nu? ----------

@@ -13,6 +13,7 @@ import { isNative } from './platform.js';
 import { store } from './store/index.js';
 import { maakServer } from './store/server.js';
 import { binnenTijd, zekerOffline } from './netwerk.js';
+import { nietVerstuurd, stuurWachtend } from './wachten.js';
 import { meerTabbladen } from './store/tabbladen.js';
 import { onthoudenAccount, onthoud, vergeet, bijAnderAccount, supabase } from './auth/index.js';
 import { onthoudBericht, neemBericht, zetSpoor, wisSpoor, verwijderSpoor } from './auth/poortstand.js';
@@ -179,6 +180,7 @@ export async function naInloggen(account) {
   await koppel(account);
   await ruimAnderen();
   if (ander) await beginOpnieuw();
+  stuurWachtend();   // raakte je je sessie kwijt, dan stond er misschien nog iets op dit toestel. Daar hoef je niet op te wachten
 }
 
 /** Het ingelogde account ({id, email}) of null. */
@@ -194,10 +196,10 @@ export async function uitloggen({ toch = false, wacht = toch ? TOCH_WACHT_MS : U
   await store.bijwerken();                   // wat een ander tabblad net bewaarde, telt ook mee
   let hangt = zekerOffline();
   // Is de laatste hele ronde al even geleden, dan ook als alles verstuurd lijkt: is de server teruggezet naar een backup, dan staat het laatste alleen nog hier.
-  if ((store.status().nietVerstuurd || !store.isVers()) && !hangt) {   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
-    hangt = await binnenTijd(store.syncNu(), wacht) === 'te-laat'; await store.bijwerken();
+  if ((nietVerstuurd() || !store.isVers()) && !hangt) {   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
+    hangt = await binnenTijd(Promise.all([store.syncNu(), stuurWachtend()]), wacht) === 'te-laat'; await store.bijwerken();
   }
-  const n = store.status().nietVerstuurd;
+  const n = nietVerstuurd();
   if (n && !toch) return { nietVerstuurd: n };
   // de poort staat er meteen: wat je hierna nog zou bewaren, is straks weg zonder dat je het weet
   zelfUit = true; toonPoort({ bewust: true, bezig: 'uitloggen' });

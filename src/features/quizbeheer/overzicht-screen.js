@@ -9,6 +9,8 @@ import { faseVan } from '../quiz/klok.js';
 import { genreOver } from '../quiz/genres.js';
 import { huidigePrijs, weekVanNu } from './taken.js';
 import { heleWeek, isOud, laad, magHier, nu, stand, taken, weken } from './logic.js';
+import { alleenHier } from './vragen.js';
+import { filmsHier } from './films.js';
 import { datumTekst, wanneer } from './tijd.js';
 import { foutTekst, genreKop, kort, naamVan, standKop, taakKop, taakZin, tk, weekNaam } from './woorden.js';
 import { attr, foutVan, kopDeel, laadt, misRegel, regel, tijdUitleg, uitklap } from './delen.js';
@@ -16,10 +18,10 @@ import { klaarzetRegels, taakDeel, taakNaar } from './week-screen.js';
 
 const tekenBlok = () => { if (topS()?.k === 'settings') keepTop() };
 /** Zodra er geen vinger op het scherm ligt: anders verdwijnt de knop die je net indrukt. */
-const hertekenBlok = () => zodraLos(tekenBlok);
+export const hertekenBlok = () => zodraLos(tekenBlok);
 /** Eén regel in Instellingen: het eerste wat er nog moet. */
 function blokZin() {
-  const { beheer, fout } = stand(), [taak] = taken(); if (!beheer) return fout ? foutTekst(fout) : tk('laden');
+  const { beheer, fout } = stand(), [taak] = taken(alleenHier, filmsHier); if (!beheer) return fout ? foutTekst(fout) : tk('laden');
   return taak ? taakZin(taak, nu()) : tk(beheer.aan ? 'blok.klaar' : 'blok.uit');
 }
 /** Het blok in Instellingen (slot 'acties'): niets als je geen beheerder bent. */
@@ -51,7 +53,9 @@ function bovenaan(q, eerste) {
 
 // ---------- de andere weken ----------
 const weekBij = q => datumTekst(q.startOp) + (q.kaartjes ? '' : ', ' + tk('zonder.lijst'));
-const weekRij = q => regel({ wat: genreKop(q), bij: weekBij(q), waarde: kort(q, nu(), heleWeek(q.id)), naar: attr('qb-week', q.id) });
+/** Wat er van die week alleen op dit toestel staat: vragen, of films. */
+const hierVan = q => alleenHier(q.id) || filmsHier(q.id);
+const weekRij = q => regel({ wat: genreKop(q), bij: weekBij(q), waarde: kort(q, nu(), heleWeek(q.id), hierVan(q)), naar: attr('qb-week', q.id) });
 /** Dezelfde week als je er een wilt overslaan: een schakelaar per week. */
 const doorRij = q => `<label class="switch mini qbdoor"><span><b>${genreKop(q)}</b><small>${weekBij(q)}</small></span>
   <input type="checkbox" ${attr('qb-door', q.id)}${q.afgezegd ? '' : ' checked'}><span class="sw"></span></label>`;
@@ -73,7 +77,7 @@ const schakelaar = (d, aan) => `<label class="switch mini qbdoor qbaan"><span><b
 /** Venster 'quizBeheer'. desc: {overslaan, oud, fout}. */
 export function drawQuizBeheer(d) {
   const { beheer, fout } = stand(), kop = { titel: tk('titel') }; if (!beheer) return openScherm(kop, laadt(fout), { smal: true });
-  const t = nu(), alle = weken(), q = weekVanNu(alle, t), moet = taken();
+  const t = nu(), alle = weken(), q = weekVanNu(alle, t), moet = taken(alleenHier, filmsHier);
   // wordt er op dit moment gespeeld, dan gaat dat voor: de rest kan een paar minuten wachten
   const eerste = q && faseVan(q, t) === 'bezig' ? null : moet[0], ook = moet.filter(x => x !== eerste && x.q.uitslag && (x.q !== q || x.wat === 'antwoorden'));
   const later = alle.filter(x => x !== q && t < x.sluitOp), eerder = alle.filter(x => t >= x.sluitOp).reverse();
