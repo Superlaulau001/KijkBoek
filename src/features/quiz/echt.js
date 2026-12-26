@@ -14,8 +14,9 @@ export const MIN_TUSSEN = 1000, MAX_WACHT = 60_000;
 const LANG = 60 * 60_000;   // langer zetten we geen wekker: een browser kan niet verder tellen dan 24 dagen
 
 // lot: het toeval voor de volgende keer ophalen (ritme.js), één keer getrokken per stand. nogEens: er veranderde iets terwijl er al een verzoek liep. deed en
-// verstuurd: hoe vaak meedoen of afmelden lukte, en het invullen van een kaartje
-const leeg = van => ({ van, stand: null, fout: null, mis: 0, lot: 0, loopt: null, nogEens: false, deed: 0, prijzen: new Map(), verstuurd: 0 });
+// verstuurd: hoe vaak meedoen of afmelden lukte, en het invullen van een kaartje. deedOp en haaldeOp: wanneer het laatste daarvan vertrok, en het verzoek waar
+// de stand van is
+const leeg = van => ({ van, stand: null, fout: null, mis: 0, lot: 0, loopt: null, nogEens: false, deed: 0, deedOp: 0, haaldeOp: 0, prijzen: new Map(), verstuurd: 0 });
 let st = leeg(null), klok = maakServerklok(), wekker = 0, wekkerOp = Infinity, waar = () => null;
 const wie = () => onthoudenAccount()?.id || null;
 function geheugen() { if (st.van !== wie()) { st = leeg(wie()); stopWekker() } return st }
@@ -53,7 +54,8 @@ export function ververs() {
   return (s.loopt ??= (async () => {
     const van = Date.now(), { deed } = s, r = await Q.haalStand();
     s.loopt = null; if (geheugen() !== s) return null;
-    if (!r.ok) { s.fout = r.fout; s.mis++ } else if (s.deed === deed) neemStand(s, r, van);   // deed je intussen mee, dan is wat je daarvan terugkreeg nieuwer
+    if (!r.ok) { s.fout = r.fout; s.mis++ } else if (s.deed === deed) { s.haaldeOp = van; neemStand(s, r, van) }
+    else if (van > s.deedOp) s.nogEens = true;   // deed je intussen mee, dan is wat je daarvan terugkreeg nieuwer. Vertrok dit later, dan weten we het niet
     stopWekker(); meld(); if (s.nogEens) { s.nogEens = false; ververs() } else plan();
     return r.fout || null;
   })());
@@ -84,7 +86,9 @@ export const terug = () => kijk({ opnieuw: true });
 async function doe(werk) {
   const s = geheugen(), van = Date.now(), r = await werk();
   if (geheugen() !== s) return r;
-  if (r.ok) { s.deed++; neemStand(s, r, van); stopWekker() } else if (['vol', 'dicht', 'gewonnen', 'uitgesloten', 'te-weinig-films', 'geen-profiel', 'geschorst', 'beheerder', 'niet-gevonden'].includes(r.fout)) opnieuwOphalen(s);   // wat er stond klopt niet meer
+  if (r.ok) {
+    const ouder = s.haaldeOp > van; s.deed++; s.deedOp = van; neemStand(s, r, van); stopWekker(); if (ouder) opnieuwOphalen(s);   // intussen kwam er al een stand binnen
+  } else if (['vol', 'dicht', 'gewonnen', 'uitgesloten', 'te-weinig-films', 'geen-profiel', 'geschorst', 'beheerder', 'niet-gevonden'].includes(r.fout)) opnieuwOphalen(s);   // wat er stond klopt niet meer
   meld(); plan(); return r;
 }
 const wacht = ms => new Promise(ok => { setTimeout(ok, ms) });

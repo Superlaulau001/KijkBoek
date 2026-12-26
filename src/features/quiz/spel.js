@@ -99,13 +99,13 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
   }
 
   /** Opsturen tot het lukt, of tot het geen zin meer heeft. Sluit je het spel intussen, dan gaat dat stil door: je koos op tijd, dus het telt. Wat de server teruggeeft
-   *  telt: misschien was een ander toestel eerder. */
+   *  telt: misschien was een ander toestel eerder. Ook als je er intussen even uit was (stop, en weer begin): dan heeft hij je antwoord al. */
   async function verstuur(nr, wat) {
-    const tot = beginVan(quiz, nr) + TIJD + MARGE - TIK, dit = ronde, mag = () => dit === ronde && !s.stop;
+    const { startOp } = quiz, tot = beginVan(quiz, nr) + TIJD + MARGE - TIK, dit = ronde, mag = () => dit === ronde && !s.stop;
     for (;;) {
       const r = await houVol(() => bron.antwoord(nr, wat), () => mag() && bron.nu() < tot), nogEens = NETWERK.has(r.fout) && bron.nu() + NOG_EENS < tot;
-      if (!mag()) return;
-      if (loopt && s.nr === nr) {
+      if (r.ok ? quiz.startOp !== startOp : !mag()) return;
+      if ((loopt || s.stop) && s.nr === nr) {
         if (r.ok) { if (!s.uitkomst) Object.assign(s, { keuze: r.keuze, weg: r.weg, vast: true, mislukt: null }); return bij(s) }
         if (KLAAR.has(r.fout)) return klaarMet(r.fout);
         if (!nogEens) { if (wat.keuze) s.mislukt = r.fout; return bij(s) }

@@ -203,6 +203,19 @@ test('per ongeluk uitgesloten en weer toegelaten, midden in dezelfde vraag: je s
   const r = opstelling(); onderweg(r, soort => (soort === 'antwoord' ? Infinity : 100)); r.spel.begin(); await r.door(9000); r.spel.kies(1); await r.door(100); await eruit(r, 2500); weer(r); await r.door(1500);
   assert.deepEqual([r.s.deel, r.s.mislukt, r.s.uitkomst?.goed], ['uitkomst', 'te-laat', 1], 'de tijd is intussen om: dan staat er dat je antwoord niet aankwam');
 });
+test('er even uit terwijl de server je antwoord al had: je staat er weer in met wat je koos, ook als de bevestiging nog onderweg was', async () => {
+  /** Op 2,5 s kies je 1, op 3,5 s heeft de server dat, en op 4,5 s hoor je het. Eruit op 3,6 s, en er weer in na zoveel ms. */
+  const eruit = async (ms, erna = 1000) => {
+    const o = opstelling(); onderweg(o, soort => (soort === 'antwoord' ? 2000 : 100)); o.spel.begin(); await o.door(3500); assert.equal(o.spel.kies(1), true); await o.door(1100);
+    o.spel.stopOm('uitgesloten'); await o.door(ms); o.s.stop = null; o.spel.begin(); await o.door(erna); return o;
+  };
+  const p = await eruit(1500, 0); assert.deepEqual([p.s.keuze, p.s.vast], [1, true], 'het kwam binnen terwijl je eruit was'); assert.equal(p.spel.kies(3), false);
+  const q = await eruit(300, 300); assert.deepEqual([q.s.keuze, q.s.vast], [null, false]); await q.door(400); assert.deepEqual([q.s.keuze, q.s.vast], [1, true], 'en als je er net weer in bent'); assert.equal(q.spel.kies(3), false);
+  const r = await eruit(200, 300); assert.equal(r.spel.kies(3), true); assert.equal(r.s.keuze, 3); await r.door(500); assert.deepEqual([r.s.keuze, r.s.vast], [1, true], 'je eerste antwoord telt'); await r.door(3000); assert.equal(r.s.keuze, 1);
+  // is de quiz intussen verzet, dan hoort dat antwoord niet bij de nieuwe eerste vraag
+  const v = opstelling(); onderweg(v, soort => (soort === 'antwoord' ? 6000 : 100)); v.spel.begin(); await v.door(3000); v.spel.kies(1); await v.door(500); v.spel.kijk({ startOp: Date.now() + 1000, aantal: 3 });
+  await v.door(7000); assert.deepEqual([v.s.vraag, v.s.keuze, v.s.vast], ['Vraag 1', null, false]);
+});
 test('verzet: wat nog onderweg was uit de vorige ronde komt niet in beeld, en telt ook niet mee', async () => {
   const o = opstelling(); let ms = 6000; onderweg(o, () => ms); o.spel.begin(); await o.door(1200); o.spel.kijk({ startOp: Date.now() + 2000, aantal: 3 }); ms = 12_000;
   await o.door(6000); assert.deepEqual([o.s.nr, o.s.deel, o.s.vraag], [1, 'vraag', null], 'de vraag van de vorige ronde');

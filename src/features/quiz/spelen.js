@@ -42,7 +42,8 @@ const OPTELLEN = 600, EVEN = 300;
  * Wat er nu openstaat, of null: {el, quiz, spel, oefenen (telt het niet mee: wat 'Nog een keer' doet), terug (de knop waar je vandaan komt), klok, films (de
  * beelden die al in de laag staan)}, en verder: sluitVraag (je tikte op het kruisje), op (wanneer dat vlak kwam of ging), beeld (de film bij deze uitkomst),
  * doek (wat er op het doek staat), gordijn (zijn doel), verschil (de klok van het toestel, zie tel), totaal, gestopt (dat hoorden we al, en de stand is
- * opgehaald), dicht (waarom je volgens de laatste stand niet verder kon, zie stopBij), en wat je al voelde: gevoeld, geweten, tikte.
+ * opgehaald), hoorde (hoe laat het spel dat zelf hoorde), dicht (waarom je volgens de laatste stand niet verder kon, zie stopBij), weer (zie bijStand), en wat je
+ * al voelde: gevoeld, geweten, tikte.
  */
 let los = null;
 
@@ -103,7 +104,7 @@ function teken() {
   });
   if (stond && (stond !== el.dataset.vak || !el.contains(document.activeElement))) el.focus({ preventScroll: true });   // waar je met het toetsenbord of VoiceOver op stond, is weg
   telOp(s); tel(); voel(s);
-  if (s.stop && !los.gestopt) { los.gestopt = true; if (!oefenen) haalStand(s.stop === 'uitgesloten') }   // dan wil je meteen weten waarom
+  if (s.stop && !los.gestopt) { los.gestopt = true; los.hoorde = nu; if (!oefenen) haalStand(s.stop === 'uitgesloten') }   // dan wil je meteen weten waarom
 }
 /** De stand opnieuw ophalen, want het spel hoort het soms eerder als er iets anders is. Niet iedereen op dezelfde tel, behalve als het alleen over jou gaat. */
 const haalStand = alleenJij => setTimeout(() => bron().kijk({ opnieuw: true }), alleenJij ? 0 : Math.random() * 2000);
@@ -189,9 +190,9 @@ function bijStand() {
   const { spel, quiz: eerder, dicht } = los, stop = stopBij(q); los.quiz = q; los.dicht = stop; vulBeelden();
   if (spel.s.stop) {
     if (stop) spel.s.stop = stop;   // dat wisten we al, en nu ook waarom
-    // Hij gaat toch door, of je mag weer meedoen: dan ook hier. Alleen als de stand zelf eerder zei dat het niet kon. Hoorde het spel het eerder dan de stand, dan is
-    // dit misschien nog de oude, en ging het steeds open en weer dicht.
-    else if (dicht && q.meedoen) { spel.s.stop = null; los.gestopt = false; los.gevoeld = los.geweten = 0; spel.kijk(q); spel.begin() }
+    // Hij gaat toch door, of je mag weer meedoen: dan ook hier. Hoorde het spel zelf dat het niet kon, en zei de stand dat nog niet, dan moet deze van daarna
+    // zijn. Dat geloven we één keer: anders ging het steeds open en weer dicht.
+    else if (q.meedoen && (dicht || (!los.weer && st.nu > los.hoorde))) { los.weer = true; spel.s.stop = null; los.gestopt = false; los.gevoeld = los.geweten = 0; spel.kijk(q); spel.begin() }
     return zodraLos(teken);
   }
   if (stop) { los.gestopt = true; return spel.stopOm(stop) }

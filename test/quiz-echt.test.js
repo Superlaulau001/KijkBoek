@@ -81,6 +81,16 @@ test('je doet mee terwijl er nog een ouder antwoord onderweg is: dat zet niets t
   await los(); assert.deepEqual([E.stand().quiz.meedoen, E.stand().quiz.bezet, roep.length], [true, 11, 2]); await tik(21_000); assert.equal(roep.length, 3, 'en de volgende keer komt gewoon');
   extra = { bezet: 249 }; los = laatAntwoord(); E.terug(); await stil(); extra = { bezet: 250 }; fout = 'vol'; assert.equal((await E.doeMee('q0', true)).fout, 'vol'); await los(); assert.deepEqual([E.stand().quiz.bezet, roep.map(x => x[0])], [250, ['quiz_stand', 'quiz_meedoen', 'quiz_stand']]);
 });
+test('de quiz wordt net na je aanmelding verzet: je ziet de nieuwe tijd meteen, in welke volgorde de antwoorden ook binnenkomen', async () => {
+  for (const [volgorde, doe, mee] of [[['quiz_meedoen', 'quiz_stand'], E.doeMee, true], [['quiz_stand', 'quiz_meedoen'], E.doeMee, true], [['quiz_afmelden', 'quiz_stand'], E.meldAf, false], [['quiz_stand', 'quiz_afmelden'], E.meldAf, false]]) {
+    // de server doet alles meteen, maar wij bepalen wanneer een antwoord binnenkomt
+    const rij = [], los = async naam => { rij.splice(rij.findIndex(x => x[0] === naam), 1)[0][1](); await stil() }, later = '2027-01-13T19:30:00Z', keer = () => roep.filter(x => x[0] === 'quiz_stand').length; E.vergeet(); extra = { meedoen: !mee }; roep = [];
+    zetClientVoorTest({ rpc: async naam => { roep.push([naam]); if (naam !== 'quiz_stand') extra = { ...extra, meedoen: mee }; const data = serverStand(); await new Promise(ok => { rij.push([naam, ok]) }); return { data, error: null } } });
+    E.kijk(); await stil(); await los('quiz_stand'); const p = doe('q0', true); await stil(); await tik(1000); extra = { ...extra, start_op: later }; E.kijk({ opnieuw: true }); await stil(); await tik(200);
+    for (const naam of volgorde) await los(naam); assert.equal((await p).ok, true); assert.equal(E.stand().quiz.meedoen, mee); assert.equal(keer(), 3, 'dat van net kan van ervoor zijn, dus nog één keer');
+    await los('quiz_stand'); assert.deepEqual([E.stand().quiz.startOp, E.stand().quiz.meedoen], [Date.parse(later), mee], volgorde.join()); await tik(15_000); assert.equal(keer(), 3, 'en daarna weer zo vaak als altijd');
+  }
+});
 test('een ander account: niets van het vorige, ook niet wat nog onderweg was', async () => {
   let los; wacht = new Promise(r => { los = r }); E.kijk(); zetAccount('acc-b'); assert.equal(E.stand().stand, 'laden'); los(); await stil(); assert.equal(E.stand().stand, 'laden');
   wacht = null; E.kijk(); await stil(); assert.equal(E.stand().stand, 'ok'); zetAccount(null); assert.equal(E.stand().stand, 'laden'); roep = []; E.kijk(); await stil(); assert.equal(roep.length, 0, 'zonder account vragen we niets');
