@@ -23,8 +23,9 @@ export function onthoudFocus(el, naar) {
     e.focus({ preventScroll: true }); return document.activeElement === e;
   };
 }
-/** Zo lang (ms) nadat je knop verdween zetten we je er nog op terug. Daarna ben je met VoiceOver vast alweer verder. */
-const WEER = 10_000;
+/** Zo lang (ms) nadat je knop verdween zetten we je er nog op terug. Met VoiceOver ben je daarna vast alweer verder. Op een computer weten we of je ergens anders
+ *  heen ging: daar is het langer dan het langste wachten op een server (25 s). */
+const weer = () => (metMuis() ? 30_000 : 10_000);
 /**
  * Voor een vak dat zichzelf steeds opnieuw tekent. De knop waar je op staat kan dan even weg zijn, of even uit staan, omdat er iets loopt ('Opnieuw proberen'). Is hij
  * er daarna weer, dan sta je er ook weer op, als je intussen nergens anders heen ging. Vraag volg(vak) vóór het tekenen, en roep wat je krijgt erna aan.
@@ -32,8 +33,9 @@ const WEER = 10_000;
  */
 export function maakVolger() {
   let kwijt = null;   // {op: waar je sindsdien staat (de titel, of nergens), knop, terug, tot}
+  document.addEventListener('focusin', e => { if (e.target !== kwijt?.op) kwijt = null });   // je ging zelf ergens anders heen
   return vak => {
-    const toen = kwijt?.op === document.activeElement && Date.now() < kwijt.tot && kwijt, k = toen || { knop: focusKnop(), terug: onthoudFocus(vak), tot: Date.now() + WEER }; kwijt = null;
+    const toen = kwijt?.op === document.activeElement && Date.now() < kwijt.tot && kwijt, k = toen || { knop: focusKnop(), terug: onthoudFocus(vak), tot: Date.now() + weer() }; kwijt = null;
     return naarBegin => {
       if (!k.terug || k.terug()) return;
       if (!vak.contains(document.activeElement) && !staatUit(vak, k.knop)) naarBegin();

@@ -16,7 +16,7 @@ import { filmBij, leesVragen } from './plakken.js';
 import { laad, opWeek, stand, weekVan } from './logic.js';
 import { kanMee, nogHier, wekenHier } from './toestel.js';
 import {
-  alleenHier, alsnog, bewaar, haalWeg, houdDeze, keusNu, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, plekken, vraagOp, vragenAlsnog, vraagLijst,
+  alleenHier, alsnog, bewaar, haalWeg, houdDeze, keusNu, koppel, neemNieuwste, neemOver, opBewaard, opTeLaat, plaatsVoor, plekken, vraagOp, vragenAlsnog, vraagLijst,
   zelfdeVraag, zetVeld
 } from './vragen.js';
 import { filmsAlsnog, filmsHier, filmsNog, filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen, wissel } from './films.js';
@@ -44,7 +44,7 @@ function bijgewerkt(gelukt = false) {
 const klopt = d => zelfdeVraag(plekken(d.id)[d.i], d.plek);
 /** Zo niet, dan kwam er een andere van de server. Die staat er meteen, ook als je in een veld staat: wat je typt hoort altijd bij wat je ziet. */
 function vraagBij(d) { if (klopt(d)) return zetMeldingen(d); vergeetVraag(d); zodraLos(() => teken(d)) }
-opBewaard(bijgewerkt); opWeek(() => { if (isTop('qbVraag')) vraagBij(topS()); else if (isTop('qbVragen')) herteken() });
+opBewaard(bijgewerkt); opTeLaat(() => toast(tk('vragen.laat'))); opWeek(() => { if (isTop('qbVraag')) vraagBij(topS()); else if (isTop('qbVragen')) herteken() });
 /** Iets veranderen aan de vraag die er staat. Ligt je vinger nog op de vorige, dan telt het niet. → is het veranderd? */
 function zet(d, veld, waarde) { const kan = klopt(d); if (kan) zetVeld(d.id, d.i, veld, waarde); return kan }
 function straks() {

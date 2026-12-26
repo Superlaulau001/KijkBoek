@@ -3,8 +3,8 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  F, L, V, beeld, begin, denk, dispatch, druk, drukZeker, el, herstart, houdVast, klokOp, loop, open, rust, schoon, staat, staatNiet, tekst, tikOp, typ,
-  vijftien, vinger
+  F, L, V, beeld, begin, denk, dispatch, druk, drukZeker, el, herstart, houdVast, klokOp, loop, melding, open, rust, schoon, staat, staatNiet, tekst, tikOp, typ,
+  vijftien, vinger, zonderMelding
 } from './hulp/quizbeheerscherm.js';
 import { mem } from './hulp/browser.js';
 
@@ -231,6 +231,18 @@ test('lukt alleen het overzicht niet, dan blijft de app niet vragen. Is er iets 
 });
 
 // ---------- de server zegt nee ----------
+test('verbeterde je zonder bereik nog iets, en was de quiz al begonnen toen het weer kon, dan hoor je dat het niet meetelt', async () => {
+  const laat = 'De quiz was al begonnen. Je laatste wijziging telt niet mee.';
+  for (const [hoe, wat] of [['voor', laat], ['na', '']]) {   // 'na': hij kwam nog wel op tijd aan, alleen het antwoord niet
+    await zet('2027-01-20', '19:55'); tunnel(hoe); await typVraag(3, 'a0', 'Het goede antwoord'); V.zetVeld(w.id, 6, 'a0', 'Het goede antwoord'); if (hoe === 'na') V.zetVeld(w.id, 6, 'a0', 'goed 7');
+    await loop(300); klokOp('2027-01-20', '20:05'); await weerOpen(); assert.equal(melding(), wat); assert.equal(w.vragen[3].antwoorden[0], hoe === 'na' ? 'Het goede antwoord' : 'goed 4'); assert.equal(nietVerstuurd(), 0);
+    zonderMelding(); await L.laadWeek(w.id); await rust(); assert.equal(melding(), '', 'je hoort het één keer');
+  }
+  for (const af of ['zelf', null]) {   // ging hij toch niet door, dan maakt het niet uit. En veranderde je niets, dan hoor je ook niets
+    await zet('2027-01-20', '18:55'); if (af) { tunnel('voor'); await typVraag(3, 'a0', 'Het goede antwoord') } w.afgezegd_om = af;
+    klokOp('2027-02-20', '20:05'); await weerOpen(); await L.laadWeek(w.id); await rust(); assert.equal(melding(), '');
+  }
+});
 test('kan iets er nu niet heen, of neemt de server het niet aan, dan zegt uitloggen niet dat het aan het internet ligt', async () => {
   const nietAf = 'De filmquiz is nog niet af.', zegtNee = () => {
     const { rpc } = s.client; s.client.rpc = (naam, a) => (naam === 'quiz_zet' ? Promise.resolve({ data: null, error: { code: 'P0001', message: 'ongeldig' } }) : rpc(naam, a));

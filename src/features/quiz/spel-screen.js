@@ -60,19 +60,22 @@ export function werkBij(el, s, o) {
   vak('.qspeelvak').className = `qspeelvak${s.vraag ? ' beurt' + s.nr % 2 : ''}${s.uitkomst ? ' klaar' : ''}`;
   const nieuw = zetHtml(vak('.qvraag'), s.vraag ? `<h2${s.vraag.length > LANG ? ' class="qlang"' : ''}>${esc(s.vraag)}</h2>` : '');
   antwoorden.inert = !!o.sluitVraag;
-  if ([...antwoorden.children].map((b, i) => antwoord(b, s, i + 1)).includes(true)) pasLetters(el);
+  if ([...antwoorden.children].map((b, i) => antwoord(b, s, i + 1)).includes(true) || nieuw) pasLetters(el);
   if ((zetHtml(vak('.qweg'), o.sluitVraag ? wegVraag() : '') && o.sluitVraag) || nieuw) vak('.qspeelvak').scrollTop = 0;   // flink ingezoomd rolt dit vak: dan lees je vanaf het begin
   return doek;
 }
 
-/** De letters van de antwoorden: alle vier even groot, en zo groot als het kan op hooguit twee regels. Ook nodig als het venster een andere maat krijgt. */
+/** De letters van de antwoorden: alle vier even groot, en zo groot als het kan op hooguit twee regels. Ook nodig als het venster een andere maat krijgt. Past de vraag er
+ *  met de antwoorden dan nog niet in (flink ingezoomd), dan mag je met je vinger op een antwoord ook rollen: .qrolt in spel-groot.css. */
 export function pasLetters(el) {
   const vak = el.querySelector('.qantwoorden'), teksten = [...vak.querySelectorAll('.qantw > span')], past = e => e.offsetHeight < 2.6 * parseFloat(getComputedStyle(e).fontSize);
   const kan = maat => { vak.style.setProperty('--qmaat', maat / 100); return teksten.every(past) };
-  if (kan(100)) return;
-  let klein = 60, groot = 100;   // steeds halverwege proberen: zo is het na zes keer meten op een procent precies
-  while (groot - klein > 1) { const maat = (klein + groot) >> 1; if (kan(maat)) klein = maat; else groot = maat }
-  kan(klein);
+  if (!kan(100)) {
+    let klein = 60, groot = 100;   // steeds halverwege proberen: zo is het na zes keer meten op een procent precies
+    while (groot - klein > 1) { const maat = (klein + groot) >> 1; if (kan(maat)) klein = maat; else groot = maat }
+    kan(klein);
+  }
+  const speelvak = el.querySelector('.qspeelvak'); vak.className = `qantwoorden${speelvak.scrollHeight > speelvak.clientHeight + 1 ? ' qrolt' : ''}`;
 }
 
 /** De tijd in de vakken met data-spel: {start, volgende, tijd}. nog: de laatste seconden, dan tikt het cijfer. */

@@ -141,9 +141,13 @@ function metGezien(w, vragen, voor) {
 }
 /** Kan deze quiz nog komen? Vóór de start, en daarna alleen als hij is afgezegd en nog naar een ander moment kan. Zo lang blijft staan waar je aan werkte. */
 export const kanNog = q => magKlaarzetten(q, nu()) || terugWeg(q, nu(), stand().beheer?.minimum ?? 0, weken()) !== null;
+let kwijt = () => {};
+/** fn() als de quiz al begonnen was voordat je laatste wijziging er heen kon. */
+export const opTeLaat = fn => { kwijt = fn };
 opWeek(({ week, vragen }) => {
   const k = sleutel(week.id), w = werk.get(k) || kopie(k) || { k }, koos = !!w.anders; werk.set(k, w);   // hetzelfde ding, ook terwijl er iets loopt
-  if (!w.plekken || !kanNog(week)) Object.assign(w, vers(vragen)); else vergelijk(w, vragen);
+  if (w.plekken) vergelijk(w, vragen); const teLaat = !!w.plekken && !kanNog(week);
+  if (!w.plekken || teLaat) { const mis = teLaat && !week.afgezegd && onbewaard(w); Object.assign(w, vers(vragen)); if (mis) kwijt() }
   if (koos && !w.anders) w.fout = null;   // op het andere toestel staat weer wat er stond: er valt niets meer te kiezen
   metGezien(w, vragen, magKlaarzetten(week, nu())); schrijf(); if (onbewaard(w) && !w.loopt && !w.straks) alsnog(week.id);   // de server doet het weer
 });

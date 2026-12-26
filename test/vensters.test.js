@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 
 const klassen = () => { const s = new Set(); return { add: k => s.add(k), remove: k => s.delete(k), contains: k => s.has(k), toggle: (k, aan = !s.has(k)) => (aan ? s.add(k) : s.delete(k), aan) } };
 const element = () => ({ innerHTML: '', childNodes: [], firstChild: null, hidden: false, inert: false, scrollTop: 0, style: {}, classList: klassen(), addEventListener() {}, setAttribute() {}, removeAttribute() {}, querySelector: () => null, querySelectorAll: () => [], contains: () => false, prepend() {} });
-const elementen = new Map(), el = s => elementen.get(s) || elementen.set(s, element()).get(s);
-globalThis.document = { querySelector: el, createElement: () => ({ ...element(), append() {}, remove() {} }), querySelectorAll: () => [], addEventListener() {}, body: element(), activeElement: null };
+const elementen = new Map(), oren = [], el = s => elementen.get(s) || elementen.set(s, element()).get(s);
+globalThis.document = { querySelector: el, createElement: () => ({ ...element(), append() {}, remove() {} }), querySelectorAll: () => [], addEventListener: (soort, fn) => { if (soort === 'focusin') oren.push(fn) }, body: element(), activeElement: null };
 globalThis.matchMedia = () => ({ matches: false });
 let beelden = []; globalThis.requestAnimationFrame = f => beelden.push(f);
 const beeld = () => { const b = beelden; beelden = []; b.forEach(f => f()) };
@@ -125,7 +125,7 @@ test('met VoiceOver of een toetsenbord sta je na het sluiten weer waar je begon,
 /** Het venster met een titel en deze knoppen ('uit:' ervoor = hij staat even uit): bij elke keer tekenen zijn het nieuwe elementen, zoals in het echt. → {teken(knoppen), staOp(naam), waar(), klaar()} */
 function metKnoppen() {
   const maak = (naam, tagName = 'BUTTON') => ({ naam: naam.replace('uit:', ''), id: naam.replace('uit:', ''), disabled: naam.startsWith('uit:'), tagName, textContent: naam, attributes: [], isConnected: true, setAttribute() {}, blur() { if (document.activeElement === this) document.activeElement = document.body },
-    matches: s => s.startsWith(tagName.toLowerCase()), focus() { if (!this.disabled) document.activeElement = this } });
+    matches: s => s.startsWith(tagName.toLowerCase()), focus() { if (!this.disabled) { document.activeElement = this; for (const f of oren) f({ target: this }) } } });
   const p = el('#panel'), was = { ...p }; let er = [], straks = [];
   Object.assign(p, { contains: k => er.includes(k), querySelector: s => er.find(e => s.toUpperCase().includes(e.tagName)) || null, querySelectorAll: tag => er.filter(e => e.tagName === tag) });
   Object.defineProperty(p, 'innerHTML', { configurable: true, get: () => '', set() { for (const e of er) e.isConnected = false; if (er.includes(document.activeElement)) document.activeElement = document.body; er = straks } });
@@ -144,8 +144,11 @@ test('is de knop waar je op stond even weg, of even uit, dan sta je er weer op z
     assert.deepEqual(opnieuw(['uit:opnieuw'], ['uit:opnieuw'], ['opnieuw']), [undefined, undefined, 'opnieuw']); assert.deepEqual(opnieuw(['uit:opnieuw'], [], ['opnieuw']), [undefined, 'titel', 'opnieuw'], 'eerst uit, en dan toch weg');
     opnieuw([]); v.staOp('terug'); v.teken('terug', 'opnieuw'); assert.equal(v.waar(), 'terug', 'je ging intussen zelf ergens anders heen');
     opnieuw([]); nu += 9000; v.teken('terug', 'opnieuw'); assert.equal(v.waar(), 'opnieuw'); opnieuw([]); nu += 6000; v.teken('terug'); nu += 6000; v.teken('terug', 'opnieuw'); assert.equal(v.waar(), 'titel', 'na tien seconden ben je met VoiceOver vast al verder');
+    const muis = t.mock.method(globalThis, 'matchMedia', () => ({ matches: true })); for (const [ms, waar] of [[26_000, 'opnieuw'], [31_000, 'titel']]) { opnieuw([]); nu += ms; v.teken('terug', 'opnieuw'); assert.equal(v.waar(), waar, 'met een toetsenbord') } muis.mock.restore();
     opnieuw(['opnieuw']); nu += 9000; v.teken('terug'); nu += 2000; v.teken('terug', 'opnieuw'); assert.equal(v.waar(), 'opnieuw', 'die tien seconden tellen vanaf dat hij weg is');
     opnieuw(['uit:opnieuw'], ['opnieuw']); document.activeElement = document.body; v.teken('terug', 'opnieuw'); assert.equal(v.waar(), undefined, 'je klikte er zelf naast');
+    for (const zo of [[], ['uit:opnieuw']]) { opnieuw(zo); v.staOp('terug'); document.activeElement = document.body; v.teken('terug', 'opnieuw'); assert.equal(v.waar(), undefined, 'je ging naar een andere knop, en klikte daarna ernaast') }
+    opnieuw([]); v.staOp('titel'); v.teken('terug', 'opnieuw'); assert.equal(v.waar(), 'opnieuw', 'alleen even naar een ander programma en terug: dan krijgt de titel nog een keer de focus');
     // een ander venster met dezelfde knop: daar begin je gewoon bij de titel
     for (const ervoor of [['opnieuw'], []]) { V.show({ k: 'a' }, { fresh: true }); opnieuw(ervoor); v.klaarzetten(['opnieuw']); V.show({ k: 'b' }); assert.equal(v.waar(), 'titel'); v.teken('opnieuw'); assert.equal(v.waar(), 'titel') }
   } finally { v.klaar() }
