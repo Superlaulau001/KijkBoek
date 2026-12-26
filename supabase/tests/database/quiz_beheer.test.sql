@@ -9,7 +9,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_beheer; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(212);
+select plan(214);
 
 -- schone start binnen deze transactie: geen weken (met wat eraan hangt) en geen instellingen
 delete from intern.quizzen where true;
@@ -418,6 +418,14 @@ begin
   update intern.quiz_vragen set gezien_op = now() where quiz_id = pg_temp.w(1) and nr <= tot;
   return coalesce(pg_temp.verzet(1, 'uitslag_op', '21 hours', 'sluit_op', '22 hours', 'start_op', '20 hours') #>> '{week,afgezegd}', 'gaat door');
 end $$;
+create function pg_temp.haalt(verzet boolean) returns text language plpgsql security definer as $$   -- een speler haalt vraag 7 als eerste op. verzet: net nadat hij keek hoe laat het begint
+declare q intern.quizzen; fout text := '';
+begin
+  select * into q from intern.quizzen where id = pg_temp.w(1);
+  if verzet then update intern.quizzen set start_op = start_op + interval '1 day', uitslag_op = uitslag_op + interval '1 day', sluit_op = sluit_op + interval '1 day' where id = q.id; end if;
+  begin perform intern.quiz_gezien(q, 7); exception when raise_exception then fout := sqlerrm || ', '; end;
+  return fout || case when (select gezien_op from intern.quiz_vragen where quiz_id = q.id and nr = 7) is null then 'nog van niemand' else 'gezien' end;
+end $$;
 create function pg_temp.hoe_nu() returns text language sql as $$ select coalesce(public.quiz_beheer_week(pg_temp.w(1)) #>> '{week,afgezegd}', 'gaat door') $$;
 set local role authenticated;
 select is(pg_temp.alles_gezien(15), 'gaat door', 'zagen de spelers alle vragen al, dan is er na het verzetten eerst nog tijd voor nieuwe');
@@ -435,6 +443,11 @@ select pg_temp.nieuw('start', '5 minutes');
 select is(array[pg_temp.zeg_af(), pg_temp.toch_door()], array['zelf', 'te-laat'], 'afgezegd om 20:05: zo gaat hij niet meer door');
 select from pg_temp.verzet(1, 'uitslag_op', '21 hours', 'sluit_op', '22 hours', 'start_op', '20 hours');
 select is(pg_temp.toch_door(), 'gaat door', 'eerst verzetten, dan wel');
+
+-- op hetzelfde moment: een speler haalt een vraag op die nog niemand zag
+select pg_temp.nieuw('start', '5 minutes');
+select is(pg_temp.haalt(true), 'te-vroeg, nog van niemand', 'verzet de beheerder de quiz net als iemand een vraag als eerste ophaalt, dan krijgt die hem niet: hij telt straks nog mee');
+select is(pg_temp.haalt(false), 'gezien', 'daarna gaat ophalen gewoon');
 
 -- nooit over een andere week heen: week 2 gaat over 200 uur open, en is over 306:59 weer dicht
 select pg_temp.nieuw('open', '-1 hour');
