@@ -15,7 +15,7 @@ beforeEach(schoon);
 test('schreef de winnaar nog iets, dan lees je dat bij de knop voor je de kaartjes stuurt, en daarna is het klaar', async () => {
   const p = await gewonnen(2); s.schrijf(w, 'Hoi!'); s.schrijf(w, WACHT); await ververs();
   await druk('qbStuurBeelden'); staat('Tik nogmaals om te sturen', `Sanne schreef nog: ‘Hoi!’ ‘${WACHT}’ Sanne krijgt ze meteen in het gesprek, en een mail.`);
-  staatNiet('Er is nog niets verstuurd'); denk(); await druk('qbStuurBeelden');
+  staatNiet('Dit is nog niet verstuurd'); denk(); await druk('qbStuurBeelden');
   assert.deepEqual(weg(p), [1, 1, 2]); staat('Sanne heeft de kaartjes'); staatNiet('schreef je', 'Niets te antwoorden');
   await open('quizBeheer'); staatNiet('schreef je'); await herstart(); await open('quizBeheer'); staatNiet('schreef je');
 });
@@ -28,7 +28,7 @@ test('zonder nieuw bericht verandert er niets aan de vraag, ook niet als je haar
 
 test('schrijft de winnaar pas als je al tikte, dan gaat er nog niets weg: je leest het eerst', async () => {
   const p = await gewonnen(2); await druk('qbStuurBeelden'); denk(); s.schrijf(w, WACHT); await druk('qbStuurBeelden');
-  assert.deepEqual(weg(p), [0, 0, 2]); staat('Sanne schreef je', 'Tik nogmaals om te sturen', `Er is nog niets verstuurd. Sanne schreef nog: ‘${WACHT}’`);
+  assert.deepEqual(weg(p), [0, 0, 2]); staat('Sanne schreef je', 'Tik nogmaals om te sturen', `Dit is nog niet verstuurd. Sanne schreef nog: ‘${WACHT}’`);
   staatNiet('lukte niet', 'krijgt ze meteen');   // dat las hij net al
   await druk('qbStuurBeelden'); assert.equal(weg(p)[0], 0, 'een tik die er meteen achteraan komt telt niet'); denk(); await druk('qbStuurBeelden');
   assert.deepEqual(weg(p), [1, 1, 2], 'de plaatjes stonden er al'); staat('Sanne heeft de kaartjes'); staatNiet('schreef je');
@@ -36,9 +36,9 @@ test('schrijft de winnaar pas als je al tikte, dan gaat er nog niets weg: je lee
 
 test('zeg je dan dat er niets te antwoorden is, dan begint de vraag gewoon van voren af aan', async () => {
   const p = await gewonnen(), eerst = inGeheugen.size; await kies(1);
-  await druk('qbStuurBeelden'); denk(); s.schrijf(w, 'Dank je wel!'); await druk('qbStuurBeelden'); staat('Er is nog niets verstuurd.');
+  await druk('qbStuurBeelden'); denk(); s.schrijf(w, 'Dank je wel!'); await druk('qbStuurBeelden'); staat('Dit is nog niet verstuurd.');
   await drukOp('qb-niets'); staat('Stuur 1 kaartje'); await druk('qbStuurBeelden'); staat('Tik nogmaals om te sturen Sanne krijgt ze meteen'); denk();
-  s.schrijf(w, WACHT); await druk('qbStuurBeelden'); staat('Er is nog niets verstuurd.');
+  s.schrijf(w, WACHT); await druk('qbStuurBeelden'); staat('Dit is nog niet verstuurd.');
   closeSheet(); assert.equal(inGeheugen.size, eerst, 'niet gestuurd, dus weg');
   await loop(400); await naarWeek(); await kies(1); await drukZeker('qbStuurBeelden'); assert.deepEqual(weg(p), [1, 1, 2]);
 });

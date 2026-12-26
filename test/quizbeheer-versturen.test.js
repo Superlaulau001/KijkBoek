@@ -123,7 +123,7 @@ test('probeer je het pas na een dag opnieuw, dan lukt dat ook: de server ruimde 
   assert.deepEqual([...weg(p), p.beelden], [1, 1, 2, Object.keys(s.bak)]);
   // en ze stonden klaar voor Sanne, maar gaan nu naar Kim
   schoon(); await gewonnen(1); await druk('qbStuurBeelden'); denk(); s.schrijf(w, 'Ik kan toch niet.'); await druk('qbStuurBeelden');
-  staat('Er is nog niets verstuurd.');
+  staat('Dit is nog niet verstuurd.');
   w.deelnemers[0].reden = 'Op verzoek.'; await s.rpc('quiz_doorgeven', { quiz: w.id }); s.vulIn(w); await ververs(); await drukZeker('qbStuurBeelden');
   assert.equal(s.huidige(w).beelden.length, 1); await drukOp('qb-niets'); staat('Kim heeft de kaartjes');
 });
