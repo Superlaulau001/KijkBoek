@@ -6,6 +6,7 @@ import {
   F, L, V, beeld, begin, druk, drukZeker, el, foto, inGeheugen, inlog, internet, kiesFotos, klokOp, loop, nepTmdb, open, openWeek, rust, schoon, setSetting,
   staat, tekst, tikOp, typ, vijftien
 } from './hulp/quizbeheerscherm.js';
+import { antwoord } from './hulp/quizkaartjes.js';
 import { mem } from './hulp/browser.js';
 import { nepServer } from './hulp/nepserver.js';
 
@@ -83,6 +84,13 @@ async function bezig() {
 test('uitgelogd: niets van het beheer in het geheugen of op het toestel', async () => {
   const later = await bezig(); await af(sessie.uitloggen({ toch: true }));
   assert.deepEqual(TYPT.map(k => mem.has(k)), [false, false, false]); leeg(later);
+});
+test('een berichtje dat niet aankwam is na het uitloggen ook vergeten: hetzelfde bericht is later gewoon een nieuw bericht', async () => {
+  await bezig(); const p = s.huidige(w), eerst = async () => { s.log.length = 0; await antwoord(p, 'Welke dag?'); return s.log[0] };
+  s.stuk = naam => (naam === 'quiz_stuur' ? 'voor' : null); await eerst(); s.stuk = null; assert.equal(await eerst(), 'quiz_beheer_week', 'zonder uitloggen kijkt hij eerst');
+  s.stuk = naam => (naam === 'quiz_stuur' ? 'voor' : null); await antwoord(p, 'Hoe laat?'); s.stuk = null; await af(sessie.uitloggen({ toch: true }));
+  await logIn('acc-a'); await L.laad(); await openWeek(w); s.log.length = 0; await antwoord(p, 'Hoe laat?'); assert.equal(s.log[0], 'quiz_stuur');
+  await af(sessie.uitloggen({ toch: true }));
 });
 test('de sessie kwijt: wat Laurens typte wacht op dit toestel op hem, maar logt er een ander in, dan gaat het weg', async () => {
   let later = await bezig(); const vraag = () => V.vraagLijst(later.id)[0]?.vraag; kwijt(); await loop(5000); leeg(later); assert.ok(mem.has('kb-quizvragen'));

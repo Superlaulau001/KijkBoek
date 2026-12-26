@@ -61,8 +61,9 @@ function bewaarStand(d) {
   const q = weekVan(d.id), fout = q && !magKlaarzetten(q, nu()) ? 'te-laat' : mis;
   if (!fout) return tk('bewaren'); return (EIGEN.includes(fout) ? '' : tk('vraag.nogNiet') + ' ') + bewaarFout(fout);
 }
-/** Na elke letter: alleen de tellers en de meldingen, want het veld waar je in typt blijft staan. */
+/** Na elke letter: alleen de tellers en de meldingen, want het veld waar je in typt blijft staan. d.plek = de vraag die er staat. */
 export function zetMeldingen(d) {
+  d.plek = plekken(d.id)[d.i];
   const v = vraagOp(d.id, d.i), zet = (id, html) => { const el = $('#' + id); if (el && el.innerHTML !== html) el.innerHTML = html };
   const tel = (id, tekst, soort) => {
     const el = $('#qb-n-' + id), t = teller(tekst, soort); if (el) { el.textContent = t.tekst; el.classList.toggle('mis', t.mis) }
@@ -99,7 +100,7 @@ export function drawVraag(d) {
   const q = weekVan(d.id), kop = { titel: tk('vraag.kop', { n: d.i + 1 }), onder: q ? genreKop(q) : '' };
   if (!q || !heleWeek(d.id)) return openScherm(kop, laadt(stand().mis.get(d.id)), { smal: true });
   if (!magKlaarzetten(q, nu())) return openScherm(kop, vastDeel(q), { smal: true });
-  const v = vraagOp(d.id, d.i), leeg = standVan(plekken(d.id)[d.i]) === 'leeg', m = meldingen(d), onder = naam => `<div id="qb-m-${naam}">${m[naam]}</div>`;
+  d.plek = plekken(d.id)[d.i]; const v = vraagOp(d.id, d.i), leeg = standVan(d.plek) === 'leeg', m = meldingen(d), onder = naam => `<div id="qb-m-${naam}">${m[naam]}</div>`;
   const weg = leeg ? '' : zekerKnop(d, 'zekerWeg', { act: 'qbVraagWeg', label: tk('vraag.weg'), zeker: tk('vraag.wegZeker'), variant: 'ghost' });
   openScherm(kop, `<div class="qbform"><label class="lab" for="qb-vraag">${tk('vraag.vraag')}${telVak('vraag', v.vraag, 'vraag')}</label>
     <textarea class="field" id="qb-vraag" data-veld="vraag" data-groei rows="2" enterkeyhint="next">${esc(v.vraag)}</textarea>${onder('vraag')}

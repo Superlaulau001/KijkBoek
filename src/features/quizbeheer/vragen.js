@@ -22,8 +22,8 @@ export const schoon = v => ({ ...v, vraag: net(v.vraag), antwoorden: v.antwoorde
 /** 'account:week' → {k, plekken, basis, weg, minder, anders, gezien, straks, loopt, nog, zelf, fout}. Een plek is null of {v: de vraag, was: hoe hij op de
  *  server staat, of null}. basis = afdruk van wat er op de server stond toen we het laatst keken. weg = {af, plek}: wat we er daarna heen stuurden, en van
  *  welke plekken, zolang we niet weten of het aankwam. minder = hier is een vraag weggehaald die daar nog staat. anders = intussen staat daar iets anders (een
- *  ander toestel). gezien = na het verzetten staan daar nog vragen die de spelers al zagen: hier zijn die plekken leeg. straks = de wekker die ze zo verstuurt.
- *  zelf: zie bewaar. */
+ *  ander toestel), en raakte = welke plekken je daarna hier nog veranderde. gezien = na het verzetten staan daar nog vragen die de spelers al zagen: hier zijn
+ *  die plekken leeg. straks = de wekker die ze zo verstuurt. zelf: zie bewaar. */
 const werk = new Map(), van = quiz => werk.get(sleutel(quiz));
 
 // ---------- hoe staat het ervoor? ----------
@@ -46,8 +46,9 @@ export function werkStand(quiz) {
 }
 /** Zoveel vragen heeft de server nog niet zoals ze hier staan. */
 const nietDaar = w => w.plekken.filter(p => ['mis', 'los'].includes(standVan(p))).length;
-/** Kwam er geen antwoord op wat we stuurden (weg), dan kan er daar iets anders staan dan hier, ook als je het intussen terugdraaide. */
-const onbewaard = w => !!w.minder || !!w.weg || nietDaar(w) > 0;
+/** Kwam er geen antwoord op wat we stuurden (weg), dan kan er daar iets anders staan dan hier, ook als je het intussen terugdraaide. En moet je nog kiezen
+ *  (anders), dan is het ook niet klaar. */
+const onbewaard = w => !!w.minder || !!w.weg || !!w.anders || nietDaar(w) > 0;
 /** Weten we zeker dat deze vraag daar staat zoals hier? */
 export function isDaar(quiz, i) {
   const w = van(quiz), p = w?.plekken[i], j = w?.weg ? w.weg.plek.indexOf(i) : -1; if (standVan(p) !== 'klaar') return false;
@@ -118,12 +119,15 @@ function kwamAan(w, vragen) {
   });
   return nog;
 }
+/** Terwijl er iets te kiezen viel, veranderde je deze plek nog. Zette je hem terug zoals hij was, dan is hij daar misschien toch anders. */
+const raak = (w, i) => { if (w.anders) w.raakte.add(i) };
 /** Leg wat er op de server staat naast wat hier staat. Staat daar iets nieuws, dan nemen we dat over als hier niets te bewaren valt. Anders kies je zelf welke
  *  je houdt (anders). */
 function vergelijk(w, vragen) {
   const daar = afdruk(vragen); let nog = false; if (daar === w.weg?.af) bewaard(w, w.weg, vragen); else if (w.weg) nog = kwamAan(w, vragen);
-  const hier = pakket(w); if (daar === w.basis) w.anders = null; else if (!w.minder && !nog && !nietDaar(w)) Object.assign(w, vers(vragen));
-  else if (daar === hier.af) bewaard(w, hier, vragen); else w.anders = vragen;
+  const hier = pakket(w), wou = () => w.anders && [...tussen(w, vragen).keys()].some(i => w.raakte.has(i));
+  if (daar === w.basis) w.anders = null; else if (!w.minder && !nog && !nietDaar(w) && !wou()) Object.assign(w, vers(vragen));
+  else if (daar === hier.af) bewaard(w, hier, vragen); else { if (!w.anders) w.raakte = new Set(); w.anders = vragen }
 }
 /** Na het verzetten van een quiz die al begonnen was. De plek van een vraag die de spelers al zagen is weer leeg, tenzij er al iets anders staat: anders
  *  telde die vraag gewoon weer mee zodra er één andere bewaard werd. voor = de quiz moet nog beginnen. */
@@ -149,11 +153,11 @@ export function houdDeze(quiz) {
   Object.assign(w, { basis: afdruk(w.anders), weg: null, minder: true, anders: null, fout: null }); schrijf();
 }
 /** Waarin het andere toestel verschilt van wat hier staat: Map van plek → de vraag zoals hij daar staat, of null als die plek daar leeg is. */
-export function verschil(quiz) {
-  const w = van(quiz), uit = new Map(); if (!w?.anders) return uit;
+export function verschil(quiz) { const w = van(quiz); return w?.anders ? tussen(w, w.anders) : new Map() }
+function tussen(w, vragen) {
   // staan er daar evenveel als hier bewaard waren, dan horen ze bij dezelfde nummers, ook als er hier een nummer leeg is
-  const met = w.plekken.flatMap((p, i) => (p?.was ? [i] : [])), daar = Array(VRAGEN).fill(null);
-  w.anders.slice(0, VRAGEN).forEach((v, j) => { daar[met.length === w.anders.length ? met[j] : j] = v });
+  const uit = new Map(), met = w.plekken.flatMap((p, i) => (p?.was ? [i] : [])), daar = Array(VRAGEN).fill(null);
+  vragen.slice(0, VRAGEN).forEach((v, j) => { daar[met.length === vragen.length ? met[j] : j] = v });
   w.plekken.forEach((p, i) => {
     const hier = p && !isLeeg(p.v) ? afdruk([schoon(p.v)]) : null; if (hier !== (daar[i] ? afdruk([daar[i]]) : null)) uit.set(i, daar[i]);
   });
@@ -167,7 +171,7 @@ export const opBewaard = fn => { nieuws = fn };
 const zorgVoor = quiz => { const k = sleutel(quiz); if (!werk.has(k)) werk.set(k, { k, ...vers([]) }); return werk.get(k) };
 /** Eén veld: 'vraag', 'bron', 'goed', 'filmId', 'niveau', of 'a0' tot en met 'a3'. Een paar tellen na de laatste letter gaat het vanzelf naar de server. */
 export function zetVeld(quiz, i, veld, waarde) {
-  const w = zorgVoor(quiz), p = w.plekken[i] ||= { v: legeVraag(), was: null }, a = /^a([0-3])$/.exec(veld);
+  const w = zorgVoor(quiz), p = w.plekken[i] ||= { v: legeVraag(), was: null }, a = /^a([0-3])$/.exec(veld); raak(w, i);
   if (a) p.v.antwoorden = p.v.antwoorden.map((x, j) => (j === +a[1] ? waarde : x)); else p.v[veld] = waarde;
   if (veld === 'filmId') p.v.film = '';
   straks(); clearTimeout(w.straks); w.straks = setTimeout(() => bewaar(quiz), WACHT.server);
@@ -193,7 +197,7 @@ export function plaatsVoor(quiz, { vragen, echt }) {
 export function neemOver(quiz, gelezen, films) {
   const w = zorgVoor(quiz), { rij, alles } = plaatsVoor(quiz, gelezen); if (alles) w.plekken = w.plekken.map(() => null);
   rij.forEach((plek, j) => {
-    const { nr, ...v } = gelezen.vragen[j]; w.plekken[plek] = { v: { ...v, antwoorden: [...v.antwoorden] }, was: w.plekken[plek]?.was || null };
+    const { nr, ...v } = gelezen.vragen[j]; w.plekken[plek] = { v: { ...v, antwoorden: [...v.antwoorden] }, was: w.plekken[plek]?.was || null }; raak(w, plek);
   });
   koppel(quiz, films); schrijf(); return bewaar(quiz);
 }

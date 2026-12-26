@@ -16,7 +16,7 @@ import { filmBij, leesVragen } from './plakken.js';
 import { laad, stand, weekVan } from './logic.js';
 import { kanMee, nogHier, wekenHier } from './toestel.js';
 import {
-  alleenHier, alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, vraagOp, vragenAlsnog, vraagLijst, zetVeld
+  alleenHier, alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, plekken, vraagOp, vragenAlsnog, vraagLijst, zetVeld
 } from './vragen.js';
 import { filmsAlsnog, filmsHier, filmsNog, filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen, wissel } from './films.js';
 import { filmMis, zetFilms } from './films-screen.js';
@@ -36,9 +36,11 @@ const NOG_EENS = 60_000;
 let wekker = 0;
 /** Er is iets vanzelf bewaard, of dat lukte niet: laat dat zien waar je nu bent. Lukte het, en het overzicht ophalen eerder niet, dan nu ook dat. */
 function bijgewerkt() {
-  if (isTop('qbVraag')) zetMeldingen(topS()); else if (isTop('qbFilms')) filmsKlaar(); else { herteken(); hertekenBlok() }
+  if (isTop('qbVraag')) vraagBij(topS()); else if (isTop('qbFilms')) filmsKlaar(); else { herteken(); hertekenBlok() }
   straks(); if (stand().fout && !kanMee()) ververs();
 }
+/** Kwam er een andere vraag van de server, dan ook die: anders staat er 'Bewaard.' onder de oude. */
+function vraagBij(d) { const anders = plekken(d.id)[d.i] !== d.plek; zetMeldingen(d); if (anders) herteken() }
 opBewaard(bijgewerkt);
 function straks() {
   clearTimeout(wekker); if (kanMee() && isVoorgrond() && stand().fout !== 'geen-toegang') wekker = setTimeout(() => allesAlsnog(false), NOG_EENS);

@@ -2,7 +2,7 @@
 // twee tabbladen open. Dan raakt er niets stil kwijt, en zeggen de schermen het. Tegen een nagebootste server.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { F, L, V, beeld, begin, drukZeker, herstart, houdVast, klokOp, loop, open, rust, schoon, staat, staatNiet, tekst, vijftien } from './hulp/quizbeheerscherm.js';
+import { F, L, V, beeld, begin, drukZeker, el, herstart, houdVast, klokOp, loop, open, rust, schoon, staat, staatNiet, tekst, tikOp, typ, vijftien } from './hulp/quizbeheerscherm.js';
 import { mem } from './hulp/browser.js';
 
 const { quizBlok } = await import('../src/features/quizbeheer/alles.js'), { nietVerstuurd, stuurWachtend, waaromWacht } = await import('../src/core/wachten.js');
@@ -122,6 +122,32 @@ test('draai je je eigen wijziging terug, dan valt er niets meer te kiezen', asyn
   await zet('2027-01-19', '20:00', { vragen: vijftien().map((v, i) => ({ ...v, geschrapt: i < 3 })) }); const er = () => [V.werkStand(w.id).anders, V.vraagLijst(w.id).length, V.vraagOp(w.id, 8).vraag];
   await nieuweVraag(0); laptop(8, { vraag: 'Van de laptop?' }); await L.laadWeek(w.id); assert.deepEqual(er(), [true, 13, 'Voorbeeldvraag 9?']);
   V.haalWeg(w.id, 0); await rust(200); assert.deepEqual(er(), [false, 12, 'Van de laptop?']);
+});
+
+test('veranderde de laptop juist de vraag die je hier terugdraait, dan kies je wel, want hij is daar echt anders', async () => {
+  const goed = () => [V.werkStand(w.id).anders, V.vraagOp(w.id, 3).goed, w.vragen[3].goed], kies = 'Op een ander toestel zijn de vragen ook veranderd. Kies in de lijst welke je wilt houden.';
+  const botst = async () => {
+    schoon(); await zet('2027-01-19', '20:00'); storing(); await typVraag(3, 'goed', 3); laptop(3, { goed: 4 }); weerGoed(); await L.laadWeek(w.id); await onder(3); await tikOp('qbGoed', 1); await loop(2600); await rust(200);
+  };
+  await botst(); assert.deepEqual([goed(), tekst(el('#qb-staat').innerHTML), nietVerstuurd()], [[true, 1, 4], kies, 1]); await L.laadWeek(w.id); await rust(200); assert.deepEqual(goed(), [true, 1, 4], 'ook als de week nog eens binnenkomt');
+  assert.match(await instellingen(), /Welke vragen wil je houden\?/); await open('qbVragen', { id: w.id }); staat('Welke vraag wil je houden?', 'Op het andere toestel: Antwoord D is het goede');
+  await drukZeker('qbHoud'); await rust(400); assert.deepEqual([goed(), nietVerstuurd()], [[false, 1, 1], 0]);
+  await botst(); await open('qbVragen', { id: w.id }); await drukZeker('qbNieuwste'); assert.deepEqual([goed(), nietVerstuurd()], [[false, 4, 4], 0]);
+  // draait de laptop hem ook terug, dan valt er niets meer te kiezen. Een volgende keer begint het opnieuw: dan veranderde je hier nog niets
+  await botst(); laptop(3, { goed: 1 }); await L.laadWeek(w.id); await rust(200); assert.deepEqual([goed(), nietVerstuurd()], [[false, 1, 1], 0]);
+  laptop(3, { goed: 2 }); await L.laadWeek(w.id); assert.deepEqual(goed(), [false, 2, 2]);
+  await typVraag(5, 'a0', ''); laptop(3, { goed: 4 }); await L.laadWeek(w.id); assert.equal(V.werkStand(w.id).anders, true); await typVraag(5, 'a0', 'goed 6'); assert.deepEqual([goed(), nietVerstuurd()], [[false, 4, 4], 0]);
+  // en plak je de oude terug in plaats van hem aan te tikken, dan is het net zo
+  schoon(); await zet('2027-01-19', '20:00'); const { film_id: filmId, ...oud } = w.vragen[3]; storing(); await typVraag(3, 'goed', 3); laptop(3, { goed: 4 }); weerGoed(); await L.laadWeek(w.id);
+  await V.neemOver(w.id, { echt: true, vragen: [{ ...oud, film: '', filmId, nr: 4 }] }, []); await rust(200); assert.deepEqual(goed(), [true, 1, 4]);
+});
+test('neemt de app de vragen van het andere toestel over, dan staat ook in het venster dat je open hebt de nieuwe', async () => {
+  await zet('2027-01-19', '20:00'); storing(); await typVraag(3, 'goed', 3); laptop(8, { vraag: 'Van de laptop?' }); weerGoed(); await L.laadWeek(w.id); await onder(3); await tikOp('qbGoed', 1);
+  await tikOp('qbNaar', 8); staat('Voorbeeldvraag 9?'); await rust(400); await loop(2600); staat('Van de laptop?', 'Bewaard.'); staatNiet('Voorbeeldvraag 9?');
+  // is je eigen vraag bewaard, ook een nieuwe, dan worden de velden niet vervangen terwijl je bezig bent
+  schoon(); await zet('2027-01-18', '14:00', { vragen: [] }); await open('qbVraag', { id: w.id, i: 0 }); const was = beeld();
+  for (const [veld, value] of Object.entries({ vraag: 'Hoe heet hij?', a0: 'a', a1: 'b', a2: 'c', a3: 'd' })) await typ('input', { id: 'qb-' + veld, value, dataset: { veld } });
+  await tikOp('qbGoed', 1); await loop(2600); await rust(200); assert.deepEqual([w.vragen.length, tekst(el('#qb-staat').innerHTML), beeld() === was], [1, 'Bewaard.', true]);
 });
 
 // ---------- twee tabbladen ----------
