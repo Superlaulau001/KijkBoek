@@ -9,7 +9,7 @@
     "films": { "kop": "Pick the films", "nog": { "one": "Pick 1 more film", "other": "Pick {n} more films" }, "onder": "Five to eight, before {tot}. That is when players see them.", "laat": "They were due {tot}. Players are waiting for them.", "knop": "Pick films" },
     "vragen": { "kop": "Get the questions ready", "nog": { "one": "1 question to go", "other": "{n} questions to go" }, "onder": "All 15 before {tot}. Otherwise the quiz is called off.", "laat": "All 15 were due {tot}.", "redden": "The quiz was called off because they were not there. If all 15 are in before {tot}, it can still go ahead.", "knop": "Go to the questions" },
     "nieuw": { "kop": { "one": "Get 1 new question ready", "other": "Get {n} new questions ready" }, "onder": "Before {tot}. Players have already seen the old ones, so those no longer count.", "alles": "Before {tot}. Players have already seen the old ones. Without new ones, the quiz is called off.", "laat": "They were due {tot}. Players have already seen the old ones.", "redden": "The quiz was called off because players had already seen the old ones. If new ones are in before {tot}, it can still go ahead.", "knop": "Go to the questions" },
-    "hier": { "onder": "Players still get the old version.", "knop": "Go to the questions" },
+    "hier": { "onder": "Players still get the old version.", "knop": "Go to the questions" }, "keuze": { "onder": "Players still get the old version.", "knop": "Pick films" },
     "door": { "kop": "Let the quiz go ahead after all", "redden": "All 15 questions are there now. It can still go ahead until {tot}.", "knop": "See the week" },
     "nakijken": { "kop": "Check the quiz", "onder": "You have until {tot}. Then the result is final.", "knop": "Check" },
     "antwoorden": { "kop": "{naam} wrote to you", "knop": "Read the message" },
@@ -27,7 +27,7 @@
     "gespeeld": "Played", "wacht": "Waiting for the winner", "kopen": "Buy the tickets", "door": "Pass the tickets on", "gestuurd": "Tickets sent", "stil": "No response from the winner", "geenWinnaar": "No winner"
   },
   "rij": {
-    "genre": "Genre", "films": "Films", "vragen": "Questions", "mensen": "Sign-ups", "spelers": "Players", "quiz": "The quiz", "uitslag": "Result", "kaartjes": "Tickets", "van": "{n} of {max}", "minstens": "{n} of at least {max}", "gekozen": "{n} chosen", "hier": "{n} only on this device",
+    "genre": "Genre", "films": "Films", "vragen": "Questions", "mensen": "Sign-ups", "spelers": "Players", "quiz": "The quiz", "uitslag": "Result", "kaartjes": "Tickets", "van": "{n} of {max}", "minstens": "{n} of at least {max}", "gekozen": "{n} chosen", "hier": "{n} only on this device", "hierAnders": { "one": "1 change only on this device", "other": "{n} changes only on this device" },
     "voor": "before {tot}", "laat": "overdue", "vanaf": "from {wanneer}", "tot": "until {tot}", "wijzig": "can be changed until {tot}", "dicht": "closed", "nodig": "at least {n} needed, until {tot}"
   },
   "zonder": { "geen": "None", "uitleg": "there is no prize this week", "lijst": "no tickets" },
@@ -94,6 +94,8 @@
   },
   "films": {
     "gekozen": "Chosen films", "nog": { "one": "1 more film, before {tot}", "other": "{n} more films, before {tot}" }, "nogLaat": { "one": "1 more film. Players are waiting for it.", "other": "{n} more films. Players are waiting for them." }, "vol": "Eight is the maximum. Remove one first.", "zichtbaar": "Players see this right away.",
+    "los": "Your choice of films is not saved yet", "alleenHier": "It is only on this device.", "pas": "Your choice is only saved once there are five.",
+    "haalWeg": { "one": "Remove 1 film", "other": "Remove {n} films" }, "teVeel": "Eight is the maximum, and you picked films on another device too.", "nietBij": { "one": "{films} is not in yet.", "other": "{films} are not in yet." },
     "vast": "The quiz has started. The films are final.", "weg": "Remove {film}", "zoek": "Search for a film", "bekend": "Well-known {genre}", "meer": "More films", "fout": "The list of films did not come in."
   },
   "prijs": {

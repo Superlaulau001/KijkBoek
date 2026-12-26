@@ -18,15 +18,15 @@ import { kanMee, nogHier } from './toestel.js';
 import {
   alleenHier, alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, vraagOp, vragenAlsnog, vraagLijst, zetVeld
 } from './vragen.js';
-import { filmsAlsnog, filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen, wissel } from './films.js';
-import { zetFilms } from './films-screen.js';
+import { filmsAlsnog, filmsNog, filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen, wissel } from './films.js';
+import { filmMis, zetFilms } from './films-screen.js';
 import { zetMeldingen } from './vraag-screen.js';
 import { proef, zetGelezen } from './vragen-screen.js';
 import { herteken, hier, isTop, kopieer, teken } from './doen.js';
 import { buitenBeeld, zetBovenaan } from './plek.js';
 import { hertekenBlok } from './overzicht-screen.js';
 import { openWeek } from './week-actions.js';
-import { foutTekst, hierTekst, tk } from './woorden.js';
+import { hierTekst, tk } from './woorden.js';
 
 const paneel = $('#panel');
 
@@ -62,14 +62,14 @@ const filmsKlaar = () => zodraLos(tekenFilms);
 /** Na elke film die bewaard is: misschien hoort er nu een vraag bij die eerder geen film kon vinden. */
 function naFilms(id) {
   return r => {
-    if (!r) return filmsKlaar(); const d = topS(); if (r.vol && isTop('qbFilms') && d.id === id) d.vol = true;
-    bijgewerkt(); if (r.vol && hier()) zegOok(tk('films.vol')); if (r.ok && koppel(id, metTitels(filmsVan(id)))) bewaar(id);
+    if (!r) return filmsKlaar(); bijgewerkt(); if (r.vol && isTop('qbFilms') && topS().id === id) zegOok(filmMis(id));
+    if (r.ok && koppel(id, metTitels(filmsVan(id)))) bewaar(id);
   };
 }
 /** De regel onder de vakken zegt wat er is, maar tussen de films onderaan zie je die niet: dan komt het als melding. */
-const zegOok = tekst => { if (buitenBeeld('#qb-filmstand')) toast(tekst) };
+const zegOok = tekst => { if (tekst && buitenBeeld('#qb-filmstand')) toast(tekst) };
 const meerFilms = d => { const q = weekVan(d.id); if (q) haalVoorstellen(q.genre, filmsKlaar) };
-registerSheetRefresh('qbFilms', filmsKlaar);
+registerSheetRefresh('qbFilms', filmsKlaar); registerSheetRefresh('quizBeheer', herteken);   // daar staan ook titels: van films die er niet bij pasten
 
 // ---------- vragen ----------
 const teksten = id => metTitels(filmsVan(id));
@@ -126,11 +126,13 @@ registerActions({
 }, { account: 'profiel' });
 
 registerAttrs({
-  qbFilms(b, e, id) { openWeek('qbFilms', id); const q = weekVan(id); if (q && !voorstellen(q.genre).ids.length) meerFilms({ id }) },
+  qbFilms(b, e, id) {
+    openWeek('qbFilms', id).then(() => filmsNog(id, naFilms(id))); const q = weekVan(id); if (q && !voorstellen(q.genre).ids.length) meerFilms({ id });
+  },
   qbFilm(b, e, film) {
     const d = topS(); if (!isTop('qbFilms')) return;
-    const klaar = naFilms(d.id); d.vol = wissel(d.id, +film, r => { klaar(r); if (r?.fout && r.fout !== 'weg') zegOok(foutTekst(r.fout)) }) === 'vol';
-    feedback(d.vol ? 'fout' : 'lijst-gewijzigd'); zetFilms(d); if (d.vol) zegOok(tk('films.vol'));
+    const klaar = naFilms(d.id); d.vol = wissel(d.id, +film, r => { klaar(r); if (r?.fout && r.fout !== 'weg') zegOok(filmMis(d.id)) }) === 'vol';
+    feedback(d.vol ? 'fout' : 'lijst-gewijzigd'); zetFilms(d); if (d.vol) zegOok(filmMis(d.id, true));
   },
   qbVragen: (b, e, id) => openWeek('qbVragen', id).then(() => alsnog(id)),
   qbPlak: (b, e, id) => openWeek('qbPlak', id, { tekst: '' }),

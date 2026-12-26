@@ -21,7 +21,7 @@ const tekenBlok = () => { if (topS()?.k === 'settings') keepTop() };
 export const hertekenBlok = () => zodraLos(tekenBlok);
 /** Eén regel in Instellingen: het eerste wat er nog moet. */
 function blokZin() {
-  const { beheer, fout } = stand(), [taak] = taken(alleenHier); if (!beheer) return fout ? foutTekst(fout) : tk('laden');
+  const { beheer, fout } = stand(), [taak] = taken(alleenHier, filmsHier); if (!beheer) return fout ? foutTekst(fout) : tk('laden');
   return taak ? taakZin(taak, nu()) : tk(beheer.aan ? 'blok.klaar' : 'blok.uit');
 }
 /** Het blok in Instellingen (slot 'acties'): niets als je geen beheerder bent. */
@@ -53,8 +53,8 @@ function bovenaan(q, eerste) {
 
 // ---------- de andere weken ----------
 const weekBij = q => datumTekst(q.startOp) + (q.kaartjes ? '' : ', ' + tk('zonder.lijst'));
-/** Wat er van die week alleen op dit toestel staat: vragen, of films die niet te bewaren waren. */
-const hierVan = q => alleenHier(q.id) || (filmsHier(q.id) ? { wat: 'los' } : null);
+/** Wat er van die week alleen op dit toestel staat: vragen, of films. */
+const hierVan = q => alleenHier(q.id) || filmsHier(q.id);
 const weekRij = q => regel({ wat: genreKop(q), bij: weekBij(q), waarde: kort(q, nu(), heleWeek(q.id), hierVan(q)), naar: attr('qb-week', q.id) });
 /** Dezelfde week als je er een wilt overslaan: een schakelaar per week. */
 const doorRij = q => `<label class="switch mini qbdoor"><span><b>${genreKop(q)}</b><small>${weekBij(q)}</small></span>
@@ -77,7 +77,7 @@ const schakelaar = (d, aan) => `<label class="switch mini qbdoor qbaan"><span><b
 /** Venster 'quizBeheer'. desc: {overslaan, oud, fout}. */
 export function drawQuizBeheer(d) {
   const { beheer, fout } = stand(), kop = { titel: tk('titel') }; if (!beheer) return openScherm(kop, laadt(fout), { smal: true });
-  const t = nu(), alle = weken(), q = weekVanNu(alle, t), moet = taken(alleenHier);
+  const t = nu(), alle = weken(), q = weekVanNu(alle, t), moet = taken(alleenHier, filmsHier);
   // wordt er op dit moment gespeeld, dan gaat dat voor: de rest kan een paar minuten wachten
   const eerste = q && faseVan(q, t) === 'bezig' ? null : moet[0], ook = moet.filter(x => x !== eerste && x.q.uitslag && (x.q !== q || x.wat === 'antwoorden'));
   const later = alle.filter(x => x !== q && t < x.sluitOp), eerder = alle.filter(x => t >= x.sluitOp).reverse();

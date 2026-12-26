@@ -120,18 +120,21 @@ test('films kiezen op een scherm dat achterloopt: wat je op een ander toestel ko
   assert.deepEqual(await kies([102, 103, 107, 108], 103), [102, 107, 108], 'wat je hier weghaalt, gaat daar ook weg');
 });
 
-test('worden het er samen meer dan acht, dan gaat er niets weg en staat er dat het vol is', async () => {
-  await zet('2027-01-17', '18:00', { films: [], vragen: [] }); await open('qbFilms', { id: w.id }); w.films = [101, 102, 103, 104, 105, 106, 107];
-  zonderMelding(); tikOp('qbFilm', 201); tikOp('qbFilm', 202); await rust(400);
-  assert.deepEqual([w.films, films(), wacht()], [[101, 102, 103, 104, 105, 106, 107, 201], w.films, false]);
-  assert.match(stand(), /Acht is het maximum\. Haal er eerst een weg\./); assert.match(melding(), /Acht is het maximum/, 'ook als je de regel niet ziet');
+test('worden het er samen meer dan acht, dan gaat er niets weg: wat er niet bij past wacht hier, en staat erbij', async () => {
+  await zet('2027-01-17', '18:00', { films: [], vragen: [] }); await open('qbFilms', { id: w.id }); w.films = [201, 202, 203, 204, 205, 206, 207];
+  zonderMelding(); tikOp('qbFilm', 101); tikOp('qbFilm', 102); await rust(400);
+  assert.deepEqual([w.films, films(), wacht()], [[201, 202, 203, 204, 205, 206, 207, 101], [...w.films, 102], true]);
+  const zin = 'Haal 1 film weg. Acht is het maximum, en op een ander toestel koos je ook films.';
+  assert.equal(stand().trim(), zin + ' De goudvis zwijgt staat er nog niet bij.'); assert.equal(melding().trim(), zin, 'ook als je de regel niet ziet');
+  await tikOp('qbFilm', 201); await rust(200); assert.deepEqual([w.films, wacht()], [[202, 203, 204, 205, 206, 207, 101, 102], false]);
+  assert.equal(stand().trim(), 'Bewaard.');
 });
 
 test('films kiezen zonder internet: na een herstart zijn ze er nog, en gaan ze vanzelf mee', async () => {
   await zet('2027-01-17', '18:00', { films: [101], vragen: [] }); await open('qbFilms', { id: w.id }); storing(); await internet(false);
   for (const id of [101, 102, 103, 104, 105, 106]) await tikOp('qbFilm', id); await rust(200);
   assert.match(stand(), /Je hebt geen internet/); assert.deepEqual(films(), [102, 103, 104, 105, 106]);
-  await open('quizBeheer'); staat('Films 5 alleen op dit toestel, vóór morgen 12.00 1 van minstens 5'); await herstart(); weerGoed();
+  await open('quizBeheer'); staat('Films 6 wijzigingen alleen op dit toestel, vóór morgen 12.00 1 van minstens 5'); await herstart(); weerGoed();
   w.films = [101, 107]; await internet(true); await rust(400); assert.deepEqual([w.films, wacht()], [[107, 102, 103, 104, 105, 106], false]);
 });
 

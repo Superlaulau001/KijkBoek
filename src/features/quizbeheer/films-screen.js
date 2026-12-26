@@ -13,18 +13,25 @@ import { genreOver } from '../quiz/genres.js';
 import { titelStand } from '../zoeken/titels.js';
 import { MAX_FILMS, MIN_FILMS, magKlaarzetten } from './taken.js';
 import { nu, stand, weekVan } from './logic.js';
-import { filmStand, filmsVan, titelVan, voorstellen, zonderTitel } from './films.js';
+import { filmStand, filmsHier, filmsVan, titelVan, voorstellen, zonderTitel } from './films.js';
 import { totWanneer } from './tijd.js';
-import { foutTekst, genreKop, tk } from './woorden.js';
+import { filmsTekst, foutTekst, genreKop, tk } from './woorden.js';
 import { foutRegel, laadt, misRegel } from './delen.js';
 
-/** Eén regel onder de vakken: hoeveel er nog moeten, of dat het bewaard is. */
+/** Waarom je keuze zo niet kan: samen met een ander toestel te veel, een negende, of te weinig om te bewaren. Anders niets. */
+const kanNiet = (hier, vol) => (vol && hier?.wat !== 'veel' ? tk('films.vol') : filmsTekst(hier));
+const isMis = id => !['bezig', 'bewaard'].includes(filmStand(id));
+/** Waarom je keuze niet bewaard is, voor een melding: die gaat snel weer weg, dus zonder titels. */
+export function filmMis(id, vol) {
+  const hier = filmsHier(id); return kanNiet(hier && { ...hier, over: [] }, vol) || (isMis(id) ? foutTekst(filmStand(id)) : '');
+}
+/** Eén regel onder de vakken: wat er niet kan of misging, hoeveel er nog moeten, of dat het bewaard is. */
 function standRegel(d) {
-  const q = weekVan(d.id), n = filmsVan(d.id).length, s = filmStand(d.id), open = nu() >= q.filmsOp;
-  if (!['bezig', 'bewaard'].includes(s)) return misRegel(s, 'qbFilmsNog');
+  const q = weekVan(d.id), n = filmsVan(d.id).length, open = nu() >= q.filmsOp, mis = kanNiet(filmsHier(d.id), d.vol);
+  if (!mis && isMis(d.id)) return misRegel(filmStand(d.id), 'qbFilmsNog');
   const nog = n < MIN_FILMS ? tk(open ? 'films.nogLaat' : 'films.nog', { n: MIN_FILMS - n, tot: totWanneer(q.filmsOp, nu()) }) : '';
-  const klaar = tk(s === 'bezig' ? 'bewaren' : 'bewaard') + (open ? ' ' + tk('films.zichtbaar') : '');
-  return `<p class="small" role="status">${d.vol ? tk('films.vol') : nog || klaar}</p>`;
+  const klaar = tk(filmStand(d.id) === 'bezig' ? 'bewaren' : 'bewaard') + (open ? ' ' + tk('films.zichtbaar') : '');
+  return `<p class="small" role="status">${mis || nog || klaar}</p>`;
 }
 const kaart = f => `<button data-qb-film="${f.id}" aria-pressed="false">${bigPoster(f.id, f.t)}<i>${svg('check', 3)}</i>
   <span class="vo">${esc(f.t)}</span></button>`;

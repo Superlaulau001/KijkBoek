@@ -16,7 +16,7 @@ import { heleWeek, nu, stand, weekVan, weken } from './logic.js';
 import { alleenHier } from './vragen.js';
 import { filmsHier } from './films.js';
 import { dagTekst, datumTekst, hoofd, klokTekst, tijdstip, totWanneer, wanneer } from './tijd.js';
-import { foutTekst, genreKop, hierBij, hierOud, hierTekst, misTekst, quizVan, standKop, taakKop, tk } from './woorden.js';
+import { filmsBij, foutTekst, genreKop, hierBij, hierOud, hierTekst, misTekst, quizVan, standKop, taakKop, tk } from './woorden.js';
 import { attr, foutRegel, foutVan, kopDeel, laadt, misRegel, regel, tijdUitleg, zekerKnop } from './delen.js';
 import { nakijkDeel, uitslagDeel } from './uitslag-screen.js';
 import { prijsDeel } from './prijs-screen.js';
@@ -24,7 +24,7 @@ import { laatGroeien } from './plek.js';
 
 // ---------- ook voor het overzicht ----------
 /** Waar een taak je heen brengt: rechtstreeks naar de films of de vragen, en anders naar de week. */
-const NAAR = { films: 'qb-films', vragen: 'qb-vragen', nieuw: 'qb-vragen', hier: 'qb-vragen' };
+const NAAR = { films: 'qb-films', keuze: 'qb-films', vragen: 'qb-vragen', nieuw: 'qb-vragen', hier: 'qb-vragen' };
 export const taakNaar = taak => attr(NAAR[taak.wat] || 'qb-week', taak.q.id);
 /** 'Toch laten doorgaan', voor een afgezegde week. De fout ervan: foutVan(d, 'door'). */
 export const doorKnop = d => button({ label: tk(d.bezig === 'door' ? 'bezig' : 'terug.door'), act: 'qbDoor', variant: 'pri' });
@@ -49,8 +49,9 @@ export function klaarzetRegels(q, minimum) {
     wat: tk('rij.' + wat), klaar, waarde: tk('rij.' + (n < nodig ? mis : goed), { n, max: nodig }),
     bij: [hier, n < nodig ? bij(voor) : ''].filter(Boolean).join(', '), naar: attr(NAAR[wat], q.id)
   });
-  const genoeg = q.bezet >= minimum || t >= q.dichtOp, films = filmsHier(q.id), hier = alleenHier(q.id), vragen = vragenKlaar(q, t, heel);
-  return rij('films', q.films.length, { nodig: MIN_FILMS, voor: q.filmsOp, mis: 'minstens', goed: 'gekozen', hier: films ? tk('rij.hier', { n: films }) : '' })
+  const genoeg = q.bezet >= minimum || t >= q.dichtOp, hier = alleenHier(q.id), vragen = vragenKlaar(q, t, heel);
+  const keuze = filmsHier(q.id), films = q.films.length, gekozen = { klaar: films >= MIN_FILMS && !keuze, hier: filmsBij(keuze) };
+  return rij('films', films, { nodig: MIN_FILMS, voor: q.filmsOp, mis: 'minstens', goed: 'gekozen', ...gekozen })
     + rij('vragen', vragen, { nodig: VRAGEN, voor: vragenTot(q, t, heel), mis: 'van', goed: 'van', hier: hierBij(hier), klaar: vragen >= VRAGEN && !hier })
     + regel({ wat: tk('rij.mensen'), klaar: genoeg || null, waarde: q.bezet, bij: mensenBij(q, minimum, t), naar: q.bezet ? attr('qb-spelers', q.id) : '' });
 }
@@ -111,7 +112,7 @@ function afDeel(d, q) {
 export function drawQuizWeek(d) {
   const q = weekVan(d.id), heel = heleWeek(d.id), { beheer, fout, mis } = stand(), waarom = mis.get(d.id) || fout;
   if (!q) return openScherm({ titel: tk('titel') }, laadt(waarom), { smal: true });
-  const t = nu(), [taak] = takenVan(q, t, heel, alleenHier(q.id)), fase = faseVan(q, t), voor = t < q.startOp, delen = [];
+  const t = nu(), [taak] = takenVan(q, t, heel, alleenHier(q.id), filmsHier(q.id)), fase = faseVan(q, t), voor = t < q.startOp, delen = [];
   if (q.afgezegd) delen.push(afDeel(d, q));
   else {
     delen.push(taak ? taakDeel({ q, ...taak }, { metKnop: voor }) : kopDeel(standKop(q, t, heel)));

@@ -3,9 +3,10 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  L, V, ams, begin, closeSheet, denk, dispatch, druk, drukZeker, herstart, houdVast, internet, klokOp, loop, open, openWeek, rust, schoon, setSetting, staat,
-  staatNiet, tekst, vijftien
+  F, L, V, ams, begin, closeSheet, denk, dispatch, druk, drukZeker, el, herstart, houdVast, internet, klokOp, loop, melding, open, openWeek, rust, schoon,
+  setSetting, staat, staatNiet, tekst, tikOp, vijftien, zonderMelding
 } from './hulp/quizbeheerscherm.js';
+import { mem } from './hulp/browser.js';
 
 const { quizBlok } = await import('../src/features/quizbeheer/alles.js'), { nieuweTijden } = await import('../src/features/quizbeheer/tijd.js');
 const { verzet } = await import('../src/core/gedeeld/quizbeheer.js');
@@ -95,4 +96,58 @@ test('Toch laten doorgaan met een verbetering die niet klopt: elk scherm zegt we
   await overal(VRAGEN, 'Vraag 10 klopt nog niet. De spelers krijgen de oude.');
   staat('Laat de quiz toch doorgaan Alle 15 vragen staan er nu. Doorgaan kan tot vandaag 20.00. Vraag 10');
   await verander(10, 'a0', 'kort'); await openWeek(w); staat('Toch laten doorgaan'); staatNiet('klopt nog niet', 'de oude');
+});
+
+// ---------- films ----------
+const films = () => F.filmsVan(w.id), stand = () => tekst(el('#qb-filmstand').innerHTML).trim(), wacht = () => mem.has('kb-quizfilms');
+const openFilms = () => open('qbFilms', { id: w.id }), tik = async (...ids) => { for (const id of ids) await tikOp('qbFilm', id); await rust(200) };
+test('vijf films op de server worden er nooit vanzelf minder, maar je mag er zelf een weghalen', async () => {
+  await zet('2027-01-19', '20:00', { films: [101, 102, 103, 104, 105] }); await openFilms(); storing(); await tik(101, 102, 103);
+  await herstart(); weerGoed(); await terug(); assert.deepEqual([w.films.length, films(), wacht()], [5, [104, 105], true]);
+  await overal(WEEK, 'Kies nog 3 films Je keuze wordt pas bewaard als het er vijf zijn. De spelers krijgen de oude.');
+  await openFilms(); assert.equal(stand(), 'Kies nog 3 films. Je keuze wordt pas bewaard als het er vijf zijn.');
+  await tik(106, 201); assert.equal(stand(), 'Kies nog 1 film. Je keuze wordt pas bewaard als het er vijf zijn.');
+  await tik(104); assert.equal(w.films.length, 5, 'ook niet als je er nog een weghaalt'); await tik(202, 203);
+  assert.deepEqual([w.films, wacht()], [[105, 106, 201, 202, 203], false]);
+  await tik(203); assert.deepEqual([w.films, wacht()], [[105, 106, 201, 202], false]);
+});
+
+test('films die er niet meer bij pasten blijven wachten, en dat staat overal met hun titel tot er plek is', async () => {
+  await zet('2027-01-17', '18:00', { films: [101], vragen: [] }); await openFilms(); storing(); await tik(102, 103, 104, 105, 106);
+  await herstart(); weerGoed(); w.films = [101, 201, 202, 203, 204, 205]; zonderMelding(); await terug();
+  assert.deepEqual([w.films, wacht(), melding().trim()], [[101, 201, 202, 203, 204, 205, 102, 103], true, '']);
+  const zin = 'Acht is het maximum, en op een ander toestel koos je ook films. Nachtbus 88, De laatste koelkast en Mist staan er nog niet bij.';
+  await overal(WEEK, `Haal 3 films weg ${zin} Films kiezen`, 'Films 3 alleen op dit toestel 8 gekozen'); assert.match(await instellingen(), /Haal 3 films weg\./);
+  await openFilms(); assert.equal(stand(), 'Haal 3 films weg. ' + zin);
+  await tik(301); assert.equal(stand(), 'Haal 3 films weg. ' + zin, 'er kan er niet nog een bij, en er staat waarom');
+  storing(); await tik(201); assert.match(stand(), /^Haal 2 films weg\. Acht is het maximum/, 'dat gaat voor op dat het bewaren niet lukte');
+  await tik(202, 102); assert.match(stand(), /De server reageert niet/); weerGoed(); await terug();
+  assert.deepEqual([w.films, wacht()], [[101, 203, 204, 205, 103, 104, 105, 106], false]);
+});
+
+test('horen ze bij een andere week, dan staat dat er in het overzicht bij', async () => {
+  await zet('2027-01-19', '20:00'); const later = s.weken[1]; storing(); for (const id of [101, 102, 103]) F.wissel(later.id, id, () => {}); await rust(200);
+  await herstart(); weerGoed(); later.films = [201, 202, 203, 204, 205, 206]; dispatch('qbOpen'); await rust(400); assert.equal(later.films.length, 8);
+  staat('Haal 1 film weg Voor de quiz over komedies. Acht is het maximum, en op een ander toestel koos je ook films. Kelder zeven staat er nog niet bij.');
+  staat('Komedie woensdag 27 januari Nog niet bewaard'); setSetting('taal', 'en'); await open('quizBeheer'); setSetting('taal', 'nl');
+  staat('Remove 1 film For the quiz about comedies. Eight is the maximum, and you picked films on another device too. Kelder zeven is not in yet.');
+});
+
+test('een film die je weghaalt en die daar nog staat, wacht net zo goed: ook tijdens een poging en na een herstart', async () => {
+  const eerlijk = ['Je keuze van films is nog niet bewaard Die staat alleen op dit toestel. De spelers krijgen de oude. Films kiezen',
+    'Films 1 wijziging alleen op dit toestel 6 gekozen Vragen'];
+  await zet('2027-01-19', '20:00'); await openFilms(); storing(); await tik(101); await overal(WEEK, ...eerlijk); staatNiet('Alles staat klaar');
+  const los = houdVast(s, 'quiz_beheer_week'); internet(false); internet(true); await rust(400); await open('quizBeheer'); staat(...eerlijk); await los();
+  await herstart(); s.stuk = naam => (naam === 'quiz_zet' ? 'voor' : null); dispatch('qbOpen'); await rust(400); staat(...eerlijk);
+  weerGoed(); await terug(); assert.deepEqual([w.films.length, wacht()], [5, false]);
+  await open('quizBeheer'); staat('Films 5 gekozen Klaar.'); staatNiet('nog niet bewaard');
+});
+
+test('begint de quiz, dan wacht er niets meer. Is hij afgezegd en kan hij nog naar een ander moment, dan wel', async () => {
+  const kies = async (...ids) => { storing(); for (const id of ids) F.wissel(w.id, id, () => {}); await rust(200); weerGoed(); assert.ok(wacht()) };
+  await zet('2027-01-20', '19:59', { films: [101, 102, 103, 104, 105, 106, 107] }); await kies(201); w.films = [...w.films, 202];   // samen zijn dat er negen
+  await straks('2027-01-20', '20:01'); await terug(); assert.deepEqual([w.films.length, wacht()], [8, false]); schoon();
+  await zet('2027-01-20', '18:50', { vragen: [] }); await kies(201); await straks('2027-01-20', '20:10'); await terug();
+  assert.deepEqual([w.afgezegd_om, wacht()], ['geen-vragen', true]); await opDeLaptopVerzet(); await terug();
+  assert.deepEqual([w.films.at(-1), wacht()], [201, false]);
 });
