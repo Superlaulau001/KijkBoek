@@ -160,7 +160,7 @@ Het is gelukt als:
 
 'Kaartjes' staat bij elke nieuwe week vanzelf weer aan. Daarna volg je de lijst van [plan-quiz.md](plan-quiz.md#wat-jij-elke-week-doet). De app zegt steeds wat je moet doen, en je krijgt een mail als het nodig is.
 
-Stuur je de kaartjes, zet dan ook de film, de dag, de tijd en de stoelen in je bericht. Wie de app laat voorlezen heeft niets aan een plaatje, en met weinig bereik komt je tekst eerder aan dan de foto.
+Stuur je de kaartjes, stuur er dan ook een berichtje bij met de film, de dag, de tijd en de stoelen. Dat typ je in het gesprek eronder, bij 'Schrijf als Fillem'. Wie de app laat voorlezen heeft niets aan een plaatje, en met weinig bereik komt je tekst eerder aan dan de foto.
 
 ## Als er iets misgaat
 
@@ -175,6 +175,6 @@ Bijna alles doe je in de app: Instellingen → 'Quiz beheren'. Staat er iets and
 | Deze week toch niet | De week → 'Deze week overslaan', of 'Quiz afzeggen' als er al mensen meedoen |
 | De winnaar reageert niet | Na de laatste dag om in te vullen kun je de kaartjes doorgeven aan de volgende, of meer tijd geven. |
 | De winnaar wil iets anders kiezen | De week → 'Laat opnieuw invullen' |
-| Je wilt de spelregels, of de tijd per vraag veranderen | Alleen na de uitslag van donderdag, en voordat het opgeven zondag om 13.00 uur begint. Wie zich al opgaf, speelt anders nog met de oude tijden en mist de meeste vragen. Doe het in deze volgorde: eerst de nieuwe app in de App Store en op de website. Is hij daar, dan op dezelfde dag de migratie. Het versienummer van de spelregels gaat in allebei één omhoog, ook als alleen de tijd per vraag verandert. Wie de app nog niet bijwerkte, kan zich dan niet opgeven: Fillem zegt dat hij eerst bijgewerkt moet worden. Alle anderen zetten het vinkje bij de spelregels opnieuw. |
+| Je wilt de spelregels, of de tijd per vraag veranderen | Alleen na de uitslag van donderdag, en voordat het opgeven zondag om 13.00 uur begint. Wie zich al opgaf, speelt anders nog met de oude tijden en mist de meeste vragen. Lever de nieuwe app dus eerder in bij Apple, en kies daar bij 'App Store Version Release' voor 'Manually release this version': dan komt hij pas uit als jij dat zegt ([uitleg van Apple](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/select-an-app-store-version-release-option)). Is de uitslag er, dan doe je het in deze volgorde: eerst de nieuwe app in de App Store ('Release This Version', dat kan een dag duren) en op de website. Is hij daar, dan op dezelfde dag de migratie. Het versienummer van de spelregels gaat in allebei één omhoog, ook als alleen de tijd per vraag verandert. Wie de app nog niet bijwerkte, kan zich dan niet opgeven: Fillem zegt dat hij eerst bijgewerkt moet worden. Alle anderen zetten het vinkje bij de spelregels opnieuw. |
 | Een tijdje geen quiz | 'Quiz aan' uit. Een week die al loopt, loopt gewoon af. |
 | De quiz maakt de app stuk | Vraag Claude om de vlag `quiz` op afstand uit te zetten. Dan ziet ook niemand meer een quiz die loopt, dus alleen als het echt moet. Wie al won, houdt zijn kaartje en zijn bioscoopkaartjes. |
