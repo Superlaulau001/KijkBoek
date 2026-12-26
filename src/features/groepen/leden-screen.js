@@ -50,8 +50,9 @@ export const kanMet = (g, p) => (g.beheerder ? [...(p.beheerder ? [] : ['beheerd
 const vraagHtml = (d, naam) => `<p class="nuitleg" id="gl-uitleg">${tk(`lid.${d.zeker}Uitleg`, { naam })}</p>
   <div class="acts">${button({ label: tk(d.bezig ? 'bezig' : `lid.${d.zeker}Ja`), ...DOE[d.zeker], attrs: { 'aria-describedby': 'gl-uitleg', ...(d.bezig ? { disabled: 'disabled' } : {}) } })}</div>`;
 export function drawGroepLid(d) {
-  const g = bron().groep(d.id).groep, p = g?.leden.find(x => x.id === d.lid), naam = esc(p?.naam ?? d.naam), kan = p ? kanMet(g, p) : [];
-  if (!p) return openSheet(`<h3 class="mq">${naam}</h3><p class="nuitleg">${tk('lid.isWeg', { naam })}</p>`);   // intussen weg: je kwam terug van het profiel
+  const s = bron().groep(d.id), g = s.groep, p = g?.leden.find(x => x.id === d.lid), naam = esc(p?.naam ?? d.naam), kan = p ? kanMet(g, p) : [];
+  if (s.was) return openSheet(`<h3 class="mq">${esc(maskeer(s.was.naam))}</h3><p class="nuitleg">${tk('eruit')}</p>`);
+  if (!p) return openSheet(`<h3 class="mq">${naam}</h3><p class="nuitleg">${tk('lid.isWeg', { naam })}</p>`);   // intussen weg
   const keuzes = `<div class="acts">${teOpenen(p) ? button({ label: tk('lid.profiel'), attrs: { 'data-vriend': p.id } }) : ''}${kan.map(s => button({ label: tk('lid.' + s), act: DOE[s].act, variant: s === 'weg' ? 'dng' : '' })).join('')}</div>`;
   openSheet(`<h3 class="mq">${naam}</h3><p class="nbij">@${esc(p.gebruikersnaam)}</p>${kan.includes(d.zeker) ? vraagHtml(d, naam) : keuzes}`);
 }

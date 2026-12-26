@@ -76,9 +76,9 @@ export function gesprek(id) {
   const s = C.berichtenStand(id), i = C.infoVan(id), alle = C.gesprekkenStand(), g = alle.lijst.find(x => x.id === id), inGroep = isGroep(i?.soort);
   // een groep die dicht is of waar je uit bent gezet, staat niet meer in de lijst
   if ((inGroep && !g && alle.stand === 'ok') || (s.stand === 'fout' && s.fout === 'niet-gevonden')) {
-    // van de quizgroep blijft de kop staan, ook als de quiz is afgezegd: die weet nog wie er was, en brengt je naar de quizpagina
-    const info = i?.soort === 'quiz' ? quizRij({ ...i, id, ongelezen: 0, laatste: null }) : null;
-    return { stand: 'weg', info, kanSturen: false, berichten: [], dicht: info ? info.groep.naam : null };
+    // de kop blijft staan, dan weet je welke groep het was. Die van de quiz brengt je ook als de quiz is afgezegd nog naar de quizpagina
+    const info = inGroep ? rij({ ...i, id, ongelezen: 0, laatste: null }) : null, quiz = info?.soort === 'quiz';
+    return { stand: 'weg', info, kanSturen: false, berichten: [], dicht: quiz ? info.groep.naam : null, eruit: !!info && !quiz };
   }
   const ander = i && !inGroep && met(i), nieuw = alle.stand === 'ok' ? 0 : null;   // staat hij niet in de lijst, dan is er nog niets geschreven
   const info = g ? rij(g) : ander ? { id, soort: i.soort || 'twee', met: ander, groep: null, moment: 0, ongelezen: nieuw, las: nieuw, gedempt: false, laatste: null, film: null, quiz: null } : null;

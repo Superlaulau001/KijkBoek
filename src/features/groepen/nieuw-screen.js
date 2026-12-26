@@ -32,6 +32,7 @@ export function zetNieuweGroep(d) {
   document.querySelectorAll('[data-lid]').forEach(b => b.setAttribute('aria-checked', String(d.leden.includes(b.dataset.lid))));
 }
 export function drawNieuweGroep(d) {
+  const s = d.groep ? bron().groep(d.groep) : null; if (s && !s.groep) return drawZonderGroep(s);
   d.leden ??= [];
   const lijst = kies(d), rij = p => `<li><button class="nrij" role="checkbox" data-lid="${esc(p.id)}" aria-checked="${d.leden.includes(p.id)}">${avatar(p.naam, p.id, { maat: 46 })}<span><b>${esc(p.naam)}</b></span><i class="gvink">${svg('check', 3)}</i></button></li>`;
   openSheet(`${kopBalk({ titel: d.groep ? tk('erbij') : tk('nieuw'), rechts: `<button class="gmaak" data-act="groepMaak" aria-disabled="${!kan(d)}">${tk(d.groep ? 'toevoegen' : 'maken')}</button>` })}

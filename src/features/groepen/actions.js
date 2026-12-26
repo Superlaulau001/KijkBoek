@@ -14,10 +14,10 @@ const open = k => { const d = topS(); return d && d.k === k ? d : null };
 /** Het lukte niet: waarom, in een zin. */
 export const mis = f => { feedback('fout'); toast(t('groepen.fout.' + f, { n: LEDEN_MAX })) };
 
-// In het echt komen leden, films en berichten later binnen: het open scherm opnieuw tekenen (niet terwijl je een naam typt).
+// In het echt komen leden, films en berichten later binnen: het open scherm opnieuw tekenen. Typ je een naam of kies je wie erbij komt, dan alleen als jij er niet meer in zit.
 opWijziging(wat => {
-  const d = topS(); if (wat || !d || bron().voorbeeld) return;
-  if (d.k === 'groep' || (d.k === 'groepMenu' && !d.hernoem)) keepTop();
+  const d = topS(), id = d?.groep || d?.id; if (wat || !d || bron().voorbeeld) return;
+  if (d.k === 'groep' || (d.k === 'groepMenu' && !d.hernoem) || ((d.k === 'groepMenu' || (d.k === 'nieuweGroep' && d.groep)) && !bron().groep(id).groep)) keepTop();
 });
 
 registerAttrs({

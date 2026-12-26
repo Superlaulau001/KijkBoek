@@ -325,7 +325,7 @@ test('zolang we nog niet alles weten kun je al typen: het invoervak komt en gaat
 test('in het voorbeeld gaat de groep op dezelfde manier dicht', async () => {
   await DQ.doeMee('demo-0', true); for (let i = 0; i < 3; i++) DQ.volgendMoment(); const id = DV.gesprekken().lijst.find(l => l.soort === 'quiz').id; assert.equal(DV.gesprek(id).stand, 'ok');
   while (DV.gesprek(id).stand === 'ok') DQ.volgendMoment();
-  await sluitOver(20); await B.laadGesprek(QUIZ); await wacht(60); const echt = B.gesprek(QUIZ), demo = DV.gesprek(id); assert.deepEqual(sleutels(demo), sleutels(echt)); assert.equal(demo.stand, 'weg'); assert.match(demo.dicht, /^Filmquiz: /);
+  await sluitOver(20); await B.laadGesprek(QUIZ); await wacht(60); const echt = B.gesprek(QUIZ), demo = DV.gesprek(id); assert.deepEqual(sleutels(demo), sleutels(echt)); assert.equal(demo.stand, 'weg'); assert.match(demo.dicht, /^Filmquiz: /); assert.deepEqual([demo.eruit, echt.eruit], [false, false], 'dicht voor iedereen, niet: jij bent eruit');
   for (const deel of ['groep', 'quiz']) assert.deepEqual(sleutels(demo.info[deel]), sleutels(echt.info[deel])); assert.deepEqual(sleutels(demo.info), sleutels(echt.info)); assert.equal(echt.info.groep.aantal, 212); assert.ok(demo.info.groep.leden.length && echt.info.groep.leden.length);
 });
 

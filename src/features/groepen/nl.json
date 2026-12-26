@@ -10,6 +10,7 @@
   "meer": "Meer over {naam}",
   "groep": "Groep",
   "weg": "Deze groep bestaat niet (meer).",
+  "eruit": "Je zit niet meer in deze groep.",
   "jij": "jij",
   "Jij": "Jij",
   "goud": "gouden stoel",
@@ -61,7 +62,7 @@
   "verlaatJa": "Ja, verlaten",
   "verlaten": "Je hebt de groep verlaten",
   "fout": {
-    "niet-gevonden": "Deze groep bestaat niet (meer).",
+    "niet-gevonden": "Je zit niet meer in deze groep.",
     "offline": "Geen internet. Probeer het zo nog eens.",
     "server": "Er ging iets mis bij de server. Probeer het later nog eens.",
     "onbekend": "Er ging iets mis. Probeer het nog eens.",

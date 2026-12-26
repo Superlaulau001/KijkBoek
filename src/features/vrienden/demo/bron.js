@@ -132,13 +132,13 @@ export const verzoeken = () => nu().verzoeken.map(persoon);
 export const vrienden = () => ({ stand: 'ok', lijst: [...nu().vrienden.keys()].map(persoon).sort((a, b) => a.naam.localeCompare(b.naam)) });
 export function gesprek(id) {
   const s = nu(), c = s.gesprekken.find(x => x.id === id);
-  if (!c) { const info = s.dicht.has(id) ? rij(s.dicht.get(id)) : null; return { stand: 'weg', info, kanSturen: false, berichten: [], dicht: info ? info.groep.naam : null } }   // de kop blijft staan
+  if (!c) { const info = s.dicht.has(id) ? rij(s.dicht.get(id)) : null; return { stand: 'weg', info, kanSturen: false, berichten: [], dicht: info ? info.groep.naam : null, eruit: false } }   // de kop blijft staan
   return { stand: 'ok', info: rij(c), kanSturen: true, gelezenTot: nu().start, berichten: c.b.map(bericht), meer: false, laadtMeer: false, fout: null };
 }
 export const groepen = () => ({ stand: 'ok', lijst: gesprekken().lijst.filter(c => c.soort === 'groep').map(c => c.groep) });   // zelfde volgorde als Chat
 export function groep(id) {
   const g = nu().groepen.find(x => x.id === id);
-  return g ? { stand: 'ok', ...groepVan(g), items: doenVan(new Set(g.leden)), meer: false } : { stand: 'weg', groep: null, zaal: [], items: [], meer: false };
+  return g ? { stand: 'ok', ...groepVan(g), items: doenVan(new Set(g.leden)), meer: false } : { stand: 'weg', groep: null, zaal: [], items: [], meer: false, was: null };
 }
 /** Alles van een vriend, om naast jouw films te leggen. */
 export function samen(id) {

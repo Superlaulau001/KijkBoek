@@ -10,6 +10,7 @@
   "meer": "More about {naam}",
   "groep": "Group",
   "weg": "This group no longer exists.",
+  "eruit": "You're no longer in this group.",
   "jij": "you",
   "Jij": "You",
   "goud": "golden seat",
@@ -61,7 +62,7 @@
   "verlaatJa": "Yes, leave",
   "verlaten": "You left the group",
   "fout": {
-    "niet-gevonden": "This group no longer exists.",
+    "niet-gevonden": "You're no longer in this group.",
     "offline": "No internet. Please try again in a moment.",
     "server": "Something went wrong on the server. Please try again later.",
     "onbekend": "Something went wrong. Please try again.",

@@ -44,8 +44,9 @@ function kopHtml(s) {
   const { info } = s; if (!info) return kopBalk({ titel: tk('gesprek') });
   if (info.soort === 'quiz') return kopQuiz(s);
   if (info.groep) {
-    const g = info.groep;
-    return kopBalk({ teken: groepsTeken(g.leden, 44), titel: esc(maskeer(g.naam)), onder: esc(ledenTekst(g.leden, g.aantal)), kop: 'h1', attr: 'data-act="gesprekKop"',
+    const g = info.groep, kop = { teken: groepsTeken(g.leden, 44), titel: esc(maskeer(g.naam)), kop: 'h1' };
+    if (s.eruit) return kopBalk(kop);   // je zit er niet meer in: er valt niets te openen
+    return kopBalk({ ...kop, onder: esc(ledenTekst(g.leden, g.aantal)), attr: 'data-act="gesprekKop"',
       rechts: { attr: `data-groep-menu="${esc(g.id)}"`, label: esc(t('groepen.meer', { naam: maskeer(g.naam) })) } });
   }
   const p = info.met; if (p.id === WEG || p.fillem) return kopBalk({ teken: gezicht(p, 44), titel: esc(p.naam) });   // geen profiel om te openen
@@ -90,7 +91,7 @@ function zetStreep(d, s) {
   d.streep = streepBij(s.berichten, d.las, tot, s.meer); if (!s.laadt) d.tot = tot;
 }
 function berichtenHtml(d, s, knip) {
-  const mis = s.stand === 'weg' ? `<p class="vstand" role="status">${s.dicht ? tk('groepDicht') : foutTekst('niet-gevonden')}</p>` : standHtml(s, laadFout, 'gesprekOpnieuw');
+  const mis = s.stand === 'weg' ? `<p class="vstand" role="status">${s.dicht ? tk('groepDicht') : s.eruit ? t('groepen.eruit') : foutTekst('niet-gevonden')}</p>` : standHtml(s, laadFout, 'gesprekOpnieuw');
   if (mis) return mis;
   const regel = regelHtml(s.info);
   if (!s.berichten.length) return regel + leegGesprek(s.info);
