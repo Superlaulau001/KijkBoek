@@ -40,7 +40,7 @@ Zonder dit pakket doet de quiz alles, behalve meldingen sturen.
 
 ## 3. Het testproject
 
-Hier merkt niemand iets van. **Punt 1 tot en met 3 zijn gedaan op 26 december 2026:** de vijf migraties en drie functies staan erop, alle 1.985 databasetests slagen er en de Security Advisor gaf geen nieuwe waarschuwingen. Punt 4, de vlaggen, nog niet.
+Hier merkt niemand iets van. **Dit is allemaal gedaan op 26 december 2026:** de vijf migraties en drie functies staan erop, alle 1.985 databasetests slagen er en de Security Advisor gaf geen nieuwe waarschuwingen. De zeven vlaggen staan aan vanaf versie 13.35.
 
 1. 🔒 Eerst kijken wat er meegaat (dat moeten er precies vijf zijn: 37 tot en met 41), dan pas erop zetten. Ook het kijken valt onder het akkoord: daarvoor maakt Supabase even een inlogrol aan in de database.
 

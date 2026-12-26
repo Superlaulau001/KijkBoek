@@ -132,7 +132,7 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
 ## 5. De filmquiz van de week ([plan-quiz.md](plan-quiz.md))
 
-Gebouwd van 24 tot en met 26 december 2026, en op de Mac van begin tot eind getest. Sinds 26 december staan de vijf migraties en de gewijzigde functies op het testproject, nog niet op het echte. Alle vlaggen staan uit. In de testversie speel je een voorbeeld met verzonnen spelers (`flags.quizDemo`). Hoe hij live gaat, staat stap voor stap in [quiz-live.md](quiz-live.md).
+Gebouwd van 24 tot en met 26 december 2026, en op de Mac van begin tot eind getest. Sinds 26 december staan de vijf migraties en de gewijzigde functies op het testproject, nog niet op het echte. In de app staan alle vlaggen uit; op het testproject staan ze op afstand aan. In de testversie speel je een voorbeeld met verzonnen spelers (`flags.quizDemo`). Hoe hij live gaat, staat stap voor stap in [quiz-live.md](quiz-live.md).
 
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
