@@ -57,4 +57,4 @@
 .nst i { position: absolute; inset: 31px 0 0; overflow: hidden; padding: 12px 3px 0; border-radius: 16px 16px 0 0; background: var(--zaal-stoel); font-style: normal; font-weight: 500; font-size: .9375rem; line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; } .nst.leeg i { background: var(--kleur-vlak); box-shadow: inset 0 0 0 1.5px var(--kleur-lijn); }
 .gkies { padding: 0 20px; } .gkies > .nlijst:first-child { margin-top: 12px; } .gkies .skop { margin: 22px 0 2px; }
 .gvink { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--kleur-rand); border-radius: 50%; color: var(--kleur-achtergrond); } .gvink svg { width: 17px; height: 17px; opacity: 0; } [aria-checked="true"] > .gvink { border-color: var(--kleur-accent); background: var(--kleur-accent); } [aria-checked="true"] > .gvink svg { opacity: 1; }
-.nlijst .nrij > svg { flex: none; width: 20px; height: 20px; color: var(--kleur-rand); }
+:is(.nlijst, .ndoen) .nrij > svg { flex: none; width: 20px; height: 20px; color: var(--kleur-rand); }

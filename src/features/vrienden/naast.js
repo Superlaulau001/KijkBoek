@@ -7,7 +7,7 @@ import { registerNaast } from '../../core/sheets.js';
 import { bron } from './bron.js';
 import { EERSTE_DEEL } from './delen.js';
 
-const SOORTEN = ['gesprek', 'groep', 'vriend', 'vanVriend', 'lijstVan', 'nieuwGesprek', 'nieuweGroep', 'groepMenu', 'filmKies'];
+const SOORTEN = ['gesprek', 'groep', 'vriend', 'vanVriend', 'lijstVan', 'nieuwGesprek', 'nieuweGroep', 'groepMenu', 'groepLeden', 'filmKies'];
 let open = null, vast = new Set();
 
 /** Hoort dit gesprek bovenaan, bij wat ongelezen is? Ook als het dat was toen je het hiernaast opende, zolang je in dit deel blijft. De quizgroep nooit. */

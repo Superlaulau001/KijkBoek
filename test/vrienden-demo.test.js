@@ -66,6 +66,17 @@ test('een nieuwe groep, dempen en verlaten', () => {
   B.demp(id, true); assert.equal(B.groep(id).groep.gedempt, true);
   B.verlaat(id); assert.equal(B.groep(id).stand, 'weg'); assert.equal(B.groepen().lijst.length, 3);
 });
+test('iemand uit de groep halen of beheerder maken: alleen als je zelf beheerder bent, en alles klopt meteen', () => {
+  const club = () => B.groep('groep-club').groep, wie = id => club().leden.find(p => p.id === id); let n = 0; B.opWijziging(() => n++);
+  assert.equal(club().leden.filter(p => p.beheerder).map(p => p.id).join(), ':jij'); assert.equal(B.groep('groep-zondag').groep.leden.find(p => p.beheerder).naam, 'Milan');
+  assert.deepEqual(B.maakBeheerder('groep-club', 'demo-milan'), { ok: true }); assert.equal(wie('demo-milan').beheerder, true); assert.equal(n, 1);
+  B.maakBeheerder('groep-club', 'demo-milan'); assert.equal(club().leden.filter(p => p.beheerder).length, 2, 'nog een keer verandert niets');
+  assert.deepEqual(B.haalWeg('groep-club', 'demo-milan'), { ok: true }); assert.equal(wie('demo-milan'), undefined); assert.equal(club().aantal, 22); assert.equal(B.gesprekken().lijst.find(x => x.groep?.id === 'groep-club').groep.aantal, 22);
+  assert.deepEqual(B.haalWeg('groep-club', 'demo-milan'), { ok: true }, 'al weg is ook goed'); B.voegToe('groep-club', ['demo-milan']); assert.equal(wie('demo-milan').beheerder, false, 'terug in de groep, maar geen beheerder meer');
+  assert.deepEqual(B.haalWeg('groep-club', ':jij'), { fout: 'jezelf' }); assert.deepEqual(B.maakBeheerder('groep-club', 'demo-nee'), { fout: 'niet-gevonden' });
+  for (const doe of [B.haalWeg, B.maakBeheerder, B.hernoem]) { assert.deepEqual(doe('groep-zondag', 'demo-sara'), { fout: 'geen-beheerder' }); assert.deepEqual(doe('nergens', 'demo-sara'), { fout: 'niet-gevonden' }) }
+  assert.equal(B.groep('groep-zondag').groep.leden.length, 4);
+});
 test('wat je vrienden van een film vonden: alleen vrienden', () => {
   assert.deepEqual(B.overFilm(346648).map(a => a.wie.naam), ['Milan'], 'Puck is geen vriend');
 });

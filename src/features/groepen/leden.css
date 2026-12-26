@@ -1,0 +1,8 @@
+/* De leden van een groep, en het kleine venster van één lid. Alleen variabelen uit src/styles/tokens.css. */
+.nzoek + .gleden { margin-top: 8px; }
+.nvan { display: flex; } .nvan > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.naantal { flex: none; color: var(--kleur-tekst-zacht); }
+/* 'beheerder' staat rechts van de naam. Is daar geen plek voor (grote letters), dan eronder. */
+.nwie { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; } .nwie > span { flex: 1 1 6.5rem; min-width: 0; }
+.nbij { margin: 6px 0 0; color: var(--kleur-tekst-zacht); font-size: .9688rem; line-height: 1.3; }
+.nuitleg { margin: 14px 0 0; line-height: 1.4; }

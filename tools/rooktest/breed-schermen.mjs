@@ -12,6 +12,8 @@ export const dicht = `for(let i=0;i<5&&!$('#sheet').hidden;i++){(await import('/
 const baan = id => `if($('#baan-${id}').hidden)click('[data-baan="${id}"]');await w(700);$('#scroller').scrollTop+=$('[data-baan="${id}"]').getBoundingClientRect().top-60;await w(700)`;
 /** De voorbeeldquiz tot vlak na de laatste vraag (de quizgroep is open), en dan nog `verder`: D.doeAlsofGewonnen() = de uitslag, en jij won. */
 const quizTot = (verder = '') => `{const D=await import('/src/features/quiz/demo/bron.js');globalThis.__quizNep=null;D.vergeet();await D.doeMee('demo-0',true);for(let i=0;i<3;i++)D.volgendMoment();${verder}}`;
+/** De leden van de Filmclub: daar ben jij beheerder. En het kleine venster van Sara. */
+const LEDEN = `${soc('groepen')};click('[data-groep="groep-club"]');await w(700);click('[data-groep-menu]');await w(500);click('[data-act="groepLeden"]');await w(700)`, SARA = `${LEDEN};click('[data-groep-lid="demo-sara"]');await w(700)`;
 const FILM = idVan(10), NIEUW = idVan(184), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
 /** De filmquiz in een stand van nepquiz.mjs: de kaart bij Groepen, of met naar ook de pagina. */
 const quizOp = (stand, naar = toon(`{k:'quiz'}`)) => `${soc('groepen')};${zetQuiz(stand)};await w(300);${naar}`;
@@ -69,6 +71,8 @@ export const SCHERMEN = [
   ['gesprek-fillem', `${quizTot('D.doeAlsofGewonnen()')};${soc('chat')};click('[data-gesprek="quiz-fillem"]');await w(1200)`],
   ['samen', `${soc('act')};click('[data-vriend="demo-milan"]');await w(1300)`],
   ['groep', `${soc('groepen')};click('[data-groep="groep-club"]');await w(1300)`],
+  ['groep-menu', `${soc('groepen')};click('[data-groep="groep-club"]');await w(700);click('[data-groep-menu]');await w(700)`], ['groep-leden', LEDEN],
+  ['groep-lid', SARA], ['groep-lid-weg', `${SARA};click('[data-act="lidWeg"]');await w(500)`], ['groep-lid-beheerder', `${SARA};click('[data-act="lidBeheerder"]');await w(500)`],
   ...KAARTEN.map(n => [n === 'open' ? 'quiz-kaart' : 'quiz-kaart-' + n, quizOp(n, '')]), ...QUIZSTANDEN.map(n => ['quiz-' + n, quizOp(n)]),
   ['quiz-vink', `${quizOp('open')};click('[data-act="quizDoeMee"]');await w(700)`], ['quiz-vink-eerst', `${quizOp('open')};click('[data-act="quizDoeMee"]');await w(700);click('[data-act="quizMeeJa"]');await w(500)`],
   ['quiz-vink-aan', `${quizOp('open')};click('[data-act="quizDoeMee"]');await w(700);click('#q-akkoord');await w(500)`], ['quiz-afmelden', `${quizOp('mee')};click('[data-act="quizAfmelden"]');await w(700)`], ['quiz-afmelden-dicht', `${quizOp('films')};click('[data-act="quizAfmelden"]');await w(700)`],

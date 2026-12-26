@@ -43,7 +43,7 @@ function begin() {
     start, dicht: new Map(), getoond: PER, verzoeken: [demo.verzoek.id], vrienden: new Map(demo.mensen.filter(p => p.vriend).map(p => [p.id, p.sinds])),
     doen: demo.doen.map((a, i) => ({ id: 'doen-' + i, soort: a.soort, wie: idVan(a.wie), moment: op(a.uur), filmId: film(a.film), r: a.r || null,
       citaat: a.soort === 'gezien' ? a : '', lijst: a.soort === 'lijst' ? { naam: a, films: a.films.map(film) } : null })),
-    groepen: demo.groepen.map(g => ({ id: 'groep-' + g.id, naam: g.naam, leden: g.leden.map(idVan), beheerder: idVan(g.leden[0]) === JIJ, gedempt: false })),
+    groepen: demo.groepen.map(g => ({ id: 'groep-' + g.id, naam: g.naam, leden: g.leden.map(idVan), beheerders: [idVan(g.leden[0])], gedempt: false })),
     gesprekken: demo.gesprekken.map(g => ({ id: g.id, met: g.met ? idVan(g.met) : null, groep: g.groep ? 'groep-' + g.groep : null, nieuw: g.nieuw, gemaakt: 0,
       b: [...(g.eerder || []).flatMap(e => berichten(e.b, op(e.uur))), ...berichten(g.b, op(g.uur))] }))
   };
@@ -79,11 +79,11 @@ function doenVan(ids) {
   return (ids.has(JIJ) ? [...uit, ...mijnActiviteit()] : uit).sort(nieuwsteEerst);
 }
 
-const ledenVan = g => g.leden.map(persoon);
+const ledenVan = g => g.leden.map(id => ({ ...persoon(id), beheerder: g.beheerders.includes(id) }));
 function groepVan(g) {
   const items = doenVan(new Set(g.leden)).filter(a => a.soort === 'gezien'), zaal = zaalVan(ledenVan(g), p => items.find(a => a.wie.id === p.id));
   const c = nu().gesprekken.find(x => x.groep === g.id);
-  return { groep: { id: g.id, naam: zeg(g.naam), leden: zaal.map(s => s.wie), aantal: zaal.length, beheerder: g.beheerder, laatste: items[0] || null, ongelezen: c?.nieuw || 0, gedempt: g.gedempt, gesprek: c?.id }, zaal };
+  return { groep: { id: g.id, naam: zeg(g.naam), leden: zaal.map(s => s.wie), aantal: zaal.length, beheerder: g.beheerders.includes(JIJ), laatste: items[0] || null, ongelezen: c?.nieuw || 0, gedempt: g.gedempt, gesprek: c?.id }, zaal };
 }
 const stemVan = s => s && { vraag: zeg(s.vraag), opties: s.opties.map(o => ({ filmId: o.filmId, titel: titelVan(o.filmId), stemmen: o.stemmen.map(persoon) })) };
 /** Wat deze persoon van een film vond, als dat bekend is (bij een film in een gesprek). */
@@ -183,13 +183,24 @@ export function stem(id, berichtId, filmId) {
   return klaar();
 }
 const groepMet = id => nu().groepen.find(g => g.id === id);
+/** Alleen voor een beheerder: waarom het niet mag, met dezelfde fouten als de server. Mag het wel: undefined. */
+const magNiet = g => (!g ? WEG : g.beheerders.includes(JIJ) ? undefined : { fout: 'geen-beheerder' });
 export function maakGroep({ naam, leden }) {
   const id = crypto.randomUUID(), s = nu();
-  s.groepen.push({ id, naam: naam.trim(), leden: [JIJ, ...leden], beheerder: true, gedempt: false });
+  s.groepen.push({ id, naam: naam.trim(), leden: [JIJ, ...leden], beheerders: [JIJ], gedempt: false });
   s.gesprekken.push({ id: 'chat-' + id, met: null, groep: id, nieuw: 0, gemaakt: Date.now(), b: [] });
   return klaar({ id });
 }
 export function voegToe(groepId, ids) { const g = groepMet(groepId); if (!g) return WEG; g.leden = [...new Set([...g.leden, ...ids])]; return klaar() }
-export function hernoem(groepId, naam) { const g = groepMet(groepId); if (!g?.beheerder) return WEG; g.naam = naam.trim(); return klaar() }
+export function hernoem(groepId, naam) { const g = groepMet(groepId), nee = magNiet(g); if (nee) return nee; g.naam = naam.trim(); return klaar() }
+/** Iemand uit de groep. Was hij er al uit, dan is het ook goed. */
+export function haalWeg(groepId, id) {
+  const g = groepMet(groepId), nee = magNiet(g) || (id === JIJ && { fout: 'jezelf' }); if (nee) return nee;
+  g.leden = g.leden.filter(x => x !== id); g.beheerders = g.beheerders.filter(x => x !== id); return klaar();
+}
+export function maakBeheerder(groepId, id) {
+  const g = groepMet(groepId), nee = magNiet(g) || (!g.leden.includes(id) && WEG); if (nee) return nee;
+  g.beheerders = [...new Set([...g.beheerders, id])]; return klaar();
+}
 export function demp(groepId, aan) { const g = groepMet(groepId); if (!g) return WEG; g.gedempt = !!aan; return klaar() }
 export function verlaat(groepId) { const s = nu(); s.groepen = s.groepen.filter(g => g.id !== groepId); s.gesprekken = s.gesprekken.filter(c => c.groep !== groepId); return klaar() }

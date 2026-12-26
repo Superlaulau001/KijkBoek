@@ -1,4 +1,4 @@
-// Groepen: een stoel kiezen, de groepschat, een groep maken en het menu. Alles gaat via bron().
+// Groepen: een stoel kiezen, de groepschat, een groep maken en het menu. De leden: leden-actions.js. Alles gaat via bron().
 import { registerActions, registerAttrs, zeker, eenKeer } from '../../core/actions.js';
 import { show, back, naar, closeSheet, topS, keepTop } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
@@ -11,7 +11,8 @@ import { zetNieuweGroep } from './nieuw-screen.js';
 import { magMaken, LEDEN_MAX } from './logic.js';
 
 const open = k => { const d = topS(); return d && d.k === k ? d : null };
-const mis = f => { feedback('fout'); toast(t('groepen.fout.' + f, { n: LEDEN_MAX })) };
+/** Het lukte niet: waarom, in een zin. */
+export const mis = f => { feedback('fout'); toast(t('groepen.fout.' + f, { n: LEDEN_MAX })) };
 
 // In het echt komen leden, films en berichten later binnen: het open scherm opnieuw tekenen (niet terwijl je een naam typt).
 opWijziging(wat => {
@@ -35,7 +36,7 @@ registerActions({
   groepPlus() { const d = topS(); if (d) show({ k: 'nieuweGroep', groep: d.id }) },
   groepChat() { const d = open('groep'), id = d && bron().groep(d.id).groep?.gesprek; if (id) naar({ k: 'gesprek', id }) },
   groepMeer() { const d = open('groep'); if (!d) return; d.n = (d.n || 20) + 20; bron().meerGroep?.(d.id, d.n); keepTop() },
-  groepOpnieuw: () => { const d = open('groep') || open('groepMenu'); if (d) { bron().laadGroep?.(d.id); keepTop() } },
+  groepOpnieuw: () => { const d = open('groep') || open('groepMenu') || open('groepLeden'); if (d) { bron().laadGroep?.(d.id); keepTop() } },
   async groepMaak() {
     const d = open('nieuweGroep'); if (!d || d.bezig || !(d.groep ? d.leden.length : magMaken(d.naam, d.leden))) return;
     d.bezig = true; d.nieuwId ??= crypto.randomUUID();   // nog eens proberen maakt geen tweede groep

@@ -3,7 +3,7 @@ import { esc } from '../../core/format.js';
 import { $, zetHtml } from '../../core/dom.js';
 import { openSheet } from '../../core/sheets.js';
 import { t } from '../../core/i18n/index.js';
-import { avatar } from '../../ui/avatar.js';
+import { avatar, eersteLetter } from '../../ui/avatar.js';
 import { kopBalk, sectieKop } from '../../ui/balk.js';
 import { button } from '../../ui/button.js';
 import { svg } from '../../ui/icon.js';
@@ -13,11 +13,19 @@ import { META } from '../../core/tmdb/meta.js';
 import { norm } from '../../core/format.js';
 import { zoekMensen } from './gesprek-logic.js';
 
-const tk = (k, v) => t('chat.' + k, v), LETTERS_VANAF = 20;
+const tk = (k, v) => t('chat.' + k, v);
+/** Staan er meer mensen in een lijst dan dit, dan zetten we er letters tussen. */
+export const LETTERS_VANAF = 20;
 export const zoekVeld = (id, tekst, waarde = '') => `<div class="search nzoek">${svg('browse', 2.2)}<input id="${id}" type="search" placeholder="${tekst}" aria-label="${tekst}" value="${esc(waarde)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>`;
 const doeRij = (icoon, act, tekst) => `<button class="nrij" data-act="${act}"><span class="nteken">${svg(icoon, 2)}</span><b>${tekst}</b></button>`;
 /** Eén persoon in een lijst. rechts = HTML aan het eind van de rij. */
 export const mensRij = (p, attr, rechts = '') => `<li><button class="nrij" ${attr}="${esc(p.id)}">${avatar(p.naam, p.id, { maat: 46 })}<span><b>${esc(p.naam)}</b><small>@${esc(p.gebruikersnaam)}</small></span>${rechts}</button></li>`;
+
+/** Mensen op naam, met boven elke nieuwe beginletter die letter. Élise staat gewoon bij de E. rij(persoon) → html */
+export function metLetters(lijst, rij) {
+  let vorige = '';
+  return lijst.map(p => { const l = [...eersteLetter(p.naam).normalize('NFD')][0], kop = l === vorige ? '' : `<li class="nletter" aria-hidden="true">${esc(l)}</li>`; vorige = l; return kop + rij(p) }).join('');
+}
 
 const tv = (k, v) => t('vrienden.echt.' + k, v), fout = f => tv('fout.' + f);
 /** Iemand aantikken: praten, of zonder chat (en bij wie nog geen vriend is) zijn profiel bekijken. */
@@ -42,9 +50,8 @@ function vriendenHtml(d) {
   const s = bron().vrienden(), mis = standHtml(s, fout, 'vriendenOpnieuw'); if (mis) return mis;
   if (!s.lijst.length) return `<p class="nleeg">${d.k === 'nieuwGesprek' && !bron().voorbeeld ? tk('nogGeenVrienden') : tk('geenVrienden')}</p>`;
   const lijst = zoekMensen(s.lijst, d.q); if (!lijst.length) return d.k === 'nieuwGesprek' && bron().anderen ? '' : `<p class="nleeg">${tk('niemand')}</p>`;
-  const letters = !d.q && lijst.length > LETTERS_VANAF; let l = '';
-  const rijen = lijst.map(p => { const n = p.naam.charAt(0).toUpperCase(), kop = letters && n !== l ? `<li class="nletter" aria-hidden="true">${esc(n)}</li>` : ''; l = n; return kop + mensRij(p, opent(p)) });
-  return `${sectieKop(t('vrienden.echt.jeVrienden'), `<span>${lijst.length}</span>`)}<ul class="nlijst">${rijen.join('')}</ul>`;
+  const rij = p => mensRij(p, opent(p)), rijen = !d.q && lijst.length > LETTERS_VANAF ? metLetters(lijst, rij) : lijst.map(rij).join('');
+  return `${sectieKop(t('vrienden.echt.jeVrienden'), `<span>${lijst.length}</span>`)}<ul class="nlijst">${rijen}</ul>`;
 }
 const lijstHtml = d => (d.q ? vriendenHtml(d) + anderenHtml(d) : verstuurdHtml(d) + vriendenHtml(d));
 /** Tijdens het typen: alleen de lijst. */

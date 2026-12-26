@@ -1,4 +1,4 @@
-// Een nieuwe groep maken, of iemand toevoegen aan een groep, en het menu van een groep. Alleen tekenen.
+// Een nieuwe groep maken, of iemand toevoegen aan een groep, en het menu van een groep. De leden: leden-screen.js. Alleen tekenen.
 // 'nieuweGroep': {naam, leden: [id], groep: id (dan alleen toevoegen)}; 'groepMenu': {id, zeker, hernoem, naam}
 import { esc } from '../../core/format.js';
 import { $, zetHtml } from '../../core/dom.js';
@@ -10,12 +10,11 @@ import { button } from '../../ui/button.js';
 import { kopBalk, sectieKop } from '../../ui/balk.js';
 import { svg } from '../../ui/icon.js';
 import { bron } from '../vrienden/bron.js';
-import { standHtml } from '../vrienden/stand.js';
 import { ikPersoon } from '../vrienden/ik.js';
-import { mensRij } from '../chat/nieuw-screen.js';
 import { meldKnop } from '../melden/screen.js';
 import { magMaken, NAAM_MAX } from './logic.js';
-import { naamBij, teOpenen } from './zaal.js';
+import { drawZonderGroep } from './weg-screen.js';
+import { naamBij } from './zaal.js';
 
 const tk = (k, v) => t('groepen.' + k, v);
 const naamVeld = (id, waarde) => `<input class="gnaam" id="${id}" type="text" maxlength="${NAAM_MAX}" placeholder="${tk('naam')}" aria-label="${tk('naam')}" value="${esc(waarde || '')}" autocomplete="off" enterkeyhint="done">`;
@@ -42,14 +41,11 @@ export function drawNieuweGroep(d) {
 
 const doeRij = (icoon, attr, tekst, rechts = '') => `<button class="nrij" ${attr}><span class="nteken">${svg(icoon, 2)}</span><span><b>${tekst}</b></span>${rechts}</button>`;
 export function drawGroepMenu(d) {
-  const s = bron().groep(d.id), g = s.groep;
-  if (!g) return openSheet(`${kopBalk({ titel: tk('groep') })}${standHtml(s, f => tk('fout.' + f), 'groepOpnieuw') || `<p class="vstand">${tk('weg')}</p>`}`, { kaal: true, tabs: true, smal: true });
-  const naam = maskeer(g.naam);
-  const lid = p => (teOpenen(p) ? mensRij(p, 'data-vriend', svg('chev', 2.2)) : `<li class="nrij">${avatar(p.naam, p.id, { maat: 46, jij: p.jij })}<span><b>${esc(naamBij(p))}</b></span></li>`);
-  openSheet(`${kopBalk({ teken: groepsTeken(g.leden, 44), titel: esc(naam), onder: tk('mensen', { n: g.leden.length }) })}<div class="kiesvak">
+  const s = bron().groep(d.id), g = s.groep; if (!g) return drawZonderGroep(s);
+  openSheet(`${kopBalk({ teken: groepsTeken(g.leden, 44), titel: esc(maskeer(g.naam)), onder: tk('mensen', { n: g.leden.length }) })}<div class="kiesvak">
     ${d.hernoem ? `${naamVeld('g-hernoem', d.naam ?? g.naam)}<div class="acts">${button({ label: tk('bewaar'), act: 'groepHernoem', variant: 'pri' })}</div>` : ''}
-    <div class="ndoen">${doeRij('groepplus', 'data-act="groepPlus"', tk('iemandErbij'))}${g.beheerder && !d.hernoem ? doeRij('pen', 'data-act="groepNaam"', tk('wijzig')) : ''}
+    <div class="ndoen">${doeRij('sociaal', 'data-act="groepLeden"', tk('leden'), `<span class="naantal">${g.leden.length}</span>${svg('chev', 2.2)}`)}
+      ${doeRij('groepplus', 'data-act="groepPlus"', tk('iemandErbij'))}${g.beheerder && !d.hernoem ? doeRij('pen', 'data-act="groepNaam"', tk('wijzig')) : ''}
       ${doeRij('quote', `data-act="groepDemp" role="switch" aria-checked="${!!g.gedempt}"`, tk('demp'), `<i class="gvink">${svg('check', 3)}</i>`)}</div>
-    ${d.zeker ? `<p class="small">${tk('verlaatUitleg')}</p><div class="acts">${button({ label: tk('verlaatJa'), act: 'groepVerlaat', variant: 'dng' })}</div>` : `<div class="acts">${button({ label: tk('verlaat'), act: 'groepVerlaat', variant: 'dng' })}${bron().voorbeeld ? '' : meldKnop({ soort: 'groep', doel: g.id, klasse: 'btn' })}</div>`}
-    ${sectieKop(tk('leden'), `<span>${g.leden.length}</span>`)}<ul class="nlijst">${g.leden.map(lid).join('')}</ul></div>`, { kaal: true, tabs: true, smal: true });
+    ${d.zeker ? `<p class="small">${tk('verlaatUitleg')}</p><div class="acts">${button({ label: tk('verlaatJa'), act: 'groepVerlaat', variant: 'dng' })}</div>` : `<div class="acts">${button({ label: tk('verlaat'), act: 'groepVerlaat', variant: 'dng' })}${bron().voorbeeld ? '' : meldKnop({ soort: 'groep', doel: g.id, klasse: 'btn' })}</div>`}</div>`, { kaal: true, tabs: true, smal: true });
 }
