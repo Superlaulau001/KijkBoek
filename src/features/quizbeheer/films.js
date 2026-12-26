@@ -51,7 +51,8 @@ export const zonderTitel = id => !titelVan(id) && (hasFailed(id) || !kanTmdb());
 /** Voor het herkennen in geplakte tekst: ook de titel in het land waar de film vandaan komt. */
 export const metTitels = ids => ids.map(id => { const m = META.get(id); if (!m) want(id, false); return { id, titels: [m?.t, m?.ot] } });
 
-/** Een film erbij of eraf. → 'vol' als er al acht zijn. klaar() als er iets verandert, en klaar({ok, vol} of {fout}) als het bewaard is of niet. */
+/** Een film erbij of eraf. → 'vol' als er al acht zijn. klaar() als er iets verandert, en klaar({ok, vol} of {fout}) als het bewaard is of niet. Met
+ *  kwijt: de quiz was al begonnen, dus dit telt niet meer mee. */
 export function wissel(quiz, id, klaar) {
   const er = filmsVan(quiz), erin = er.includes(id); if (!erin && er.length >= MAX_FILMS) return 'vol';
   const sl = sleutel(quiz), k = keuze(quiz) || { wens: [], loopt: null }, wacht = er.length < MIN_FILMS && weekVan(quiz)?.films.length >= MIN_FILMS;
@@ -70,24 +71,25 @@ export const filmsAlsnog = klaar => Promise.all(wekenHier('films', keuzes).map(q
 async function stuur(quiz, sl, k, zelf) {
   let mee = [], past = [], week = null; const r = await kijkEnZet(quiz, async (er, zet) => {
     week = er.week; const daar = week.films, nee = fout => ({ ...er, ok: false, fout });
-    mee = k.wens; past = samen(daar, mee).slice(0, MAX_FILMS); if (mee.length && !magKlaarzetten(week, nu())) return nee('te-laat');
+    mee = k.wens; const wou = samen(daar, mee); past = wou.slice(0, MAX_FILMS);
+    if (String(wou) !== String(daar) && !magKlaarzetten(week, nu())) return nee('te-laat');
     if (!zelf && daar.length >= MIN_FILMS && past.length < MIN_FILMS) return nee('te-weinig');
     return String(past) === String(daar) ? er : zet({ films: past });
   });
   const over = ([id, erbij]) => !!r.ok && erbij && !past.includes(id);   // paste er niet bij: dat blijft hier wachten
-  // te laat: de quiz is begonnen. Kan hij niet meer naar een ander moment, dan hoeft dit ook niet meer
-  if (r.ok || (r.fout === 'te-laat' && !kanNog(week))) k.wens = k.wens.filter(x => !mee.includes(x) || over(x));
+  const voorbij = r.fout === 'te-laat' && !kanNog(week);   // de quiz is begonnen, en kan niet meer naar een ander moment: dan hoeft dit ook niet meer
+  if (r.ok || voorbij) k.wens = k.wens.filter(x => !mee.includes(x) || over(x));
   Object.assign(k, { vers: k.nog, fout: (!k.nog && r.fout) || null, vol: mee.some(over) });   // tikte je intussen door, dan is die tik nu aan de beurt
-  if (r.fout !== 'weg' && keuzes.get(sl) === k) bewaarHier(sl, k); return { ...r, vol: k.vol };
+  if (r.fout !== 'weg' && keuzes.get(sl) === k) bewaarHier(sl, k); return { ...r, vol: k.vol, kwijt: voorbij && !week.afgezegd };
 }
 /** Staan er op de server vijf of meer, dan worden het er daar alleen te weinig als je er net zelf een weghaalde (zelf). Anders wacht het hier tot het er vijf
  *  zijn. */
 function bewaarFilms(quiz, klaar, zelf = false) {
   const sl = sleutel(quiz), k = keuzes.get(sl); k.nog = true; k.zelf ||= zelf;
   return k.loopt ||= (async () => {
-    let r = {}; const ronde = () => { const mag = k.zelf; k.nog = k.zelf = false; return stuur(quiz, sl, k, mag) };
-    try { while (k.nog && r.fout !== 'weg') r = await ronde() } finally { k.loopt = null }
-    if (r.ok && !k.wens.length) keuzes.delete(sl); klaar(r);
+    let r = {}, kwijt = false; const ronde = () => { const mag = k.zelf; k.nog = k.zelf = false; return stuur(quiz, sl, k, mag) };
+    try { while (k.nog && r.fout !== 'weg') { r = await ronde(); kwijt ||= r.kwijt } } finally { k.loopt = null }
+    if (r.ok && !k.wens.length) keuzes.delete(sl); klaar({ ...r, kwijt });
   })();
 }
 

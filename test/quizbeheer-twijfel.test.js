@@ -310,6 +310,20 @@ test('verbeterde je zonder bereik nog iets, en was de quiz al begonnen toen het 
     klokOp('2027-02-20', '20:05'); await weerOpen(); await L.laadWeek(w.id); await rust(); assert.equal(melding(), '');
   }
 });
+test('koos je zonder bereik nog een film, en was de quiz al begonnen toen het weer kon, dan hoor je dat ook', async () => {
+  const laat = 'De quiz was al begonnen. Je laatste wijziging telt niet mee.', FILMS = [101, 102, 103, 104, 105, 106];
+  for (const [hoe, wat] of [['voor', laat], ['na', ''], ['zelf', '']]) for (const app of ['dicht', 'open']) {   // 'na': hij kwam nog wel op tijd aan. 'zelf': de quiz ging toch niet door
+    schoon(); await zet('2027-01-20', '19:55', { films: FILMS }); await open('qbFilms', { id: w.id }); tunnel(hoe === 'na' ? 'na' : 'voor'); await tikOp('qbFilm', 201); await rust(400); assert.equal(nietVerstuurd(), 1);
+    if (hoe === 'zelf') w.afgezegd_om = 'zelf'; zonderMelding(); klokOp(hoe === 'zelf' ? '2027-02-20' : '2027-01-20', '20:05');
+    if (app === 'dicht') await weerOpen(); else { weerGoed(); await stuurWachtend(); await rust(400) }
+    assert.deepEqual([melding(), nietVerstuurd(), w.films.includes(201)], [wat, 0, hoe === 'na'], `${hoe}, ${app}`);
+    if (app === 'open') assert.deepEqual(F.filmsVan(w.id), w.films, 'en je ziet weer wat de spelers zien');
+    zonderMelding(); await stuurWachtend(); await L.laadWeek(w.id); await rust(400); assert.equal(melding(), '', 'je hoort het één keer');
+  }
+  // en ook als je doortikte terwijl het eerste nog onderweg was
+  schoon(); await zet('2027-01-20', '19:59', { films: FILMS }); await open('qbFilms', { id: w.id }); let los; s.wacht = () => new Promise(ok => { los = ok }); await tikOp('qbFilm', 201); await rust(); await tikOp('qbFilm', 202);
+  zonderMelding(); klokOp('2027-01-20', '20:05'); s.wacht = null; los(); await rust(400); assert.deepEqual([melding(), nietVerstuurd(), F.filmsVan(w.id)], [laat, 0, FILMS]);
+});
 test('kan iets er nu niet heen, of neemt de server het niet aan, dan zegt uitloggen niet dat het aan het internet ligt', async () => {
   const nietAf = 'De filmquiz is nog niet af.', zegtNee = () => {
     const { rpc } = s.client; s.client.rpc = (naam, a) => (naam === 'quiz_zet' ? Promise.resolve({ data: null, error: { code: 'P0001', message: 'ongeldig' } }) : rpc(naam, a));

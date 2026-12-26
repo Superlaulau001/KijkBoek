@@ -45,7 +45,8 @@ const klopt = d => zelfdeVraag(plekken(d.id)[d.i], d.plek);
 /** Zo niet, dan kwam er een andere van de server. Die staat er meteen, ook als je in een veld staat: wat je typt hoort altijd bij wat je ziet. Altijd opnieuw
  *  tekenen: is hij weer zoals toen je hem opende, dan is de html gelijk, maar staat in de velden nog wat je zelf typte. */
 function vraagBij(d) { if (klopt(d)) return zetMeldingen(d); vergeetVraag(d); zodraLos(() => { vergeetHtml(paneel); teken(d) }) }
-opBewaard(bijgewerkt); opTeLaat(() => toast(tk('vragen.laat'))); opWeek(() => { if (isTop('qbVraag')) vraagBij(topS()); else if (isTop('qbVragen')) herteken() });
+const zegTeLaat = () => toast(tk('vragen.laat'));
+opBewaard(bijgewerkt); opTeLaat(zegTeLaat); opWeek(() => { if (isTop('qbVraag')) vraagBij(topS()); else if (isTop('qbVragen')) herteken() });
 /** Iets veranderen aan de vraag die er staat. Ligt je vinger nog op de vorige, dan telt het niet. → is het veranderd? */
 function zet(d, veld, waarde) { const kan = klopt(d); if (kan) zetVeld(d.id, d.i, veld, waarde); return kan }
 function straks() {
@@ -74,6 +75,7 @@ const filmsKlaar = () => zodraLos(tekenFilms);
 function naFilms(id) {
   return r => {
     if (!r) return filmsKlaar(); bijgewerkt(!!r.ok); if (r.vol && isTop('qbFilms') && topS().id === id) zegOok(filmMis(id));
+    if (r.kwijt) zegTeLaat();
     if (r.ok && koppel(id, metTitels(filmsVan(id)))) bewaar(id);
   };
 }
