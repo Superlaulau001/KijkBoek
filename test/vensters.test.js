@@ -121,3 +121,14 @@ test('met VoiceOver of een toetsenbord sta je na het sluiten weer waar je begon,
     V.closeSheet(); mock.timers.tick(340); beeld(); beeld(); assert.equal(document.activeElement.naam, 'kaart', laag ? 'met een laag' : 'zonder laag');
   }
 });
+
+test('een knop die even uitgaat omdat er iets loopt: je gaat niet naar de titel. Is hij echt weg, dan wel', () => {
+  const maak = (naam, uit) => ({ naam, disabled: uit, tagName: 'BUTTON', id: naam, attributes: [], isConnected: true, matches: s => s.startsWith('button'), blur() {}, focus() { if (!this.disabled) document.activeElement = this } });
+  const p = el('#panel'), was = { ...p }, titel = { ...maak('titel'), tagName: 'H3', textContent: 'Titel' }; V.show({ k: 'a' }); beeld(); beeld();
+  for (const [nieuw, wil] of [[[maak('opslaan', true)], undefined], [[], 'titel'], [[maak('opslaan')], 'opslaan']]) {
+    const knop = maak('opslaan'); Object.assign(p, { __kbHtml: null, contains: k => k === knop || nieuw.includes(k), querySelector: s => (s.includes('h3') ? titel : null), querySelectorAll: () => nieuw });
+    document.activeElement = knop; Object.defineProperty(p, 'innerHTML', { configurable: true, get: () => '', set() { knop.isConnected = false; document.activeElement = document.body } });
+    V.keepTop(); assert.equal(document.activeElement.naam, wil);
+  }
+  delete p.innerHTML; Object.assign(p, was); document.activeElement = document.body;
+});

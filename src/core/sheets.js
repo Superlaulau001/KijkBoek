@@ -2,7 +2,7 @@
 // Een feature registreert de tekenfunctie met router.registerSheet('soort', desc => openSheet(html)),
 // en opent hem met show({k:'soort', ...}). desc is het 'beschrijvings'-object van dat sheet; het
 // mag eigen staat bewaren (zoals desc.confirm), want het blijft op de stapel staan.
-import { $, zetHtml, vergeetHtml, stopScroll, focusKnop, onthoudFocus, onthoudTypen } from './dom.js';
+import { $, zetHtml, vergeetHtml, stopScroll, focusKnop, onthoudFocus, onthoudTypen, staatUit } from './dom.js';
 import { rijStanden, zetRijen } from './tabstand.js';
 import { getSheet, genavigeerd, accountUitleg, sheetAdressen } from './router.js';
 import { registerActions } from './actions.js';
@@ -122,7 +122,8 @@ export function openSheet(html, opt = {}) {
     const k = ++keer;
     requestAnimationFrame(() => requestAnimationFrame(() => { if (k === keer) s.classList.add('open') }));   // intussen al gesloten: niet
   }
-  if (a && (ander || erin)) focusErin(p);   // erin: de knop waar je op stond kan bij het tekenen verdwenen zijn
+  // erin: de knop waar je op stond kan bij het tekenen verdwenen zijn. Staat hij alleen even uit, dan niet naar de titel: hij gaat zo weer aan
+  if (a && (ander || (erin && !staatUit(p, a)))) focusErin(p);
 }
 
 const NAV = ['navin', 'navback', 'opkomst'];

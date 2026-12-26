@@ -7,6 +7,8 @@ const TYPVELD = 'input:not([type="checkbox"]),textarea', metMuis = () => matchMe
 export const focusKnop = () => { const a = document.activeElement; return a && a !== document.body && a.matches && !a.matches(TYPVELD) && (!a.matches('select') || metMuis()) ? a : null };
 /** Waaraan je een knop herkent nadat alles opnieuw is getekend: zijn id, of wat hij doet (data-act, data-open, …). */
 const kenmerk = e => e.tagName + (e.id ? '#' + e.id : [...e.attributes].filter(a => a.name.startsWith('data-')).map(a => `|${a.name}=${a.value}`).join(''));
+/** Staat deze knop nog in el, maar doet hij het even niet (disabled, omdat er iets loopt)? */
+export const staatUit = (el, a) => [...el.querySelectorAll(a.tagName)].some(e => e.disabled && kenmerk(e) === kenmerk(a));
 /**
  * Vervang je de knop waar VoiceOver op staat, dan begint VoiceOver weer bovenaan. Vraag dit vóór het vervangen: je krijgt een
  * functie die de focus daarna aan dezelfde knop in de nieuwe inhoud geeft (true = gelukt), of null als er niets te onthouden is.

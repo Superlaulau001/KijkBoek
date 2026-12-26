@@ -47,7 +47,7 @@ export function opPlek() {
   if (veld && !veld.isConnected) {   // het veld is vervangen: weer erin, met de cursor waar hij was, zodat het toetsenbord open blijft
     const v = paneel.querySelector('#' + CSS.escape(veld.id)); v?.focus({ preventScroll: true });
     try { v?.setSelectionRange(...cursor) } catch { /* een datum heeft geen cursor */ }
-  } else if (nr >= 0 && !paneel.contains(document.activeElement)) {   // die knop is er niet meer: verder bij wat er nu op zijn plek staat
+  } else if (nr >= 0 && !knop.isConnected && (!paneel.contains(document.activeElement) || document.activeElement.matches('h1, h2, h3'))) {   // die knop is weg (dan ben je nergens, of op de titel): verder bij wat er nu op zijn plek staat
     const l = knoppen(); l[Math.min(nr, l.length - 1)]?.focus({ preventScroll: true });
   }
   if (!was.length) return; const nu = new Map([...paneel.querySelectorAll(MERK)].map(e => [merk(e), e])), vast = was.find(([m]) => nu.has(m));
