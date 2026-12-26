@@ -106,6 +106,7 @@
     "meerTijd": "Geef meer tijd", "meerTijdUitleg": "{naam} kan het invulkaartje dan nog invullen tot {tot}, en krijgt een mail.",
     "door": "Geef de kaartjes aan {naam}", "doorZeker": "Tik nogmaals om ze door te geven", "doorUitleg": "{naam} staat op plek {plek} en krijgt meteen bericht. Terugdraaien kan niet.", "niemand": "Er is niemand meer om de kaartjes aan te geven."
   },
+  "uit": { "kloptNiet": { "one": "Vraag {nrs} voor de filmquiz klopt nog niet.", "other": "Vraag {nrs} voor de filmquiz kloppen nog niet." }, "nietAf": "De filmquiz is nog niet af." },
   "dagdeel": { "middag": "’s Middags", "avond": "’s Avonds", "maakt-niet-uit": "Maakt niet uit" },
   "bewaard": "Bewaard.", "bewaren": "Bewaren…", "gekopieerd": "Gekopieerd", "nog": "nog {n}", "teVeel": "{n} te veel", "deFilm": "deze film",
   "fout": {

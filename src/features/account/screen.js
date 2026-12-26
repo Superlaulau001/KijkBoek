@@ -11,7 +11,7 @@ import { bovenlaag } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
 import { watLoopt, bezigAttrs } from '../instellingen/logic.js';
 import { welkomHtml } from '../welkom/screen.js';
-import { P, MIN_WACHTWOORD, MAX_WACHTWOORD, ingelogd, nietVerstuurd, geweigerd, opTestproject, bestandKlaar } from './logic.js';
+import { P, MIN_WACHTWOORD, MAX_WACHTWOORD, ingelogd, nietVerstuurd, waaromWacht, geweigerd, opTestproject, bestandKlaar } from './logic.js';
 
 const veld = (naam, type, auto, extra = '') =>
   `<label class="lab" for="p-${naam}">${t('account.veld.' + naam)}</label><input class="field" id="p-${naam}" name="${naam}" type="${type}" autocomplete="${auto}" ${extra}>`;
@@ -126,6 +126,10 @@ function geweigerdHtml(desc) {
 /** Een knop die even kan duren: 'Bezig…' erop zolang hij loopt, en de andere wachten zolang. */
 const knopMet = (wat, act, label, variant = '') => `<div class="acts">${button({ label: watLoopt() === wat ? t('account.loopt.' + wat) : label, act, variant, attrs: bezigAttrs(wat) })}</div>`;
 
+/** Wat je kwijt bent als je nu uitlogt. Ligt het niet aan het internet, dan staat erbij waaraan wel. */
+export function uitWaarschuwing(n) {
+  const waarom = waaromWacht(); return t(waarom ? 'account.uitWaarschuwingOm' : 'account.uitWaarschuwing', { n, waarom });
+}
 /** Wat Instellingen over de sync laat zien. Verandert dat terwijl het open staat, dan tekent index.js opnieuw. */
 export const syncStand = () => nietVerstuurd() + '|' + geweigerd();
 /** Instellingen, slot 'acties': wie is ingelogd, hoe staat de sync (en wat de server weigert), uitloggen (met een tweede tik als er iets niet verstuurd is). */
@@ -138,7 +142,7 @@ export function accountBlok(desc) {
   ${opTestproject ? `<div class="kv"><span>${t('account.project')}</span><b>${t('account.testproject')}</b></div>` : ''}
   <div class="kv"><span>${t('account.syncKop')}</span><b>${n ? t('account.nietVerstuurd', { n }) : t('account.allesVerstuurd')}</b></div>
   ${geweigerdHtml(desc)}
-  ${w ? `<p class="small poort-let">${t('account.uitWaarschuwing', { n: w })}</p>` : ''}
+  ${w ? `<p class="small poort-let">${uitWaarschuwing(w)}</p>` : ''}
   ${knopMet('uitloggen', 'uitloggen', t(w ? 'account.uitTochKnop' : 'account.uitloggen'), w ? 'dng' : '')}
   ${knopMet('downloaden', 'mijnGegevens', t(bestandKlaar() ? 'account.downloadKlaar' : 'account.downloaden'), bestandKlaar() ? 'pri' : '')}
   ${desc && desc.verwijderBevestig ? `<p class="small poort-let">${t('account.verwijderUitleg')}</p>` : ''}

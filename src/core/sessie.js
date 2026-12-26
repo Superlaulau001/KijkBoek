@@ -13,6 +13,7 @@ import { isNative } from './platform.js';
 import { store } from './store/index.js';
 import { maakServer } from './store/server.js';
 import { binnenTijd, zekerOffline } from './netwerk.js';
+import { nietVerstuurd, stuurWachtend } from './wachten.js';
 import { meerTabbladen } from './store/tabbladen.js';
 import { onthoudenAccount, onthoud, vergeet, bijAnderAccount, supabase } from './auth/index.js';
 import { onthoudBericht, neemBericht, zetSpoor, wisSpoor, verwijderSpoor } from './auth/poortstand.js';
@@ -54,13 +55,6 @@ const uitHaken = [];
  * op dit toestel niets van het vorige ziet. core/ kent de features niet: die melden zich hier vanuit hun index.js.
  */
 export const bijUitloggen = fn => { uitHaken.push(fn); };
-const wachtHaken = [];
-/** Wat een feature zelf naar de server moet sturen, en wat bij uitloggen weg zou zijn: tel() = hoeveel dat er nu zijn, stuur() = probeer het nog eens. Wie niets
- *  heeft wachten, merkt er niets van. */
-export const bijWachten = haak => { wachtHaken.push(haak); };
-/** Hoeveel wijzigingen er nog niet op de server staan, ook die van features. */
-export const nietVerstuurd = () => wachtHaken.reduce((n, h) => n + h.tel(), store.status().nietVerstuurd);
-const stuurHaak = async h => { try { await h.stuur() } catch (e) { console.warn('Bij uitloggen:', e) } };
 function vergeetSociaal() {
   vergeetProfiel(); vergeetVrienden(); wisVerborgen();
   for (const f of uitHaken) { try { f() } catch (e) { console.warn('Bij uitloggen:', e) } }
@@ -186,6 +180,7 @@ export async function naInloggen(account) {
   await koppel(account);
   await ruimAnderen();
   if (ander) await beginOpnieuw();
+  stuurWachtend();   // raakte je je sessie kwijt, dan stond er misschien nog iets op dit toestel. Daar hoef je niet op te wachten
 }
 
 /** Het ingelogde account ({id, email}) of null. */
@@ -202,7 +197,7 @@ export async function uitloggen({ toch = false, wacht = toch ? TOCH_WACHT_MS : U
   let hangt = zekerOffline();
   // Is de laatste hele ronde al even geleden, dan ook als alles verstuurd lijkt: is de server teruggezet naar een backup, dan staat het laatste alleen nog hier.
   if ((nietVerstuurd() || !store.isVers()) && !hangt) {   // heel slecht netwerk: niet eindeloos wachten (dan telt het als niet verstuurd)
-    hangt = await binnenTijd(Promise.all([store.syncNu(), ...wachtHaken.filter(h => h.tel()).map(stuurHaak)]), wacht) === 'te-laat'; await store.bijwerken();
+    hangt = await binnenTijd(Promise.all([store.syncNu(), stuurWachtend()]), wacht) === 'te-laat'; await store.bijwerken();
   }
   const n = nietVerstuurd();
   if (n && !toch) return { nietVerstuurd: n };

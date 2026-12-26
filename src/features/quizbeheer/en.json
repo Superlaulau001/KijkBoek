@@ -106,6 +106,7 @@
     "meerTijd": "Give them more time", "meerTijdUitleg": "{naam} can then still fill in the form until {tot}, and gets an email.",
     "door": "Give the tickets to {naam}", "doorZeker": "Tap again to pass them on", "doorUitleg": "{naam} came in at place {plek} and gets a message right away. This cannot be undone.", "niemand": "There is nobody left to give the tickets to."
   },
+  "uit": { "kloptNiet": { "one": "Question {nrs} for the film quiz is not right yet.", "other": "Questions {nrs} for the film quiz are not right yet." }, "nietAf": "The film quiz is not finished yet." },
   "dagdeel": { "middag": "In the afternoon", "avond": "In the evening", "maakt-niet-uit": "Any time" },
   "bewaard": "Saved.", "bewaren": "Saving…", "gekopieerd": "Copied", "nog": "{n} left", "teVeel": "{n} over", "deFilm": "this film",
   "fout": {

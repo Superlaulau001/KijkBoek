@@ -24,10 +24,10 @@ import { drawNakijk, drawSpeler, drawSpelers } from './uitslag-screen.js';
 import { doe, isTop, ververs, wek } from './doen.js';
 import { openProef } from '../quiz/spelen.js';
 import './week-actions.js';
-import { allesAlsnog } from './vragen-actions.js';
+import { allesAlsnog, waaromHier } from './vragen-actions.js';
 import { vergeetKeuze } from './prijs-actions.js';
 export { quizBlok } from './overzicht-screen.js';
-export { allesAlsnog };
+export { allesAlsnog, waaromHier };
 
 addTexts('nl', nl, 'quizbeheer'); addTexts('en', en, 'quizbeheer');
 bijUitloggen(() => { vergeetVragen(); vergeetFilms(); vergeetKeuze(); vergeetPlaatjes(); vergeetBeheer() });

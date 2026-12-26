@@ -14,11 +14,11 @@ import { LETTERS } from './keuring.js';
 import { opdracht } from './opdracht.js';
 import { filmBij, leesVragen } from './plakken.js';
 import { laad, stand, weekVan } from './logic.js';
-import { kanMee, nogHier } from './toestel.js';
+import { kanMee, nogHier, wekenHier } from './toestel.js';
 import {
   alleenHier, alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, vraagOp, vragenAlsnog, vraagLijst, zetVeld
 } from './vragen.js';
-import { filmsAlsnog, filmsNog, filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen, wissel } from './films.js';
+import { filmsAlsnog, filmsHier, filmsNog, filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen, wissel } from './films.js';
 import { filmMis, zetFilms } from './films-screen.js';
 import { zetMeldingen } from './vraag-screen.js';
 import { proef, zetGelezen } from './vragen-screen.js';
@@ -26,7 +26,7 @@ import { herteken, hier, isTop, kopieer, teken } from './doen.js';
 import { buitenBeeld, zetBovenaan } from './plek.js';
 import { hertekenBlok } from './overzicht-screen.js';
 import { openWeek } from './week-actions.js';
-import { hierTekst, tk } from './woorden.js';
+import { hierTekst, tk, uitTekst } from './woorden.js';
 
 const paneel = $('#panel');
 
@@ -54,6 +54,8 @@ export async function allesAlsnog(kijk = true) {
   if (wacht && !stand().beheer) await laad();   // eerst de klok van de server: loopt die hier verkeerd, dan lijkt een quiz al voorbij
   if (stand().beheer) await Promise.all([vragenAlsnog(kijk), filmsAlsnog(naFilms)]); if (wacht) bijgewerkt();
 }
+/** Voor de waarschuwing bij uitloggen: wat Laurens eerst zelf moet doen voordat de rest naar de server kan, of ''. */
+export const waaromHier = () => uitTekst([...wekenHier('vragen').map(alleenHier), ...wekenHier('films').map(filmsHier)].filter(Boolean));
 
 // ---------- films ----------
 const tekenFilms = () => { if (isTop('qbFilms')) zetFilms(topS()) };

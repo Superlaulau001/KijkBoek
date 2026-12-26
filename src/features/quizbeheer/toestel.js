@@ -22,11 +22,13 @@ const vanMij = lade => Object.entries(lees(lade)).filter(([k]) => k.startsWith(s
 export const nogHier = () => LADES.flatMap(vanMij).reduce((n, [, wat]) => n + (wat.n ?? 1), 0);
 export const kanMee = () => LADES.flatMap(vanMij).some(([, wat]) => wat.mee ?? true);
 /** Alle weken waar hier nog iets van staat: op het toestel, of in het geheugen (een Map met dezelfde sleutels). */
-export function wekenHier(lade, geheugen) {
+export function wekenHier(lade, geheugen = new Map()) {
   const mijn = sleutel(), alle = new Set([...geheugen.keys(), ...Object.keys(lees(lade))]);
   return [...alle].filter(k => k.startsWith(mijn)).map(k => k.slice(mijn.length));
 }
+/** Een account gaat van dit toestel: alleen wat van dat account is gaat weg. Is er geen account bij, dan is echt alles gewist. */
 store.subscribe(e => {
-  if (e.type === 'wis') LADES.forEach(lade => leg(lade, {})); if (e.type !== 'weg') return;
-  for (const lade of LADES) { const m = lees(lade); for (const k of Object.keys(m)) if (e.accounts.includes(k.split(':')[0])) delete m[k]; leg(lade, m) }
+  if (e.type === 'wis' && !e.account) LADES.forEach(lade => leg(lade, {}));
+  const weg = e.type === 'wis' ? [e.account] : e.type === 'weg' ? e.accounts : []; if (!weg.length) return;
+  for (const lade of LADES) { const m = lees(lade); for (const k of Object.keys(m)) if (weg.includes(k.split(':')[0])) delete m[k]; leg(lade, m) }
 });

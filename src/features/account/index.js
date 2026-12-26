@@ -24,7 +24,9 @@ import { hertekenInstellingen } from '../instellingen/screen.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { P, SCHERMEN, kiesScherm, beginPoort, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand, bestandKlaar, legKlaar, gooiGeweigerdWeg } from './logic.js';
-import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, privacyRegel, toonPagina, sluitPrivacy, syncStand } from './screen.js';
+import {
+  tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, uitWaarschuwing, privacyRegel, toonPagina, sluitPrivacy, syncStand
+} from './screen.js';
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 
@@ -131,7 +133,7 @@ if (flags.accounts) {
       const r = await metBezig('uitloggen', hertekenInstellingen, () => uitloggen({ toch }));
       if (r.fout) { feedback('fout'); return toast(t('account.fout.' + r.fout)) }
       if (!r.nietVerstuurd) return;
-      if (desc && topS() === desc) { vraagZeker(desc, 'uitWaarschuwing', r.nietVerstuurd); keepTop() } else toast(t('account.uitWaarschuwing', { n: r.nietVerstuurd }));
+      if (desc && topS() === desc) { vraagZeker(desc, 'uitWaarschuwing', r.nietVerstuurd); keepTop() } else toast(uitWaarschuwing(r.nietVerstuurd));
     }
   }, { account: { mijnGegevens: 'profiel', accountVerwijderen: 'profiel', geweigerdWeg: 'profiel', uitloggen: 'profiel' } });
   document.addEventListener('keydown', escape, true);
