@@ -135,11 +135,22 @@ test('kaartje verstuurd: de quizpagina vraagt er meteen niet meer om. Was het al
     return { data: naam === 'quiz_prijs' ? { id: 'p', stand: nu, beelden: [] } : { ...serverStand(), prijs: p(nu) }, error: null } } });
   E.kijk(); await stil(); await E.laadPrijs('g'); assert.equal(E.stand().prijs.stand, 'invullen'); roep = [];
   assert.equal((await E.vulIn('g', {})).ok, true); assert.deepEqual([E.stand().prijs.stand, E.stand().prijs.plek, roep], ['ingevuld', 1, [['quiz_kaartje']]], 'zonder nog iets op te halen');
-  nu = 'invullen'; E.terug(); await stil(); await E.laadPrijs('g'); mis = 'al-ingevuld'; roep = []; assert.equal((await E.vulIn('g', {})).fout, 'al-ingevuld'); await stil(); assert.deepEqual(roep.map(x => x[0]).sort(), ['quiz_kaartje', 'quiz_prijs', 'quiz_stand']); assert.equal(E.stand().prijs.stand, 'ingevuld');
+  nu = 'invullen'; E.terug(); await stil(); assert.deepEqual(roep, [['quiz_kaartje'], ['quiz_stand']]); await E.laadPrijs('g'); mis = 'al-ingevuld'; roep = []; assert.equal((await E.vulIn('g', {})).fout, 'al-ingevuld'); await stil(); assert.deepEqual(roep.map(x => x[0]).sort(), ['quiz_kaartje', 'quiz_prijs', 'quiz_stand']); assert.equal(E.stand().prijs.stand, 'ingevuld');
 });
 test('een antwoord op \'hoe staat het ervoor\' van vóór het versturen komt pas erna binnen: het kaartje blijft verstuurd', async () => {
   const prijs = stand => ({ data: { id: 'p', stand, beelden: [] } }); let stand = 'invullen', geef = null;
   zetClientVoorTest({ rpc: async naam => { roep.push([naam]); if (naam === 'quiz_kaartje') { stand = 'ingevuld'; return prijs(stand) } const toen = stand; if (geef === true) await new Promise(r => { geef = r }); return prijs(toen) } });
   await E.laadPrijs('g'); geef = true; const laat = E.laadPrijs('g'); await stil(); assert.equal((await E.vulIn('g', {})).ok, true); assert.equal(E.prijs('g').prijs.stand, 'ingevuld'); roep = [];
   const los = geef; geef = null; los(); assert.equal((await laat).prijs.stand, 'ingevuld'); assert.equal(E.prijs('g').prijs.stand, 'ingevuld'); assert.deepEqual(roep, [['quiz_prijs']], 'dan vragen we het nog eens');
+});
+test('ook de stand van de quiz kan nog van vóór het versturen zijn: de quizpagina vraagt je dan niet weer om het kaartje', async () => {
+  let stand = 'invullen'; const rij = [], los = async naam => { rij.splice(rij.findIndex(x => x[0] === naam), 1)[0][1](); await stil() }, keer = () => roep.filter(x => x[0] === 'quiz_stand').length;
+  zetClientVoorTest({ rpc: async naam => {   // de server doet alles meteen, maar wij bepalen wanneer een antwoord binnenkomt
+    roep.push([naam]); if (naam === 'quiz_kaartje') stand = 'ingevuld'; const p = { id: 'p', stand, beelden: [] }, data = naam === 'quiz_stand' ? { ...serverStand(), prijs: { ...p, gesprek: 'g', plek: 1, tot: '2027-01-21T22:59:00Z' } } : p;
+    await new Promise(ok => { rij.push([naam, ok]) }); return { data, error: null };
+  } });
+  E.kijk(); await stil(); await los('quiz_stand'); const l = E.laadPrijs('g'); await stil(); await los('quiz_prijs'); await l; E.kijk({ opnieuw: true }); await stil(); extra = { bezet: 99 };
+  const v = E.vulIn('g', {}); await stil(); await los('quiz_kaartje'); assert.equal((await v).ok, true); assert.equal(E.stand().prijs.stand, 'ingevuld');
+  await los('quiz_stand'); assert.deepEqual([E.stand().prijs.stand, keer()], ['ingevuld', 3], 'dat van net nemen we niet over, en we vragen het meteen nog eens');
+  await los('quiz_stand'); assert.deepEqual([E.stand().prijs.stand, E.stand().quiz.bezet, keer()], ['ingevuld', 99, 3], 'zo mis je ook niets anders');
 });

@@ -13,9 +13,9 @@ export const voorbeeld = false;
 export const MIN_TUSSEN = 1000, MAX_WACHT = 60_000;
 const LANG = 60 * 60_000;   // langer zetten we geen wekker: een browser kan niet verder tellen dan 24 dagen
 
-// lot: het toeval voor de volgende keer ophalen (ritme.js), één keer getrokken per stand. nogEens: er veranderde iets terwijl er al een verzoek liep. deed en
-// verstuurd: hoe vaak meedoen of afmelden lukte, en het invullen van een kaartje. deedOp en haaldeOp: wanneer het laatste daarvan vertrok, en het verzoek waar
-// de stand van is
+// lot: het toeval voor de volgende keer ophalen (ritme.js), één keer getrokken per stand. nogEens: er veranderde iets terwijl er al een verzoek liep. deed: hoe
+// vaak jij iets veranderde (meedoen, afmelden, een kaartje invullen); een stand die toen al onderweg was, kan van ervoor zijn. verstuurd: hoeveel daarvan kaartjes
+// waren. deedOp en haaldeOp: wanneer je laatste meedoen of afmelden vertrok, en het verzoek waar de stand van is
 const leeg = van => ({ van, stand: null, fout: null, mis: 0, lot: 0, loopt: null, nogEens: false, deed: 0, deedOp: 0, haaldeOp: 0, prijzen: new Map(), verstuurd: 0 });
 let st = leeg(null), klok = maakServerklok(), wekker = 0, wekkerOp = Infinity, waar = () => null;
 const wie = () => onthoudenAccount()?.id || null;
@@ -55,7 +55,7 @@ export function ververs() {
     const van = Date.now(), { deed } = s, r = await Q.haalStand();
     s.loopt = null; if (geheugen() !== s) return null;
     if (!r.ok) { s.fout = r.fout; s.mis++ } else if (s.deed === deed) { s.haaldeOp = van; neemStand(s, r, van) }
-    else if (van > s.deedOp) s.nogEens = true;   // deed je intussen mee, dan is wat je daarvan terugkreeg nieuwer. Vertrok dit later, dan weten we het niet
+    else if (van > s.deedOp) s.nogEens = true;   // deed je intussen mee, dan is wat je daarvan terugkreeg nieuwer. Vertrok dit later, of vulde je een kaartje in, dan weten we het niet
     stopWekker(); meld(); if (s.nogEens) { s.nogEens = false; ververs() } else plan();
     return r.fout || null;
   })());
@@ -142,7 +142,7 @@ export async function vulIn(gesprek, wat) {
   const s = geheugen(), p = prijs(gesprek).prijs; if (!p) return { fout: 'niet-gevonden' };
   const r = await Q.vulIn(p.id, wat); if (geheugen() !== s) return r;
   if (r.ok) {
-    s.verstuurd++; s.prijzen.set(gesprek, { stand: 'ok', prijs: r.prijs });
+    s.verstuurd++; s.deed++; s.prijzen.set(gesprek, { stand: 'ok', prijs: r.prijs });
     if (s.stand?.prijs?.gesprek === gesprek) s.stand = { ...s.stand, prijs: { ...s.stand.prijs, stand: r.prijs.stand } };   // de quizpagina vraagt er dan ook niet meer om
     meld();
   } else if (['al-ingevuld', 'te-laat'].includes(r.fout)) { laadPrijs(gesprek); opnieuwOphalen(s) }
