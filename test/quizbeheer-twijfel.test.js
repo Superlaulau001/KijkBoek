@@ -235,13 +235,18 @@ test('veranderde er op de laptop net iets waar jij niet aan zit, dan merk je er 
   tussendoor(metFilm(203)); await tikOp('qbFilm', 101); await rust(400); assert.deepEqual(w.films, [102, 103, 104, 201, 202, 105, 203]);
   tussendoor(metVraag(3, 'Van de laptop?')); await tikOp('qbFilm', 101); await rust(400); assert.deepEqual([w.films.length, w.vragen[2].vraag, nietVerstuurd()], [8, 'Van de laptop?', 0]);
 });
-test('blijft er op de laptop steeds net iets veranderen, dan blijft het hier staan en kun je het nog eens proberen', async () => {
+test('blijft er op de laptop steeds net iets veranderen, dan gaat het een minuut later vanzelf nog eens, of eerder als je tikt, en ook na een herstart', async () => {
   const zin = 'Op een ander toestel veranderde net ook iets. Probeer het opnieuw.', heenEnWeer = () => ({ films: w.films.includes(106) ? w.films.filter(id => id !== 106) : [...w.films, 106] });
-  await zet('2027-01-18', '14:00', { films: [101, 102, 103, 104, 105, 106, 201] }); s.log.length = 0; tussendoor(heenEnWeer, 3); await typVraag(0, 'vraag', 'Van de telefoon?');
-  assert.deepEqual([s.keren('quiz_zet'), w.vragen[0].vraag], [6, 'Voorbeeldvraag 1?'], 'drie van de laptop, drie van hier'); await open('qbVragen', { id: w.id }); staat(zin); await druk('qbBewaar'); await rust(400);
-  assert.deepEqual([w.vragen[0].vraag, nietVerstuurd()], ['Van de telefoon?', 0]); staatNiet(zin);
-  await open('qbFilms', { id: w.id }); const regel = () => tekst(el('#qb-filmstand').innerHTML); tussendoor(metVraag(3, 'Van de laptop?'), 3); await tikOp('qbFilm', 101); await rust(400); assert.match(regel(), /veranderde net ook iets/);
-  assert.ok(w.films.includes(101)); dispatch('qbFilmsNog'); await rust(400); assert.ok(!w.films.includes(101)); assert.match(regel(), /Bewaard\./);
+  const regel = () => tekst(el('#qb-filmstand').innerHTML), geenReden = () => assert.equal(waaromWacht(), '', 'bij het uitloggen hoef jij hier niets voor te doen');
+  for (const hoe of ['tik', 'wacht', 'herstart']) {
+    schoon(); await zet('2027-01-18', '14:00', { films: [101, 102, 103, 104, 105, 106, 201] }); s.log.length = 0; tussendoor(heenEnWeer, 3); await typVraag(0, 'vraag', 'Van de telefoon?');
+    assert.deepEqual([s.keren('quiz_zet'), w.vragen[0].vraag], [6, 'Voorbeeldvraag 1?'], 'drie van de laptop, drie van hier'); await open('qbVragen', { id: w.id }); staat(zin); geenReden();
+    if (hoe === 'tik') await druk('qbBewaar'); await (hoe === 'herstart' ? weerOpen() : rust(400)); if (hoe === 'wacht') { await loop(61_000); await rust(400) }
+    assert.deepEqual([w.vragen[0].vraag, nietVerstuurd()], ['Van de telefoon?', 0], hoe); await open('qbVragen', { id: w.id }); staatNiet(zin);
+    await open('qbFilms', { id: w.id }); tussendoor(metVraag(3, 'Van de laptop?'), 3); await tikOp('qbFilm', 101); await rust(400); assert.match(regel(), /veranderde net ook iets/); assert.ok(w.films.includes(101)); geenReden();
+    if (hoe === 'tik') dispatch('qbFilmsNog'); await (hoe === 'herstart' ? weerOpen() : rust(400)); if (hoe === 'wacht') { await loop(61_000); await rust(400) }
+    assert.deepEqual([w.films.includes(101), nietVerstuurd()], [false, 0], hoe + ', de films'); await open('qbFilms', { id: w.id }); assert.doesNotMatch(regel(), /veranderde net ook iets/);
+  }
 });
 test('komt een verzoek waar je geen antwoord op kreeg pas veel later aan, dan verandert het niets meer', async () => {
   let mee; const onderweg = () => { s.stuk = (naam, a) => { if (naam !== 'quiz_zet') return null; mee = structuredClone(a); return 'voor' } };   // weg van dit toestel, en nog niet aangekomen

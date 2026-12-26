@@ -1,6 +1,6 @@
 // De films van een week kiezen (qbFilms). Elke tik bewaart vanzelf. Tik je snel door, dan gaat er één verzoek tegelijk en telt de laatste stand. Tot de server
 // het heeft, blijft je keuze op het toestel staan (toestel.js).
-import { VAN_SERVER } from '../../core/gedeeld/quizbeheer.js';
+import { echtNee } from '../../core/gedeeld/quizbeheer.js';
 import { store } from '../../core/store/index.js';
 import { kanTmdb, tmdb } from '../../core/tmdb/client.js';
 import { META, hasFailed, remember, want } from '../../core/tmdb/meta.js';
@@ -18,7 +18,7 @@ function keuze(quiz) {
   const k = sleutel(quiz), er = keuzes.has(k) ? null : vanToestel('films', k); if (er) keuzes.set(k, { wens: er.wens, loopt: null, fout: null });
   return keuzes.get(k);
 }
-const bewaarHier = (k, { wens, fout, vol }) => naarToestel('films', [[k, wens.length > 0 && { wens, n: wens.length, mee: !vol && !VAN_SERVER.has(fout) }]]);
+const bewaarHier = (k, { wens, fout, vol }) => naarToestel('films', [[k, wens.length > 0 && { wens, n: wens.length, mee: !vol && !echtNee(fout) }]]);
 const samen = (films, wens) => wens.reduce((l, [id, erbij]) => (l.includes(id) === erbij ? l : erbij ? [...l, id] : l.filter(x => x !== id)), films);
 export function filmsVan(quiz) { const q = weekVan(quiz); return q ? samen(q.films, keuze(quiz)?.wens || []) : [] }
 /** 'bezig', 'bewaard' of de fout. Te weinig is geen fout: zie filmsHier. */
@@ -31,7 +31,7 @@ export function filmsHier(quiz) {
   const k = keuze(quiz), films = filmsVan(quiz); if (!k?.wens.length) return null;
   const veel = films.slice(MAX_FILMS), over = veel.map(titelVan), weinig = MIN_FILMS - films.length;
   const wat = veel.length ? 'veel' : k.fout === 'te-weinig' && weinig > 0 ? 'weinig' : k.vers && k.loopt ? 'bezig' : 'los';
-  return { wat, n: k.wens.length, eraf: k.wens.some(([, erbij]) => !erbij), nog: veel.length || weinig, over: over.every(Boolean) ? over : [], nee: VAN_SERVER.has(k.fout) };
+  return { wat, n: k.wens.length, eraf: k.wens.some(([, erbij]) => !erbij), nog: veel.length || weinig, over: over.every(Boolean) ? over : [], nee: echtNee(k.fout) };
 }
 /** Een week komt opnieuw binnen. Wat er daar al zo staat, hoeft niet meer: je tik kwam aan en alleen het antwoord niet, of je koos op een ander toestel
  *  hetzelfde. Niet zolang er iets onderweg is: dan kan deze week nog van ervoor zijn. Haalde je een film weg en zet je hem meteen terug, dan lijkt hij er

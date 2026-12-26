@@ -8,6 +8,8 @@ import { BAK, getal, naarPrijs, naarWeek, tijd } from './quiz.js';
 export const VAN_SERVER = new Set([
   'geen-toegang', 'niet-gevonden', 'ongeldig', 'te-laat', 'te-vroeg', 'te-weinig', 'geen-vragen', 'botst', 'niemand', 'leeg', 'te-lang', 'tussendoor'
 ]);
+/** Neemt de server dit niet aan, ook niet als we het straks precies zo nog eens sturen? Bij 'tussendoor' lukt dat dan meestal wel. */
+export const echtNee = fout => fout !== 'tussendoor' && VAN_SERVER.has(fout);
 const veilig = (fn, bron) => veiligMet(fn, VAN_SERVER, bron);
 
 /** Een week in de lijst. versie: zie zetWeek; vragen = hoeveel er klaarstaan; geteld = is er al gekeken of er genoeg aanmeldingen zijn; prijs = {stand, wacht}

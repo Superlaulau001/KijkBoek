@@ -3,7 +3,7 @@
 // terwijl hij ergens anders iets opzoekt.
 import { opAchtergrond } from '../../core/levensloop.js';
 import { store } from '../../core/store/index.js';
-import { VAN_SERVER } from '../../core/gedeeld/quizbeheer.js';
+import { VAN_SERVER, echtNee } from '../../core/gedeeld/quizbeheer.js';
 import { VRAGEN } from '../quiz/klok.js';
 import { fouten, isLeeg, legeVraag, net } from './keuring.js';
 import { filmBij } from './plakken.js';
@@ -66,7 +66,7 @@ export function alleenHier(quiz) {
   const nrs = soort => w.plekken.flatMap((p, i) => (standVan(p) === soort ? [i + 1] : [])), los = nrs('los').length;
   const fout = w.anders ? 'anders' : waarom(w) || stand().mis.get(quiz), gaat = los > 0 || w.minder || !!w.weg;
   const wat = fout === 'anders' ? fout : fout === 'te-weinig' ? 'weinig' : !gaat ? 'mis' : fout || !(w.loopt || w.straks) ? 'los' : 'bezig';
-  return { wat, los, mis: nrs('mis'), mist: mist(w), nee: VAN_SERVER.has(fout) || isDicht(quiz) };
+  return { wat, los, mis: nrs('mis'), mist: mist(w), nee: echtNee(fout) || isDicht(quiz) };
 }
 /** Zoals de spelers ze krijgen: van een vraag die hier niet klopt, de oude. */
 export const voorSpelers = quiz => { const w = van(quiz); return w ? teSturen(w).map(x => x.v) : [] };
@@ -78,7 +78,7 @@ let klok = 0;
 const opToestel = ({ plekken, basis, weg = null, minder = false }) => ({ plekken, basis, weg, minder });
 function schrijf() {
   clearTimeout(klok); klok = 0;
-  const meer = w => ({ n: nietDaar(w) || +onbewaard(w), mee: kanWeg(w) && !VAN_SERVER.has(waarom(w)) });
+  const meer = w => ({ n: nietDaar(w) || +onbewaard(w), mee: kanWeg(w) && !echtNee(waarom(w)) });
   naarToestel('vragen', [...werk.values()].map(w => [w.k, moetStaan(w) && { ...opToestel(w), ...meer(w) }]));
 }
 const straks = () => { klok ||= setTimeout(schrijf, WACHT.toestel) };
