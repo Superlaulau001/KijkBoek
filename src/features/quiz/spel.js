@@ -37,7 +37,7 @@ const LEEG = { vraag: null, antwoorden: null, keuze: null, weg: false, vast: fal
 export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtbaar = () => true, toeval = Math.random }) {
   const s = { deel: 'voor', nr: 1, aantal: aantalVan(quiz), totaal: 0, aantalGoed: 0, stop: null, ...LEEG };
   // bezig: welke haal() er loopt, of 0, en sinds wanneer. getoond: sinds dan staat de vraag er. mis: zo vaak was het 'niet de goede tijd'. ronde: +1 als de quiz verzet
-  // is. duurde: hoe lang (ms) de laatste twee antwoorden onderweg waren
+  // is, en bij elk begin: wat er van ervoor nog onderweg is, telt dan niet meer. duurde: hoe lang (ms) de laatste twee antwoorden onderweg waren
   let klok = 0, loopt = false, beurt = 0, bezig = 0, sinds = 0, straks = 0, uitkomstOp = 0, getoond = 0, mis = 0, ronde = 0, duurde = [0, 0];
 
   const hapert = () => { if (!s.storing) { s.storing = true; bij(s) } };
@@ -124,7 +124,9 @@ export function maakSpel({ quiz, bron, bij = () => {}, anders = () => {}, zichtb
     s,
     begin() {
       if (loopt || s.stop) return;
-      loopt = true; tik();
+      loopt = true; ronde++; bezig = straks = 0; tik();
+      // je mocht even niet meedoen, en nu weer, midden in dezelfde vraag: een keuze die de server niet kent mag over
+      if (s.deel === 'vraag' && s.keuze && !s.vast) { Object.assign(s, { keuze: null, mislukt: null }); bij(s) }
       // later binnengekomen: wat je tot nu toe had
       const dit = ronde, nr = s.deel === 'voor' || s.deel === 'na' ? 0 : s.nr - 1;
       if (nr) bron.uitkomst(nr).then(r => { if (r.ok && loopt && dit === ronde && !s.uitkomst && !s.totaal) { telling(r); bij(s) } });

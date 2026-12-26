@@ -66,6 +66,8 @@ try {
     async verzet() {
       await binnen(1.5); await vraagEr(); await beheer('quiz_verzet', over(7200)); await ververs(); await wacht('verzet naar later: de laag zegt het', deel('stop')); await sleep(400); klopt('verzet naar later: wanneer het wel is', /^De quiz is verzet naar (vandaag|morgen) om \d{1,2}\.\d\d\.$/.test(await zin()), true);
       await plaat('verzet'); await tik('.qspel [data-act="quizSluit"].btn'); await sleep(300); klopt('verzet naar later: één tik op Sluiten is genoeg', await A.ev(`return ${weg}`), true);
+      // je kwam precies een kwartier ervoor binnen, en na de volgende meting is het volgens de server nog net geen kwartier ervoor
+      await binnen(15 * 60 - 1); await wacht('een kwartier ervoor: je wacht op de start', deel('voor')); await zet(15 * 60 + 4); await ververs(); await sleep(400); klopt('een paar tellen te vroeg: dan is hij niet verzet', await A.ev(`return document.querySelector('.qspel').dataset.deel`), 'voor'); await A.ev(`click('.qsluit')`); await sleep(200);
     },
     /** De quiz is net voorbij, en hij begint over een paar seconden opnieuw. */
     async opnieuw() {
@@ -79,7 +81,9 @@ try {
     async uitgesloten() {
       await binnen(1.5); await vraagEr(); await beheer('quiz_sluit_uit', { naam: 'laura', reden: REDEN }); const n = base.log.length; await tik('.qantw:nth-child(1)'); await wacht('uitgesloten: de laag zegt het', deel('stop')); await sleep(1200);
       klopt('uitgesloten: en waarom', [await zin(), await A.ev(`return document.querySelector('.qreden')?.textContent??null`)], ['Je doet niet meer mee aan deze quiz.', REDEN]); klopt('uitgesloten: de stand is één keer opgehaald', base.log.slice(n).filter(l => l.pad === 'rpc/quiz_stand').length, 1);
-      await plaat('uitgesloten'); await tik('.qspel [data-act="quizSluit"].btn'); await sleep(300); klopt('uitgesloten: één tik op Sluiten is genoeg', await A.ev(`return ${weg}`), true);
+      await plaat('uitgesloten'); await beheer('quiz_sluit_uit', { naam: 'laura' }); await ververs(); await wacht('weer toegelaten: de vraag staat er weer', `${deel('vraag')}&&document.querySelector('.qspel .qvraag h2')`);
+      klopt('weer toegelaten: je antwoord kwam niet aan, dus je kiest opnieuw', [await A.ev(`return document.querySelectorAll('.qantw.mijn').length`), await antwoord()], [0, []]); await sleep(400); await tik('.qantw:nth-child(2)'); await sleep(500); klopt('en dat komt wel aan', [await A.ev(`return document.querySelectorAll('.qantw.mijn').length`), (await antwoord()).length], [1, 1]);
+      await beheer('quiz_sluit_uit', { naam: 'laura', reden: REDEN }); await ververs(); await wacht('uitgesloten: nog een keer', deel('stop')); await sleep(500); await tik('.qspel [data-act="quizSluit"].btn'); await sleep(300); klopt('uitgesloten: één tik op Sluiten is genoeg', await A.ev(`return ${weg}`), true);
     },
     /** Vergissing van de beheerder: hij gaat toch door, of iemand mag weer meedoen. Wie nog binnen zit, doet dan vanzelf weer mee. */
     async terug() {

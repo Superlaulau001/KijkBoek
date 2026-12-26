@@ -193,6 +193,16 @@ test('een antwoord dat pas in de volgende vraag binnenkomt raakt die vraag niet'
   const p = opstelling(); onderweg(p, (soort, nr) => (soort === 'antwoord' && nr === 1 ? 16_000 : 100)); p.spel.begin(); await p.door(3000); assert.equal(p.spel.kies(1), true);
   await p.door(16_500); assert.deepEqual([p.s.nr, p.s.vraag, p.s.keuze, p.s.vast], [2, 'Vraag 2', null, false], 'je keuze van vraag 1 staat niet bij vraag 2');
 });
+test('per ongeluk uitgesloten en weer toegelaten, midden in dezelfde vraag: je speelt gewoon verder, en wat de server niet kent mag over', async () => {
+  const eruit = async (o, ms) => { o.spel.stopOm('uitgesloten'); await o.door(ms) }, weer = o => { o.s.stop = null; o.spel.begin() };   // zo doet spelen.js het
+  const o = opstelling(), tel = onderweg(o, (soort, nr, na) => (soort === 'antwoord' && na < 1800 ? Infinity : 100)); o.spel.begin(); await o.door(2500); assert.equal(o.spel.kies(1), true); await o.door(100); await eruit(o, 300);
+  weer(o); assert.deepEqual([o.s.vraag, o.s.keuze], ['Vraag 1', null], 'je antwoord kwam nooit aan: kies opnieuw'); assert.equal(o.spel.kies(2), true); await o.door(4000);
+  assert.deepEqual([o.s.keuze, o.s.vast, o.echt.gegeven.get(1).keuze, tel.antwoord1], [2, true, 2, 2], 'je eerste keuze gaat er niet alsnog overheen');
+  const p = opstelling(); p.spel.begin(); await p.door(2000); p.spel.kies(1); await p.door(100); await eruit(p, 1000); weer(p); assert.deepEqual([p.s.keuze, p.s.vast], [1, true], 'de server had het al'); assert.equal(p.spel.kies(2), false);
+  const q = opstelling(); onderweg(q, (soort, nr, na) => (na < 1000 ? Infinity : 100)); q.spel.begin(); await q.door(1500); await eruit(q, 1500); weer(q); await q.door(150); assert.equal(q.s.vraag, 'Vraag 1', 'de vraag zelf was nog onderweg, en kwam nooit');
+  const r = opstelling(); onderweg(r, soort => (soort === 'antwoord' ? Infinity : 100)); r.spel.begin(); await r.door(9000); r.spel.kies(1); await r.door(100); await eruit(r, 2500); weer(r); await r.door(1500);
+  assert.deepEqual([r.s.deel, r.s.mislukt, r.s.uitkomst?.goed], ['uitkomst', 'te-laat', 1], 'de tijd is intussen om: dan staat er dat je antwoord niet aankwam');
+});
 test('verzet: wat nog onderweg was uit de vorige ronde komt niet in beeld, en telt ook niet mee', async () => {
   const o = opstelling(); let ms = 6000; onderweg(o, () => ms); o.spel.begin(); await o.door(1200); o.spel.kijk({ startOp: Date.now() + 2000, aantal: 3 }); ms = 12_000;
   await o.door(6000); assert.deepEqual([o.s.nr, o.s.deel, o.s.vraag], [1, 'vraag', null], 'de vraag van de vorige ronde');

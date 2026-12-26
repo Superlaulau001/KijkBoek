@@ -33,6 +33,9 @@ const TIKT = 3;
 const DUBBEL = 400;
 /** Zoveel ms mag de klok van je toestel verspringen voordat we de server opnieuw vragen hoe laat het is. */
 const SPRONG = 400;
+/** Zoveel ms (een minuut) mag je te vroeg in de zaal zitten voordat de quiz verzet heet. Kwam je precies een kwartier ervoor binnen met een klok die iets
+ *  voorliep, dan is het na de volgende meting ineens nog geen kwartier ervoor. */
+const MARGE_ZAAL = 60_000;
 /** Je punten lopen in zoveel ms op naar het nieuwe totaal, als het gordijn open is. */
 const OPTELLEN = 600, EVEN = 300;
 /**
@@ -178,7 +181,7 @@ const vraagNu = () => (los && los.spel.s.deel === 'vraag' && !los.sluitVraag && 
 export function kies(nr) { if (los && !pasNet()) geef(nr) }
 
 /** Waarom je niet verder kunt spelen, of ''. 'ongeldig': de quiz was al bezig toen hij werd afgezegd. */
-const stopBij = q => (q.uitgesloten ? 'uitgesloten' : q.afgezegd ? (q.afgezegd === 'ongeldig' ? 'ongeldig' : 'afgezegd') : bron().nu() < q.startOp - ZAAL_OPEN ? 'verzet' : '');
+const stopBij = q => (q.uitgesloten ? 'uitgesloten' : q.afgezegd ? (q.afgezegd === 'ongeldig' ? 'ongeldig' : 'afgezegd') : bron().nu() < q.startOp - ZAAL_OPEN - MARGE_ZAAL ? 'verzet' : '');
 /** De stand van de server is anders: de quiz kan verzet of afgezegd zijn, of je doet niet meer mee. */
 function bijStand() {
   if (!los || los.oefenen) return;
