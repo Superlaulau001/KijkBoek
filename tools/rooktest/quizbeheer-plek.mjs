@@ -107,6 +107,18 @@ export function maakPlek({ kijk, gelijk, tot, taal }) {
     gelijk('en je kunt doortypen', await A.ev(`return document.activeElement===$('${VELD}')`), true); await zieJe(o, 'het veld', VELD); await kijk(o, 'plek-teruggeschreven');
   });
 
+  // ---------- een vraag bewerken ----------
+  proef('de laptop verandert de vraag die je open hebt', () => quizWereld('2027-01-18', '10:00'), async o => {
+    const { A } = o, q = o.wereld.makers.deze, VELD = '#qb-a1', nieuw = { vraag: 'Van de laptop?', antwoorden: ['Anna', 'Bob', 'Carla', 'Dirk'], goed: 3 };
+    await week(o, q); await A.ev(`(await import('/src/core/sheets.js')).show({k:'qbVraag',id:'${q.id}',i:3});${zie(VELD)}${even(700)}${midden(VELD)}
+      const v=$('${VELD}');v.focus();v.setSelectionRange(99,99);${even(200)}`);
+    const y = await A.ev('return ' + plekVan(VELD)), was = q.vragen[3]; q.vragen[3] = { ...was, ...nieuw }; await A.ev(VERVERS);
+    gelijk('dan staat die er, en je staat nog in het veld', await A.ev(`return [$('#qb-vraag').value,$('${VELD}').value,document.activeElement.id]`), [nieuw.vraag, 'Bob', 'qb-a1']);
+    gelijk('op dezelfde plek', opPlek(await A.ev('return ' + plekVan(VELD)), y), y); await A.doe('Input.insertText', { text: 'by' });
+    await tot(A, 'bewaard', `return $('#qb-staat').textContent`, taal === 'en' ? 'Saved.' : 'Bewaard.'); await kijk(o, 'plek-van-de-laptop');
+    const nu = q.vragen[3]; gelijk('geen mengsel van de twee', [nu.vraag, ...nu.antwoorden, nu.goed, nu.film_id], [nieuw.vraag, 'Anna', 'Bobby', 'Carla', 'Dirk', 3, was.film_id]);
+  });
+
   // ---------- films kiezen en uitsluiten ----------
   const films = async o => { await week(o, o.wereld.makers.deze); await o.A.ev(tik('[data-qb-films]') + zie('.qbfilms button') + even(700)) };
   const vinger = o => o.maat !== 'laptop', zaterdag = n => () => quizWereld('2027-01-16', '10:00', { films: n, vragen: 0 });

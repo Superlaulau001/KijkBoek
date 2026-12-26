@@ -41,6 +41,8 @@ export function zekerKnop(d, naam, { act, label, zeker, uitleg = '', variant = '
   const knop = button({ label: tekst, act, variant, attrs: dicht && { 'aria-disabled': true } });
   return knop + (d[naam] && uitleg && !foutVan(d, naam) ? `<p class="qbuitleg" role="status" data-uitleg="${naam}">${uitleg}</p>` : '');
 }
+/** 'Tik nogmaals' gaat over wat er stond toen je de eerste keer tikte (wat). Gaat het nu over iets anders, dan begint die vraag opnieuw. */
+export const zolang = (d, wat, ...namen) => { for (const k of namen) if (d[k] !== wat) delete d[k] };
 /** Is dit venster met iets anders bezig dan met deze knop? */
 export const wachtEven = (d, naam) => !!d.openen || (!!d.bezig && d.bezig !== naam);
 /** Een deel dat je zelf openklapt. naar = het attribuut van de knop, of alleen een actie. vast: het kan nu even niet dicht. */

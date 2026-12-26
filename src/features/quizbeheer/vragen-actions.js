@@ -13,16 +13,17 @@ import { genreNaam } from '../quiz/genres.js';
 import { LETTERS } from './keuring.js';
 import { opdracht } from './opdracht.js';
 import { filmBij, leesVragen } from './plakken.js';
-import { laad, stand, weekVan } from './logic.js';
+import { laad, opWeek, stand, weekVan } from './logic.js';
 import { kanMee, nogHier, wekenHier } from './toestel.js';
 import {
-  alleenHier, alsnog, bewaar, haalWeg, houdDeze, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, plekken, vraagOp, vragenAlsnog, vraagLijst, zetVeld
+  alleenHier, alsnog, bewaar, haalWeg, houdDeze, keusNu, koppel, neemNieuwste, neemOver, opBewaard, plaatsVoor, plekken, vraagOp, vragenAlsnog, vraagLijst,
+  zelfdeVraag, zetVeld
 } from './vragen.js';
 import { filmsAlsnog, filmsHier, filmsNog, filmsVan, haalVoorstellen, metTitels, nogEens, voorstellen, wissel } from './films.js';
 import { filmMis, zetFilms } from './films-screen.js';
 import { zetMeldingen } from './vraag-screen.js';
 import { proef, zetGelezen } from './vragen-screen.js';
-import { herteken, hier, isTop, kopieer, teken, ververs } from './doen.js';
+import { herteken, hier, isTop, kopieer, teken, vergeetVraag, ververs } from './doen.js';
 import { buitenBeeld, zetBovenaan } from './plek.js';
 import { hertekenBlok } from './overzicht-screen.js';
 import { openWeek } from './week-actions.js';
@@ -35,13 +36,17 @@ const paneel = $('#panel');
 const NOG_EENS = 60_000;
 let wekker = 0;
 /** Er is iets vanzelf bewaard, of dat lukte niet: laat dat zien waar je nu bent. Lukte het, en het overzicht ophalen eerder niet, dan nu ook dat. */
-function bijgewerkt() {
+function bijgewerkt(gelukt = false) {
   if (isTop('qbVraag')) vraagBij(topS()); else if (isTop('qbFilms')) filmsKlaar(); else { herteken(); hertekenBlok() }
-  straks(); if (stand().fout && !kanMee()) ververs();
+  straks(); if (gelukt && stand().fout) ververs();
 }
-/** Kwam er een andere vraag van de server, dan ook die: anders staat er 'Bewaard.' onder de oude. */
-function vraagBij(d) { const anders = plekken(d.id)[d.i] !== d.plek; zetMeldingen(d); if (anders) herteken() }
-opBewaard(bijgewerkt);
+/** Is de vraag in het venster nog de vraag die de app heeft? */
+const klopt = d => zelfdeVraag(plekken(d.id)[d.i], d.plek);
+/** Zo niet, dan kwam er een andere van de server. Die staat er meteen, ook als je in een veld staat: wat je typt hoort altijd bij wat je ziet. */
+function vraagBij(d) { if (klopt(d)) return zetMeldingen(d); vergeetVraag(d); zodraLos(() => teken(d)) }
+opBewaard(bijgewerkt); opWeek(() => { if (isTop('qbVraag')) vraagBij(topS()); else if (isTop('qbVragen')) herteken() });
+/** Iets veranderen aan de vraag die er staat. Ligt je vinger nog op de vorige, dan telt het niet. → is het veranderd? */
+function zet(d, veld, waarde) { const kan = klopt(d); if (kan) zetVeld(d.id, d.i, veld, waarde); return kan }
 function straks() {
   clearTimeout(wekker); if (kanMee() && isVoorgrond() && stand().fout !== 'geen-toegang') wekker = setTimeout(() => allesAlsnog(false), NOG_EENS);
 }
@@ -67,7 +72,7 @@ const filmsKlaar = () => zodraLos(tekenFilms);
 /** Na elke film die bewaard is: misschien hoort er nu een vraag bij die eerder geen film kon vinden. */
 function naFilms(id) {
   return r => {
-    if (!r) return filmsKlaar(); bijgewerkt(); if (r.vol && isTop('qbFilms') && topS().id === id) zegOok(filmMis(id));
+    if (!r) return filmsKlaar(); bijgewerkt(!!r.ok); if (r.vol && isTop('qbFilms') && topS().id === id) zegOok(filmMis(id));
     if (r.ok && koppel(id, metTitels(filmsVan(id)))) bewaar(id);
   };
 }
@@ -102,12 +107,12 @@ registerActions({
   qbHoud() {
     const d = topS(); if (!isTop('qbVragen')) return;
     // een vraag die je hier weghaalde gaat daar ook weg. Klopt er een niet, dan blijven er daar vijftien staan tot dat wel zo is
-    if (zeker(d, 'zekerHoud')) { delete d.zekerHoud; houdDeze(d.id); bewaar(d.id, !alleenHier(d.id)?.mis.length) } else delete d.zekerNieuw;
+    if (zeker(d, 'zekerHoud', keusNu(d.id))) { delete d.zekerHoud; houdDeze(d.id); bewaar(d.id, !alleenHier(d.id)?.mis.length) } else delete d.zekerNieuw;
     keepTop();
   },
   qbNieuwste() {
     const d = topS(); if (!isTop('qbVragen')) return;
-    if (zeker(d, 'zekerNieuw')) { delete d.zekerNieuw; neemNieuwste(d.id) } else delete d.zekerHoud;
+    if (zeker(d, 'zekerNieuw', keusNu(d.id))) { delete d.zekerNieuw; neemNieuwste(d.id) } else delete d.zekerHoud;
     keepTop();
   },
   qbVraagWeg() {
@@ -122,7 +127,7 @@ registerActions({
   qbTekst() { const d = topS(); if (isTop('qbPlak')) { d.dicht = false; keepTop() } },
   async qbNeemOver() {
     const d = topS(); if (!isTop('qbPlak') || d.bezig || !d.gelezen?.vragen.length) return;
-    if (plaatsVoor(d.id, d.gelezen).vervangt.length && !zeker(d, 'zekerPlak')) return zetGelezen(d);
+    const { vervangt } = plaatsVoor(d.id, d.gelezen); if (vervangt.length && !zeker(d, 'zekerPlak', String(vervangt))) return zetGelezen(d);
     d.bezig = 'plak'; zetGelezen(d); const r = await neemOver(d.id, d.gelezen, teksten(d.id)); d.bezig = null; feedback(r.ok ? 'gelukt' : 'fout');
     // lukte het niet, dan zegt de lijst waarom. Ben je al terug, dan zeggen we het zo
     if (topS() !== d) { const mis = r.fout && hierTekst(alleenHier(d.id)); if (mis) toast(mis); return }
@@ -144,12 +149,12 @@ registerAttrs({
   qbVraag(b, e, waarde) { const [id, i] = waarde.split('/'); show({ k: 'qbVraag', id, i: +i }) },
   qbNaar(b, e, i) { const d = topS(); if (isTop('qbVraag') && b.getAttribute('aria-disabled') !== 'true') naarVraag(d, +i) },
   qbGoed(b, e, n) {
-    const d = topS(); if (!isTop('qbVraag')) return; zetVeld(d.id, d.i, 'goed', +n); const rij = [...paneel.querySelectorAll('.qbletter')];
+    const d = topS(); if (!isTop('qbVraag') || !zet(d, 'goed', +n)) return; const rij = [...paneel.querySelectorAll('.qbletter')];
     zetAan(rij, n, 'qbGoed'); rij.forEach((x, i) => { x.innerHTML = i === n - 1 ? svg('check', 3) : LETTERS[i] }); zetMeldingen(d);
   },
   qbNiveau(b, e, n) {
     const d = topS(); if (!isTop('qbVraag')) return; const wil = vraagOp(d.id, d.i).niveau === n ? null : n;   // nog eens tikken: toch geen
-    zetVeld(d.id, d.i, 'niveau', wil); zetAan([...paneel.querySelectorAll('[data-qb-niveau]')], wil, 'qbNiveau'); zetMeldingen(d);
+    if (zet(d, 'niveau', wil)) { zetAan([...paneel.querySelectorAll('[data-qb-niveau]')], wil, 'qbNiveau'); zetMeldingen(d) }
   },
   qbSpeel: (b, e, id) => proef(id)
 }, { account: 'profiel' });
@@ -157,7 +162,7 @@ registerAttrs({
 paneel.addEventListener('input', e => {
   const d = topS(), el = e.target;
   if (d?.k === 'qbFilms' && el.id === 'qb-zoek') { d.q = el.value; zoekTitel(d.q, filmsKlaar); zetFilms(d) }
-  if (d?.k === 'qbVraag' && el.dataset.veld) { zetVeld(d.id, d.i, el.dataset.veld, el.value); zetMeldingen(d) }
+  if (d?.k === 'qbVraag' && el.dataset.veld && zet(d, el.dataset.veld, el.value)) zetMeldingen(d);
   if (d?.k === 'qbPlak' && el.id === 'qb-tekst') {
     const erbij = el.value.length - (d.tekst || '').length; d.tekst = el.value; clearTimeout(klok);
     // geplakt: dan is het tekstvak klaar en gaat het om wat we ervan maakten. Typ je zelf, dan blijft het staan.
@@ -169,7 +174,7 @@ paneel.addEventListener('input', e => {
 });
 paneel.addEventListener('change', e => {
   const d = topS(), el = e.target;
-  if (d?.k === 'qbVraag' && el.id === 'qb-film' && el.value !== 'anders') { zetVeld(d.id, d.i, 'filmId', +el.value || null); zetMeldingen(d) }
+  if (d?.k === 'qbVraag' && el.id === 'qb-film' && el.value !== 'anders' && zet(d, 'filmId', +el.value || null)) zetMeldingen(d);
 });
 // Op een telefoon komt het toetsenbord over de onderste helft, precies over wat je vindt: dan schuift het zoekveld tot onder de kop.
 paneel.addEventListener('focusin', e => { if (e.target.id === 'qb-zoek' && matchMedia('(pointer: coarse)').matches) zetBovenaan(e.target.closest('.search')) });

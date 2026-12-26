@@ -2,11 +2,15 @@
 // twee tabbladen open. Dan raakt er niets stil kwijt, en zeggen de schermen het. Tegen een nagebootste server.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { F, L, V, beeld, begin, drukZeker, el, herstart, houdVast, klokOp, loop, open, rust, schoon, staat, staatNiet, tekst, tikOp, typ, vijftien } from './hulp/quizbeheerscherm.js';
+import {
+  F, L, V, beeld, begin, denk, dispatch, druk, drukZeker, el, herstart, houdVast, klokOp, loop, open, rust, schoon, staat, staatNiet, tekst, tikOp, typ,
+  vijftien, vinger
+} from './hulp/quizbeheerscherm.js';
 import { mem } from './hulp/browser.js';
 
 const { quizBlok } = await import('../src/features/quizbeheer/alles.js'), { nietVerstuurd, stuurWachtend, waaromWacht } = await import('../src/core/wachten.js');
-await import('../src/features/quizbeheer/index.js'); const toestel = await import('../src/features/quizbeheer/toestel.js');
+await import('../src/features/quizbeheer/index.js');
+const toestel = await import('../src/features/quizbeheer/toestel.js'), { herteken } = await import('../src/features/quizbeheer/doen.js');
 let s, w; const zet = async (...a) => { ({ s, w } = await begin(...a)); await L.laadWeek(w.id) };
 beforeEach(schoon);
 const storing = () => { s.stuk = () => 'voor' }, weerGoed = () => { s.stuk = null };
@@ -91,6 +95,10 @@ test('valt er na een kwijtgeraakt antwoord niets te kiezen, dan vraagt de app oo
     laptop(8, { vraag: 'Van de laptop?' }); weerGoed(); await merkt(); await rust(200); const zin = terug ? 'Voorbeeldvraag 4?' : 'Van de telefoon?';
     assert.deepEqual([V.werkStand(w.id).anders, V.vraagOp(w.id, 3).vraag, V.vraagOp(w.id, 8).vraag, w.vragen[3].vraag, nietVerstuurd()], [false, zin, 'Van de laptop?', zin, 0]);
   }
+  for (const merkt of MERKT) {   // en een vraag erbij die daar nooit aankwam, en die je hier weer weghaalde
+    schoon(); await zet('2027-01-18', '14:00', { vragen: vijftien().slice(0, 9) }); tunnel('voor'); await nieuweVraag(9); V.haalWeg(w.id, 9); await rust(200); laptop(8, { vraag: 'Van de laptop?' });
+    weerGoed(); await merkt(); await rust(200); assert.deepEqual([V.werkStand(w.id).anders, V.vraagOp(w.id, 8).vraag, w.vragen.length, nietVerstuurd()], [false, 'Van de laptop?', 9, 0]);
+  }
 });
 test('bouwde de laptop verder op de vraag die hier al terug was gezet, of staat er daar een die hier weg is, dan kies je wel', async () => {
   for (const merkt of MERKT) {
@@ -149,6 +157,55 @@ test('neemt de app de vragen van het andere toestel over, dan staat ook in het v
   for (const [veld, value] of Object.entries({ vraag: 'Hoe heet hij?', a0: 'a', a1: 'b', a2: 'c', a3: 'd' })) await typ('input', { id: 'qb-' + veld, value, dataset: { veld } });
   await tikOp('qbGoed', 1); await loop(2600); await rust(200); assert.deepEqual([w.vragen.length, tekst(el('#qb-staat').innerHTML), beeld() === was], [1, 'Bewaard.', true]);
 });
+/** Je hebt vraag 4 open, met de cursor in een veld. Dan verandert de laptop hem, en de week komt binnen. */
+const NIEUW = { vraag: 'Van de laptop?', antwoorden: ['Anna', 'Bob', 'Carla', 'Dirk'], goed: 2, niveau: 'moeilijk' }, daar = () => Object.fromEntries(Object.keys(NIEUW).map(k => [k, w.vragen[3][k]]));
+const inVeld = (veld, value) => { document.activeElement = { matches: () => true, dataset: { veld }, value } }, typIn = (veld, value) => typ('input', { id: 'qb-' + veld, value, dataset: { veld } });
+const verandert = async (i = 3) => { laptop(i, NIEUW); await L.laadWeek(w.id); await rust() }, bewaard = async () => { await loop(2600); await rust(200) };
+test('verandert de laptop de vraag die je open hebt, dan staat die er meteen, en bewaar je nooit een mengsel van de twee', async () => {
+  try {
+    await zet('2027-01-18', '14:00'); await onder(3); inVeld('vraag', 'Voorbeeldvraag 4?'); await verandert(); staat('Van de laptop?', 'Anna', 'Dirk'); staatNiet('Voorbeeldvraag 4?', 'goed 4');
+    await typIn('vraag', 'Van de laptop, met iets erbij?'); await bewaard(); assert.deepEqual(daar(), { ...NIEUW, vraag: 'Van de laptop, met iets erbij?' }); schoon();
+    // typte je er zelf net iets bij, dan blijft dat staan, en kies je
+    await zet('2027-01-18', '14:00'); await onder(3); inVeld('vraag', 'Voorbeeldvraag vier?'); await typIn('vraag', 'Voorbeeldvraag vier?'); const was = beeld(); await verandert();
+    assert.equal(beeld(), was); await typIn('vraag', 'Voorbeeldvraag vier!'); await bewaard(); assert.deepEqual([V.werkStand(w.id).anders, V.vraagOp(w.id, 3).vraag, daar()], [true, 'Voorbeeldvraag vier!', NIEUW]);
+  } finally { document.activeElement = null }
+});
+test('ligt je vinger nog op de oude vraag, dan telt die tik niet, en staat daarna de nieuwe er', async () => {
+  await zet('2027-01-18', '14:00'); await onder(3); const was = beeld(); vinger('pointerdown'); await verandert(); assert.equal(beeld(), was, 'onder een vinger verandert er niets');
+  for (let i = 0; i < 2; i++) { await tikOp('qbGoed', 4); await tikOp('qbNiveau', 'makkelijk'); await typIn('a0', 'oud'); await typ('change', { id: 'qb-film', value: '102' }) }
+  vinger('pointerup'); await loop(200); staat('Van de laptop?', 'Anna');
+  await bewaard(); assert.deepEqual([daar(), V.vraagOp(w.id, 3).goed, nietVerstuurd()], [NIEUW, 2, 0]); await tikOp('qbGoed', 4); await bewaard(); assert.equal(w.vragen[3].goed, 4, 'daarna gewoon wel'); schoon();
+  // 'Tik nogmaals' ging over de vraag die er stond
+  await zet('2027-01-18', '14:00'); await onder(3); await druk('qbVraagWeg'); staat('Tik nogmaals'); await verandert(); staat('Van de laptop?'); staatNiet('Tik nogmaals'); schoon();
+  // verandert er daar een andere vraag, dan blijven je velden zoals ze zijn, ook met een spatie aan het eind
+  await zet('2027-01-18', '14:00'); await onder(3); const zo = beeld(); await typIn('vraag', 'Voorbeeldvraag 4, of'); await bewaard(); await typIn('vraag', 'Voorbeeldvraag 4, of '); await verandert(8);
+  assert.equal(beeld(), zo); await typIn('vraag', 'Voorbeeldvraag 4, of 5?'); await bewaard(); assert.deepEqual([w.vragen[3].vraag, w.vragen[8].vraag], ['Voorbeeldvraag 4, of 5?', 'Van de laptop?']);
+});
+test('stond er \'Tik nogmaals\' en verandert er daarna nog iets, dan begint de vraag opnieuw: je bevestigt nooit iets wat je niet zag', async () => {
+  for (const act of ['qbHoud', 'qbNieuwste']) {
+    schoon(); await zet('2027-01-18', '14:00'); storing(); await typVraag(3, 'vraag', 'Van de telefoon?'); laptop(8, { vraag: 'Van de laptop?' }); weerGoed(); await L.laadWeek(w.id); await open('qbVragen', { id: w.id });
+    await druk(act); staat('Tik nogmaals'); await L.laadWeek(w.id); await rust(); staat('Tik nogmaals'); laptop(9, { vraag: 'Ook van de laptop?' }); await L.laadWeek(w.id); await rust();
+    staat('Ook van de laptop?'); staatNiet('Tik nogmaals'); denk(); await druk(act); assert.equal(V.werkStand(w.id).anders, true); denk(); await druk(act); assert.equal(V.werkStand(w.id).anders, false);
+  }
+});
+test('begint de quiz net tussen je twee tikken, dan betekent de knop iets anders, en begint die vraag ook opnieuw', async () => {
+  const begin20 = async knop => { await zet('2027-01-20', '19:59', { speel: true }); await open('quizBeheer'); await tikOp('qbWeek', w.id); await knop(); denk() };
+  const nooit = naam => assert.equal(s.keren(naam), 0), af = () => druk('qbAf'), verzet = async () => { await tikOp('qbTijd', w.id); await typ('input', { id: 'qb-dag', value: '2027-01-21' }); await druk('qbVerzet') };
+  for (const teken of [false, true]) {   // ook als het scherm nog niet bijgewerkt was
+    const start = async () => { if (teken) await loop(90_000); else klokOp('2027-01-20', '20:01') };
+    await begin20(af); staat('Tik nogmaals om af te zeggen'); await start(); if (teken) { staat('Quiz ongeldig verklaren'); staatNiet('Tik nogmaals') }
+    dispatch('qbAf'); await rust(); nooit('quiz_zeg_af'); staat('Tik nogmaals om hem ongeldig te verklaren'); denk(); await af(); assert.equal(w.afgezegd_om, 'zelf'); schoon();
+    await begin20(verzet); staat('Tik nogmaals om te verzetten'); await start(); if (teken) { staat('Alle antwoorden gaan weg'); staatNiet('Tik nogmaals') }
+    dispatch('qbVerzet'); await rust(); nooit('quiz_verzet'); staat('Tik nogmaals: alle antwoorden gaan weg'); denk(); await druk('qbVerzet'); assert.equal(s.keren('quiz_verzet'), 1); schoon();
+  }
+});
+test('plak je iets, en zet de laptop intussen ook op een andere plek iets neer, dan zie je eerst dat er meer vervangen wordt', async () => {
+  const vraag = n => `Vraag ${n}: Geplakt ${n}?\nA: a\nB: b\nC: c\nD: d\nFilm: Maanpost\nBron: het script\nNiveau: makkelijk`, gelezen = () => tekst(el('#qb-gelezen').innerHTML);
+  await zet('2027-01-18', '14:00', { vragen: vijftien().slice(0, 11) }); await L.laadWeek(w.id); await open('qbPlak', { id: w.id, tekst: '' }); await typ('input', { id: 'qb-tekst', value: `${vraag(11)}\n\n${vraag(12)}` });
+  await loop(300); dispatch('qbNeemOver'); await rust(); assert.match(gelezen(), /Tik nogmaals: 1 vraag wordt vervangen/); denk();
+  w.vragen.push({ ...vijftien()[11], vraag: 'Van de laptop?' }); await L.laadWeek(w.id); herteken(); staat('Bewaar 2 vragen'); staatNiet('Tik nogmaals'); dispatch('qbNeemOver'); await rust(); assert.equal(s.keren('quiz_zet'), 0);
+  assert.match(gelezen(), /Tik nogmaals: 2 vragen worden vervangen/); denk(); dispatch('qbNeemOver'); await rust(200); assert.deepEqual(w.vragen.slice(10).map(v => v.vraag), ['Geplakt 11?', 'Geplakt 12?']);
+});
 
 // ---------- twee tabbladen ----------
 test('het beheer in twee tabbladen: het ene haalt niet weg wat het andere net neerzette', async () => {
@@ -159,6 +216,18 @@ test('het beheer in twee tabbladen: het ene haalt niet weg wat het andere net ne
   const lees = () => B.vanToestel('vragen', toestel.sleutel(w.id)); lees(); await typVraag(0, 'vraag', 'Wie is de dader'); klaar(); assert.equal(nietVerstuurd(), 1, 'hier kwam er nog iets bij');
   zegt({ plekken: [], n: 2, mee: false }); assert.equal(nietVerstuurd(), 2, 'typte je daar ook, dan telt het laatste');
   klaar(); assert.equal(nietVerstuurd(), 0, 'wat dat tabblad zelf neerzette en bewaarde, mag weg'); await typVraag(0, 'vraag', 'Wie is'); lees(); klaar(); assert.equal(nietVerstuurd(), 0, 'en wat het las ook');
+});
+
+// ---------- een halve storing ----------
+test('lukt alleen het overzicht niet, dan blijft de app niet vragen. Is er iets bewaard, dan vraagt hij het nog eens', async () => {
+  const vragen = vijftien().map(({ film_id: filmId, ...v }, i) => ({ ...v, vraag: `Nieuw ${i + 1}?`, film: '', filmId, nr: i + 1, bron: i === 6 ? '' : v.bron, antwoorden: i === 6 ? ['a', 'a', 'b', 'c'] : v.antwoorden }));
+  const half = () => { s.stuk = naam => (naam === 'quiz_beheer' ? 'voor' : null) }, keer = () => [s.keren('quiz_beheer'), s.keren('quiz_beheer_week')];
+  await zet('2027-01-18', '14:00'); await V.neemOver(w.id, { echt: true, vragen }, []); await rust(200); assert.equal(V.werkStand(w.id).fout, 'te-weinig'); await open('qbVragen', { id: w.id });
+  half(); await L.laad(); assert.equal(L.stand().fout, 'server'); s.log.length = 0; await L.laadWeek(w.id); await rust(4000); assert.deepEqual(keer(), [0, 2], 'de week, en of het nu wel kan');
+  s.log.length = 0; await typVraag(6, 'a1', 'd'); await rust(400); assert.equal(w.vragen[6].vraag, 'Nieuw 7?'); assert.equal(keer()[0], 1); assert.equal(L.stand().fout, 'server');
+  await rust(4000); assert.equal(keer()[0], 1); await open('qbFilms', { id: w.id }); s.log.length = 0; await tikOp('qbFilm', 106); await rust(4000); assert.deepEqual([w.films.length, keer()[0]], [5, 1], 'ook na een film');
+  s.stuk = naam => (['quiz_beheer', 'quiz_zet'].includes(naam) ? 'voor' : null); s.log.length = 0; await tikOp('qbFilm', 106); await rust(4000); assert.deepEqual([w.films.length, keer()[0]], [5, 0], 'maar niet als die er niet kwam');
+  weerGoed(); await typVraag(6, 'a1', 'e'); await rust(400); assert.equal(L.stand().fout, null);
 });
 
 // ---------- de server zegt nee ----------

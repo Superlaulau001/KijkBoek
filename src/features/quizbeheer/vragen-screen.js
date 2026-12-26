@@ -10,10 +10,10 @@ import { VRAGEN } from '../quiz/klok.js';
 import { LETTERS, fouten, legeVraag, lijstTips, tips, verdeling } from './keuring.js';
 import { magKlaarzetten, takenVan } from './taken.js';
 import { heleWeek, nu, stand, weekVan } from './logic.js';
-import { alleenHier, plaatsVoor, plekken, schoon, standVan, verschil, voorSpelers, vraagLijst, werkStand } from './vragen.js';
+import { alleenHier, keusNu, plaatsVoor, plekken, schoon, standVan, verschil, voorSpelers, vraagLijst, werkStand } from './vragen.js';
 import { filmsVan } from './films.js';
 import { genreKop, hierTekst, taakKop, tk } from './woorden.js';
-import { attr, foutRegel, foutVan, kopDeel, laadt, zekerKnop } from './delen.js';
+import { attr, foutRegel, foutVan, kopDeel, laadt, zekerKnop, zolang } from './delen.js';
 import { bewaarFout, filmNaam, foutZin, tipZin, vastDeel } from './vraag-screen.js';
 import { doorKnop } from './week-screen.js';
 
@@ -46,7 +46,7 @@ function daarHtml(hier, daar) {
 /** Op een ander toestel zijn ze ook veranderd. Alleen de vragen die verschillen, met eronder hoe ze daar zijn. Wat je niet kiest is weg, dus beide knoppen
  *  vragen het nog een keer. */
 function kiesDeel(d, er) {
-  const anders = [...verschil(d.id)].sort(([a], [b]) => a - b), n = anders.length || VRAGEN;
+  const anders = [...verschil(d.id)].sort(([a], [b]) => a - b), n = anders.length || VRAGEN; zolang(d, keusNu(d.id), 'zekerHoud', 'zekerNieuw');
   const kies = (naam, act, label, variant) => zekerKnop(d, naam, { act, label: tk('vragen.' + label), zeker: tk('vragen.houdZeker'), variant });
   const knop = kies('zekerHoud', 'qbHoud', 'houd', 'pri') + kies('zekerNieuw', 'qbNieuwste', 'nieuw', '');
   const lijst = anders.map(([i, daar]) => rij(d, er[i], i, daarHtml(er[i] ? schoon(er[i].v) : legeVraag(), daar))).join('');
@@ -126,7 +126,7 @@ const opdrachtDeel = d => `<p class="small">${tk('plak.uitleg')}</p><div class="
 /** Wat er van de tekst gemaakt is: eerst wat er niet klopt, met de knop, en daaronder elke vraag. */
 export function gelezenHtml(d) {
   const g = d.gelezen; if (!g?.vragen.length) return (g ? `<p class="poort-fout" role="alert">${tk('plak.niets')}</p>` : '') + opdrachtDeel(d);
-  const plek = plaatsVoor(d.id, g), n = plek.rij.length, vervangt = d.zekerPlak ? plek.vervangt.length : 0, films = filmsVan(d.id);
+  const plek = plaatsVoor(d.id, g), n = plek.rij.length, vervangt = d.zekerPlak === String(plek.vervangt) ? plek.vervangt.length : 0, films = filmsVan(d.id);
   const lijst = g.vragen.map(v => [v, misVan(v, g.mis.filter(m => m.nr === v.nr))]), kapot = lijst.filter(([, zinnen]) => zinnen.length);
   const zin = kapot.length ? tk('plak.kapot', { n: kapot.length }) : g.vragen.length === VRAGEN ? tk('plak.goed') : '';
   const label = d.bezig ? tk('bezig') : vervangt ? tk('plak.zeker', { n: vervangt }) : tk('plak.bewaar', { n });

@@ -34,6 +34,9 @@ export function standVan(p) {
 }
 export const plekken = quiz => van(quiz)?.plekken || Array(VRAGEN).fill(null);
 export const vraagOp = (quiz, i) => plekken(quiz)[i]?.v || legeVraag();
+const inhoud = p => afdruk([schoon(p?.v || legeVraag())]);
+/** Staat er op deze twee plekken dezelfde vraag? Een lege plek is een lege vraag. */
+export const zelfdeVraag = (a, b) => inhoud(a) === inhoud(b);
 /** De vragen die er staan, zonder de lege plekken: [{nr, …vraag}]. */
 export const vraagLijst = quiz => plekken(quiz).flatMap((p, i) => (standVan(p) === 'leeg' ? [] : [{ nr: i + 1, ...schoon(p.v) }]));
 /** Zoveel vragen ontbreken er nog aan de vijftien. */
@@ -115,7 +118,7 @@ function kwamAan(w, vragen) {
   const nu = new Map(teSturen(w).map(x => [x.i, afdruk([x.v])])); let nog = false;
   JSON.parse(w.weg.af).forEach((v, j) => {
     const i = w.weg.plek[j], p = w.plekken[i], daar = afdruk(vragen.slice(j, j + 1)), toen = afdruk([v]);
-    if (p && daar === toen) p.was = kern(vragen[j]); if (![toen, daar].includes(nu.get(i))) nog = true;
+    if (p && daar === toen) p.was = kern(vragen[j]); if (![toen, daar].includes(nu.get(i) ?? '[]')) nog = true;   // '[]': hier weg, en daar kwam hij nooit
   });
   return nog;
 }
@@ -154,6 +157,8 @@ export function houdDeze(quiz) {
 }
 /** Waarin het andere toestel verschilt van wat hier staat: Map van plek → de vraag zoals hij daar staat, of null als die plek daar leeg is. */
 export function verschil(quiz) { const w = van(quiz); return w?.anders ? tussen(w, w.anders) : new Map() }
+/** Hetzelfde, als tekst: zolang die gelijk blijft, gaat 'Tik nogmaals' nog over dezelfde keuze. */
+export const keusNu = quiz => JSON.stringify([...verschil(quiz)]);
 function tussen(w, vragen) {
   // staan er daar evenveel als hier bewaard waren, dan horen ze bij dezelfde nummers, ook als er hier een nummer leeg is
   const uit = new Map(), met = w.plekken.flatMap((p, i) => (p?.was ? [i] : [])), daar = Array(VRAGEN).fill(null);
@@ -166,7 +171,7 @@ function tussen(w, vragen) {
 
 // ---------- veranderen ----------
 let nieuws = () => {};
-/** fn(quiz) als er iets vanzelf bewaard is, of juist niet. */
+/** fn(gelukt) als er iets vanzelf bewaard is, of juist niet. */
 export const opBewaard = fn => { nieuws = fn };
 const zorgVoor = quiz => { const k = sleutel(quiz); if (!werk.has(k)) werk.set(k, { k, ...vers([]) }); return werk.get(k) };
 /** Eén veld: 'vraag', 'bron', 'goed', 'filmId', 'niveau', of 'a0' tot en met 'a3'. Een paar tellen na de laatste letter gaat het vanzelf naar de server. */
@@ -235,7 +240,7 @@ export function bewaar(quiz, zelf = false) {
   w.nog = true; w.zelf ||= zelf;
   return w.loopt ||= (async () => {
     let r; try { while (w.nog) { const mag = w.zelf; w.nog = w.zelf = false; r = await stuur(quiz, w, mag) } } finally { w.loopt = null }
-    w.fout = r.fout || null; schrijf(); nieuws(quiz); return r;
+    w.fout = r.fout || null; schrijf(); nieuws(!!r.ok); return r;
   })();
 }
 /** Wat nog niet verstuurd was (geen internet, of de app ging dicht), alsnog. Een halve vraag blijft wachten. */

@@ -17,7 +17,7 @@ import { alleenHier } from './vragen.js';
 import { filmsHier } from './films.js';
 import { dagTekst, datumTekst, hoofd, klokTekst, tijdstip, totWanneer, wanneer } from './tijd.js';
 import { filmsBij, foutTekst, genreKop, hierBij, hierOud, hierTekst, misTekst, quizVan, standKop, taakKop, tk } from './woorden.js';
-import { attr, foutRegel, foutVan, kopDeel, laadt, misRegel, regel, tijdUitleg, zekerKnop } from './delen.js';
+import { attr, foutRegel, foutVan, kopDeel, laadt, misRegel, regel, tijdUitleg, zekerKnop, zolang } from './delen.js';
 import { nakijkDeel, uitslagDeel } from './uitslag-screen.js';
 import { prijsDeel } from './prijs-screen.js';
 import { laatGroeien } from './plek.js';
@@ -73,10 +73,12 @@ function kaartjesRegel(d, q) {
   return `<label class="switch mini qbrij qbprijs"><i class="check on">${svg('check', 3)}</i><span class="qbwat"><b>${wat}</b><small>${bij}</small></span>
     <input type="checkbox" id="qb-kaartjes"${aan ? ' checked' : ''}><span class="sw"></span></label>${mis}`;
 }
+/** Wat de knop doet: 'overslaan', 'afzeggen', of na het begin 'gespeeld' (dan telt de quiz niet mee). */
+export const afSoort = (q, t) => (t < q.openOp ? 'overslaan' : t >= q.startOp ? 'gespeeld' : 'afzeggen');
 /** Afzeggen, of een week overslaan zolang niemand zich kon opgeven: dan raakt er ook niemand iets kwijt, dus die knop is niet rood. */
 function afKnop(d, q, t) {
   if (!magAfzeggen(q, t)) return '';
-  const af = t < q.openOp ? 'overslaan' : t >= q.startOp ? 'gespeeld' : 'afzeggen', tot = totWanneer(terugTot(q, stand().beheer?.minimum ?? 0), t);
+  const af = afSoort(q, t), tot = totWanneer(terugTot(q, stand().beheer?.minimum ?? 0), t); zolang(d, af, 'zekerAf');
   return zekerKnop(d, 'zekerAf', {
     act: 'qbAf', label: tk(`af.${af}.knop`), zeker: tk(`af.${af}.zeker`), uitleg: tk(`af.${af}.uitleg`, { tot }), variant: af === 'overslaan' ? '' : 'dng'
   });
@@ -150,8 +152,11 @@ export function tijdUit(d) {
   const merken = n ? tk('verzet.nieuwe', { n }) : weg ? tk('verzet.opnieuw') : t >= q.openOp ? tk('verzet.merken') : '';
   return `${weg ? `<p class="qbverlies">${tk('verzet.weg')}</p>` : ''}<p class="small">${tk('verzet.dan', { uitslag: wanneer(uitslagOp, t), dicht })} ${merken}</p>`;
 }
+/** Waar je ja op zegt als je hem verzet: naar welk moment, en of er antwoorden weggaan. */
+export const verzetVraag = (d, q) => `${tijdstip(d.dag, d.tijd)} ${isGespeeld(q, nu())}`;
 /** Gaan er antwoorden weg, dan is de knop rood en zegt de tweede tik dat nog eens. */
 function verzetKnop(d, q) {
+  zolang(d, verzetVraag(d, q), 'zekerTijd');
   const weg = isGespeeld(q, nu()), label = tk(d.bezig ? 'bezig' : !d.zekerTijd ? 'verzet.doe' : weg ? 'verzet.zekerWeg' : 'verzet.zeker');
   return button({ label, act: 'qbVerzet', variant: weg ? 'dng' : 'pri' });
 }

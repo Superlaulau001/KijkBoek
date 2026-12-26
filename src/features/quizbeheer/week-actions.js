@@ -11,7 +11,7 @@ import { inNederland, plusDagen, tijdstip } from './tijd.js';
 import { foutTekst, tk } from './woorden.js';
 import { alsnog } from './vragen.js';
 import { filmsNog } from './films.js';
-import { tijdUit } from './week-screen.js';
+import { afSoort, tijdUit, verzetVraag } from './week-screen.js';
 import { doe, herteken, isTop, teken, vergeetVraag, weetZeker, wek } from './doen.js';
 
 /** Een venster over één week openen, en die week (opnieuw) ophalen. Zijn er kaartjes onderweg, of kwamen ze niet aan, dan is het hetzelfde venster als
@@ -31,7 +31,7 @@ function verderOpPlek(d) {
 
 registerActions({
   qbAf() {
-    const d = topS(); if (isTop('quizWeek') && !d.bezig && weetZeker(d, 'zekerAf')) doe(d, 'zekerAf', () => zegAf(d.id));
+    const d = topS(), q = isTop('quizWeek') && weekVan(d.id); if (q && !d.bezig && weetZeker(d, 'zekerAf', afSoort(q, nu()))) doe(d, 'zekerAf', () => zegAf(d.id));
   },
   qbDoor() {   // meldde er zich intussen iemand af en was er nog niet geteld, dan kan hij alsnog niet doorgaan
     const d = topS(), klaar = r => toast(r.week.afgezegd ? foutTekst('te-weinig') : tk('terug.klaar'));
@@ -42,7 +42,7 @@ registerActions({
     const startOp = tijdstip(d.dag, d.tijd), alle = weken(), mis = keurStart(q, startOp, { nu: nu(), weken: alle, d: heleWeek(d.id) }), weer = !!q.afgezegd;
     if (mis === 'zelfde' && !weer) return back();
     if (mis && mis !== 'zelfde') return feedback('fout');   // waarom niet staat er al
-    if (!weetZeker(d, 'zekerTijd', startOp)) return undefined;
+    if (!weetZeker(d, 'zekerTijd', verzetVraag(d, q))) return undefined;
     // een afgezegde week gaat daarna meteen weer door, en vragen en films die nog op dit toestel wachtten kunnen er nu heen
     return doe(d, 'zekerTijd', async () => {
       const r = mis ? { ok: true } : await verzet(d.id, tijdenBij(q, startOp, alle)); return r.ok && weer ? zegAf(d.id, false) : r;
