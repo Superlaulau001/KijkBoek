@@ -22,7 +22,7 @@ const tp = (k, v) => t('quizprijs.' + k, v), LAAG = 'kaartjes';
 let open = null;   // {gesprek, el, rij, op: wanneer het openging, bladen: [{pad, sleutel, url, vorm, blob, fout}], nr: welke er in beeld is, ronde: de laatste keer ophalen}
 
 const naam = nr => (open.bladen.length > 1 ? tp('nummer', { n: nr + 1, van: open.bladen.length }) : tp('titelKaartjes'));
-const mis = fout => `<div class="qpzmis"><p>${tp('laadfout.' + ({ offline: 'offline', 'niet-gevonden': 'weg' }[fout] || 'anders'))}</p>${fout === 'niet-gevonden' ? '' : button({ label: tp('opnieuw'), act: 'qpBladWeer' })}</div>`;
+const mis = fout => `<div class="qpzmis"><p role="alert">${tp('laadfout.' + ({ offline: 'offline', 'niet-gevonden': 'weg' }[fout] || 'anders'))}</p>${fout === 'niet-gevonden' ? '' : button({ label: tp('opnieuw'), act: 'qpBladWeer' })}</div>`;
 const blad = (b, nr) => (b.fout ? mis(b.fout) : !b.url ? `<p class="qpzmis" role="status">${t('ui.laden')}</p>`
   : `<div class="qpzvak"><img src="${b.url}" alt="${naam(nr)}"></div>${button({ label: tp('bewaar'), attrs: { 'data-qp-bewaar': nr } })}`);
 

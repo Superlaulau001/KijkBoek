@@ -1,12 +1,12 @@
 // Het kaartje van de winnaar: wat de knoppen doen.
-import { $, focusKnop } from '../../core/dom.js';
+import { $, focusKnop, onthoudFocus } from '../../core/dom.js';
 import { registerSheet } from '../../core/router.js';
 import { BEDENKTIJD, eenKeer, registerActions, registerAttrs } from '../../core/actions.js';
 import { back, keepTop, registerSheetRefresh, show, topS } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
 import { metMuis } from '../../core/groot.js';
 import { t } from '../../core/i18n/index.js';
-import { toast } from '../../core/toast.js';
+import { toast, zeg } from '../../core/toast.js';
 import { zodraLos } from '../../core/vinger.js';
 import { bewaar, bladWeer, openKaartjes, sluitKaartjes } from './bekijk.js';
 import { conceptVan, kiesFilm, mist, verstuur, zetIn } from './concept.js';
@@ -32,7 +32,10 @@ function vul(wat) { const d = open('quizKaartje'); if (!d) return; zetIn(d.id, w
 
 async function stuur() {
   const d = bekeken('quizKaartje', BEDENKTIJD), s = d && kaartStand(d.id); if (s?.stand !== 'invullen') return;
-  if (mist(conceptVan(d.id), s.prijs)) { d.zeg = true; feedback('fout'); zetFormulier(d); return toonMis() }
+  if (mist(conceptVan(d.id), s.prijs)) {
+    const weer = d.zeg; d.zeg = true; feedback('fout'); zetFormulier(d); if (weer) zeg($('#qp-stuur small')?.textContent || '');   // dezelfde zin leest VoiceOver uit zichzelf niet nog eens voor
+    return toonMis();
+  }
   const knop = focusKnop(); if (!knop) document.activeElement?.blur?.();   // het toetsenbord weg
   const klaar = verstuur(d.id); zetFormulier(d); const r = await klaar; if (!r) return;
   const nog = open('quizKaartje')?.id === d.id;   // of je ging intussen al terug
@@ -57,7 +60,7 @@ registerAttrs({
 registerActions({
   /** Een tik op het kaartje zelf: hetzelfde als op zijn strook. (Die knop groter maken dan hij eruitziet kan niet: zijn masker knipt ook wat je kunt aantikken.) */
   qpKaart: b => $('.qpknop', b.parentElement)?.click(),
-  qpTweedeWeg() { if (bekeken('quizKaartje')) vul({ film2Id: null }) },
+  qpTweedeWeg() { if (!bekeken('quizKaartje')) return; const terug = onthoudFocus($('#qp-tweede'), '[data-qp-film="2"]'); vul({ film2Id: null }); terug?.() },   // die knop is dan weg
   qpFilmsWeer() { const d = open('quizFilm'); if (d) weerFilms(d, bijFilms) },
   qpHaal() { const d = open('quizKaartje'); if (d) { houdBij(d.id, { getikt: true }); keepTop() } },
   qpStuur: () => stuur(),

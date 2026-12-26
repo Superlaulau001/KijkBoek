@@ -37,7 +37,7 @@
   html.groot .qpag.kort > :is([data-deel="stand"], [data-deel="hier"], [data-deel="uitleg"], [data-deel="agenda"], [data-deel="regels"]) { grid-column: 1 / -1; justify-self: center; width: min(440px, 100%); }
   /* de uitslag: grotere cijfers, en jouw plek naast de knop */
   html.groot .qpag:is(.lijst, .winst) .qlijst:not(.rustig) { --kol: 132px; } html.groot .qlijst:not(.rustig) li { --hoog: min(50px, 5.6vh); --naam: 1.75rem; --punt: 1.375rem; } html.groot .qlijst:not(.rustig) li + li { margin-top: min(26px, 2.9vh); }
-  html.groot .qlijst:not(.rustig) li:nth-child(1) { --hoog: min(150px, 16.6vh); --naam: 4rem; --punt: 1.75rem; } html.groot .qlijst:not(.rustig) li:nth-child(2) { --hoog: min(84px, 9.4vh); --naam: 2.5rem; --punt: 1.5rem; } html.groot .qlijst:not(.rustig) li:nth-child(3) { --hoog: min(66px, 7.4vh); --naam: 2.125rem; }
+  html.groot .qlijst:not(.rustig) li:nth-child(1) { --hoog: min(150px, 16.6vh); --naam: min(4rem, 84px); --punt: 1.75rem; } html.groot .qlijst:not(.rustig) li:nth-child(2) { --hoog: min(84px, 9.4vh); --naam: 2.5rem; --punt: 1.5rem; } html.groot .qlijst:not(.rustig) li:nth-child(3) { --hoog: min(66px, 7.4vh); --naam: 2.125rem; }
   html.groot .qpag.lijst > :is([data-deel="stand"], [data-deel="knop"]) { grid-column: auto; } html.groot .qpag.lijst > [data-deel="knop"] { align-self: end; margin: 0; }
   html.groot .qstand .qplek:not(.geen) { margin-top: min(52px, 5.8vh); font-size: var(--tekst-lg); } html.groot .qplek b { font-size: 76px; } html.groot .qplek span { white-space: nowrap; }
 }

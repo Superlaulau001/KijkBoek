@@ -3,6 +3,7 @@
 import { esc } from '../../core/format.js';
 import { $, zetHtml } from '../../core/dom.js';
 import { openSheet } from '../../core/sheets.js';
+import { zeg } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { kopBalk, sectieKop } from '../../ui/balk.js';
 import { button } from '../../ui/button.js';
@@ -20,7 +21,10 @@ function inhoud(d) {
   if (stand === 'begin') return '';   // het zoekveld erboven zegt al wat je doet
   return `<p class="qpzin" role="status">${ZIN[stand]()}</p>${['fout', 'offline'].includes(stand) ? button({ label: tp('opnieuw'), act: 'qpFilmsWeer' }) : ''}`;
 }
-export function zetFilms(d) { const el = $('#qp-films'); if (el) zetHtml(el, inhoud(d)) }
+export function zetFilms(d) {
+  const el = $('#qp-films'); if (!el || !zetHtml(el, inhoud(d))) return;
+  const { stand, films, oud } = filmkeuze(d); if (stand === 'gevonden' && !oud) zeg(t('zoeken.gevonden', { n: films.length }));   // de rest zegt de regel zelf (role=status)
+}
 export function drawFilms(d) {
   openSheet(`${kopBalk({ titel: tp(d.welke === 2 ? 'tweede' : 'vraag.film') })}<div class="kiesvak">${zoekVeld('qp-zoek', tp('zoekFilm'), d.q)}<div id="qp-films">${inhoud(d)}</div></div>`, { kaal: true, smal: true });
   d.op = performance.now();

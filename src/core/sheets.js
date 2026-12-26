@@ -98,8 +98,8 @@ export function openSheet(html, opt = {}) {
   if (!d) return;   // intussen gesloten
   if (opt.kaal) paginas.add(d); else paginas.delete(d);
   const pagina = opt.kaal ? d : klein ? paginaIn(stack) : null, naast = naastLijst(pagina);
-  const ander = d !== getekend, a = focusKnop();   // a: alleen als je VoiceOver of een toetsenbord gebruikt
-  if (a && !p.contains(a)) terugFocus = onthoudFocus(a.closest('#scroller,#tabs') || document.body);
+  const ander = d !== getekend, a = focusKnop(), erin = !!a && p.contains(a);   // a: alleen als je VoiceOver of een toetsenbord gebruikt
+  if (a && !erin) terugFocus = onthoudFocus(a.closest('#scroller,#tabs') || document.body);
   if (ander) { wissel(p, d, klein); a?.blur() }   // blur: de focus hoort bij het oude scherm
   if (achter && (!klein || !stack.includes(achter.d))) ruimAchter();
   if (!s.classList.contains('open')) feedback('sheet-open');
@@ -121,7 +121,7 @@ export function openSheet(html, opt = {}) {
     const k = ++keer;
     requestAnimationFrame(() => requestAnimationFrame(() => { if (k === keer) s.classList.add('open') }));   // intussen al gesloten: niet
   }
-  if (ander && a) focusErin(p);
+  if (a && (ander || erin)) focusErin(p);   // erin: de knop waar je op stond kan bij het tekenen verdwenen zijn
 }
 
 const NAV = ['navin', 'navback', 'opkomst'];

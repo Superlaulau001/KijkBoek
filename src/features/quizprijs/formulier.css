@@ -55,7 +55,7 @@
 .qpfilms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 #qp-films > .qpfilms:first-child { margin-top: 18px; }   /* gezocht: dan staat er geen kop boven */
 .qpfilms button { position: relative; } .qpfilms .po { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: var(--radius-sm); }
-.qpfilms [aria-pressed="true"] { border-radius: var(--radius-sm); outline: 3px solid var(--kleur-accent); outline-offset: 2px; }
+.qpfilms [aria-pressed="true"] { border-radius: var(--radius-sm); outline: 3px solid var(--kleur-accent); outline-offset: 2px; } .qpfilms [aria-pressed="true"]:focus-visible { outline-color: var(--kleur-tekst); }
 @media (min-width: 700px) { html.groot .qpfilms { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; } html.groot .qpgroot { margin: 28px 0 40px; } }
 @media (hover: hover) and (pointer: fine) {
   /* met een toetsenbord typ je de dag: dan moet je het veld zelf wel zien, tot er een hele dag staat */

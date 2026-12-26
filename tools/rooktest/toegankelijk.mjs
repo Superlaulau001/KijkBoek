@@ -29,8 +29,10 @@ const NAAM_NODIG = new Set(['button', 'link', 'textbox', 'searchbox', 'checkbox'
 const WIE = `const wie=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+[...e.classList].slice(0,3).map(c=>'.'+c).join('')+(Object.keys(e.dataset).length?'['+Object.entries(e.dataset).slice(0,2).map(([k,v])=>k+'='+String(v).slice(0,14)).join(' ')+']':'')+' "'+(e.getAttribute('aria-label')||e.textContent||'').trim().replace(/\\s+/g,' ').slice(0,30)+'"';
 const ziet=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.checkVisibility({opacityProperty:true,visibilityProperty:true})};`;
 
+/** Hier is de vraag de kop, en die komt pas als je terug bent uit het andere venster. */
+const ZONDER_KOP = new Set(['spel-elders']);
 /** Namen: uit de boom die een schermlezer krijgt. */
-async function namen({ A }) {
+async function namen({ A }, scherm) {
   const { nodes } = await A.doe('Accessibility.getFullAXTree'), mis = [], koppen = [];
   for (const n of nodes) {
     if (n.ignored) continue;
@@ -40,7 +42,7 @@ async function namen({ A }) {
     let wie = ''; try { const { object } = await A.doe('DOM.resolveNode', { backendNodeId: n.backendDOMNodeId }); wie = (await A.doe('Runtime.callFunctionOn', { objectId: object.objectId, returnByValue: true, functionDeclaration: `function(){${WIE}const p=this.closest('section,#panel,#poort')||document.body;return wie(this)+' in '+(this.parentElement?wie(this.parentElement):'')}` })).result.value } catch (e) { wie = e.message }
     mis.push(`geen naam: ${rol} ${wie}`);
   }
-  if (!koppen.length) mis.push('geen enkele kop');
+  if (!koppen.length && !ZONDER_KOP.has(scherm)) mis.push('geen enkele kop');
   return mis;
 }
 
@@ -95,7 +97,7 @@ await Promise.all(maten.flatMap(maat => GROEPEN.map(async ([wie, rij, naar]) => 
     try {
       if (!await naar(o, s)) continue;
       await stil(o);   // halverwege een overgang is alles nog doorzichtig, en dus zogenaamd slecht te lezen
-      const { mis, beeld } = await o.A.ev(KIJK), alles = [...await namen(o), ...mis, ...(maat.startsWith('telefoon') ? [] : await toetsen(o)), ...(metLetters ? beeld : [])]; await sleep(50);
+      const { mis, beeld } = await o.A.ev(KIJK), alles = [...await namen(o, s[0]), ...mis, ...(maat.startsWith('telefoon') ? [] : await toetsen(o)), ...(metLetters ? beeld : [])]; await sleep(50);
       fout += alles.length ? 1 : 0; lijn(`${maat} ${s[0]}`, [...new Set(alles)]);
     } catch (e) { fout++; lijn(`${maat} ${s[0]}`, ['liep vast: ' + e.message]) }
   }

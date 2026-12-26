@@ -5,7 +5,7 @@ import { registerActions } from '../../core/actions.js';
 import { show, topS, drawTop, closeSheet, refreshSheet } from '../../core/sheets.js';
 import { render } from '../../core/shell.js';
 import { wantAllDocs } from '../../core/tmdb/meta.js';
-import { toast } from '../../core/toast.js';
+import { toast, zeg } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { opOnline } from '../../core/levensloop.js';
 import { bezigMet } from '../../core/rust.js';
@@ -24,11 +24,12 @@ bezigMet(() => st.busy || !!st.imp);
 const lbBoven = () => topS()?.k === 'lb', startBoven = () => topS()?.k === 'lbStart';
 const vanzelf = () => verder(false);
 
-/** Er veranderde iets zonder dat je tikte. Staat het venster er nog, dan zie je het daar (index.js, registerSheetRefresh). Is het dicht, dan zegt een melding het,
- *  en kan wat er nu openstaat je films of je stoel laten zien. Nooit onder je vinger: veegde je het venster net weg, dan bleef het halverwege hangen. */
+/** Er veranderde iets zonder dat je tikte. Staat het venster er nog, dan zie je het daar (index.js, registerSheetRefresh), en hoor je het ook als je de app laat
+ *  voorlezen (een fout leest hij zelf al voor). Is het dicht, dan zegt een melding het, en kan wat er nu openstaat je films of je stoel laten zien. Nooit onder je
+ *  vinger: veegde je het venster net weg, dan bleef het halverwege hangen. */
 function laatZien(melding = '') {
   const mijn = beurt;
-  zodraLos(() => { if (mijn !== beurt) return; refreshSheet(); if (melding && !lbBoven()) toast(melding) });
+  zodraLos(() => { if (mijn !== beurt) return; refreshSheet(); if (!melding) return; if (!lbBoven()) toast(melding); else if (!st.fout) zeg(melding) });
 }
 
 /** Vanaf de quizpagina: eerst de uitleg, als klein venster over die pagina. Loopt er al een import of staat er een op pauze, dan meteen die. */

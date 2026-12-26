@@ -40,7 +40,7 @@ const invullen = (c, p) => `<div class="qpk qpgroot"><div class="qpboven">
 </div>${lijn}<button class="qpstrook qpknop" id="qp-stuur" data-act="qpStuur"></button></div><p class="vo" id="qp-status" role="status"></p>`;
 /** Er valt niets (meer) in te vullen. */
 const anders = ({ stand, fout }) => (stand === 'laden' ? `<p class="qpzin" role="status">${t('ui.laden')}</p>`
-  : `<p class="qpzin">${stand === 'fout' ? tp('laadfout.' + (fout === 'offline' ? 'offline' : 'anders')) : foutTekst({ voorbij: 'te-laat', weg: 'niet-gevonden' }[stand] || 'al-ingevuld')}</p>${stand === 'fout' ? button({ label: tp('opnieuw'), act: 'qpHaal' }) : ''}`);
+  : `<p class="qpzin"${stand === 'fout' ? ' role="alert"' : ''}>${stand === 'fout' ? tp('laadfout.' + (fout === 'offline' ? 'offline' : 'anders')) : foutTekst({ voorbij: 'te-laat', weg: 'niet-gevonden' }[stand] || 'al-ingevuld')}</p>${stand === 'fout' ? button({ label: tp('opnieuw'), act: 'qpHaal' }) : ''}`);
 
 /** Bijwerken wat er veranderde. Vraagt ook of alles nog klopt: je kunt er lang mee bezig zijn, of er pas de volgende dag mee verdergaan. */
 export function zetFormulier(d) {

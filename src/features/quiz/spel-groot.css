@@ -55,3 +55,6 @@
   html .qspel .qweg { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; } html .qspel .qweg p { font-size: min(1.125rem, 21px); }
   html .qspel .qzaalvak { --qstoel: min(56px, 15cqh); padding-bottom: var(--qvoet); } html .qspel .qzaalvak p { margin-top: 18px; font-size: min(1.0625rem, 19px); } html .qspel .qhapert { font-size: min(1rem, 18px); } html .qspel .qknoppen { display: flex; gap: 8px; margin-top: 10px; } html .qspel .qrij + .qknoppen { margin-top: 22px; } html .qspel .qknoppen .btn { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; padding-inline: 12px; }
 }
+/* flink ingezoomd op een laptop: lagere rijen, anders blijft er van de vraag niets over. Nog verder ingezoomd rolt de vraag met de antwoorden mee. */
+@media (orientation: landscape) and (max-height: 320px) { html .qspel .qbinnen { --qrijh: max(34px, 2.4 * var(--qletter)); --qtussen: 4px; } html .qspel .qweg { height: auto; } }
+@media (orientation: landscape) and (max-height: 250px) { html .qspel .qspeelvak { overflow-y: auto; } html .qspel .qvraag { flex: none; overflow: visible; } }

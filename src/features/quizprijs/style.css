@@ -14,7 +14,7 @@
 .qpboven ~ .qpstrook { margin-top: -1px; }   /* iets over elkaar: anders schemert het achterste kaartje door de naad */
 .qpstrook.qpknop { background: var(--kleur-accent); color: var(--kleur-op-accent); }
 .qpstrook b { font-size: 1.25rem; line-height: 1.25; } .qpstrook small { font-size: 1rem; }
-.qpstrook:focus-visible { outline-color: var(--zegel-inkt); outline-offset: -7px; }
+.qpstrook:focus-visible { outline-color: var(--zegel-inkt); outline-offset: -7px; } .qpstrook:not(.qpknop):focus { outline: none; }   /* na het versturen staat VoiceOver op de strook: dat is dan geen knop meer */
 /* de gaatjes: stipjes in de kleur van wat erachter ligt */
 .qplijn { position: absolute; z-index: 1; left: 15px; right: 15px; height: 4px; margin-top: -2px; background: radial-gradient(circle, var(--erachter) 1.75px, transparent 2.15px) 0 0 / 12px 4px round; }
 
