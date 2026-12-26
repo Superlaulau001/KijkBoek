@@ -3,7 +3,7 @@
 .swipe[hidden]{display:none}
 .swtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
 .swtop b{font-family:var(--font-kop);font-weight:600;font-size:1.5rem;line-height:1}
-.swtop .iconbtn{color:var(--doek)}.swtop .iconbtn[disabled]{opacity:.3}
+.swtop .iconbtn{color:var(--doek)}.swtop .iconbtn[aria-disabled="true"]{opacity:.3}
 .swdeck{position:relative;flex:1;min-height:0;margin:14px 0 12px;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;container-type:size}
 .swc{grid-area:1/1;position:relative;width:100%;max-height:100%;width:min(100cqw,66.667cqh);aspect-ratio:2/3;display:flex;flex-direction:column;background:var(--nacht);touch-action:none;will-change:transform}
 .swc.nx{transform:scale(.94) translateY(12px);opacity:.55}

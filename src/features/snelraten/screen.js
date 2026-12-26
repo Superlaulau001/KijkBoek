@@ -9,9 +9,11 @@ import { sterrenVulling, vulSterren } from '../../ui/stars.js';
 import { sterrenTekst } from '../../ui/affiche.js';
 import { SW } from './logic.js';
 
-/** Eén film op de stapel. top: de bovenste, met de stempels die je bij het vegen ziet. */
+/** Wat er op de kaart komt te staan terwijl je hem wegveegt. Niet voor VoiceOver: de knoppen onderaan zeggen hetzelfde. */
+const stempel = (soort, tekst) => `<span class="swtag ${soort}" aria-hidden="true">${tekst}</span>`;
+/** Eén film op de stapel. top: de bovenste. De film eronder zie je alvast, maar VoiceOver leest hem pas voor als hij aan de beurt is. */
 function card(x, top) {
-  return `<div class="swc${top ? ' swf' : ' nx'}"><img src="${IMG}w500${x.p}" alt="" draggable="false"><div class="swi"><b>${esc(x.t)}</b>${x.y ? `<small>${x.y}</small>` : ''}</div>${top ? `<span class="swtag yes">${t('snelraten.gezien')}</span><span class="swtag no">${t('snelraten.nietGezien')}</span><span class="swtag want">${t('snelraten.wilZien')}</span>` : ''}</div>`;
+  return `<div class="swc${top ? ' swf' : ' nx'}"${top ? '' : ' aria-hidden="true"'}><img src="${IMG}w500${x.p}" alt="" draggable="false"><div class="swi"><b>${esc(x.t)}</b>${x.y ? `<small>${x.y}</small>` : ''}</div>${top ? stempel('yes', t('snelraten.gezien')) + stempel('no', t('snelraten.nietGezien')) + stempel('want', t('snelraten.wilZien')) : ''}</div>`;
 }
 export function swDraw() {
   const el = $('#swipe'); if (!el || !SW.open) return;
@@ -22,10 +24,12 @@ export function swDraw() {
   else if (SW.err) deck = `<div class="swmsg"><b>${esc(SW.err)}</b><button class="pill" data-act="swretry">${t('zoeken.opnieuw')}</button></div>`;
   else if (SW.done) deck = `<div class="swmsg"><b>${t('snelraten.klaar')}</b>${t('snelraten.klaarUitleg')}</div>`;
   else deck = `<div class="swmsg">${mascotte({ staat: 'denken', maat: 'var(--mascotte-leeg)' })}${t('snelraten.laden')}</div>`;
+  // De sterren zijn er niet voor VoiceOver: die stuurt op een schuif pijltjestoetsen, en daarmee veeg je hier de film weg. Een cijfer geef je dan op de filmpagina.
+  // 'Ongedaan maken' gaat niet echt uit: anders sta je met een toetsenbord ineens nergens als je de laatste terugdraait.
   const vis = x ? '' : ' style="visibility:hidden"';
-  el.innerHTML = `<div class="swtop"><button class="iconbtn" data-act="swclose" aria-label="${t('ontdek.sluiten')}">${svg('x', 2.2)}</button><b>${SW.n ? t('snelraten.beoordeeld', { n: SW.n }) : t('snelraten.titel')}</b><button class="iconbtn" data-act="swundo" aria-label="${t('snelraten.ongedaan')}"${SW.undo.length ? '' : ' disabled'}>${svg('undo', 2)}</button></div>
+  el.innerHTML = `<div class="swtop"><button class="iconbtn" data-act="swclose" aria-label="${t('ontdek.sluiten')}">${svg('x', 2.2)}</button><b>${SW.n ? t('snelraten.beoordeeld', { n: SW.n }) : t('snelraten.titel')}</b><button class="iconbtn" data-act="swundo" aria-label="${t('snelraten.ongedaan')}"${SW.undo.length ? '' : ' aria-disabled="true"'}>${svg('undo', 2)}</button></div>
   <div class="swdeck">${deck}</div>
-  <div class="swrate"${vis}><small>${t('snelraten.tikCijfer')}</small><div class="sterren" id="swstars" role="slider" aria-label="${t('film.sterrenLabel')}" aria-valuemin="0.5" aria-valuemax="5">${sterrenVulling}</div></div>
+  <div class="swrate" aria-hidden="true"${vis}><small>${t('snelraten.tikCijfer')}</small><div class="sterren" id="swstars" role="slider" aria-label="${t('film.sterrenLabel')}" aria-valuemin="0.5" aria-valuemax="5">${sterrenVulling}</div></div>
   <div class="swacts"${vis}><button class="swb no" data-act="swno"><i>${svg('x', 2.4)}</i>${t('snelraten.nietGezien')}</button><button class="swb want" data-act="swwant"><i>${svg('kijk', 2.1)}</i>${t('snelraten.wilZien')}</button><button class="swb yes" data-act="swseen"><i>${svg('check', 2.4)}</i>${t('snelraten.gezien')}</button></div>`;
   SW.items.slice(1, 4).forEach(z => { const i = new Image(); i.src = IMG + 'w500' + z.p });
 }

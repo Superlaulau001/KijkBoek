@@ -18,8 +18,8 @@ const toets = key => stuur('keydown', { key });
 const kaart = { style: {}, querySelector: () => null, setPointerCapture() {} }, naast = { closest: () => null }, erop = { closest: s => (s === '.swc.swf' ? kaart : null) };
 const vinger = (type, x, target = erop) => stuur('pointer' + type, { target, clientX: x, clientY: 300, pointerId: 1 });
 /** Wat er in #swipe staat. Elke keer tekenen geeft nieuwe knoppen, net als in het echt. */
-const knop = id => ({ id, tagName: 'BUTTON', isConnected: true, matches: s => s.startsWith('button'), focus() { document.activeElement = this } }), laag = el('#swipe'); let getekend = 0, knoppen = [];
-Object.defineProperty(laag, 'innerHTML', { get: () => '', set(html) { getekend++; knoppen.forEach(k => { k.isConnected = false }); knoppen = html ? ['kruis', 'gezien'].map(knop) : [] } });
+const knop = id => ({ id, tagName: 'BUTTON', isConnected: true, matches: s => s.startsWith('button'), focus() { document.activeElement = this } }), laag = el('#swipe'); let getekend = 0, knoppen = [], html = '';
+Object.defineProperty(laag, 'innerHTML', { get: () => '', set(nieuw) { getekend++; html = nieuw; knoppen.forEach(k => { k.isConnected = false }); knoppen = nieuw ? ['kruis', 'gezien'].map(knop) : [] } });
 Object.assign(laag, { contains: k => knoppen.includes(k), querySelectorAll: () => knoppen }); el('#swipe button').focus = () => knoppen[0].focus();
 
 const { flags } = await import('../src/flags.js'); Object.assign(flags, { accounts: true, tmdbServer: true });
@@ -86,7 +86,14 @@ test('er komen films bij terwijl een kaart wegvliegt: hij springt niet eerst ter
 test('met het toetsenbord of VoiceOver: je begint op de eerste knop, blijft op je knop, en staat na het sluiten weer waar je was', async () => {
   dispatch('swclose'); const begin = knop('begin'); document.body.contains = k => k === begin; begin.focus();
   dispatch('swipe'); await tot(() => SW.items.length > 5); assert.equal(document.activeElement, knoppen[0]);
+  const volgende = SW.items[1].t, hoor = el('#zeg'); hoor.textContent = '';
   knoppen[1].focus(); const was = knoppen[1]; dispatch('swseen'); await tot(() => knoppen[1] !== was); assert.equal(document.activeElement, knoppen[1], 'dezelfde knop, bij de volgende film');
+  await tot(() => hoor.textContent === volgende);   // je staat nog op 'Gezien', dus zegt hij welke film dat nu is
   dispatch('swclose'); assert.equal(document.activeElement, begin);
   document.activeElement = null; dispatch('swipe'); assert.equal(document.activeElement, null, 'met je vinger krijgt geen knop de focus');
+  await tot(() => SW.items.length > 5); hoor.textContent = ''; dispatch('swseen'); await tot(() => !SW.anim); await wacht(150); assert.equal(hoor.textContent, '', 'en dan zie je de film: niets hardop');
+});
+test('wat VoiceOver tegenkomt: alleen de bovenste film, geen stempels, geen sterren waar pijltjestoetsen de film wegvegen, en de knop voor terug blijft bestaan', async () => {
+  for (const vak of ['swc nx', 'swtag yes', 'swtag no', 'swtag want', 'swrate']) assert.ok(html.includes(`class="${vak}" aria-hidden="true"`), vak); assert.ok(html.includes('class="swc swf">'), 'de film die aan de beurt is wel');
+  assert.match(html, /data-act="swundo"[^>]*aria-disabled="true"/); assert.doesNotMatch(html, / disabled/); dispatch('swno'); await tot(() => !SW.anim); assert.doesNotMatch(html, /aria-disabled/);
 });

@@ -1,16 +1,17 @@
 // Snel raten: openen/sluiten, vegen (kaart en sterren), knoppen en toetsen.
-import { $, onthoudFocus } from '../../core/dom.js';
+import { $, focusKnop, onthoudFocus } from '../../core/dom.js';
 import { registerActions } from '../../core/actions.js';
 import { S, render } from '../../core/shell.js';
 import { registerLaag, genavigeerd } from '../../core/router.js';
 import { bovenlaag, refreshSheet } from '../../core/sheets.js';
+import { zeg } from '../../core/toast.js';
 import { zodraLos } from '../../core/vinger.js';
 import { SW, fill, openState, closeState, act, undo } from './logic.js';
 import { swDraw, swPaint, swTags } from './screen.js';
 import { halveBij } from '../../ui/stars.js';
 import { feedback } from '../../core/feedback/index.js';
 
-let terug = null;   // VoiceOver en het toetsenbord: na het sluiten weer op de knop waarmee je begon
+let terug = null;   // VoiceOver en het toetsenbord: na het sluiten weer op de knop waarmee je begon, of op de titel als die knop weg is (je hebt genoeg films)
 let drag = null;    // de kaart die je sleept: {c, x0, y0, dx, dy}
 /** Wat eronder ligt laat je nieuwe films zien: de tab, en als je van de quizpagina komt ook die. */
 const eronder = () => { S.ver++; render(false); refreshSheet() };
@@ -22,7 +23,7 @@ const teken = () => { drag = null; const focus = onthoudFocus($('#swipe')); swDr
 const nieuw = () => { if (!SW.anim) teken() }, filmsErbij = () => zodraLos(nieuw);
 function swOpen() {
   if (SW.open) return;
-  terug = onthoudFocus(document.body); openState(); $('#swipe').hidden = false; bovenlaag(true, 'snelraten', swClose);
+  terug = onthoudFocus(document.body, '#panel h1'); openState(); $('#swipe').hidden = false; bovenlaag(true, 'snelraten', swClose);
   teken(); if (terug) $('#swipe button')?.focus({ preventScroll: true });
   fill(filmsErbij); genavigeerd();
 }
@@ -41,6 +42,7 @@ function swGo(kind, r, el) {
   }
   setTimeout(async () => {
     const ok = await act(kind, r); teken();
+    if (ok && SW.items.length && focusKnop()) zeg(SW.items[0].t);   // je staat nog op dezelfde knop: welke film komt er nu?
     SW.anim = false;
     if (!SW.open) zodraLos(eronder);   // net gesloten: deze film kwam er daarna nog bij
     else if (ok && SW.items.length < 5) fill(filmsErbij);
