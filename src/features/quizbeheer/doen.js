@@ -23,9 +23,10 @@ export const teken = d => { if (topS() === d) nieuws(d) };
 const TYPT = '#panel :is(textarea, select, input:not([type="checkbox"], [type="file"]))';
 const typt = () => !!document.activeElement?.matches?.(TYPT);
 let straks = false;
-/** Opnieuw tekenen na iets wat vanzelf binnenkwam. Zit iemand in een veld, dan pas als die daar klaar is. */
-export function herteken() { if (typt()) { straks = true; return } straks = false; if (hier()) zodraLos(tekenNu) }
-function tekenNu() { if (hier()) nieuws(topS()) }
+/** Opnieuw tekenen na iets wat vanzelf binnenkwam. Zit iemand in een veld, dan pas als die daar klaar is. Ook in Instellingen staat hoe het met de quiz gaat
+ *  (quizBlok in overzicht-screen.js). */
+export function herteken() { if (typt()) { straks = true; return } straks = false; if (hier() || isTop('settings')) zodraLos(tekenNu) }
+function tekenNu() { if (hier()) nieuws(topS()); else if (isTop('settings')) keepTop() }
 $('#panel').addEventListener('focusout', () => { if (straks) setTimeout(() => { if (straks) herteken() }, 60) });
 for (const k of ['quizWeek', 'qbVragen', 'qbVraag']) registerSheetRefresh(k, herteken);   // de titel van een film is binnen
 
@@ -54,7 +55,7 @@ export async function kopieer(tekst) {
 /** De eerste tik stelt de vraag en schuift in beeld wat er dan gebeurt (zekerKnop in delen.js). → true als het mag. */
 export function weetZeker(d, naam, wat = true) { if (zeker(d, naam, wat)) return true; keepTop(); laatZien(`[data-uitleg="${naam}"]`); return false }
 /** 'Tik nogmaals' hoort bij wat er stond. Is er iets gebeurd, of was je in een ander venster, dan begint de vraag opnieuw. */
-const vergeetVraag = d => { for (const k of Object.keys(d)) if (k.startsWith('zeker')) delete d[k] };
+export const vergeetVraag = d => { for (const k of Object.keys(d)) if (k.startsWith('zeker')) delete d[k] };
 onShow(() => { if (hier()) vergeetVraag(topS()) });
 
 // ---------- een knop die iets op de server doet ----------

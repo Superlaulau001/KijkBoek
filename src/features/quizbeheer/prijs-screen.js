@@ -7,13 +7,13 @@ import { button } from '../../ui/button.js';
 import { sectieKop } from '../../ui/balk.js';
 import { svg } from '../../ui/icon.js';
 import { breedBeeld } from '../film/parts.js';
-import { prijsStand, schreef, volgendeWinnaar, winnaarEruit } from './taken.js';
+import { openBerichten, prijsStand, schreef, volgendeWinnaar, winnaarEruit } from './taken.js';
 import { nu, stand } from './logic.js';
 import { titelVan, zonderTitel } from './films.js';
 import { plaatje } from './kaartje.js';
 import { dagTekst, hoofd, inNederland, klokTekst, losseDag, plusDagen, tijdstip, totWanneer } from './tijd.js';
 import { naamTekst, naamVan, tk } from './woorden.js';
-import { attr, foutVan, misRegel, uitklap, zekerKnop } from './delen.js';
+import { attr, foutVan, misRegel, uitklap, wachtEven, zekerKnop } from './delen.js';
 
 /** Zoveel plaatjes passen er in één bericht (de server bewaakt het ook). */
 export const MAX_BEELDEN = 4;
@@ -56,15 +56,26 @@ function verstuurdDeel(p) {
   if (!p.beelden.length) return ''; const rij = p.beelden.map(plaatje), fout = rij.find(b => b.fout)?.fout;
   return sectieKop(tk('prijs.verstuurd')) + beeldRij(rij) + (fout ? misRegel(fout, 'qbPlaatjes') : '');
 }
+/** Waar je ja op zegt als je de kaartjes stuurt: naar wie ze gaan, en wat die nog schreef. */
+export const stuurVraag = p => [p.id, ...openBerichten(p).map(b => b.id)].join();
+/** Wat er gebeurt als je nog eens tikt. Wacht er een bericht van de winnaar, dan lees je dat hier eerst: misschien wil hij iets anders. d.weer: je tikte al twee
+ *  keer, en toen kwam dat bericht er net tussen. */
+function stuurUitleg(d, p, v) {
+  const zin = b => [b.filmId ? film(b.filmId) || tk('laden') : '', maskeer(b.tekst)].filter(Boolean).join(': ');
+  const tekst = openBerichten(p).map(b => `‘${esc(zin(b))}’`).join(' '), nog = tekst && tk('prijs.schreefNog', { ...v, tekst });
+  return (d.weer ? [tk('prijs.nogNiets'), nog] : [nog, tk('prijs.stuurUitleg', v)]).filter(Boolean).join(' ');
+}
 /** Kiezen en sturen. Het kiezen is een echt bestandsveld, zodat de foto's van je iPhone opengaan. eerst: dit is wat er nu moet gebeuren. */
 function stuurDeel(d, p, eerst = false) {
+  if (d.zekerStuur !== stuurVraag(p)) delete d.zekerStuur;   // er kwam een bericht bij: dan begint de vraag opnieuw
   const er = d.beelden || [], v = { naam: naamVan(p), n: er.length }, gaat = d.bezig === 'zekerStuur';
   const veld = '<input class="vo" type="file" accept="image/*" multiple id="qb-beeld">', klas = eerst && !er.length ? 'btn pri' : 'btn';
   // zolang er een plaatje wordt klaargemaakt of verstuurd, valt er even niets te kiezen
   const kies = d.openen ? button({ label: tk('bezig') }) : gaat || er.length >= MAX_BEELDEN ? ''
     : `<label class="${klas}">${tk(er.length ? 'prijs.nogEen' : 'prijs.kies')}${veld}</label>`;
   const stuur = er.length && !d.openen ? zekerKnop(d, 'zekerStuur', {
-    act: 'qbStuurBeelden', label: tk('prijs.stuur', v), zeker: tk('prijs.stuurZeker', v), uitleg: tk('prijs.stuurUitleg', v), variant: 'pri'
+    act: 'qbStuurBeelden', label: tk('prijs.stuur', v), zeker: tk('prijs.stuurZeker', v), uitleg: stuurUitleg(d, p, v), variant: 'pri',
+    dicht: wachtEven(d, 'zekerStuur')
   }) : '';
   return `<p class="small">${tk(p.stand === 'gestuurd' ? 'prijs.vervangt' : 'prijs.kiesUitleg')}</p>${er.length ? beeldRij(er, !gaat) : ''}
     <div class="acts">${stuur}${foutVan(d, 'zekerStuur')}${kies}</div>${foutVan(d, 'openen')}`;
@@ -103,12 +114,16 @@ function gesprekDeel(d, p) {
 function heropenKnop(d, p) {
   const soort = p.stand === 'voorbij' ? 'meerTijd' : 'heropen', tot = Math.max(p.tot, tijdstip(plusDagen(inNederland(nu()).dag, 3), '23:59'));
   const uitleg = tk(`prijs.${soort}Uitleg`, { naam: hoofd(naamVan(p)), tot: totWanneer(tot, nu()) });
-  return zekerKnop(d, 'zekerOpen', { act: 'qbHeropen', label: tk('prijs.' + soort), zeker: tk('prijs.heropenZeker'), uitleg, variant: '' });
+  return zekerKnop(d, 'zekerOpen', {
+    act: 'qbHeropen', label: tk('prijs.' + soort), zeker: tk('prijs.heropenZeker'), uitleg, variant: '', dicht: wachtEven(d, 'zekerOpen')
+  });
 }
 function doorDeel(d, heel, eerst = true) {
   const v = volgendeWinnaar(heel); if (prijsStand(heel.week, nu(), heel) !== 'door') return '';
   const uitleg = tk('prijs.doorUitleg', { naam: hoofd(naamVan(v)), plek: v.plek }), label = tk('prijs.door', { naam: naamTekst(v) });
-  const knop = zekerKnop(d, 'zekerDoor', { act: 'qbGeefDoor', label, zeker: tk('prijs.doorZeker'), uitleg, variant: eerst ? 'pri' : '' });
+  const knop = zekerKnop(d, 'zekerDoor', {
+    act: 'qbGeefDoor', label, zeker: tk('prijs.doorZeker'), uitleg, variant: eerst ? 'pri' : '', dicht: wachtEven(d, 'zekerDoor')
+  });
   return `<div class="acts">${knop}</div>${foutVan(d, 'zekerDoor')}`;
 }
 /** Wie de kaartjes eerder had, met zijn gesprek. */
@@ -127,9 +142,13 @@ export function prijsDeel(d, heel) {
   const wacht = schreef(heel); if (d.vooraan === undefined || (wacht && d.bovenaan)) d.vooraan = wacht?.id || null;
   const boven = heel.prijzen.find(x => x.id === d.vooraan);
   const gesprek = x => {
-    const niets = x === wacht ? button({ label: tk('prijs.niets'), act: 'qbNiets', variant: 'ghost' }) : '';
+    // met het nummer van het laatste bericht dat hier staat: kwam er net een bij dat je nog niet zag, dan blijft dat wachten
+    const niets = x === wacht ? button({ label: tk('prijs.niets'), variant: 'ghost', attrs: { 'data-qb-niets': openBerichten(x).at(-1).id } }) : '';
     const knoppen = niets + (x === p && mag && (stand === 'ingevuld' || stand === 'voorbij') ? heropenKnop(d, p) : '');
-    return (x === wacht && x === boven ? '' : sectieKop(tk('prijs.gesprek', { naam: naamVan(x) }))) + gesprekDeel(d, x)
+    // bovenaan staat al dat hij schreef, behalve als daar staat hoe het met het versturen gaat
+    const naam = naamVan(x), schreefJe = x === wacht && p.zending && tk('doe.antwoorden.kop', { naam: hoofd(naam) });
+    const kop = schreefJe || (x === wacht && x === boven ? '' : tk('prijs.gesprek', { naam }));
+    return (kop && sectieKop(kop)) + gesprekDeel(d, x)
       + (knoppen && `<div class="acts">${knoppen}</div>${foutVan(d, 'zekerOpen')}`);
   };
   return [

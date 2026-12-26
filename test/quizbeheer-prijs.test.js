@@ -2,11 +2,12 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  L, ams, beeld, begin, closeSheet, denk, dispatch, druk, drukZeker, el, foto, fotos, houdVast, inGeheugen, kiesFotos, klokOp, loop, melding, open,
-  openWeek, rust, schoon, staat, staatNiet, tekst, tikOp, topS, typ, vijftien, zonderMelding
+  L, ams, back, beeld, begin, closeSheet, denk, dispatch, druk, drukOp, drukZeker, el, foto, fotos, houdVast, inGeheugen, kiesFotos, klokOp, loop, melding,
+  open, openWeek, rust, schoon, staat, staatNiet, tekst, tikOp, topS, typ, vijftien, zonderMelding
 } from './hulp/quizbeheerscherm.js';
 
 const { maatVan, MAX_PUNTEN } = await import('../src/features/quizbeheer/kaartje.js'), { ververs } = await import('../src/features/quizbeheer/doen.js');
+const { stapel } = await import('../src/core/sheets.js'), { handle } = await import('../src/core/actions.js');
 let s, w; const zet = async (...a) => { ({ s, w } = await begin(...a)); await L.laadWeek(w.id) };
 beforeEach(schoon);
 
@@ -127,7 +128,7 @@ test('komt er een bericht binnen terwijl je leest, dan springt het gesprek niet 
   for (const [scrollTop, ...rij] of [[900, ...lezend], [0, ...bovenaan]]) {
     schoon(); await gewonnen({}); volgorde('Koop de kaartjes', 'De keuze', 'Gesprek met Sanne'); const paneel = el('#panel'); s.schrijf(w, 'Nog iets!');
     paneel.scrollTop = scrollTop; await ververs(); volgorde('Sanne schreef je', ...rij); assert.deepEqual(hoofdknoppen(), []);
-    await druk('qbNiets'); volgorde('Koop de kaartjes', ...rij.filter(x => !x.startsWith('Niets'))); paneel.scrollTop = 0;
+    await drukOp('qb-niets'); volgorde('Koop de kaartjes', ...rij.filter(x => !x.startsWith('Niets'))); paneel.scrollTop = 0;
   }
 });
 
@@ -137,7 +138,7 @@ test('ook iemand die de kaartjes al kwijt is kan schrijven: dan staat er zijn na
   volgorde('Sanne schreef je', 'Sorry, ik was op vakantie!', 'Geef meer tijd', 'Geef de kaartjes aan Kim'); assert.deepEqual(hoofdknoppen(), [], 'eerst lezen');
   await drukZeker('qbGeefDoor'); s.schrijf(w, 'Kan het nog?', w.prijzen[1]); await L.laad(); await openWeek(w);
   volgorde('Sanne schreef je', 'Kan het nog?', 'Niets te antwoorden', 'Gesprek met Kim'); staatNiet('Kim schreef je', 'Eerder: Sanne', 'Geef meer tijd');
-  await open('quizBeheer'); staat('Sanne schreef je Van de quiz over horrorfilms.'); await openWeek(w); await druk('qbNiets');
+  await open('quizBeheer'); staat('Sanne schreef je Van de quiz over horrorfilms.'); await openWeek(w); await drukOp('qb-niets');
   volgorde('Kim krijgt de kaartjes', 'Gesprek met Sanne', 'Gesprek met Kim'); await openWeek(w);
   volgorde('Kim krijgt de kaartjes', 'Gesprek met Kim', 'Eerder: Sanne');
 });
@@ -151,7 +152,7 @@ test('gaat de winnaar van vorige week voor, dan staat het bericht van deze week 
 test('op een bedankje hoeft niets terug: dat onthoudt dit toestel, tot er weer iets nieuws staat', async () => {
   const p = await gewonnen({ gestuurd_op: ams('2027-01-21', '12:01') }); s.schrijf(w, 'Dank je wel!'); await L.laad(); await openWeek(w);
   staat('Sanne schreef je');
-  s.log.length = 0; await druk('qbNiets'); staat('Sanne heeft de kaartjes', 'Dank je wel!'); staatNiet('Niets te antwoorden');
+  s.log.length = 0; await drukOp('qb-niets'); staat('Sanne heeft de kaartjes', 'Dank je wel!'); staatNiet('Niets te antwoorden');
   assert.deepEqual(s.log, [], 'daar weet de server niets van');
   L.vergeetBeheer(); await L.laad(); await open('quizBeheer'); staatNiet('schreef je'); s.schrijf(w, 'Hoe laat begint de film?'); await L.laad();
   await open('quizBeheer');
@@ -207,6 +208,23 @@ test('de winnaar uitgesloten: dan alleen doorgeven, en geen kaartjes meer sturen
   staatNiet('Kies schermafbeeldingen', 'Laat opnieuw invullen', 'Geef meer tijd', 'Toch kaartjes sturen');
   assert.equal((beeld().match(/class="btn pri"/g) || []).length, 1, 'één hoofdknop'); w.deelnemers.forEach(d => { d.reden = 'Weg.' }); await L.laadWeek(w.id);
   await openWeek(w); staat('Er is geen winnaar', 'Er is niemand meer om de kaartjes aan te geven.');
+});
+
+test('sluit je iemand uit met het toetsenbord, dan sta je daarna bij wie er nu op die plek staat', async () => {
+  const paneel = el('#panel'), echt = paneel.querySelectorAll, knoppen = new Map(), kreeg = [];
+  // de rijen zoals ze er op dat moment staan. Wie de focus krijgt, komt in kreeg
+  const rij = v => ({ dataset: { qbSpeler: v }, getAttribute: () => null, focus() { kreeg.push(v.split('/')[1]) } });
+  const rijen = () => [...beeld().matchAll(/data-qb-speler="([^"]+)"/g)].map(([, v]) => knoppen.get(v) || knoppen.set(v, rij(v)).get(v));
+  paneel.querySelectorAll = zoek => (zoek === '[data-qb-speler]' ? rijen() : []);
+  const naUitsluiten = async (nr, { vinger = false, intussen = () => {} } = {}) => {
+    schoon(); knoppen.clear(); const { s, w } = await begin('2027-01-20', '21:15', { speel: true }); await openWeek(w); await tikOp('qbSpelers', w.id);
+    handle(rijen().at(nr)); await rust(); if (!vinger) stapel().at(-2).focus = () => kreeg.push('de oude rij');   // met je vinger is er geen focus
+    await druk('qbUitsluiten'); await typ('input', { id: 'qb-reden', value: 'Twee accounts.' }); intussen(s, w); await druk('qbUitsluiten');
+    kreeg.length = 0; back(); await rust(); return kreeg.join();
+  };
+  assert.equal(await naUitsluiten(0), 'kim', 'Sanne stond bovenaan'); assert.equal(await naUitsluiten(2), 'tim', 'Bo was de derde');
+  assert.equal(await naUitsluiten(-1, { intussen: (s, w) => s.accountWeg(w, 'bo') }), 'lot', 'de lijst werd korter: dan de laatste');
+  assert.equal(await naUitsluiten(2, { vinger: true }), ''); paneel.querySelectorAll = echt;
 });
 
 test('een kaartje houdt zijn volle maat, zodat de code te scannen blijft', () => {

@@ -2,7 +2,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  F, L, back, begin, denk, dispatch, el, houdVast, internet, klokOp, loop, melding, nepTmdb, open, rust, schoon, tekst, tikOp, topS, typ, zonderMelding
+  F, L, back, begin, denk, dispatch, el, houdVast, internet, klokOp, loop, melding, nepTmdb, open, rust, schoon, tekst, tikOp, topS, typ, vinger, zonderMelding
 } from './hulp/quizbeheerscherm.js';
 
 const { T } = await import('../src/core/tmdb/client.js');
@@ -46,6 +46,14 @@ test('films: de negende en een fout komen als melding, als je de regel onder de 
   assert.equal(w.films.length, 5, 'en later vanzelf alsnog');
 });
 
+test('films weghalen: komt het antwoord binnen terwijl je het volgende kruisje indrukt, dan blijft dat kruisje staan tot je loslaat', async () => {
+  await zet('2027-01-17', '14:00'); await open('qbFilms', { id: w.id }); const er = () => el('#qb-vakken').children;
+  const los = houdVast(s, 'quiz_zet'); await tikOp('qbFilm', 101); const stond = er(); assert.match(onder(), /Bewaren…/); vinger('pointerdown'); await los();
+  assert.equal(w.films.length, 5); assert.equal(er(), stond, 'vervangen onder je vinger: dan telt de tik niet');
+  vinger('pointerup'); await loop(200); assert.notEqual(er(), stond); assert.match(onder(), /Bewaard\./);
+  vinger('pointerdown'); await tikOp('qbFilm', 102); assert.equal(vakken().filter(Boolean).length, 4, 'wat je zelf aantikt staat er meteen'); vinger('pointerup'); await loop(200);
+});
+
 test('films zoeken: een storing is iets anders dan niets gevonden, en het gaat vanzelf weer verder', async () => {
   await zet('2027-01-17', '14:00', { films: [101, 102] }); const tmdb = nepTmdb(s, { 301: 'Perron 5a', 302: 'Nachttrein' });
   await open('qbFilms', { id: w.id });
@@ -75,7 +83,8 @@ test('gekozen films: weet de app nog niet welke het is, dan kun je hem niet wegh
   await open('qbFilms', { id: w.id }); await even();
   assert.match(vakken()[0], /<button data-qb-film="101" aria-label="Haal Maanpost weg">/);
   for (const vak of vakken().slice(1, 3)) assert.match(vak, /^(?!.*button).*Laden…/s);
-  tmdb.stuk = false; await loop(5000); await even(); await open('qbFilms', { id: w.id });   // in de app tekent core/shell.js opnieuw zodra een titel er is
+  // opnieuw tekenen vraagt ze nog eens. Vanzelf gebeurt dat ook, maar hoe lang dat duurt hangt af van wat er in eerdere tests misging (core/tmdb/meta.js)
+  tmdb.stuk = false; await open('qbFilms', { id: w.id }); await even(); await open('qbFilms', { id: w.id });   // in de app tekent core/shell.js zodra ze er zijn
   assert.match(vakken()[1], /aria-label="Haal Perron 5a weg"/); assert.match(vakken()[2], /aria-label="Haal Film 999 op TMDB weg"/);
   await tikOp('qbFilm', 999); assert.deepEqual(w.films, [101, 301]); assert.equal(vakken().filter(Boolean).length, 2);
   // komen we helemaal niet bij TMDB, dan komt geen enkele titel er nog

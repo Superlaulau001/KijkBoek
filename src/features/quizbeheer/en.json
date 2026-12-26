@@ -18,12 +18,12 @@
   "stand": {
     "uit": "The quiz is off", "klaar": "Everything is ready", "nakijken": "You can check it {dag} from {klok}.", "bezig": "The quiz is live", "straks": "You can check it from {klok}.", "gespeeld": "The quiz has been played", "uitslag": "The result comes {wanneer}.",
     "overgeslagen": "You are skipping this week", "nietDoor": "This quiz was called off", "gewonnen": "{naam} won", "krijgt": "{naam} gets the tickets", "wacht": "Waiting for the winner", "tot": "The form is open until {tot}.", "daarna": "After that you can pass the tickets on.",
-    "gestuurd": "{naam} has the tickets", "gestuurdOp": "Sent {wanneer}.", "stil": "{naam} did not respond in time", "geenWinnaar": "There is no winner", "geenPunten": "Nobody scored any points.", "zonder": "There was no prize this week.", "verstuurd": "The tickets have been sent", "accountWeg": "The winner no longer has an account.", "geenWeek": "No week is set up", "vanzelf": "A new one is added automatically."
+    "gestuurd": "{naam} has the tickets", "gestuurdOp": "Sent {wanneer}.", "stil": "{naam} did not respond in time", "geenWinnaar": "There is no winner", "geenPunten": "Nobody scored any points.", "zonder": "There was no prize this week.", "verstuurd": "The tickets have been sent", "onderweg": "The tickets are being sent", "mislukt": "Sending the tickets failed", "staanKlaar": "They are still here. Try again in a moment.", "accountWeg": "The winner no longer has an account.", "geenWeek": "No week is set up", "vanzelf": "A new one is added automatically."
   },
   "reden": { "te-weinig": "Too few people signed up.", "maar": { "one": "Only 1 person signed up.", "other": "Only {n} people signed up." }, "geen": "Nobody signed up.", "geen-vragen": "The questions were not ready in time.", "zelf": "You called it off.", "overslaan": "You are skipping this week." },
   "kort": {
     "overgeslagen": "Skipped", "gaatNiet": "Called off", "gingNiet": "Called off", "klaar": "Ready", "niets": "Nothing yet", "deels": "{films}, {vragen}", "films": { "one": "1 film", "other": "{n} films" }, "vragen": { "one": "1 question", "other": "{n} questions" },
-    "gespeeld": "Played", "wacht": "Waiting for the winner", "kopen": "Buy the tickets", "door": "Pass the tickets on", "gestuurd": "Tickets sent", "stil": "No response from the winner", "geenWinnaar": "No winner"
+    "gespeeld": "Played", "wacht": "Waiting for the winner", "kopen": "Buy the tickets", "door": "Pass the tickets on", "onderweg": "Sending now", "mislukt": "Sending failed", "gestuurd": "Tickets sent", "stil": "No response from the winner", "geenWinnaar": "No winner"
   },
   "rij": {
     "genre": "Genre", "films": "Films", "vragen": "Questions", "mensen": "Sign-ups", "spelers": "Players", "quiz": "The quiz", "uitslag": "Result", "kaartjes": "Tickets", "van": "{n} of {max}", "minstens": "{n} of at least {max}", "gekozen": "{n} chosen",
@@ -31,10 +31,10 @@
   },
   "zonder": { "geen": "None", "uitleg": "there is no prize this week", "lijst": "no tickets" },
   "alles": "View", "andere": "Other weeks", "overslaan": "Skip", "overslaanUitleg": "Switch a week off to skip it.", "eerder": "Past weeks", "ook": "From the quiz about {genre}", "voorQuiz": "For the quiz about {genre}.", "vanQuiz": "From the quiz about {genre}.",
-  "aan": { "titel": "Quiz on", "aan": "A new quiz every week. Switch it off and no weeks are added and nobody can sign up any more. A week that is already running simply finishes.", "uit": "Switch it on and five weeks are set up right away. Everyone can sign up from Sunday 1:00 PM.", "leeg": "Nobody can sign up." },
-  "tijden": { "kop": "Times", "open": "Sign-up", "van": "{van} to {tot}", "films": "Films announced", "quiz": "The quiz", "uitslag": "Result" },
+  "aan": { "titel": "Quiz on", "aan": "A new quiz every week. Switch it off and no weeks are added and nobody can sign up any more. A week that is already running simply finishes.", "uit": "Switch it on and the next weeks are set up right away. Everyone can sign up from Sunday 1:00 PM.", "leeg": "Nobody can sign up." },
+  "tijden": { "kop": "Times", "open": "Sign-up", "van": "{van} to {tot}", "films": "Films shown", "quiz": "The quiz", "uitslag": "Result" },
   "af": {
-    "overslaan": { "knop": "Skip this week", "zeker": "Tap again to skip", "uitleg": "Nobody will notice, because this week is not open yet. You can bring it back until {tot}." },
+    "overslaan": { "knop": "Skip this week", "zeker": "Tap again to skip", "uitleg": "This week is not open yet. Anyone who set a reminder may still get it. You can bring it back until {tot}." },
     "afzeggen": { "knop": "Call off the quiz", "zeker": "Tap again to call it off", "uitleg": "Players see in the app that the quiz was called off. No message is sent. You can bring it back until {tot}." },
     "gespeeld": { "knop": "Declare the quiz void", "zeker": "Tap again to declare it void", "uitleg": "Then there is no result and no winner. Players see that this quiz doesn't count. It can only still be played at a new time, and then everyone starts over." }
   },
@@ -47,8 +47,8 @@
   },
   "voorlopig": "Standings so far", "punten": "points", "hadGoed": "{n} of {max} right", "alleSpelers": "Show all {n} players", "mensen": { "one": "1 sign-up", "other": "{n} sign-ups" }, "spelers": { "one": "1 player", "other": "{n} players" },
   "speler": {
-    "uit": "Removed", "geschorst": "Suspended, does not count", "niet": "Did not play", "goed": "{n} right in {s} seconds", "nul": "None right", "weg": { "one": "left the app once", "other": "left the app {n} times" }, "wegna": "All names are deleted a month after the quiz.",
-    "plek": "Place", "goedKop": "Right", "tijd": "Time", "sec": "{s} seconds", "wegKop": "Left the app", "keer": "{n} times", "waarom": "Why?", "voorbeeld": "For example: you played with two accounts.", "leest": "{naam} will read this.",
+    "uit": "Removed", "geschorst": "Suspended, does not count", "niet": "Did not play", "goed": "{n} right in {s} seconds", "nul": "None right", "weg": { "one": "left the app once", "other": "left the app {n} times" }, "wegna": "The list of players is deleted a month after the quiz.",
+    "plek": "Place", "goedKop": "Right", "tijd": "Time", "sec": "{s} seconds", "wegKop": "Left the app", "keer": { "one": "once", "other": "{n} times" }, "waarom": "Why?", "voorbeeld": "For example: you played with two accounts.", "leest": "{naam} will read this.",
     "uitsluiten": "Remove from the quiz", "sluit": "Remove {naam}", "terug": "Let them take part again", "reden": "Removed, for this reason:", "winnaar": "After this, the tickets can go to the next player.", "weerWinnaar": "Then the tickets are for {naam} again.", "nietTerug": "This cannot be undone any more: the result is final.", "leeg": "Write why first.", "geen": "No one has signed up yet.", "weg0": "This player is no longer taking part."
   },
   "vraag": {
@@ -97,7 +97,7 @@
   "prijs": {
     "kop": "The choice", "alles": "Copy all", "film": "Film", "film2": "If that does not work", "filmNr": "Film {nr} on TMDB", "bioscoop": "Cinema", "dag": "Day", "deel": "When", "kopieer": "Copy",
     "kaartjes": "Send the tickets", "kiesUitleg": "Take a screenshot of each ticket, with the whole code on it.", "vervangt": "New tickets replace the previous ones.", "kies": "Choose screenshots", "nogEen": "Choose another one", "hooguit": "{n} fit in one message", "beeld": "Ticket {n}", "beeldWeg": "Remove ticket {n}",
-    "stuur": { "one": "Send 1 ticket", "other": "Send {n} tickets" }, "stuurZeker": "Tap again to send", "stuurUitleg": "{naam} gets them in the chat right away, and an email.", "nietVerstuurd": "The tickets were not sent. Try again in a moment.", "berichtNiet": "Your message was not sent. Try again in a moment.", "verstuurd": "Sent", "andere": "Send other tickets", "toch": "Send tickets anyway",
+    "stuur": { "one": "Send 1 ticket", "other": "Send {n} tickets" }, "stuurZeker": "Tap again to send", "stuurUitleg": "{naam} gets them in the chat right away, and an email.", "schreefNog": "{naam} also wrote: {tekst}", "nogNiets": "Nothing has been sent yet.", "nietVerstuurd": "The tickets were not sent. Try again in a moment.", "berichtNiet": "Your message was not sent. Try again in a moment.", "verstuurd": "Sent", "andere": "Send other tickets", "toch": "Send tickets anyway",
     "gesprek": "Chat with {naam}", "schrijf": "Write as Fillem", "eerdere": "Show earlier messages", "niets": "No reply needed", "eerder": "Earlier: {naam}", "heropen": "Let them fill it in again", "heropenZeker": "Tap again to open it", "heropenUitleg": "{naam} can then choose everything again until {tot}, and gets an email. Write to explain why.",
     "meerTijd": "Give them more time", "meerTijdUitleg": "{naam} can then still fill in the form until {tot}, and gets an email.",
     "door": "Give the tickets to {naam}", "doorZeker": "Tap again to pass them on", "doorUitleg": "{naam} came in at place {plek} and gets a message right away. This cannot be undone.", "niemand": "There is nobody left to give the tickets to."

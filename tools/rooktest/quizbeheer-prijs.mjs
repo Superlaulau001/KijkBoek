@@ -57,6 +57,35 @@ export function maakPrijs({ kijk, gelijk, taal }) {
     await A.ev(act('qbStuurBeelden') + zieAct('qbAndere') + even(900) + boven); await kijk(o, 'prijs-gestuurd', { heel: true });
     gelijk('elk plaatje één keer', [s.huidige(s.vorige).beelden.length, Object.keys(s.bak).length, s.mails.filter(m => m[0] === 'kaartjes').length], [2, 2, 1]);
   });
+  /** Wat er in de knop staat, en of je ziet dat hij nu niets doet. */
+  const KNOP = `(e=>e&&[e.textContent,getComputedStyle(e).opacity<1])($('[data-act="qbStuurBeelden"]'))`;
+  const kaartjes = s => s.mails.filter(m => m[0] === 'kaartjes').length, ingevuld = () => quizWereld('2027-01-15', '10:00', { vorige: 'ingevuld' });
+  const TWEE = kiesBeelden(2) + midden('.qbbeelden'), STUUR = act('qbStuurBeelden'), DENK = even(700);
+  proef('Prijs: de winnaar schrijft net als je de kaartjes stuurt', ingevuld, async o => {
+    const { A } = o, s = o.wereld.makers, W = s.vorige, ZEGT = `return $('[data-uitleg]')?.textContent||''`; await vorigeWeek(o);
+    await A.ev(TWEE + STUUR + DENK); gelijk('zonder bericht', (await A.ev(ZEGT)).includes('‘'), false);
+    s.schrijf(W, 'O wacht, kan het ook een dag later?'); await A.ev(STUUR + DENK); await kijk(o, 'prijs-schreef-nog');
+    gelijk('je leest het eerst', [(await A.ev(ZEGT)).includes('‘O wacht, kan het ook een dag later?’'), kaartjes(s), s.huidige(W).gestuurd_op], [true, 0, null]);
+    await A.ev(STUUR + zieAct('qbAndere') + even(500)); gelijk('verstuurd', kaartjes(s), 1);
+    gelijk('en klaar', await A.ev(`return !!$('[data-qb-niets]')`), false);
+  });
+  proef('Prijs: je doet de week dicht terwijl de kaartjes gaan', ingevuld, async o => {
+    const { A } = o, s = o.wereld.makers, W = s.vorige, RIJ = `[data-qb-week="${W.id}"]`, erin = zie(RIJ) + tik(RIJ) + zie('.qbbeelden img') + even(700);
+    await vorigeWeek(o); await A.ev(TWEE + STUUR + DENK); A.hangt = true; await A.ev(STUUR + even(300)); await kijk(o, 'prijs-bezig');
+    await A.ev(TERUG); await kijk(o, 'overzicht-onderweg'); await A.ev(erin); await kijk(o, 'prijs-onderweg');
+    gelijk('nog bezig', await A.ev('return ' + KNOP), [taal === 'en' ? 'Working…' : 'Bezig…', false]); await A.ev(STUUR + DENK + STUUR + TERUG);
+    s.stuk = naam => (naam === 'quiz_stuur' ? 'voor' : null); A.hangt = false; await A.ev(even(900)); await kijk(o, 'overzicht-mislukt');
+    await A.ev(erin); await kijk(o, 'prijs-mislukt'); s.stuk = null; await A.ev(midden('.qbbeelden') + STUUR + DENK + STUUR + zieAct('qbAndere') + even(600));
+    gelijk('elk plaatje één keer', [s.huidige(W).beelden.length, Object.keys(s.bak).length, kaartjes(s)], [2, 2, 1]);
+  });
+  proef('Prijs: kaartjes kiezen terwijl je berichtje nog onderweg is', ingevuld, async o => {
+    const { A } = o, s = o.wereld.makers, knop = () => A.ev('return ' + KNOP), zin = taal === 'en' ? 'Send 3 tickets' : 'Stuur 3 kaartjes'; await vorigeWeek(o);
+    await A.ev(kiesBeelden(1) + vul('[data-qb-antwoord]', 'Ze komen eraan!') + even(100)); A.hangt = true;
+    await A.ev(tik('[data-qb-stuur]') + even(300) + midden('.qbbeelden')); gelijk('de knop kan nu niets', (await knop())[1], true); await kijk(o, 'prijs-druk');
+    await A.ev(kiesBeelden(2)); gelijk('erbij gekozen', await knop(), [zin, true]);
+    A.hangt = false; await A.ev(tel('.gb.jij', '===2') + even(500)); gelijk('en nu wel', await knop(), [zin, false]);
+    await A.ev(STUUR + DENK + STUUR + zieAct('qbAndere')); gelijk('verstuurd', [s.huidige(s.vorige).beelden.length, kaartjes(s)], [3, 1]);
+  });
   proef('Prijs: praten met de winnaar, en opnieuw laten invullen', () => quizWereld('2027-01-15', '10:00', { vorige: 'schreef' }), async o => {
     const { A } = o; await open(o); await kijk(o, 'overzicht-schreef'); await vorigeWeek(o); await kijk(o, 'prijs-schreef', { heel: true });
     const bericht = 'Hoi! Ja hoor, zaterdag kan ook.\nIk zet het kaartje weer open, dan kun je de dag veranderen.';
@@ -77,7 +106,7 @@ export function maakPrijs({ kijk, gelijk, taal }) {
   proef('Prijs: een lang gesprek, met een film erin', gepraat, async o => {
     const { A } = o; await vorigeWeek(o); await kijk(o, 'prijs-lang', { heel: true });
     await A.ev(tik('[data-qb-helemaal]') + weg('[data-qb-helemaal]') + even(300)); await kijk(o, 'prijs-helemaal');
-    await A.ev(boven + act('qbNiets') + weg('[data-act="qbNiets"]') + even(300)); await kijk(o, 'prijs-niets');
+    await A.ev(boven + tik('[data-qb-niets]') + weg('[data-qb-niets]') + even(300)); await kijk(o, 'prijs-niets');
     await A.ev(DICHT); await open(o); await kijk(o, 'overzicht-niets');
     gelijk('de server houdt het open', (await o.wereld.makers.rpc('quiz_beheer')).data.weken.some(q => q.prijs?.wacht), true);
   });

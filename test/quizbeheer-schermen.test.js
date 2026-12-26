@@ -71,7 +71,7 @@ test('afzeggen vraagt het twee keer, en daarna kan hij toch weer doorgaan', asyn
 });
 
 test('een week overslaan voordat hij opengaat, en met de schakelaars in het overzicht', async () => {
-  await zet('2027-01-15', '10:00'); await openWeek(w); await druk('qbAf'); staat('Tik nogmaals om over te slaan', 'Niemand merkt er iets van'); denk();
+  await zet('2027-01-15', '10:00'); await openWeek(w); await druk('qbAf'); staat('Tik nogmaals om over te slaan', 'Wie een herinnering aanzette, kan die nog krijgen.'); denk();
   assert.match(beeld(), /class="btn" data-act="qbAf"/, 'er gaat niets stuk, dus niet rood');
   await druk('qbAf'); assert.equal(w.afgezegd_om, 'overslaan');
   await open('quizBeheer'); await druk('qbOverslaan'); await typ('change', { checked: true, dataset: { qbDoor: w.id } }); assert.equal(w.afgezegd_om, null);
@@ -82,7 +82,7 @@ test('een week overslaan voordat hij opengaat, en met de schakelaars in het over
 
 test('de quiz aan en uit', async () => {
   await zet('2027-01-18', '10:00'); await open('quizBeheer'); staat('Quiz aan'); const knop = checked => typ('change', { id: 'qb-aan', checked });
-  await knop(false); assert.equal(s.aan, false); staat('Zet hem aan, dan staan er meteen vijf weken klaar.');
+  await knop(false); assert.equal(s.aan, false); staat('Zet hem aan, dan staan de komende weken meteen klaar.');
   await knop(true); assert.equal(s.aan, true); assert.ok(L.weken().length >= 5);
 });
 
@@ -258,6 +258,7 @@ test('de voorlopige stand: hoe het ging, ook als er niets goed was of iemand nie
   staat('1 Sanne 12 goed in 48,0 seconden', '2 Bo 1 goed in 2,5 seconden, 1 keer uit de app', '3 Kim Niets goed, 2 keer uit de app 0');
   staat('Ali Geschorst, doet niet mee', 'Lot Uitgesloten', 'Tim Speelde niet mee');
   setSetting('taal', 'en'); await openWeek(w); staat('12 right in 48.0 seconds', 'None right, left the app 2 times', '1 right in 2.5 seconds, left the app once');
+  for (const [wie, zin] of [['bo', 'Left the app once'], ['kim', 'Left the app 2 times']]) { await tikOp('qbSpeler', w.id + '/' + wie); staat(zin) }
 });
 
 test('nakijken: iemand uitsluiten met een reden, en weer terug', async () => {

@@ -190,6 +190,23 @@ test('wat vandaag of morgen klaar moet zijn gaat voor de vorige winnaar: anders 
   assert.deepEqual(koop('2027-01-17', op('2027-01-17', '14:00'), films), ['kopen films', 'antwoorden+kopen films'], 'de dag is er al');
 });
 
+test('kaartjes die onderweg zijn of niet aankwamen: hoe dringend dat is, en hoe het in één regel heet', () => {
+  const zaterdag = op('2027-01-16', '14:00'), zondag = op('2027-01-17', '14:00');   // maandag om 12.00 moeten de films van de volgende week er staan
+  const gaat = { bezig: 'zekerStuur' }, bleef = { bezig: null }, berichten = [{ vanFillem: false }];
+  const taken = (p, moment) => {
+    const d = uitslag(prijs({ stand: 'gestuurd', ...p }), { maandag: '2027-01-11' });
+    return K.alleTaken({ aan: true, weken: [d.week, week({ vragen: VRAGEN })] }, moment, new Map([[d.week.id, d]]));
+  };
+  const rij = (p, moment = zaterdag) => taken(p, moment).map(t => [t.wat, t.hoe, t.erna && '+' + t.erna.wat].filter(Boolean).join(' '));
+  assert.deepEqual(rij({}), ['films'], 'verstuurd, dus klaar'); assert.deepEqual(rij({ zending: gaat }), ['sturen onderweg', 'films']);
+  assert.deepEqual(rij({ zending: bleef }), ['sturen mislukt', 'films']); assert.deepEqual(rij({ zending: bleef }, zondag), ['films', 'sturen mislukt']);
+  assert.deepEqual(rij({ zending: { bezig: 'praat-p1' } }), ['sturen mislukt', 'films'], 'er gaat iets, maar niet de kaartjes');
+  assert.deepEqual(rij({ zending: gaat, berichten }), ['sturen onderweg', 'antwoorden', 'films'], 'allebei');
+  assert.deepEqual(rij({ stand: 'ingevuld', dag: '2027-01-18', zending: bleef, berichten }, zondag), ['sturen mislukt +kopen', 'antwoorden +kopen', 'films'], 'morgen naar de film');
+  const zin = zending => W.taakZin(taken({ zending }, zaterdag)[0], zaterdag);
+  assert.deepEqual([zin(gaat), zin(bleef)], ['De kaartjes worden verstuurd.', 'Kaartjes versturen lukte niet.']);
+});
+
 test('het bericht van een winnaar: van wie het is, en alleen zolang er een antwoord op hoort', () => {
   const nu = op('2027-01-29', '10:00'), hij = (naam, ...berichten) => prijs({ id: naam, gebruikersnaam: naam, weergavenaam: naam, stand: 'voorbij', berichten });
   const van = { vanFillem: false }, wij = { vanFillem: true };

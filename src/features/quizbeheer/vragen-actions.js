@@ -4,6 +4,7 @@ import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
 import { back, belowTop, keepTop, registerSheetRefresh, show, topS } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
+import { zodraLos } from '../../core/vinger.js';
 import { svg } from '../../ui/icon.js';
 import { opnieuw, zoekTitel, zorgVoor } from '../zoeken/titels.js';
 import { VRAGEN } from '../quiz/klok.js';
@@ -25,7 +26,9 @@ import { foutTekst, tk } from './woorden.js';
 const paneel = $('#panel');
 
 // ---------- films ----------
-const filmsKlaar = () => { if (isTop('qbFilms')) zetFilms(topS()) };
+const tekenFilms = () => { if (isTop('qbFilms')) zetFilms(topS()) };
+/** Voor wat vanzelf binnenkomt: pas als je niets indrukt, anders telt de tik op het volgende kruisje niet. Wat je zelf aantikt tekent qbFilm meteen. */
+const filmsKlaar = () => zodraLos(tekenFilms);
 /** Na elke film die bewaard is: misschien hoort er nu een vraag bij die eerder geen film kon vinden. */
 function naFilms(id) { return r => { filmsKlaar(); if (r?.ok && koppel(id, metTitels(filmsVan(id)))) bewaar(id) } }
 /** De regel onder de vakken zegt wat er is, maar tussen de films onderaan zie je die niet: dan komt het als melding. */

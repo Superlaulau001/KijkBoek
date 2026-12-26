@@ -69,7 +69,7 @@ function kaartjesRegel(d, q) {
   return `<label class="switch mini qbrij qbprijs"><i class="check on">${svg('check', 3)}</i><span class="qbwat"><b>${wat}</b><small>${bij}</small></span>
     <input type="checkbox" id="qb-kaartjes"${aan ? ' checked' : ''}><span class="sw"></span></label>${mis}`;
 }
-/** Afzeggen, of een week overslaan zolang niemand zich kon opgeven: daar merkt niemand iets van, dus die knop is niet rood. */
+/** Afzeggen, of een week overslaan zolang niemand zich kon opgeven: dan raakt er ook niemand iets kwijt, dus die knop is niet rood. */
 function afKnop(d, q, t) {
   if (!magAfzeggen(q, t)) return '';
   const af = t < q.openOp ? 'overslaan' : t >= q.startOp ? 'gespeeld' : 'afzeggen', tot = totWanneer(terugTot(q, stand().beheer?.minimum ?? 0), t);

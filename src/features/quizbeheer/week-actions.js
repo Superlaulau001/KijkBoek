@@ -1,21 +1,32 @@
 // De knoppen van één week: het genre, verzetten, afzeggen of toch laten doorgaan, en na de quiz een vraag schrappen en iemand uitsluiten.
 import { $, vergeetHtml } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
-import { back, keepTop, show, topS } from '../../core/sheets.js';
+import { back, belowTop, keepTop, show, topS } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { schrap, sluitUit, verzet, zegAf, zetWeek } from '../../core/gedeeld/quizbeheer.js';
 import { heleWeek, laadWeek, nu, weekVan, weken } from './logic.js';
-import { keurStart, tijdenBij } from './taken.js';
+import { huidigePrijs, keurStart, tijdenBij } from './taken.js';
 import { inNederland, plusDagen, tijdstip } from './tijd.js';
 import { foutTekst, tk } from './woorden.js';
 import { alsnog } from './vragen.js';
 import { tijdUit } from './week-screen.js';
-import { doe, herteken, isTop, teken, weetZeker, wek } from './doen.js';
+import { doe, herteken, isTop, teken, vergeetVraag, weetZeker, wek } from './doen.js';
 
-/** Een venster over één week openen, en die week (opnieuw) ophalen. */
-export function openWeek(k, id, meer = {}) { show({ k, id, ...meer }); return laadWeek(id).then(() => { herteken(); wek() }) }
+/** Een venster over één week openen, en die week (opnieuw) ophalen. Zijn er kaartjes onderweg, of kwamen ze niet aan, dan is het hetzelfde venster als
+ *  toen: met de plaatjes, en 'Bezig…' of de fout er nog in. */
+export function openWeek(k, id, meer = {}) {
+  const was = k === 'quizWeek' && huidigePrijs(heleWeek(id))?.zending; if (was) { vergeetVraag(was); delete was.vooraan }
+  show(was || { k, id, ...meer }); return laadWeek(id).then(() => { herteken(); wek() });
+}
 const id2 = waarde => { const i = waarde.indexOf('/'); return [waarde.slice(0, i), waarde.slice(i + 1)] };
+const spelerRijen = () => [...paneel.querySelectorAll('[data-qb-speler]')];
+/** Wie je uitsluit, staat daarna onderaan of niet meer in de lijst. Kwam je hier met het toetsenbord of VoiceOver, dan ga je na dit venster verder bij wie er
+ *  nu op die plek staat. (Met je vinger is er geen focus om terug te zetten.) */
+function verderOpPlek(d) {
+  const onder = topS() === d && belowTop(); if (!onder?.focus) return;
+  onder.focus = () => { const l = spelerRijen(); l[Math.min(d.plek, l.length - 1)]?.focus({ preventScroll: true }) };
+}
 
 registerActions({
   qbAf() {
@@ -44,7 +55,7 @@ registerActions({
     if (!d.uit) { d.uit = true; keepTop(); return $('#qb-reden')?.focus() }
     const reden = (d.tekst || '').trim();
     if (!reden) { Object.assign(d, { fout: 'leeg', foutBij: 'uit' }); feedback('fout'); keepTop(); return $('#qb-reden')?.focus() }
-    doe(d, 'uit', () => sluitUit(d.id, d.naam, reden), () => { d.uit = false; d.tekst = '' });
+    doe(d, 'uit', () => sluitUit(d.id, d.naam, reden), () => { d.uit = false; d.tekst = ''; verderOpPlek(d) });
   },
   qbTerugzetten() { const d = topS(); if (isTop('qbSpeler')) doe(d, 'uit', () => sluitUit(d.id, d.naam, null)) },
   qbVragenOpen() { const d = topS(); if (isTop('quizWeek')) { d.vragenOpen = !d.vragenOpen; keepTop() } }
@@ -54,7 +65,7 @@ registerAttrs({
   qbWeek: (b, e, id) => openWeek('quizWeek', id),
   qbSpelers: (b, e, id) => openWeek('qbSpelers', id),
   // over: een klein venster over de week heen. Veeg je het weg, dan sta je daar weer waar je was
-  qbSpeler(b, e, waarde) { const [id, naam] = id2(waarde); show({ k: 'qbSpeler', id, naam, over: true }) },
+  qbSpeler(b, e, waarde) { const [id, naam] = id2(waarde); show({ k: 'qbSpeler', id, naam, plek: spelerRijen().indexOf(b), over: true }) },
   qbNakijk(b, e, waarde) { const [id, nr] = id2(waarde); show({ k: 'qbNakijk', id, nr: +nr, over: true }) },
   qbTijd(b, e, id) {
     const q = weekVan(id); if (!q) return;
