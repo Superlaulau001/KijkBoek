@@ -7,7 +7,7 @@ import { button } from '../../ui/button.js';
 import { sectieKop } from '../../ui/balk.js';
 import { svg } from '../../ui/icon.js';
 import { breedBeeld } from '../film/parts.js';
-import { openBerichten, prijsStand, schreef, volgendeWinnaar, winnaarEruit } from './taken.js';
+import { huidigePrijs, magSturen, openBerichten, prijsStand, schreef, volgendeWinnaar } from './taken.js';
 import { nu, stand } from './logic.js';
 import { titelVan, zonderTitel } from './films.js';
 import { plaatje } from './kaartje.js';
@@ -56,14 +56,14 @@ function verstuurdDeel(p) {
   if (!p.beelden.length) return ''; const rij = p.beelden.map(plaatje), fout = rij.find(b => b.fout)?.fout;
   return sectieKop(tk('prijs.verstuurd')) + beeldRij(rij) + (fout ? misRegel(fout, 'qbPlaatjes') : '');
 }
-/** Waar je ja op zegt als je de kaartjes stuurt: naar wie ze gaan, en wat die nog schreef. */
-export const stuurVraag = p => [p.id, ...openBerichten(p).map(b => b.id)].join();
-/** Wat er gebeurt als je nog eens tikt. Wacht er een bericht van de winnaar, dan lees je dat hier eerst: misschien wil hij iets anders. d.weer: je tikte al twee
- *  keer, en toen kwam dat bericht er net tussen. */
-function stuurUitleg(d, p, v) {
+/** Waar je ja op zegt als je de kaartjes stuurt of doorgeeft: om welke winnaar het gaat, en wat die nog schreef. p kan er niet zijn: account weg. */
+export const stuurVraag = p => (p ? [p.id, ...openBerichten(p).map(b => b.id)].join() : 'niemand');
+/** Wat er gebeurt als je nog eens tikt (uitleg). Wacht er een bericht van de winnaar, dan lees je dat hier eerst: misschien wil hij iets anders. Tikte je al twee
+ *  keer op deze knop en kwam dat bericht er net tussen (d.weer), dan staat er dat er nog niets gebeurd is (nog). */
+function metBericht(d, knop, p, nog, uitleg) {
   const zin = b => [b.filmId ? film(b.filmId) || tk('laden') : '', maskeer(b.tekst)].filter(Boolean).join(': ');
-  const tekst = openBerichten(p).map(b => `‘${esc(zin(b))}’`).join(' '), nog = tekst && tk('prijs.schreefNog', { ...v, tekst });
-  return (d.weer ? [tk('prijs.nogNiets'), nog] : [nog, tk('prijs.stuurUitleg', v)]).filter(Boolean).join(' ');
+  const tekst = p ? openBerichten(p).map(b => `‘${esc(zin(b))}’`).join(' ') : '', schreef = tekst && tk('prijs.schreefNog', { naam: hoofd(naamVan(p)), tekst });
+  return (d.weer === knop ? [nog, schreef] : [schreef, uitleg]).filter(Boolean).join(' ');
 }
 /** Kiezen en sturen. Het kiezen is een echt bestandsveld, zodat de foto's van je iPhone opengaan. eerst: dit is wat er nu moet gebeuren. */
 function stuurDeel(d, p, eerst = false) {
@@ -74,14 +74,18 @@ function stuurDeel(d, p, eerst = false) {
   const kies = d.openen ? button({ label: tk('bezig') }) : gaat || er.length >= MAX_BEELDEN ? ''
     : `<label class="${klas}">${tk(er.length ? 'prijs.nogEen' : 'prijs.kies')}${veld}</label>`;
   const stuur = er.length && !d.openen ? zekerKnop(d, 'zekerStuur', {
-    act: 'qbStuurBeelden', label: tk('prijs.stuur', v), zeker: tk('prijs.stuurZeker', v), uitleg: stuurUitleg(d, p, v), variant: 'pri',
-    dicht: wachtEven(d, 'zekerStuur')
+    act: 'qbStuurBeelden', label: tk('prijs.stuur', v), zeker: tk('prijs.stuurZeker', v), variant: 'pri', dicht: wachtEven(d, 'zekerStuur'),
+    uitleg: metBericht(d, 'zekerStuur', p, tk('prijs.nogNiets'), tk('prijs.stuurUitleg', v))
   }) : '';
   return `<p class="small">${tk(p.stand === 'gestuurd' ? 'prijs.vervangt' : 'prijs.kiesUitleg')}</p>${er.length ? beeldRij(er, !gaat) : ''}
     <div class="acts">${stuur}${foutVan(d, 'zekerStuur')}${kies}</div>${foutVan(d, 'openen')}`;
 }
-/** Dezelfde knoppen, ingeklapt: als het invulkaartje nog leeg is maar jullie het in het gesprek al eens zijn, of voor andere kaartjes dan die er al waren. */
-const stuurOok = (d, p) => uitklap('qbAndere', tk(p.stand === 'gestuurd' ? 'prijs.andere' : 'prijs.toch'), d.andere) + (d.andere ? stuurDeel(d, p) : '');
+/** Dezelfde knoppen, ingeklapt: als het invulkaartje nog leeg is maar jullie het in het gesprek al eens zijn, of voor andere kaartjes dan die er al waren.
+ *  d.andere = de prijs waarvoor je ze openklapte. Zolang ze onderweg zijn blijft het open: daar staat hoe het gaat. */
+function stuurOok(d, p) {
+  const open = d.andere === p.id, titel = tk(p.stand === 'gestuurd' ? 'prijs.andere' : 'prijs.toch');
+  return uitklap('qbAndere', titel, open, d.bezig === 'zekerStuur') + (open ? stuurDeel(d, p) : '');
+}
 
 // ---------- het gesprek ----------
 /** Een film die de winnaar stuurt, zoals in Chat: misschien wil hij die liever zien. */
@@ -101,6 +105,7 @@ function bericht(b, i, alle) {
 /** Het gesprek met een winnaar: de laatste berichten, en een veld om te antwoorden. */
 function gesprekDeel(d, p) {
   const tekst = stand().tekst[p.id] || '', schrijf = tk('prijs.schrijf'), lang = p.berichten.length > LANG && d.helemaal !== p.id;
+  (d.gezien ||= {})[p.id] = p.berichten.at(-1)?.id;   // tot hier staat het op je scherm (praten.js)
   const meer = lang ? `<button class="linkbtn qbeerdere" ${attr('qb-helemaal', p.id)}>${tk('prijs.eerdere')}</button>` : '';
   return `<div class="gesprek qbgesprek">${meer}<ol>${(lang ? p.berichten.slice(-LAATSTE) : p.berichten).map(bericht).join('')}</ol></div>
     <div class="ginvoer"><textarea id="qb-antw-${p.id}" ${attr('qb-antwoord', p.id)} data-groei rows="1" maxlength="2000" enterkeyhint="send"
@@ -119,8 +124,10 @@ function heropenKnop(d, p) {
   });
 }
 function doorDeel(d, heel, eerst = true) {
-  const v = volgendeWinnaar(heel); if (prijsStand(heel.week, nu(), heel) !== 'door') return '';
-  const uitleg = tk('prijs.doorUitleg', { naam: hoofd(naamVan(v)), plek: v.plek }), label = tk('prijs.door', { naam: naamTekst(v) });
+  const v = volgendeWinnaar(heel), p = huidigePrijs(heel); if (prijsStand(heel.week, nu(), heel) !== 'door') return '';
+  if (d.zekerDoor !== stuurVraag(p)) delete d.zekerDoor;   // net als bij het sturen
+  const wat = tk('prijs.doorUitleg', { naam: hoofd(naamVan(v)), plek: v.plek }), label = tk('prijs.door', { naam: naamTekst(v) });
+  const uitleg = metBericht(d, 'zekerDoor', p, tk('prijs.nogNietDoor'), wat);
   const knop = zekerKnop(d, 'zekerDoor', {
     act: 'qbGeefDoor', label, zeker: tk('prijs.doorZeker'), uitleg, variant: eerst ? 'pri' : '', dicht: wachtEven(d, 'zekerDoor')
   });
@@ -138,7 +145,7 @@ const eerderDeel = d => p => {
  */
 export function prijsDeel(d, heel) {
   const [p, ...eerder] = heel.prijzen; if (!p) return doorDeel(d, heel);
-  const { stand } = p, mag = stand === 'gestuurd' || !winnaarEruit(heel);   // wie uitgesloten is, krijgt geen kaartjes meer
+  const { stand } = p, mag = magSturen(heel), gekozen = mag && d.andere === p.id && !!d.beelden?.length;
   const wacht = schreef(heel); if (d.vooraan === undefined || (wacht && d.bovenaan)) d.vooraan = wacht?.id || null;
   const boven = heel.prijzen.find(x => x.id === d.vooraan);
   const gesprek = x => {
@@ -152,7 +159,7 @@ export function prijsDeel(d, heel) {
       + (knoppen && `<div class="acts">${knoppen}</div>${foutVan(d, 'zekerOpen')}`);
   };
   return [
-    boven ? gesprek(boven) : '', doorDeel(d, heel, !wacht),
+    boven ? gesprek(boven) : '', doorDeel(d, heel, !wacht && !gekozen),   // koos je toch kaartjes, dan valt 'Stuur' op
     p.dag && (stand === 'ingevuld' || stand === 'gestuurd') ? keuzeDeel(p) : '',
     mag && stand === 'ingevuld' ? sectieKop(tk('prijs.kaartjes')) + stuurDeel(d, p, !wacht) : '',
     stand === 'gestuurd' ? stuurOok(d, p) + verstuurdDeel(p) : '',

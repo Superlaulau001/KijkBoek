@@ -11,7 +11,7 @@ export const KAART = `const c=document.createElement('canvas');c.width=1179;c.he
   for(let i=0;i<29;i++)for(let j=0;j<29;j++){z=(z*1103515245+12345)%2147483648;const hoek=(i<7&&j<7)||(i<7&&j>21)||(i>21&&j<7),p=i%22,q=j%22;
     if(hoek?(p%6===0||q%6===0||(p>1&&p<5&&q>1&&q<5)):z>1073741824)x.fillRect(180+j*28,1160+i*28,28,28)}
   const b=await new Promise(r=>c.toBlob(r,'image/png'));`;
-const kiesBeelden = n => `const dt=new DataTransfer();for(let n=0;n<${n};n++){${KAART}dt.items.add(new File([b],'kaart'+n+'.png',{type:'image/png'}))}
+export const kiesBeelden = (n, ook = '') => `const dt=new DataTransfer();for(let n=0;n<${n};n++){${KAART}dt.items.add(new File([b],'kaart'+n+'.png',{type:'image/png'}))}${ook}
   const el=$('#qb-beeld');el.files=dt.files;el.dispatchEvent(new Event('change',{bubbles:true}));${tel('.qbbeelden img', '>=' + n)}${even(500)}`;
 /** Wat 'Kopieer alles' op het klembord zet. */
 const KEUS = {

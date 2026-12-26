@@ -129,6 +129,10 @@ test('na de uitslag: bovenaan en in de lijst staat hetzelfde verhaal', () => {
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'ingevuld', dag: '2027-01-30' }))),
     ['Koop de kaartjes', 'Vóór zaterdag 30_januari. Dan wil Sanne naar de film.', 'Kaartjes kopen']);
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'ingevuld' }))), ['Koop de kaartjes', '', 'Kaartjes kopen'], 'geen dag: dan ook geen halve zin');
+  const wil = dag => { const d = uitslag(prijs({ stand: 'ingevuld', dag })), [taak] = K.takenVan(d.week, nu, d); return [zeg(d)[1], W.taakZin({ q: d.week, ...taak }, nu)] };
+  assert.deepEqual(wil('2027-01-22'), ['Sanne wil vandaag naar de film. Lukt dat niet meer, vraag dan of een andere dag ook goed is.',
+    'Nog te doen: de kaartjes kopen. De winnaar wil vandaag gaan.'], 'voor vanavond kan het nog');
+  assert.deepEqual(wil('2027-01-21'), ['Sanne wilde gisteren gaan. Vraag of een andere dag ook goed is.', 'Nog te doen: de kaartjes kopen. De winnaar wilde gisteren gaan.']);
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'voorbij' }))), ['De kaartjes kunnen naar de volgende', 'Sanne reageerde niet op tijd.', 'Kaartjes doorgeven']);
   assert.deepEqual(zeg(uitslag(prijs({ stand: 'voorbij' }), { spelers: [speler('sanne', 1)] })),
     ['Sanne reageerde niet op tijd', niemand, 'Winnaar reageerde niet']);

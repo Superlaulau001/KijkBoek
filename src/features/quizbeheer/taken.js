@@ -34,6 +34,8 @@ export const vragenTot = (q, nu, d) => (alGezien(q, nu, d) && vragenKlaar(q, nu,
 export const huidigePrijs = d => d?.prijzen[0] || null;   // de nieuwste staat vooraan; de andere zijn doorgegeven
 /** Is de winnaar daarna uitgesloten of geschorst? Dan hoeft er niet gewacht te worden. */
 export const winnaarEruit = d => d.spelers.some(s => s.gebruikersnaam === huidigePrijs(d)?.gebruikersnaam && (s.uitgesloten || s.geschorst));
+/** Mogen er kaartjes naar de winnaar? Wie uitgesloten is krijgt er geen meer. Had die ze al, dan mogen er nog wel andere voor in de plaats komen. */
+export const magSturen = d => huidigePrijs(d)?.stand === 'gestuurd' || !winnaarEruit(d);
 /** Naar wie de kaartjes gaan als je ze doorgeeft, of null als er niemand meer is. */
 export function volgendeWinnaar(d) {
   const al = new Set(d.prijzen.map(p => p.gebruikersnaam));
@@ -54,12 +56,13 @@ export function prijsStand(q, nu, d = null) {
 /** Gingen de kaartjes vanaf een ander toestel, dan kan een bericht van zo kort ervoor er ongezien tussen zijn gekomen: het sturen was dan al begonnen. */
 const NET_ERVOOR = 10 * 60_000;
 /** De berichten van een winnaar die nog op antwoord wachten, het oudste vooraan. stil: daar hoef je niets op te antwoorden (stil.js). Kaartjes zijn een
- *  antwoord op wat je las, want dat staat bij de knop (stuurUitleg in prijs-screen.js). Gingen ze vanaf dit toestel, dan weten we precies wat dat was
- *  (aangekomen in prijs-actions.js), en blijft al het andere wachten. Anders is het wat er al stond, op het laatste moment na. */
+ *  antwoord op wat je las, want dat staat bij de knop (metBericht in prijs-screen.js). Gingen ze vanaf dit toestel, dan weten we precies wat dat was
+ *  (aangekomen in prijs-actions.js), en blijft al het andere wachten. Anders is het wat er al stond, op het laatste moment na. Ook een bericht van Fillem
+ *  kan stil zijn: je stuurde het van hier terwijl er net iets binnenkwam wat je nog niet zag (praten.js). */
 export function openBerichten(p) {
   const uit = []; let vanaf = -Infinity;
   for (const b of [...p.berichten].reverse()) {
-    if (b.kaart === 'kaartjes') { if (!b.stil) vanaf = b.moment - NET_ERVOOR; continue }
+    if (b.vanFillem && b.stil) continue; if (b.kaart === 'kaartjes') { vanaf = Math.max(vanaf, b.moment - NET_ERVOOR); continue }
     if (b.vanFillem || b.stil || b.moment < vanaf) break;
     uit.unshift(b);
   }

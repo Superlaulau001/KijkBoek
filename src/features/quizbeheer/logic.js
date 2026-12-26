@@ -41,7 +41,8 @@ export const heleWeek = id => stand().heel.get(id) || null;
 export const heleWeken = () => [...s.heel.values()];
 export const taken = (hier, films) => { const { beheer, heel } = stand(); return beheer ? alleTaken(beheer, nu(), heel, hier, films) : [] };
 
-/** Op dit bericht hoeft geen antwoord: dan staat het nergens meer als iets wat nog moet. Bij kaartjes: die gingen vanaf dit toestel (stil.js). */
+/** Op dit bericht hoeft geen antwoord: dan staat het nergens meer als iets wat nog moet. Is het van Fillem, dan ging het vanaf dit toestel, en is het geen
+ *  antwoord op alles wat ervoor kwam (openBerichten in taken.js). */
 export const nietsTerug = b => { b.stil = true; zetStil(b.id) };
 /** Een hele week die binnenkwam, ook in de lijst. */
 function neem(d) {
@@ -57,8 +58,8 @@ function moetHeel(q) {
   // elke keer weer: er kan een bericht bij zijn gekomen, je antwoordde op een ander toestel, of de kaartjes kwamen toch aan
   if (q.prijs?.wacht || schreef(d) || zendStand(d)) return true;
   if (!stand) return q.kaartjes && !isGewist(q, nu()) && (!d || !!d.week.prijs);
-  // verstuurd: dan is het voor de server klaar, maar er kan net nog een bericht tussen zijn gekomen (openBerichten in taken.js)
-  return (['ingevuld', 'voorbij'].includes(stand) || (stand === 'gestuurd' && !isGewist(q, nu()))) && d?.week.prijs?.stand !== stand;
+  // één keer: voor de server is er geantwoord, maar er kan net nog een bericht tussen zijn gekomen (openBerichten in taken.js)
+  return (stand !== 'gestuurd' || !isGewist(q, nu())) && d?.week.prijs?.stand !== stand;
 }
 async function haal() {
   const van = wie, bij = stap, weg = Date.now(), r = await haalBeheer(); if (van !== account()) return;

@@ -26,11 +26,12 @@ import { openProef } from '../quiz/spelen.js';
 import './week-actions.js';
 import { allesAlsnog, waaromHier } from './vragen-actions.js';
 import { vergeetKeuze } from './prijs-actions.js';
+import { vergeetPost } from './praten.js';
 export { quizBlok } from './overzicht-screen.js';
 export { allesAlsnog, waaromHier };
 
 addTexts('nl', nl, 'quizbeheer'); addTexts('en', en, 'quizbeheer');
-bijUitloggen(() => { vergeetVragen(); vergeetFilms(); vergeetKeuze(); vergeetPlaatjes(); vergeetBeheer() });
+bijUitloggen(() => { vergeetVragen(); vergeetFilms(); vergeetKeuze(); vergeetPost(); vergeetPlaatjes(); vergeetBeheer() });
 registerSheet('quizBeheer', drawQuizBeheer); registerSheet('quizWeek', drawQuizWeek); registerSheet('qbTijd', drawTijd);
 registerSheet('qbFilms', drawFilms); registerSheet('qbVragen', drawVragen); registerSheet('qbVraag', drawVraag); registerSheet('qbPlak', drawPlak);
 zetProef(openProef);

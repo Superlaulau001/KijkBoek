@@ -21,10 +21,11 @@ export const teken = d => { if (topS() === d) nieuws(d) };
 
 // ---------- wat vanzelf binnenkomt ----------
 const TYPT = '#panel :is(textarea, select, input:not([type="checkbox"], [type="file"]))';
-const typt = () => !!document.activeElement?.matches?.(TYPT);
+/** Een leeg antwoordveld telt niet: na het versturen sta je daar nog in, en wacht je juist op wat de winnaar terugschrijft. */
+const typt = () => { const a = document.activeElement; return !!a?.matches?.(TYPT) && !(a.dataset?.qbAntwoord && !a.value) };
 let straks = false;
-/** Opnieuw tekenen na iets wat vanzelf binnenkwam. Zit iemand in een veld, dan pas als die daar klaar is. Ook in Instellingen staat hoe het met de quiz gaat
- *  (quizBlok in overzicht-screen.js). */
+/** Opnieuw tekenen na iets wat vanzelf binnenkwam. Typt iemand, dan pas als die daar klaar is. Ook in Instellingen staat hoe het met de quiz gaat (quizBlok in
+ *  overzicht-screen.js). */
 export function herteken() { if (typt()) { straks = true; return } straks = false; if (hier() || isTop('settings')) zodraLos(tekenNu) }
 function tekenNu() { if (hier()) nieuws(topS()); else if (isTop('settings')) keepTop() }
 $('#panel').addEventListener('focusout', () => { if (straks) setTimeout(() => { if (straks) herteken() }, 60) });

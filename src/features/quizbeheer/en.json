@@ -3,7 +3,7 @@
   "dag": { "vandaag": "today", "morgen": "tomorrow", "gisteren": "yesterday", "om": "{d} at {k}", "tot": "{d} at {k}" },
   "nlTijd": "All times here are Dutch time.", "quizVan": "the quiz about {genre} on {dag}",
   "week": { "deze": "This week", "volgende": "Next week", "vorige": "Last week", "van": "Week of {dag}" },
-  "blok": { "voor": "To do: {wat}, before {tot}", "laat": "To do: {wat}. That was due {tot}.", "dag": "To do: {wat}. The winner wanted to go {tot}.", "nu": "To do: {wat}", "klaar": "Everything is ready.", "uit": "The quiz is off." },
+  "blok": { "voor": "To do: {wat}, before {tot}", "laat": "To do: {wat}. That was due {tot}.", "dag": "To do: {wat}. The winner wanted to go {tot}.", "vandaag": "To do: {wat}. The winner wants to go today.", "nu": "To do: {wat}", "klaar": "Everything is ready.", "uit": "The quiz is off." },
   "taak": { "films": "pick the films", "vragen": "get the questions ready", "nieuw": "get new questions ready", "door": "let the quiz go ahead", "nakijken": "check the quiz", "antwoorden": "reply to the winner", "doorgeven": "pass the tickets on", "kopen": "buy the tickets" },
   "doe": {
     "films": { "kop": "Pick the films", "nog": { "one": "Pick 1 more film", "other": "Pick {n} more films" }, "onder": "Five to eight, before {tot}. That is when players see them.", "laat": "They were due {tot}. Players are waiting for them.", "knop": "Pick films" },
@@ -14,7 +14,7 @@
     "nakijken": { "kop": "Check the quiz", "onder": "You have until {tot}. Then the result is final.", "knop": "Check" },
     "antwoorden": { "kop": "{naam} wrote to you", "knop": "Read the message" },
     "doorgeven": { "kop": "The tickets can go to the next player", "stil": "{naam} did not respond in time.", "eruit": "{naam} is no longer taking part.", "knop": "View" },
-    "kopen": { "kop": "Buy the tickets", "onder": "Before {tot}. That is when {wie} wants to go.", "laat": "{naam} wanted to go {tot}. Ask if another day works too.", "knop": "See the choice" }
+    "kopen": { "kop": "Buy the tickets", "onder": "Before {tot}. That is when {wie} wants to go.", "vandaag": "{naam} wants to go today. If that no longer works, ask if another day is fine too.", "laat": "{naam} wanted to go {tot}. Ask if another day works too.", "knop": "See the choice" }
   },
   "stand": {
     "uit": "The quiz is off", "klaar": "Everything is ready", "nakijken": "You can check it {dag} from {klok}.", "bezig": "The quiz is live", "straks": "You can check it from {klok}.", "gespeeld": "The quiz has been played", "uitslag": "The result comes {wanneer}.",
@@ -101,7 +101,7 @@
   "prijs": {
     "kop": "The choice", "alles": "Copy all", "film": "Film", "film2": "If that does not work", "filmNr": "Film {nr} on TMDB", "bioscoop": "Cinema", "dag": "Day", "deel": "When", "kopieer": "Copy",
     "kaartjes": "Send the tickets", "kiesUitleg": "Take a screenshot of each ticket, with the whole code on it.", "vervangt": "New tickets replace the previous ones.", "kies": "Choose screenshots", "nogEen": "Choose another one", "hooguit": "{n} fit in one message", "beeld": "Ticket {n}", "beeldWeg": "Remove ticket {n}",
-    "stuur": { "one": "Send 1 ticket", "other": "Send {n} tickets" }, "stuurZeker": "Tap again to send", "stuurUitleg": "{naam} gets them in the chat right away, and an email.", "schreefNog": "{naam} also wrote: {tekst}", "nogNiets": "This has not been sent yet.", "nietVerstuurd": "The tickets were not sent. Try again in a moment.", "berichtNiet": "Your message was not sent. Try again in a moment.", "verstuurd": "Sent", "andere": "Send other tickets", "toch": "Send tickets anyway",
+    "stuur": { "one": "Send 1 ticket", "other": "Send {n} tickets" }, "stuurZeker": "Tap again to send", "stuurUitleg": "{naam} gets them in the chat right away, and an email.", "schreefNog": "{naam} also wrote: {tekst}", "nogNiets": "This has not been sent yet.", "nogNietDoor": "The tickets have not been passed on yet.", "nietVerstuurd": "The tickets were not sent. Try again in a moment.", "nietDoor": "The tickets were not passed on. Try again in a moment.", "berichtNiet": "Your message was not sent. Try again in a moment.", "verstuurd": "Sent", "andere": "Send other tickets", "toch": "Send tickets anyway",
     "gesprek": "Chat with {naam}", "schrijf": "Write as Fillem", "eerdere": "Show earlier messages", "niets": "No reply needed", "eerder": "Earlier: {naam}", "heropen": "Let them fill it in again", "heropenZeker": "Tap again to open it", "heropenUitleg": "{naam} can then choose everything again until {tot}, and gets an email. Write to explain why.",
     "meerTijd": "Give them more time", "meerTijdUitleg": "{naam} can then still fill in the form until {tot}, and gets an email.",
     "door": "Give the tickets to {naam}", "doorZeker": "Tap again to pass them on", "doorUitleg": "{naam} came in at place {plek} and gets a message right away. This cannot be undone.", "niemand": "There is nobody left to give the tickets to."

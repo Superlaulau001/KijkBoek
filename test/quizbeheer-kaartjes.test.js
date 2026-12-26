@@ -107,6 +107,7 @@ test('kaartjes zijn een antwoord op wat er al stond, maar niet op een bericht va
   assert.deepEqual(wie([['F', 0], ['W', 40], ['W', 55], ['F', 60, 'kaartjes']]), [55]);
   assert.deepEqual(wie([['W', 40], ['F', 60, 'kaartjes'], ['W', 70]]), [70]);
   assert.deepEqual(wie([['W', 55], ['F', 60, 'kaartjes'], ['W', 62], ['F', 65, 'kaartjes']]), [55, 62], 'twee keer kaartjes');
+  assert.deepEqual(wie([['W', 55], ['F', 60, 'kaartjes'], ['W', 115], ['F', 120, 'kaartjes']]), [115], 'bij de tweede keer was het eerste al gelezen');
   // gingen ze vanaf dit toestel (stil), dan staat ook vast wat je toen gelezen had
   const hier = ['F', 60, 'kaartjes', true]; assert.deepEqual(wie([['W', 1], ['W', 2, null, true], ['W', 30], hier]), [30]);
   assert.deepEqual(wie([['W', 58, null, true], hier]), []);

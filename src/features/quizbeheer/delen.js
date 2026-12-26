@@ -43,9 +43,9 @@ export function zekerKnop(d, naam, { act, label, zeker, uitleg = '', variant = '
 }
 /** Is dit venster met iets anders bezig dan met deze knop? */
 export const wachtEven = (d, naam) => !!d.openen || (!!d.bezig && d.bezig !== naam);
-/** Een deel dat je zelf openklapt. naar = het attribuut van de knop, of alleen een actie. */
-export function uitklap(naar, titel, open) {
-  const wat = naar.includes('=') ? naar : `data-act="${naar}"`;
+/** Een deel dat je zelf openklapt. naar = het attribuut van de knop, of alleen een actie. vast: het kan nu even niet dicht. */
+export function uitklap(naar, titel, open, vast = false) {
+  const wat = (naar.includes('=') ? naar : `data-act="${naar}"`) + (vast ? ' aria-disabled="true"' : '');
   return `<button class="qbmeer" ${wat} aria-expanded="${!!open}"><b>${titel}</b>${svg(open ? 'up' : 'down', 2)}</button>`;
 }
 /** Loopt je telefoon niet gelijk met Nederland, dan moet je weten dat de tijden hier niet die van je telefoon zijn. */

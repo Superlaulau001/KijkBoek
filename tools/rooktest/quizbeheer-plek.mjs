@@ -1,7 +1,7 @@
 // Meer proeven van quizbeheer.mjs: sta je na elke tik en na alles wat vanzelf binnenkomt nog waar je was, en is wat er gezegd wordt ook te zien? Dat meet
 // alleen een echte browser. Ze heten allemaal 'Plek: …', dus --alleen=plek draait precies deze.
 import { quizWereld } from './quizbeheer-wereld.mjs';
-import { KAART } from './quizbeheer-prijs.mjs';
+import { KAART, kiesBeelden } from './quizbeheer-prijs.mjs';
 import { act, even, midden, tel, tik, vul, weg, zie, zieAct } from './quizbeheer-proeven.mjs';
 
 /** De boven- en onderkant van iets (px), of null. */
@@ -81,6 +81,30 @@ export function maakPlek({ kijk, gelijk, tot, taal }) {
     const y = await A.ev('return ' + plekVan('.gb:last-child'));
     await A.ev(`window.los();${zie('.qbbeelden img')}${even(400)}`); gelijk('het bericht', opPlek(await A.ev('return ' + plekVan('.gb:last-child')), y), y);
     await kijk(o, 'plek-kaartjes-er');
+  });
+
+  const ingevuld = () => quizWereld('2027-01-15', '10:00', { vorige: 'ingevuld' });
+  proef('een schermafbeelding die niet opengaat', ingevuld, async o => {
+    const { A } = o; await week(o, o.wereld.makers.vorige, '#qb-beeld'); await A.ev(midden('label:has(#qb-beeld)'));
+    await A.ev(kiesBeelden(1, `dt.items.add(new File(['x'],'kapot.png',{type:'image/png'}));`) + zie('[data-fout]') + even(500));
+    await zieJe(o, 'waarom', '[data-fout]'); await kijk(o, 'plek-kapot-plaatje');
+    gelijk('dat staat ook in de console', A.fouten.splice(0).filter(f => !f.includes('Kaartje openen mislukt')), []);
+  });
+  proef('kaartjes kiezen, weghalen en sturen met de toetsen', ingevuld, async o => {
+    const { A } = o, s = o.wereld.makers, waar = wat => `const a=document.activeElement;return a.matches(${JSON.stringify(wat)})?${inBeeld('', 'a')}:a.outerHTML.slice(0,90)`;
+    const op = (naam, wat) => tot(A, naam, waar(wat), 'te zien'), klik = async wat => { await A.ev(`$('${wat}').focus()`); await enter(A); await A.ev(even(500)) };
+    const STUUR = '[data-act="qbStuurBeelden"]', WEG = n => `[data-qb-beeld-weg="${n}"]`;
+    await week(o, s.vorige, '#qb-beeld'); await A.ev(midden('label:has(#qb-beeld)') + `$('#qb-beeld').focus();` + kiesBeelden(3)); await op('gekozen: op Stuur', STUUR);
+    await klik(WEG(1)); await op('de tweede van drie weg', WEG(1)); await enter(A); await A.ev(even(500)); await op('en nog een weg', STUUR);
+    await klik(WEG(0)); await op('niets meer over', '#qb-beeld'); await A.ev(kiesBeelden(1)); await op('opnieuw gekozen', STUUR);
+    await enter(A); await A.ev(even(700)); await op('de vraag', STUUR); await enter(A); await A.ev(zieAct('qbAndere') + even(900)); await op('verstuurd', '#panel button');
+    gelijk('één kaartje', s.huidige(s.vorige).beelden.length, 1); await kijk(o, 'plek-toetsen-kaartjes');
+  });
+  proef('na het versturen sta je nog in het veld, en de winnaar schrijft terug', () => quizWereld('2027-01-15', '10:00', { vorige: 'schreef' }), async o => {
+    const { A } = o, s = o.wereld.makers, VELD = '.ginvoer textarea', TOP = 'Top! Doe dan maar half negen.'; await week(o, s.vorige, VELD);
+    await A.ev(midden('.ginvoer') + `$('${VELD}').focus();` + vul(VELD, 'Ja hoor, zaterdag kan ook.')); await enter(A); await A.ev(tel('.gb.jij', '===2') + even(500));
+    s.schrijf(s.vorige, TOP); await A.ev(VERVERS); gelijk('het staat er meteen', await A.ev(`return [...document.querySelectorAll('.gbub')].at(-1).textContent`), TOP);
+    gelijk('en je kunt doortypen', await A.ev(`return document.activeElement===$('${VELD}')`), true); await zieJe(o, 'het veld', VELD); await kijk(o, 'plek-teruggeschreven');
   });
 
   // ---------- films kiezen en uitsluiten ----------

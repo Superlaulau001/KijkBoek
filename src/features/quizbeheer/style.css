@@ -29,6 +29,7 @@
   margin-top: var(--ruimte-5); border-bottom: 1px solid var(--kleur-lijn); text-align: left;
 }
 .qbmeer b { font-weight: 600; } .qbmeer svg { flex: none; width: 22px; height: 22px; color: var(--kleur-tekst-zacht); }
+.qbmeer[aria-disabled="true"] { opacity: .6; }
 .qbtegen { margin: calc(-1 * var(--ruimte-2)) 0 var(--ruimte-1); }
 .switch.mini.qbdoor { min-height: 56px; padding: var(--ruimte-2) 0; border-bottom: 1px solid var(--kleur-lijn); border-radius: 0; }
 .switch.mini.qbdoor > span:first-child { flex: 1; min-width: 0; }

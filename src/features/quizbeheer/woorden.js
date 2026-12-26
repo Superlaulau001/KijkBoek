@@ -82,13 +82,14 @@ const zegtZelf = ({ wat, hier }) => !hier || wat === 'door' || (['vragen', 'nieu
 
 // ---------- nog te doen ----------
 /** Vóór wanneer: 'maandag 12.00' ('gisteren om 12.00' als het te laat is), of bij de kaartjes alleen de dag. */
+const nogVandaag = (taak, nu) => !!taak.dag && taak.dag === inNederland(nu).dag;   // de dag waarop de winnaar wil gaan: dan kan het vaak nog net
 const tot = (taak, nu) => (taak.dag ? dagTekst(tijdstip(taak.dag, '12:00'), nu) : (taak.laat ? wanneer : totWanneer)(taak.voor, nu));
 /** Eén regel, voor in Instellingen: 'Nog te doen: de films kiezen, vóór maandag 12.00'. */
 export function taakZin(taak, nu) {
   if (taak.wat === 'sturen') return tk('stand.' + taak.hoe) + '.';   // 'De kaartjes worden verstuurd.'
   if (!zegtZelf(taak)) { const { kop } = overHier(taak); return /[?…]$/.test(kop) ? kop : kop + '.' }
   const wat = tk('taak.' + taak.wat); if (taak.voor === null) return tk('blok.nu', { wat });
-  return tk(!taak.laat ? 'blok.voor' : taak.dag ? 'blok.dag' : 'blok.laat', { wat, tot: tot(taak, nu) });
+  return tk(!taak.laat ? 'blok.voor' : nogVandaag(taak, nu) ? 'blok.vandaag' : taak.dag ? 'blok.dag' : 'blok.laat', { wat, tot: tot(taak, nu) });
 }
 /** Een taak bovenaan een scherm: {kop, zin, knop}. d = de hele week, als we die hebben. */
 export function taakKop(taak, nu, d = null) {
@@ -97,7 +98,8 @@ export function taakKop(taak, nu, d = null) {
   const v = { naam: hoofd(naam), wie: naam, tot: taak.voor === null ? '' : tot(taak, nu), n: hier?.mist || taak.n };
   const er = hier ? VRAGEN - hier.mist : q.vragen;
   const nog = wat === 'films' && q.films.length ? MIN_FILMS - q.films.length : wat === 'vragen' && er ? VRAGEN - er : 0;
-  const waarom = wat === 'doorgeven' ? (d && p && !winnaarEruit(d) ? 'stil' : 'eruit') : taak.redden ? 'redden' : taak.laat ? 'laat' : taak.alles ? 'alles' : 'onder';
+  const waarom = wat === 'doorgeven' ? (d && p && !winnaarEruit(d) ? 'stil' : 'eruit') : taak.redden ? 'redden' : nogVandaag(taak, nu) ? 'vandaag'
+    : taak.laat ? 'laat' : taak.alles ? 'alles' : 'onder';
   const zonder = wat === 'antwoorden' || (wat === 'kopen' && !v.tot) || (wat === 'doorgeven' && !d);   // de kop zegt genoeg, of we weten nog niet waarom
   const zin = zonder ? '' : tk(`doe.${wat}.${waarom}`, v), knop = tk(`doe.${wat}.knop`);
   if (!zegtZelf(taak)) {

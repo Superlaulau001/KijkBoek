@@ -1,5 +1,5 @@
 // De filmquiz beheren (features/quizbeheer, flags.quizBeheer) in een echte Chrome, met een nagebootste server die op elk moment van de week kan staan.
-// node tools/rooktest/quizbeheer.mjs <url van een dev-server> [--alleen=<deel van de naam>] [--foto=<map>] [--deel=1/2]
+// node tools/rooktest/quizbeheer.mjs <url van een dev-server> [--alleen=<deel van een naam, of een paar met een komma>] [--foto=<map>] [--deel=1/2]
 //   [--maat=telefoon,telefoon-klein,tablet,laptop] [--taal=en] [--letters=130]
 // Exit 1 als een proef mislukt. --foto zet elk scherm op de foto. Alles in één keer past niet in de tijd: gebruik --deel of --alleen.
 // De proeven staan in quizbeheer-proeven.mjs, quizbeheer-prijs.mjs en quizbeheer-plek.mjs. Er gaat niets naar Supabase, en de mensen en de films zijn verzonnen.
@@ -13,7 +13,7 @@ import { maakPlek } from './quizbeheer-plek.mjs';
 const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--'));
 const optie = (n, anders = '') => (args.find(a => a.startsWith(`--${n}=`)) || '').slice(n.length + 3) || anders;
 if (!url) { console.log('Gebruik: node tools/rooktest/quizbeheer.mjs http://localhost:5173/'); process.exit(1) }
-const alleen = optie('alleen').toLowerCase(), fotos = optie('foto'), taal = optie('taal', 'nl'), letters = +optie('letters', 100);
+const alleen = optie('alleen').toLowerCase().split(','), fotos = optie('foto'), taal = optie('taal', 'nl'), letters = +optie('letters', 100);
 const maten = optie('maat', 'telefoon').split(',');
 if (fotos) mkdirSync(fotos, { recursive: true });
 const { opstelling, sluit } = await startChrome(url);
@@ -44,7 +44,8 @@ async function kijk(o, naam, { heel = false, past = true } = {}) {
 
 const [deel, delen] = optie('deel', '1/1').split('/').map(Number), t0 = Date.now(); let mis = 0;
 const rij = maten.flatMap(maat => [maakProeven, maakPrijs, maakPlek].flatMap(maak => maak({ kijk, gelijk, tot, taal })).map(p => ({ ...p, maat })))
-  .filter((p, i) => p.naam.toLowerCase().includes(alleen) && i % delen === deel - 1);
+  .filter((p, i) => alleen.some(a => p.naam.toLowerCase().includes(a)) && i % delen === deel - 1);
+if (!rij.length) { console.log('Geen proef met die naam.'); await sluit(); process.exit(1) }
 /** Eén proef, met een eigen profiel en een eigen server. */
 async function doe(p) {
   let o = null; const begin = Date.now(), naam = `${p.naam}${maten.length > 1 ? ` (${p.maat})` : ''}`;

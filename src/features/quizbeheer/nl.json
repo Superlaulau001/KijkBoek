@@ -3,7 +3,7 @@
   "dag": { "vandaag": "vandaag", "morgen": "morgen", "gisteren": "gisteren", "om": "{d} om {k}", "tot": "{d} {k}" },
   "nlTijd": "Alle tijden hier zijn Nederlandse tijd.", "quizVan": "de quiz over {genre} van {dag}",
   "week": { "deze": "Deze week", "volgende": "Volgende week", "vorige": "Vorige week", "van": "Week van {dag}" },
-  "blok": { "voor": "Nog te doen: {wat}, vóór {tot}", "laat": "Nog te doen: {wat}. Dat had {tot} klaar moeten zijn.", "dag": "Nog te doen: {wat}. De winnaar wilde {tot} gaan.", "nu": "Nog te doen: {wat}", "klaar": "Alles staat klaar.", "uit": "De quiz staat uit." },
+  "blok": { "voor": "Nog te doen: {wat}, vóór {tot}", "laat": "Nog te doen: {wat}. Dat had {tot} klaar moeten zijn.", "dag": "Nog te doen: {wat}. De winnaar wilde {tot} gaan.", "vandaag": "Nog te doen: {wat}. De winnaar wil vandaag gaan.", "nu": "Nog te doen: {wat}", "klaar": "Alles staat klaar.", "uit": "De quiz staat uit." },
   "taak": { "films": "de films kiezen", "vragen": "de vragen klaarzetten", "nieuw": "nieuwe vragen klaarzetten", "door": "de quiz laten doorgaan", "nakijken": "de quiz nakijken", "antwoorden": "de winnaar antwoorden", "doorgeven": "de kaartjes doorgeven", "kopen": "de kaartjes kopen" },
   "doe": {
     "films": { "kop": "Kies de films", "nog": { "one": "Kies nog 1 film", "other": "Kies nog {n} films" }, "onder": "Vijf tot acht, vóór {tot}. Dan zien de spelers ze.", "laat": "Ze hadden er {tot} moeten staan. De spelers wachten erop.", "knop": "Films kiezen" },
@@ -14,7 +14,7 @@
     "nakijken": { "kop": "Kijk de quiz na", "onder": "Dat kan tot {tot}. Dan staat de uitslag vast.", "knop": "Nakijken" },
     "antwoorden": { "kop": "{naam} schreef je", "knop": "Lees het bericht" },
     "doorgeven": { "kop": "De kaartjes kunnen naar de volgende", "stil": "{naam} reageerde niet op tijd.", "eruit": "{naam} doet niet meer mee.", "knop": "Bekijk" },
-    "kopen": { "kop": "Koop de kaartjes", "onder": "Vóór {tot}. Dan wil {wie} naar de film.", "laat": "{naam} wilde {tot} gaan. Vraag of een andere dag ook goed is.", "knop": "Bekijk de keuze" }
+    "kopen": { "kop": "Koop de kaartjes", "onder": "Vóór {tot}. Dan wil {wie} naar de film.", "vandaag": "{naam} wil vandaag naar de film. Lukt dat niet meer, vraag dan of een andere dag ook goed is.", "laat": "{naam} wilde {tot} gaan. Vraag of een andere dag ook goed is.", "knop": "Bekijk de keuze" }
   },
   "stand": {
     "uit": "De quiz staat uit", "klaar": "Alles staat klaar", "nakijken": "Nakijken kan {dag} vanaf {klok}.", "bezig": "De quiz is bezig", "straks": "Vanaf {klok} kun je hem nakijken.", "gespeeld": "De quiz is gespeeld", "uitslag": "De uitslag komt {wanneer}.",
@@ -101,7 +101,7 @@
   "prijs": {
     "kop": "De keuze", "alles": "Kopieer alles", "film": "Film", "film2": "Als dat niet lukt", "filmNr": "Film {nr} op TMDB", "bioscoop": "Bioscoop", "dag": "Dag", "deel": "Wanneer", "kopieer": "Kopieer",
     "kaartjes": "Kaartjes sturen", "kiesUitleg": "Maak een schermafbeelding van elk kaartje, met de hele code erop.", "vervangt": "Nieuwe kaartjes komen in de plaats van de vorige.", "kies": "Kies schermafbeeldingen", "nogEen": "Kies er nog een", "hooguit": "Er passen er {n} in één bericht", "beeld": "Kaartje {n}", "beeldWeg": "Haal kaartje {n} weg",
-    "stuur": { "one": "Stuur 1 kaartje", "other": "Stuur {n} kaartjes" }, "stuurZeker": "Tik nogmaals om te sturen", "stuurUitleg": "{naam} krijgt ze meteen in het gesprek, en een mail.", "schreefNog": "{naam} schreef nog: {tekst}", "nogNiets": "Dit is nog niet verstuurd.", "nietVerstuurd": "De kaartjes zijn niet verstuurd. Probeer het zo opnieuw.", "berichtNiet": "Je bericht is niet verstuurd. Probeer het zo opnieuw.", "verstuurd": "Verstuurd", "andere": "Andere kaartjes sturen", "toch": "Toch kaartjes sturen",
+    "stuur": { "one": "Stuur 1 kaartje", "other": "Stuur {n} kaartjes" }, "stuurZeker": "Tik nogmaals om te sturen", "stuurUitleg": "{naam} krijgt ze meteen in het gesprek, en een mail.", "schreefNog": "{naam} schreef nog: {tekst}", "nogNiets": "Dit is nog niet verstuurd.", "nogNietDoor": "De kaartjes zijn nog niet doorgegeven.", "nietVerstuurd": "De kaartjes zijn niet verstuurd. Probeer het zo opnieuw.", "nietDoor": "De kaartjes zijn niet doorgegeven. Probeer het zo opnieuw.", "berichtNiet": "Je bericht is niet verstuurd. Probeer het zo opnieuw.", "verstuurd": "Verstuurd", "andere": "Andere kaartjes sturen", "toch": "Toch kaartjes sturen",
     "gesprek": "Gesprek met {naam}", "schrijf": "Schrijf als Fillem", "eerdere": "Toon eerdere berichten", "niets": "Niets te antwoorden", "eerder": "Eerder: {naam}", "heropen": "Laat opnieuw invullen", "heropenZeker": "Tik nogmaals om het open te zetten", "heropenUitleg": "{naam} kan dan tot {tot} alles opnieuw kiezen, en krijgt een mail. Schrijf zelf waarom.",
     "meerTijd": "Geef meer tijd", "meerTijdUitleg": "{naam} kan het invulkaartje dan nog invullen tot {tot}, en krijgt een mail.",
     "door": "Geef de kaartjes aan {naam}", "doorZeker": "Tik nogmaals om ze door te geven", "doorUitleg": "{naam} staat op plek {plek} en krijgt meteen bericht. Terugdraaien kan niet.", "niemand": "Er is niemand meer om de kaartjes aan te geven."

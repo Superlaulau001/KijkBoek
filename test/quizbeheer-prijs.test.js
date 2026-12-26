@@ -95,14 +95,14 @@ test('praten met de winnaar: wat je typte blijft staan als het niet aankomt', as
   s.stuk = null; await tikOp('qbStuur', p.id); assert.equal(p.berichten.at(-1).tekst, 'Dat kan!'); assert.equal(schrijft(), '');
   staat('Koop de kaartjes');
   await typBericht('Welke dag?'); const onderweg = tikOp('qbStuur', p.id); typBericht('Welke dag? Zaterdag?'); await onderweg;
-  assert.equal(p.berichten.at(-1).tekst, 'Welke dag?'); assert.equal(schrijft(), 'Welke dag? Zaterdag?', 'wat je intussen typte blijft staan');
+  assert.equal(p.berichten.at(-1).tekst, 'Welke dag?'); assert.equal(schrijft(), 'Zaterdag?', 'wat je er intussen achter typte blijft staan');
   // Enter verstuurt, en Shift+Enter is een nieuwe regel, zoals in Chat
   const toets = async (key, meer) => {
     let weg = false; await typ('keydown', { dataset: { qbAntwoord: p.id } }, { key, preventDefault() { weg = true }, ...meer }); return weg;
   };
   assert.deepEqual([await toets('Enter', { shiftKey: true }), await toets('Enter', { isComposing: true }), await toets('a')], [false, false, false]);
   assert.equal(p.berichten.at(-1).tekst, 'Welke dag?'); assert.equal(await toets('Enter'), true);
-  assert.equal(p.berichten.at(-1).tekst, 'Welke dag? Zaterdag?');
+  assert.equal(p.berichten.at(-1).tekst, 'Zaterdag?');
 });
 
 /** Staan deze stukken in deze volgorde op het scherm? */
@@ -136,6 +136,7 @@ test('ook iemand die de kaartjes al kwijt is kan schrijven: dan staat er zijn na
   await gewonnen(); klokOp('2027-01-29', '09:00'); await L.laad(); await openWeek(w); s.schrijf(w, 'Sorry, ik was op vakantie!'); await L.laadWeek(w.id);
   await openWeek(w);
   volgorde('Sanne schreef je', 'Sorry, ik was op vakantie!', 'Geef meer tijd', 'Geef de kaartjes aan Kim'); assert.deepEqual(hoofdknoppen(), [], 'eerst lezen');
+  await druk('qbGeefDoor'); staat('Sanne schreef nog: ‘Sorry, ik was op vakantie!’ Kim staat op plek 2 en krijgt meteen bericht.');
   await drukZeker('qbGeefDoor'); s.schrijf(w, 'Kan het nog?', w.prijzen[1]); await L.laad(); await openWeek(w);
   volgorde('Sanne schreef je', 'Kan het nog?', 'Niets te antwoorden', 'Gesprek met Kim'); staatNiet('Kim schreef je', 'Eerder: Sanne', 'Geef meer tijd');
   await open('quizBeheer'); staat('Sanne schreef je Van de quiz over horrorfilms.'); await openWeek(w); await drukOp('qb-niets');

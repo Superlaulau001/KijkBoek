@@ -1,7 +1,7 @@
 // Kort hulpje om één element te vinden.
 export const $ = (s, r = document) => r.querySelector(s);
 
-const TYPVELD = 'input:not([type="checkbox"]),textarea', metMuis = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+const TYPVELD = 'input:not([type="checkbox"], [type="file"]),textarea', metMuis = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 /** De knop waar VoiceOver of het toetsenbord nu op staat, of null. Bij gewoon tikken op een iPhone is dat er nooit een. Een keuzelijst telt alleen
  *  mee op een computer: op een telefoon springt hij open als je hem de focus geeft. */
 export const focusKnop = () => { const a = document.activeElement; return a && a !== document.body && a.matches && !a.matches(TYPVELD) && (!a.matches('select') || metMuis()) ? a : null };

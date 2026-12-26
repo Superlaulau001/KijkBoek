@@ -6,9 +6,9 @@ import { keepTop } from '../../core/sheets.js';
 const paneel = $('#panel'), vak = e => e.getBoundingClientRect(), RUIMTE = 12;
 /** Het stuk van het venster waar iets te zien is: onder de kop die blijft staan, en boven de tabbalk. */
 function zicht() { const p = vak(paneel), kop = paneel.querySelector('.kopbalk'); return { boven: p.top + (kop ? vak(kop).height : 0), onder: p.bottom } }
-/** Schuif net genoeg om dit stuk te laten zien. Past het niet, dan het begin ervan. */
-export function laatZien(zoek) {
-  const e = paneel.querySelector(zoek); if (!e) return; const r = vak(e), { boven, onder } = zicht();
+/** Schuif net genoeg om dit stuk (een selector, of het element zelf) te laten zien. Past het niet, dan het begin ervan. */
+export function laatZien(wat) {
+  const e = typeof wat === 'string' ? paneel.querySelector(wat) : wat; if (!e) return; const r = vak(e), { boven, onder } = zicht();
   const omlaag = r.bottom + RUIMTE - onder, over = r.top - RUIMTE - boven, stap = omlaag > 0 ? Math.min(omlaag, over) : Math.min(over, 0); if (!stap) return;
   paneel.scrollTo({ top: paneel.scrollTop + stap, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }
@@ -42,14 +42,19 @@ function inBeeld(veld) {
 }
 /** Het venster opnieuw tekenen zonder dat je je plek kwijt bent. */
 export function opPlek() {
-  const a = document.activeElement, veld = a?.id && a.matches(VELD) && paneel.contains(a) ? a : null, cursor = veld && [veld.selectionStart, veld.selectionEnd];
-  const knop = focusKnop(), nr = knop ? knoppen().indexOf(knop) : -1, was = inBeeld(veld); keepTop();
+  // de cursor telt vanaf het einde: ging er vooraan iets af (het deel dat al verstuurd is), dan staat hij nog bij dezelfde letter
+  const a = document.activeElement, veld = a?.id && a.matches(VELD) && paneel.contains(a) ? a : null;
+  const lang = veld?.value.length, cursor = veld && [veld.selectionStart, veld.selectionEnd].map(n => lang - n);
+  const knop = focusKnop(), nr = knop ? knoppen().indexOf(knop) : -1, was = inBeeld(veld); let naar = null; keepTop();
   if (veld && !veld.isConnected) {   // het veld is vervangen: weer erin, met de cursor waar hij was, zodat het toetsenbord open blijft
     const v = paneel.querySelector('#' + CSS.escape(veld.id)); v?.focus({ preventScroll: true });
-    try { v?.setSelectionRange(...cursor) } catch { /* een datum heeft geen cursor */ }
+    try { v?.setSelectionRange(...cursor.map(n => Math.max(0, v.value.length - n))) } catch { /* een datum heeft geen cursor */ }
   } else if (nr >= 0 && !knop.isConnected && (!paneel.contains(document.activeElement) || document.activeElement.matches('h1, h2, h3'))) {   // die knop is weg (dan ben je nergens, of op de titel): verder bij wat er nu op zijn plek staat
-    const l = knoppen(); l[Math.min(nr, l.length - 1)]?.focus({ preventScroll: true });
+    const l = knoppen(); naar = l[Math.min(nr, l.length - 1)]; naar?.focus({ preventScroll: true });
   }
-  if (!was.length) return; const nu = new Map([...paneel.querySelectorAll(MERK)].map(e => [merk(e), e])), vast = was.find(([m]) => nu.has(m));
-  if (vast) paneel.scrollTop += vak(nu.get(vast[0])).top - vast[1];
+  if (was.length) {
+    const nu = new Map([...paneel.querySelectorAll(MERK)].map(e => [merk(e), e])), vast = was.find(([m]) => nu.has(m));
+    if (vast) paneel.scrollTop += vak(nu.get(vast[0])).top - vast[1];
+  }
+  if (naar) laatZien(naar);   // die stond misschien half onder de rand
 }
