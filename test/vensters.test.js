@@ -111,3 +111,13 @@ test('terug naar een scherm dat niet meer getekend kan worden: het venster gaat 
   V.show({ k: 'soms' }); beeld(); beeld(); V.show({ k: 'a' }); stuk = true;
   V.back(); mock.timers.tick(340); assert.deepEqual(stand(), DICHT);
 });
+
+test('met VoiceOver of een toetsenbord sta je na het sluiten weer waar je begon, ook als het scherm intussen opnieuw getekend werd onder een eigen laag', () => {
+  const maak = naam => ({ naam, tagName: 'BUTTON', id: naam, attributes: [], isConnected: true, matches: s => s.startsWith('button'), closest: () => null, blur() { document.activeElement = document.body }, focus() { document.activeElement = this } });
+  const kaart = maak('kaart'), inLaag = maak('laag'), op = [kaart, inLaag]; Object.assign(document.body, { blur() {}, contains: k => op.includes(k), querySelectorAll: () => op.filter(k => k.isConnected) });
+  for (const laag of [false, true]) {
+    kaart.focus(); V.show({ k: 'a' }); beeld(); beeld(); document.activeElement = document.body;
+    if (laag) { V.bovenlaag(true, 'snelraten'); inLaag.focus(); V.keepTop(); V.bovenlaag(false, 'snelraten'); inLaag.isConnected = false; document.activeElement = document.body }
+    V.closeSheet(); mock.timers.tick(340); beeld(); beeld(); assert.equal(document.activeElement.naam, 'kaart', laag ? 'met een laag' : 'zonder laag');
+  }
+});

@@ -99,7 +99,8 @@ export function openSheet(html, opt = {}) {
   if (opt.kaal) paginas.add(d); else paginas.delete(d);
   const pagina = opt.kaal ? d : klein ? paginaIn(stack) : null, naast = naastLijst(pagina);
   const ander = d !== getekend, a = focusKnop(), erin = !!a && p.contains(a);   // a: alleen als je VoiceOver of een toetsenbord gebruikt
-  if (a && !erin) terugFocus = onthoudFocus(a.closest('#scroller,#tabs') || document.body);
+  // Niet als hetzelfde scherm opnieuw getekend wordt onder een eigen laag (Snel raten, het spel): de knop in die laag is straks weg, en je kwam ergens anders vandaan.
+  if (a && !erin && (ander || !lagen.size)) terugFocus = onthoudFocus(a.closest('#scroller,#tabs') || document.body);
   if (ander) { wissel(p, d, klein); a?.blur() }   // blur: de focus hoort bij het oude scherm
   if (achter && (!klein || !stack.includes(achter.d))) ruimAchter();
   if (!s.classList.contains('open')) feedback('sheet-open');
