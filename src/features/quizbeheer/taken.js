@@ -103,7 +103,7 @@ export function takenVan(q, nu, d = null, hier = null, films = null) {
   const film = weinig ? { wat: 'films', voor: q.filmsOp, laat, ...(films && { hier: films }) }
     : films && { wat: 'keuze', voor: laat ? q.startOp : q.filmsOp, hier: films };
   const vraag = q.vragen < VRAGEN || n ? { ...vragen, voor: tot, laat: nu >= tot } : hier && { wat: 'hier', voor: q.startOp, hier };
-  return (weinig || !laat ? [film, vraag] : [vraag, film]).filter(Boolean);   // zien de spelers de films al, dan gaan de vragen voor
+  return [vraag, film].filter(Boolean).sort((a, b) => a.voor - b.voor);   // evenveel haast? Dan de vragen: de films zien de spelers dan al
 }
 /** Alles over alle weken, het dringendste vooraan: [{q, wat, voor, …}]. Staat de quiz uit, dan telt een week waar niemand aan meedoet niet. hier(week) en
  *  films(week) geven wat er van die week alleen op dit toestel staat (zie takenVan). */

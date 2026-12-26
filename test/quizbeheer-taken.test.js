@@ -34,9 +34,12 @@ test('de taken van een week, precies op de grens', () => {
   assert.deepEqual(wat(q, q.filmsOp - 1), ['films', 'vragen']); assert.deepEqual(wat(q, q.filmsOp), ['films!', 'vragen']);
   assert.deepEqual(wat(week({ films: zes.slice(0, 4) }), q.openOp), ['films', 'vragen'], 'vier is te weinig');
   assert.deepEqual(wat(week({ films: zes.slice(0, 5) }), q.openOp), ['vragen']); assert.deepEqual(wat(week({ films: zes, vragen: 14 }), q.openOp), ['vragen']);
+  const vroeg = week({ films: zes.slice(3), vragen: 14, startOp: op('2027-01-18', '12:30') });   // verzet naar maandagmiddag
+  assert.deepEqual(wat(vroeg, q.openOp), ['vragen', 'films'], 'de vragen moeten er dan om 11.30 staan, en de films om 12.00');
   assert.deepEqual(wat(klaar, q.openOp), []); assert.deepEqual(wat(klaar, q.startOp), [], 'tijdens de quiz is er niets te doen');
   assert.deepEqual(wat(klaar, eindVan(q) - 1), []); assert.deepEqual(K.takenVan(klaar, eindVan(q)), [{ wat: 'nakijken', voor: q.uitslagOp }]);
-  assert.deepEqual(wat(klaar, q.uitslagOp), []);
+  assert.deepEqual(wat(klaar, q.uitslagOp), []); const hier = { wat: 'los', los: 1, mis: [], mist: 0 };
+  assert.deepEqual([q.openOp, q.filmsOp].map(nu => wat(klaar, nu, null, hier, hier).join(' ')), ['keuze hier', 'hier keuze'], 'zien de spelers de films al, dan de vragen');
   for (const afgezegd of ['zelf', 'overslaan', 'te-weinig']) assert.deepEqual(wat(week({ afgezegd }), q.openOp), [], afgezegd);
 });
 

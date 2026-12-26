@@ -7,7 +7,7 @@ import { sectieKop } from '../../ui/balk.js';
 import { openScherm } from '../../ui/scherm.js';
 import { faseVan } from '../quiz/klok.js';
 import { genreOver } from '../quiz/genres.js';
-import { huidigePrijs, weekVanNu } from './taken.js';
+import { huidigePrijs, prijsStand, weekVanNu } from './taken.js';
 import { heleWeek, isOud, laad, magHier, nu, stand, taken, weken } from './logic.js';
 import { alleenHier } from './vragen.js';
 import { filmsHier } from './films.js';
@@ -42,7 +42,8 @@ function weekDeel(q, minimum) {
   const mensen = q.spelers ?? q.bezet, heel = heleWeek(q.id), p = huidigePrijs(heel);
   const wie = regel({ wat: tk(q.uitslag ? 'rij.spelers' : 'rij.mensen'), waarde: mensen, naar: mensen ? attr('qb-spelers', q.id) : '' });
   if (!q.uitslag) return kop + genre() + wie + regel({ wat: tk('rij.uitslag'), waarde: wanneer(q.uitslagOp, t), naar });
-  const prijs = q.kaartjes ? { waarde: kort(q, t, heel), bij: p ? naamVan(p) : '' } : { waarde: tk('zonder.geen') };
+  const wint = p && prijsStand(q, t, heel) !== 'eruit';   // bij 'Geen winnaar' hoort geen naam
+  const prijs = q.kaartjes ? { waarde: kort(q, t, heel), bij: wint ? naamVan(p) : '' } : { waarde: tk('zonder.geen') };
   return kop + genre() + wie + regel({ wat: tk('rij.kaartjes'), ...prijs, naar });
 }
 /** Bovenaan: het dringendste, of dat alles klaarstaat. */
@@ -66,7 +67,7 @@ function andereWeken(d, lijst) {
   if (!d.overslaan) return kop + lijst.map(weekRij).join('');
   return `${kop}<p class="small qbtegen">${tk('overslaanUitleg')}</p>${lijst.map(doorRij).join('')}${foutVan(d, 'door')}`;
 }
-/** Wat er in andere weken nog moet. De films en vragen staan al bij die week zelf, dus hier alleen wat na een quiz komt. */
+/** Wat er nog meer moet. De films en vragen staan al bij de week zelf, dus hier alleen wat na een quiz komt. */
 const ookRij = taak => regel({
   wat: taakKop(taak, nu(), heleWeek(taak.q.id)).kop, bij: tk('ook', { genre: esc(genreOver(taak.q.genre)) }), naar: taakNaar(taak)
 });
@@ -79,7 +80,8 @@ export function drawQuizBeheer(d) {
   const { beheer, fout } = stand(), kop = { titel: tk('titel') }; if (!beheer) return openScherm(kop, laadt(fout), { smal: true });
   const t = nu(), alle = weken(), q = weekVanNu(alle, t), moet = taken(alleenHier, filmsHier);
   // wordt er op dit moment gespeeld, dan gaat dat voor: de rest kan een paar minuten wachten
-  const eerste = q && faseVan(q, t) === 'bezig' ? null : moet[0], ook = moet.filter(x => x !== eerste && x.q.uitslag && (x.q !== q || x.wat === 'antwoorden'));
+  const eerste = q && faseVan(q, t) === 'bezig' ? null : moet[0];
+  const ook = moet.filter(x => x !== eerste && (x.wat === 'nakijken' || (x.q.uitslag && (x.q !== q || x.wat === 'antwoorden'))));
   const later = alle.filter(x => x !== q && t < x.sluitOp), eerder = alle.filter(x => t >= x.sluitOp).reverse();
   const leeg = !beheer.aan && !moet.length && !(q?.bezet > 0 && t < q.sluitOp);   // de quiz staat uit en er loopt niets meer: dan is aanzetten het enige
   const mislukt = fout ? misRegel(fout, 'qbLaad') : '';

@@ -145,9 +145,21 @@ test('ook iemand die de kaartjes al kwijt is kan schrijven: dan staat er zijn na
 });
 
 test('gaat de winnaar van vorige week voor, dan staat het bericht van deze week er als regel onder', async () => {
-  await gewonnen({}); s.schrijf(w, 'Kan het ook een dag later?'); const eerder = s.week('2027-01-11', { genre: 'western', besloten: true, vragen: vijftien() });
+  await gewonnen({}); const eerder = s.week('2027-01-11', { genre: 'western', besloten: true, vragen: vijftien() });
   s.erbij(eerder, [['pim', 'Pim', .9], ['noor', 'Noor', .8]]); s.bij(eerder); s.vulIn(eerder, { dag: '2027-01-22' }); await L.laad(); await open('quizBeheer');
+  volgorde('Koop de kaartjes', 'Van de quiz over westerns', 'Deze week', 'Kaartjes Sanne Kaartjes kopen');
+  assert.equal(tekst().match(/Koop de kaartjes/g).length, 1, 'die van deze week staan bij de week');
+  s.schrijf(w, 'Kan het ook een dag later?'); await L.laad(); await open('quizBeheer');
   volgorde('Koop de kaartjes', 'Van de quiz over westerns. Vóór morgen. Dan wil Pim naar de film.', 'Sanne schreef je', 'Van de quiz over horrorfilms', 'Deze week');
+});
+
+test('gaan de kaartjes van vorige week voor, dan staat er ook dat je de quiz van gisteren kunt nakijken', async () => {
+  await zet('2027-01-20', '21:00', { speel: true }); await open('quizBeheer'); const kop = /Kijk de quiz na/g;
+  assert.equal(tekst().match(kop).length, 1); assert.match(beeld(), new RegExp(`data-qb-week="${w.id}">Nakijken<`), 'bovenaan, met een knop');
+  const eerder = s.week('2027-01-11', { genre: 'western', besloten: true, vragen: vijftien() });
+  s.erbij(eerder, [['pim', 'Pim', .9], ['noor', 'Noor', .8]]); s.bij(eerder); s.vulIn(eerder, { dag: '2027-01-21' }); await L.laad(); await open('quizBeheer');
+  volgorde('Koop de kaartjes', 'Van de quiz over westerns. Vóór morgen. Dan wil Pim naar de film.', 'Kijk de quiz na', 'Van de quiz over horrorfilms', 'Deze week');
+  assert.equal(tekst().match(kop).length, 1);
 });
 
 test('op een bedankje hoeft niets terug: dat onthoudt dit toestel, tot er weer iets nieuws staat', async () => {
@@ -209,6 +221,7 @@ test('de winnaar uitgesloten: dan alleen doorgeven, en geen kaartjes meer sturen
   staatNiet('Kies schermafbeeldingen', 'Laat opnieuw invullen', 'Geef meer tijd', 'Toch kaartjes sturen');
   assert.equal((beeld().match(/class="btn pri"/g) || []).length, 1, 'één hoofdknop'); w.deelnemers.forEach(d => { d.reden = 'Weg.' }); await L.laadWeek(w.id);
   await openWeek(w); staat('Er is geen winnaar', 'Er is niemand meer om de kaartjes aan te geven.');
+  await open('quizBeheer'); staat('Kaartjes Geen winnaar'); staatNiet('Kaartjes Sanne');
 });
 
 test('sluit je iemand uit met het toetsenbord, dan sta je daarna bij wie er nu op die plek staat', async () => {
