@@ -51,14 +51,15 @@ export function prijsStand(q, nu, d = null) {
   if (isGewist(q, nu)) return 'gewist';
   return d && volgendeWinnaar(d) ? 'weg' : 'geen';
 }
-/** Zo kort voor de kaartjes kan een bericht er ongezien tussen zijn gekomen: het sturen was dan al begonnen. */
+/** Gingen de kaartjes vanaf een ander toestel, dan kan een bericht van zo kort ervoor er ongezien tussen zijn gekomen: het sturen was dan al begonnen. */
 const NET_ERVOOR = 10 * 60_000;
 /** De berichten van een winnaar die nog op antwoord wachten, het oudste vooraan. stil: daar hoef je niets op te antwoorden (stil.js). Kaartjes zijn een
- *  antwoord op wat er al stond, want dat lees je bij de knop (stuurUitleg in prijs-screen.js). Wat er op het laatste moment nog bij kwam blijft wachten. */
+ *  antwoord op wat je las, want dat staat bij de knop (stuurUitleg in prijs-screen.js). Gingen ze vanaf dit toestel, dan weten we precies wat dat was
+ *  (aangekomen in prijs-actions.js), en blijft al het andere wachten. Anders is het wat er al stond, op het laatste moment na. */
 export function openBerichten(p) {
   const uit = []; let vanaf = -Infinity;
   for (const b of [...p.berichten].reverse()) {
-    if (b.kaart === 'kaartjes') { vanaf = b.moment - NET_ERVOOR; continue }
+    if (b.kaart === 'kaartjes') { if (!b.stil) vanaf = b.moment - NET_ERVOOR; continue }
     if (b.vanFillem || b.stil || b.moment < vanaf) break;
     uit.unshift(b);
   }
@@ -66,21 +67,24 @@ export function openBerichten(p) {
 }
 /** De prijs van een winnaar die schreef en nog wacht op antwoord, of null. Dat kan ook iemand zijn van wie de kaartjes al naar de volgende gingen. */
 export const schreef = d => d?.prijzen.find(p => openBerichten(p).length) || null;
+/** De kaartjes die je net verstuurde (p.zending, zie prijs-actions.js) zijn nog 'onderweg', of het is 'mislukt'. null: er gaat niets. */
+export const zendStand = d => { const z = huidigePrijs(d)?.zending; return !z ? null : z.bezig === 'zekerStuur' ? 'onderweg' : 'mislukt' };
 
 // ---------- nog te doen ----------
-/** De taak na de uitslag, hooguit één: hij brengt je steeds naar dezelfde week. Schreef er een winnaar, dan lees je dat eerst (misschien wil hij iets anders)
- *  en is erna wat er daarna nog moet. Zonder d (de hele week) weten we alleen het grove: dan staat er geen dag bij. */
+/** De taken na de uitslag. Eerst hoe het gaat met de kaartjes die je net verstuurde, en wat een winnaar schreef: misschien wil hij iets anders. Wat er daarna
+ *  nog moet (erna) staat er dan niet als taak bij, maar maakt die twee wel dringender. Zonder d (de hele week) weten we alleen het grove: dan staat er geen
+ *  dag bij. */
 function prijsTaken(q, d, nu) {
   const stand = prijsStand(q, nu, d), dag = huidigePrijs(d)?.dag || null, voor = dag ? tijdstip(dag, '00:00') : null;
   const taak = stand === 'door' ? { wat: 'doorgeven', voor: null } : stand === 'ingevuld' ? { wat: 'kopen', voor, dag, laat: voor !== null && nu >= voor } : null;
-  if (d ? schreef(d) : q.prijs?.wacht) return [{ wat: 'antwoorden', voor: null, erna: taak }];
-  return taak ? [taak] : [];
+  const hoe = zendStand(d), eerst = [hoe && { wat: 'sturen', hoe }, (d ? schreef(d) : q.prijs?.wacht) && { wat: 'antwoorden' }].filter(Boolean);
+  return eerst.length ? eerst.map(t => ({ ...t, voor: null, erna: taak })) : taak ? [taak] : [];
 }
 /**
  * Wat er voor deze week nog moet, het eerste vooraan: [{wat, voor, laat?, dag?, redden?, alles?}]. voor = wanneer het klaar moet zijn (null: zo snel mogelijk).
  * laat: dat moment is al geweest, maar het kan nog. redden: de server zegde de quiz af omdat de vragen er niet stonden, en tot de start kan hij nog doorgaan.
- * wat: films, vragen, nieuw (n vragen vervangen die de spelers al zagen; alles: dat zijn ze allemaal), door (toch laten doorgaan), nakijken, antwoorden,
- * doorgeven of kopen.
+ * wat: films, vragen, nieuw (n vragen vervangen die de spelers al zagen; alles: dat zijn ze allemaal), door (toch laten doorgaan), nakijken, sturen (kaartjes
+ * die je net verstuurde; hoe: zie zendStand), antwoorden, doorgeven of kopen.
  */
 export function takenVan(q, nu, d = null) {
   const n = alGezien(q, nu, d), alles = n > 0 && !vragenKlaar(q, nu, d), nieuw = { wat: 'nieuw', n, ...(alles && { alles }) };

@@ -23,9 +23,10 @@ export const teken = d => { if (topS() === d) nieuws(d) };
 const TYPT = '#panel :is(textarea, select, input:not([type="checkbox"], [type="file"]))';
 const typt = () => !!document.activeElement?.matches?.(TYPT);
 let straks = false;
-/** Opnieuw tekenen na iets wat vanzelf binnenkwam. Zit iemand in een veld, dan pas als die daar klaar is. */
-export function herteken() { if (typt()) { straks = true; return } straks = false; if (hier()) zodraLos(tekenNu) }
-function tekenNu() { if (hier()) nieuws(topS()) }
+/** Opnieuw tekenen na iets wat vanzelf binnenkwam. Zit iemand in een veld, dan pas als die daar klaar is. Ook in Instellingen staat hoe het met de quiz gaat
+ *  (quizBlok in overzicht-screen.js). */
+export function herteken() { if (typt()) { straks = true; return } straks = false; if (hier() || isTop('settings')) zodraLos(tekenNu) }
+function tekenNu() { if (hier()) nieuws(topS()); else if (isTop('settings')) keepTop() }
 $('#panel').addEventListener('focusout', () => { if (straks) setTimeout(() => { if (straks) herteken() }, 60) });
 for (const k of ['quizWeek', 'qbVragen', 'qbVraag']) registerSheetRefresh(k, herteken);   // de titel van een film is binnen
 

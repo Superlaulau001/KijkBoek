@@ -7,7 +7,7 @@ import { maakServerklok } from '../../core/serverklok.js';
 import { haalBeheer, haalWeek } from '../../core/gedeeld/quizbeheer.js';
 import { volgendeWissel } from '../quiz/klok.js';
 import { isBeheerder } from '../beheer/logic.js';
-import { alleTaken, isGewist, isVerzet, schreef, vragenVoor } from './taken.js';
+import { alleTaken, isGewist, isVerzet, schreef, vragenVoor, zendStand } from './taken.js';
 import { isStil, zetStil } from './stil.js';
 
 /** Mag je hier zijn? De vlag, en de server zegt dat je beheerder bent. herteken() als het ja blijkt te zijn. */
@@ -41,7 +41,7 @@ export const heleWeek = id => stand().heel.get(id) || null;
 export const heleWeken = () => [...s.heel.values()];
 export const taken = () => { const { beheer, heel } = stand(); return beheer ? alleTaken(beheer, nu(), heel) : [] };
 
-/** Op dit bericht hoeft geen antwoord: dan staat het nergens meer als iets wat nog moet. */
+/** Op dit bericht hoeft geen antwoord: dan staat het nergens meer als iets wat nog moet. Bij kaartjes: die gingen vanaf dit toestel (stil.js). */
 export const nietsTerug = b => { b.stil = true; zetStil(b.id) };
 /** Een hele week die binnenkwam, ook in de lijst. */
 function neem(d) {
@@ -54,7 +54,8 @@ function neem(d) {
  *  nog iemand die de kaartjes kan krijgen, en waarom is er geen winnaar? */
 function moetHeel(q) {
   const d = s.heel.get(q.id), stand = q.prijs?.stand; if (!q.uitslag) return nu() < q.startOp && isVerzet(q);
-  if (q.prijs?.wacht || schreef(d)) return true;   // elke keer weer: er kan een bericht bij zijn gekomen, of je antwoordde op een ander toestel
+  // elke keer weer: er kan een bericht bij zijn gekomen, je antwoordde op een ander toestel, of de kaartjes kwamen toch aan
+  if (q.prijs?.wacht || schreef(d) || zendStand(d)) return true;
   if (!stand) return q.kaartjes && !isGewist(q, nu()) && (!d || !!d.week.prijs);
   // verstuurd: dan is het voor de server klaar, maar er kan net nog een bericht tussen zijn gekomen (openBerichten in taken.js)
   return (['ingevuld', 'voorbij'].includes(stand) || (stand === 'gestuurd' && !isGewist(q, nu()))) && d?.week.prijs?.stand !== stand;

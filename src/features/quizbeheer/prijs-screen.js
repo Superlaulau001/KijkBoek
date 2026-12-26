@@ -145,7 +145,10 @@ export function prijsDeel(d, heel) {
     // met het nummer van het laatste bericht dat hier staat: kwam er net een bij dat je nog niet zag, dan blijft dat wachten
     const niets = x === wacht ? button({ label: tk('prijs.niets'), variant: 'ghost', attrs: { 'data-qb-niets': openBerichten(x).at(-1).id } }) : '';
     const knoppen = niets + (x === p && mag && (stand === 'ingevuld' || stand === 'voorbij') ? heropenKnop(d, p) : '');
-    return (x === wacht && x === boven ? '' : sectieKop(tk('prijs.gesprek', { naam: naamVan(x) }))) + gesprekDeel(d, x)
+    // bovenaan staat al dat hij schreef, behalve als daar staat hoe het met het versturen gaat
+    const naam = naamVan(x), schreefJe = x === wacht && p.zending && tk('doe.antwoorden.kop', { naam: hoofd(naam) });
+    const kop = schreefJe || (x === wacht && x === boven ? '' : tk('prijs.gesprek', { naam }));
+    return (kop && sectieKop(kop)) + gesprekDeel(d, x)
       + (knoppen && `<div class="acts">${knoppen}</div>${foutVan(d, 'zekerOpen')}`);
   };
   return [

@@ -5,7 +5,7 @@ import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { VAN_SERVER } from '../../core/gedeeld/quizbeheer.js';
 import { VRAGEN, eindVan, faseVan } from '../quiz/klok.js';
 import { genreNaam, genreOver } from '../quiz/genres.js';
-import { MIN_FILMS, huidigePrijs, isGewist, prijsStand, schreef, volgendeWinnaar, vragenKlaar, winnaarEruit } from './taken.js';
+import { MIN_FILMS, huidigePrijs, isGewist, prijsStand, schreef, volgendeWinnaar, vragenKlaar, winnaarEruit, zendStand } from './taken.js';
 import { dagTekst, heleMinuut, hoofd, inNederland, klokTekst, korteDag, tijdstip, totWanneer, wanneer, wekenVer } from './tijd.js';
 
 export const tk = (k, v) => t('quizbeheer.' + k, v);
@@ -31,19 +31,14 @@ export function weekNaam(q, nu) {
 const tot = (taak, nu) => (taak.dag ? dagTekst(tijdstip(taak.dag, '12:00'), nu) : (taak.laat ? wanneer : totWanneer)(taak.voor, nu));
 /** Eén regel, voor in Instellingen: 'Nog te doen: de films kiezen, vóór maandag 12.00'. */
 export function taakZin(taak, nu) {
+  if (taak.wat === 'sturen') return tk('stand.' + taak.hoe) + '.';   // 'De kaartjes worden verstuurd.'
   const wat = tk('taak.' + taak.wat); if (taak.voor === null) return tk('blok.nu', { wat });
   return tk(!taak.laat ? 'blok.voor' : taak.dag ? 'blok.dag' : 'blok.laat', { wat, tot: tot(taak, nu) });
 }
-/** Kaartjes die je net verstuurde (p.zending, zie prijs-actions.js) zijn nog onderweg, of het lukte niet. Dat gaat voor wat er anders staat.
- *  → {kop, zin, kort}, of null als er niets onderweg is. */
-function zendKop(d) {
-  const van = huidigePrijs(d)?.zending, hoe = van?.bezig === 'zekerStuur' ? 'onderweg' : 'mislukt';
-  return van ? { kop: tk('stand.' + hoe), zin: hoe === 'mislukt' ? tk('stand.staanKlaar') : '', kort: tk('kort.' + hoe) } : null;
-}
 /** Een taak bovenaan een scherm: {kop, zin, knop}. d = de hele week, als we die hebben. */
 export function taakKop(taak, nu, d = null) {
-  const weg = zendKop(d); if (weg) return { ...weg, knop: tk('alles') };
-  const { q, wat } = taak, p = wat === 'antwoorden' ? schreef(d) : huidigePrijs(d), naam = p ? naamVan(p) : tk('deWinnaar');
+  const { q, wat, hoe } = taak; if (wat === 'sturen') return { kop: tk('stand.' + hoe), zin: hoe === 'mislukt' ? tk('stand.staanKlaar') : '', knop: tk('alles') };
+  const p = wat === 'antwoorden' ? schreef(d) : huidigePrijs(d), naam = p ? naamVan(p) : tk('deWinnaar');
   const v = { naam: hoofd(naam), wie: naam, tot: taak.voor === null ? '' : tot(taak, nu), n: taak.n };
   const nog = wat === 'films' && q.films.length ? MIN_FILMS - q.films.length : wat === 'vragen' && q.vragen ? VRAGEN - q.vragen : 0;
   const waarom = wat === 'doorgeven' ? (d && p && !winnaarEruit(d) ? 'stil' : 'eruit') : taak.redden ? 'redden' : taak.laat ? 'laat' : taak.alles ? 'alles' : 'onder';
@@ -59,7 +54,7 @@ export function redenVan(q, nu) {
 }
 /** Na de uitslag: hoe het met de kaartjes staat. */
 function prijsKop(q, nu, d) {
-  const p = huidigePrijs(d), v = { naam: hoofd(p ? naamVan(p) : tk('deWinnaar')) }, weg = zendKop(d); if (weg) return weg;
+  const p = huidigePrijs(d), v = { naam: hoofd(p ? naamVan(p) : tk('deWinnaar')) };
   switch (prijsStand(q, nu, d)) {
     case 'zonder': return { kop: tk('stand.gespeeld'), zin: tk('stand.zonder') };
     case 'gewist': return { kop: tk('stand.gespeeld'), zin: '' };
@@ -95,7 +90,7 @@ const PRIJS_KORT = {
 /** Hetzelfde in een paar woorden, voor een lijst met weken. d = de hele week, als we die hebben. */
 export function kort(q, nu, d = null) {
   if (q.afgezegd) return tk('kort.' + (q.afgezegd === 'overslaan' ? 'overgeslagen' : nu < q.startOp ? 'gaatNiet' : 'gingNiet'));
-  if (q.uitslag) return zendKop(d)?.kort || tk('kort.' + PRIJS_KORT[prijsStand(q, nu, d)]);
+  if (q.uitslag) return tk('kort.' + (zendStand(d) || PRIJS_KORT[prijsStand(q, nu, d)]));
   if (nu >= q.startOp) return tk('kort.gespeeld');
   const vragen = vragenKlaar(q, nu, d); if (q.films.length >= MIN_FILMS && vragen >= VRAGEN) return tk('kort.klaar');
   if (!q.films.length && !vragen) return tk('kort.niets');
