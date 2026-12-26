@@ -242,6 +242,13 @@ test('noodknop tmdbUit: 503 en niets naar TMDB', async () => {
   assert.equal(tmdb.urls.length, 0);
 });
 
+test('een lege lijst streamingdiensten is mislukt en wordt niet bewaard: de volgende die hem vraagt krijgt hem vers', async () => {
+  const lijst = { pad: '/watch/providers/movie', params: { watch_region: 'NL', language: 'nl-NL' } }, db = nepDb(), tmdb = nepTmdb(), leeg = tmdb.haal, { f } = maak({ db, tmdb: { ...tmdb, haal: (...wat) => haal(...wat) } });
+  let haal = leeg; assert.deepEqual((await (await f(vraag({ verzoeken: [lijst] }))).json()).antwoorden, [{ status: 502, fout: 'leeg' }]); assert.deepEqual(db.log.geschreven, []);
+  haal = async () => new Response(JSON.stringify({ results: [{ provider_id: 900, provider_name: 'Verzonnen' }] })); const [a] = (await (await f(vraag({ verzoeken: [lijst] }))).json()).antwoorden;
+  assert.deepEqual([a.status, a.data.results.length], [200, 1]); assert.equal(db.log.geschreven.length, 1);
+});
+
 test('bundel: cache, TMDB, dubbele en verboden verzoeken; token in de header, niet in de URL', async () => {
   const db = nepDb({ cache: new Map([['/movie/now_playing?region=NL', { data: { uit: 'cache' }, at: 5e11, geldig_tot: 2e12 }]]) });
   const { f, tmdb, klussen } = maak({ db });

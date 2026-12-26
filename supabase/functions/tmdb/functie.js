@@ -59,6 +59,8 @@ export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.
     if (!r.ok) return { status: 502, fout: 'tmdb-' + r.status };
     let data;
     try { data = await r.json() } catch (e) { return { status: 502, fout: 'antwoord' } }
+    // Een lege lijst streamingdiensten (dat gaf TMDB op 25 december 2026 voor Nederland) is mislukt. Anders kreeg iedereen hem uren lang uit de cache, ook na 'Opnieuw'.
+    if (v.pad === '/watch/providers/movie' && !data?.results?.length) return { status: 502, fout: 'leeg' };
     if (isFilm(v.pad)) data = compactFilm(data, { kort: !v.params.append_to_response });
     else if (isImportZoek(v)) data = compactZoek(data);
     return { status: 200, data, tekst: JSON.stringify(data) };
