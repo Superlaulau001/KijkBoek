@@ -86,12 +86,26 @@ test('er komen films bij terwijl een kaart wegvliegt: hij springt niet eerst ter
 test('met het toetsenbord of VoiceOver: je begint op de eerste knop, blijft op je knop, en staat na het sluiten weer waar je was', async () => {
   dispatch('swclose'); const begin = knop('begin'); document.body.contains = k => k === begin; begin.focus();
   dispatch('swipe'); await tot(() => SW.items.length > 5); assert.equal(document.activeElement, knoppen[0]);
-  const volgende = SW.items[1].t, hoor = el('#zeg'); hoor.textContent = '';
+  const eerste = SW.items[0].t, volgende = SW.items[1].t, hoor = el('#zeg'); await tot(() => hoor.textContent === eerste);   // waar je begint
   knoppen[1].focus(); const was = knoppen[1]; dispatch('swseen'); await tot(() => knoppen[1] !== was); assert.equal(document.activeElement, knoppen[1], 'dezelfde knop, bij de volgende film');
   await tot(() => hoor.textContent === volgende);   // je staat nog op 'Gezien', dus zegt hij welke film dat nu is
-  dispatch('swclose'); assert.equal(document.activeElement, begin);
+  dispatch('swundo'); await tot(() => hoor.textContent === eerste);   // die ligt dan weer bovenop
+  dispatch('swseen'); await tot(() => !SW.anim); dispatch('swundo'); await wacht(150); assert.equal(hoor.textContent, eerste, 'heel snel terug: niet de film die er even lag');
+  hoor.textContent = ''; dispatch('swseen'); dispatch('swclose'); await tot(() => !SW.anim); await wacht(150); assert.equal(hoor.textContent, '', 'al dicht: dan ook geen titel meer');
+  assert.equal(document.activeElement, begin);
   document.activeElement = null; dispatch('swipe'); assert.equal(document.activeElement, null, 'met je vinger krijgt geen knop de focus');
   await tot(() => SW.items.length > 5); hoor.textContent = ''; dispatch('swseen'); await tot(() => !SW.anim); await wacht(150); assert.equal(hoor.textContent, '', 'en dan zie je de film: niets hardop');
+});
+test('films die pas later binnenkomen: ook dan hoor je welke er bovenop ligt', async () => {
+  dispatch('swclose'); const begin = knop('begin'), hoor = el('#zeg'); document.body.contains = k => k === begin; begin.focus(); let binnen; traag = new Promise(r => { binnen = r });
+  mem.set('kb-swipe-p', '8'); dispatch('swipe'); await wacht(150); assert.equal(hoor.textContent, ''); binnen(); traag = null; await tot(() => SW.items.length && hoor.textContent === SW.items[0].t);
+  const komenBinnen = await bijna(); await tot(() => hoor.textContent === SW.items[0].t); hoor.textContent = '';
+  await komenBinnen(); assert.ok(SW.items.length > 5); await wacht(150); assert.equal(hoor.textContent, '', 'er kwamen films onderop bij: je film blijft dezelfde');
+});
+test('een toets ingedrukt houden telt één keer', async () => {
+  let tegen = 0; const houd = key => stuur('keydown', { key, repeat: true, preventDefault() { tegen++ } }), was = SW.items[0];
+  for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowUp', '4', 'Enter']) houd(key); await wacht(20); assert.equal(tegen, 5); assert.equal(SW.anim, false); assert.equal(SW.items[0], was);
+  houd('Tab'); assert.equal(tegen, 5, 'door de knoppen lopen mag wel'); toets('ArrowRight'); await tot(() => gezien() === 1);
 });
 test('wat VoiceOver tegenkomt: alleen de bovenste film, geen stempels, geen sterren waar pijltjestoetsen de film wegvegen, en de knop voor terug blijft bestaan', async () => {
   for (const vak of ['swc nx', 'swtag yes', 'swtag no', 'swtag want', 'swrate']) assert.ok(html.includes(`class="${vak}" aria-hidden="true"`), vak); assert.ok(html.includes('class="swc swf">'), 'de film die aan de beurt is wel');
