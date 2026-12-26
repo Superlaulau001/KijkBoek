@@ -30,9 +30,10 @@ export function groepenAan() {
   return s.kan;
 }
 
+/** Een groep in het geheugen. nr: telt op bij elk lid dat jij hier verandert; een antwoord dat toen al onderweg was, is dan oud. */
 function van(id) {
   const s = stand();
-  if (!s.g.has(id)) s.g.set(id, { leden: null, zaal: null, items: [], meer: false, fout: null, weg: false, ledenOp: 0, zaalOp: 0, laadt: false, loopt: null, nogEens: false, laadtMeer: false });
+  if (!s.g.has(id)) s.g.set(id, { leden: null, zaal: null, items: [], meer: false, fout: null, weg: false, ledenOp: 0, zaalOp: 0, laadt: false, loopt: null, nogEens: false, laadtMeer: false, nr: 0 });
   return s.g.get(id);
 }
 const vers = op => Date.now() - op < VERS_MS;
@@ -40,9 +41,9 @@ const vers = op => Date.now() - op < VERS_MS;
 /** De laatste films in een groep (voor de kaart en de zaal). */
 async function laadZaal(id, { opnieuw = false } = {}) {
   const s = stand(), g = van(id); if (!opnieuw && g.zaalOp && (vers(g.zaalOp) || !kijkt())) return null;
-  g.zaalOp = Date.now();
+  g.zaalOp = Date.now(); const nr = g.nr;
   const r = await G.haalZaal(id); if (stand() !== s) return null;
-  if (!r.fout) g.zaal = r.zaal.map(naarItem);
+  if (!r.fout && nr === g.nr) g.zaal = r.zaal.map(naarItem);
   return r;
 }
 /** Alles van één groep: leden, zaal en activiteit (zo ver als je al was). Verandert er iets terwijl hij laadt, dan daarna nog eens. Klaar (await) als alles er is. */
@@ -55,9 +56,10 @@ export function laadGroep(id, { opnieuw = true } = {}) {
 async function haalGroep(id, g, s) {
   try {
     do {
-      g.nogEens = false; g.laadt = true; g.ledenOp = Date.now();
+      g.nogEens = false; g.laadt = true; g.ledenOp = Date.now(); const nr = g.nr;
       const [l, z, a] = await Promise.all([G.haalLeden(id), laadZaal(id, { opnieuw: true }), vanafBoven(o => G.haalGroepActiviteit(id, o), g.items.length)]);
       if (stand() !== s) return;
+      if (nr !== g.nr) continue;   // intussen haalde je iemand weg: hierin zit hij nog. De volgende ronde staat al klaar (metLid)
       g.fout = [l, z, a].map(r => r?.fout).find(Boolean) || null; g.weg = l.fout === 'niet-gevonden';
       if (!l.fout) g.leden = l.leden;
       if (!a.fout) Object.assign(g, metRest(a.items, a.meer, g));
@@ -126,6 +128,18 @@ async function daarna(id, werk) {
 export async function maakGroep({ id, naam, leden }) { const r = await G.maakGroep({ id: id || crypto.randomUUID(), naam: naam.trim(), leden }); return r.fout ? r : daarna(r.id, r) }
 export const voegToe = (id, namen) => daarna(id, G.voegToe(id, namen));
 export const hernoem = (id, naam) => daarna(id, G.hernoemGroep(id, naam.trim()));
+/** Iets met één lid. Zegt de server ja, dan klopt het hier meteen, en verversen gaat vanzelf: is het internet traag of weg, dan zie je toch wat je deed. Zegt hij
+ *  dat het niet (meer) kan, dan is onze lijst oud, en die halen we eerst op. Ook na een fout onderweg: misschien was het toch gelukt. */
+async function metLid(id, werk, pas) {
+  const s = stand(), r = await werk, oud = r.fout === 'niet-gevonden' || r.fout === 'geen-beheerder'; if (stand() !== s) return r;
+  const g = van(id); if (!r.fout) { g.nr += 1; pas(g) }
+  if (!r.fout || oud) C.laadGesprekken({ opnieuw: true });
+  const ronde = laadGroep(id); if (oud) await ronde;
+  klaar(); return r;
+}
+/** Iemand uit de groep (naam = zijn gebruikersnaam). Was hij er al uit, dan is het ook goed. */
+export const haalWeg = (id, naam) => metLid(id, G.haalWeg(id, naam), g => { for (const k of ['leden', 'zaal', 'items']) g[k] = g[k] && g[k].filter(x => x.gebruikersnaam !== naam) });
+export const maakBeheerder = (id, naam) => metLid(id, G.maakBeheerder(id, naam), g => { g.leden = g.leden && g.leden.map(p => (p.gebruikersnaam === naam ? { ...p, rol: 'beheerder' } : p)) });
 export async function demp(id, aan) { const r = await G.demp(id, aan); if (!r.fout) { const x = rijen().find(g => g.id === id); if (x) x.gedempt = !!aan; klaar() } return r }
 export async function verlaat(id) { const r = await G.verlaatGroep(id); if (r.fout) return r; stand().g.delete(id); C.vergeetGesprek(id); klaar(); return r }
 export function groepenOpnieuw() { for (const g of stand().g.values()) g.zaalOp = 0; C.laadGesprekken({ opnieuw: true }); klaar() }

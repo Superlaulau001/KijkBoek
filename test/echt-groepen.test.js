@@ -36,24 +36,28 @@ const basis = { soort: 'groep', gebruikersnaam: null, weergavenaam: null, kan_st
 const kijk = (id, wie, n, film = 1, uit = {}) => ({ soort: 'kijkbeurt', id, ...m(wie), moment: dag(n), film_key: 'm' + film, film_id: film, custom: false, t: null, r: 80, d: '2026-12-01', rev: null, ...uit });
 let lijst = [{ ...basis, id: G, naam: 'Filmclub', ongelezen: 2, laatste_volgnr: 9, laatste_van_mij: false, laatste_tekst: 'Hoi', laatste_verwijderd: false, laatste_verborgen: false, laatste_van: 'milan', laatste_van_naam: 'Milan', laatste_moment: dag(20) },
   { ...basis, id: LEEG, naam: 'Nieuw', leden: 2, gezichten: gezicht.slice(0, 2), laatste_moment: dag(19) }];
-let kent = true, stuk = null; const vragen = [];
+let kent = true, stuk = null, traag = null; const vragen = [];   // traag: {functie: belofte}, het antwoord is al klaar maar komt later aan
+let weg = new Set(), baas = new Set();   // wie er uit de Filmclub is gehaald, en wie er naast Anna beheerder werd
 const gedaan = [kijk('k2', 'milan', 12, 2), { ...kijk('w1', 'anna', 11), soort: 'kijklijst' }, kijk('k1', 'anna', 10), ...Array.from({ length: 27 }, (_, i) => kijk('v' + i, 'vera', 5)), 
   { ...kijk('nieuw', 'milan', 3), soort: 'festival' }, kijk('oud', 'vera', 2)];   // festival: van een nieuwere versie van de app, die slaan we over
 const antwoord = {
   gesprekken: () => lijst, vrienden: () => [{ ...m('milan'), status: 'vrienden', sinds: dag(1) }],
   mijn_groepen: () => (kent ? [] : { code: 'PGRST202', fout: 'onbekend' }),
-  groep_leden: a => (a.gesprek === G ? [lid('anna', 'jezelf', true, 'beheerder'), lid('milan', 'vrienden'), lid('wout', null, false), lid('vera', null)] : [lid('anna', 'jezelf'), lid('milan', 'vrienden', true, 'beheerder')]),
-  groep_zaal: a => (a.gesprek === G ? [kijk('k1', 'anna', 10), kijk('k2', 'milan', 12, 2, { rev: 'Mooi' })] : []),
-  groep_activiteit: a => { if (a.gesprek !== G) return []; const na = a.voor_id ? gedaan.findIndex(x => x.id === a.voor_id) + 1 : 0; return gedaan.slice(na, na + a.aantal) },
+  groep_leden: a => (a.gesprek === G ? [lid('anna', 'jezelf', true, 'beheerder'), lid('milan', 'vrienden'), lid('wout', null, false), lid('vera', null)].filter(p => !weg.has(p.gebruikersnaam)).map(p => (baas.has(p.gebruikersnaam) ? { ...p, rol: 'beheerder' } : p)) : [lid('anna', 'jezelf'), lid('milan', 'vrienden', true, 'beheerder')]),
+  groep_zaal: a => (a.gesprek === G ? [kijk('k1', 'anna', 10), kijk('k2', 'milan', 12, 2, { rev: 'Mooi' })].filter(x => !weg.has(x.gebruikersnaam)) : []),
+  groep_activiteit: a => { if (a.gesprek !== G) return []; const l = gedaan.filter(x => !weg.has(x.gebruikersnaam)), na = a.voor_id ? l.findIndex(x => x.id === a.voor_id) + 1 : 0; return l.slice(na, na + a.aantal) },   // alleen van wie er nu in zit
   berichten: () => [{ id: 'b1', volgnr: 7, van_mij: true, ...m('anna'), tekst: 'ik', film_id: null, created_at: dag(19), verwijderd: false, verborgen: false }, { id: 'b2', volgnr: 8, van_mij: false, gebruikersnaam: null, weergavenaam: null, tekst: null, film_id: null, created_at: dag(19), verwijderd: false, verborgen: true },
     { id: 'b3', volgnr: 9, van_mij: false, ...m('vera'), tekst: 'Hoi', film_id: null, created_at: dag(20), verwijderd: false, verborgen: false }],
-  maak_groep: a => a.id, voeg_toe: () => 1, hernoem_groep: () => true, demp: () => true, verlaat_groep: () => true, gelezen: () => true
+  maak_groep: a => a.id, voeg_toe: () => 1, hernoem_groep: () => true, demp: () => true, verlaat_groep: () => true, gelezen: () => true,
+  haal_weg: a => { weg.add(a.naam); return true }, maak_beheerder: a => (weg.has(a.naam) ? { fout: 'niet-gevonden' } : (baas.add(a.naam), true))
 };
 zetClientVoorTest({
-  rpc: async (naam, a = {}) => { vragen.push([naam, a]); const r = stuk?.[naam] ? { fout: stuk[naam] } : antwoord[naam]?.(a) ?? null; return r?.fout ? { data: null, error: { code: r.code || 'P0001', message: r.fout } } : { data: r, error: null } },
+  rpc: async (naam, a = {}) => { vragen.push([naam, a]); const r = stuk?.[naam] ? { fout: stuk[naam] } : antwoord[naam]?.(a) ?? null; await traag?.[naam]; return r?.fout ? { data: null, error: { code: r.code || 'P0001', message: r.fout } } : { data: r, error: null } },
   from: () => ({ select: () => ({ maybeSingle: async () => ({ data: { gebruikersnaam: 'anna', weergavenaam: 'Anna', openbaar: true }, error: null }) }) })
 });
 const wacht = (ms = 15) => new Promise(r => setTimeout(r, ms));
+/** Deze antwoorden komen pas aan na kom(). Daarna is alles weer gewoon, ook als de test misging: anders blijft de volgende erop wachten. */
+function houTegen(t, ...namen) { let kom; const later = new Promise(r => { kom = () => { traag = null; r() } }); traag = Object.fromEntries(namen.map(n => [n, later])); t.after(async () => { kom(); weg.clear(); baas.clear(); await B.laadGroep(G) }); return kom }
 await laadProfiel(); B.vrienden(); await wacht();
 
 test('groepen: naam, aantal, gezichten en de laatste film; een groep zonder bericht hoort erbij', async () => {
@@ -105,6 +109,40 @@ test('doen: maken met een eigen id, dempen, een fout van de server, en verlaten'
   assert.deepEqual(await B.voegToe(G, ['vera']), { fout: 'niet-samen' }); assert.equal((await B.hernoem(G, 'X')).fout, 'onbekend'); stuk = null;
   lijst = lijst.filter(x => x.id !== LEEG); assert.equal((await B.verlaat(LEEG)).ok, true);
   assert.deepEqual(B.groepen().lijst.map(g => g.id), [G]); B.groep(LEEG); await wacht(); assert.equal(B.groep(LEEG).stand, 'weg');
+});
+
+test('iemand eruit halen: weg uit de leden, de zaal, de activiteit en elk aantal, ook als verversen daarna niet lukt', async () => {
+  const ids = l => l.map(p => p.id), vera = () => B.groep(G).items.filter(a => a.wie.id === 'vera').length; assert.ok(vera() > 0);
+  stuk = { groep_leden: 'stuk', groep_zaal: 'stuk', groep_activiteit: 'stuk', gesprekken: 'stuk' }; vragen.length = 0;
+  assert.deepEqual(await B.haalWeg(G, 'vera'), { ok: true }); assert.deepEqual(vragen[0], ['haal_weg', { gesprek: G, naam: 'vera' }]);
+  const klopt = wanneer => {
+    const g = B.groep(G), kaart = B.groepen().lijst.find(x => x.id === G), rij = B.gesprekken().lijst.find(x => x.id === G);
+    assert.deepEqual([ids(g.groep.leden), ids(g.zaal.map(s => s.wie)), vera()], [[JIJ, 'milan', 'wout'], ['milan', JIJ, 'wout'], 0], wanneer);
+    assert.deepEqual([g.groep.aantal, kaart.aantal, rij.groep.aantal, ledenTekst(g.groep.leden, g.groep.aantal)], [3, 3, 3, 'Milan, Wout en jij'], wanneer);
+  };
+  klopt('meteen'); await wacht(); klopt('het verversen mislukte'); stuk = null; await B.laadGroep(G); klopt('en daarna ververst');
+  weg.clear(); await B.laadGroep(G); assert.equal(B.groep(G).groep.aantal, 4);
+});
+
+test('was de groep net aan het laden, dan komt wie je weghaalde ook niet heel even terug', async t => {
+  const kom = houTegen(t, 'groep_leden', 'groep_zaal'), gezien = new Set(), oud = B.laadGroep(G); await wacht(); vragen.length = 0;   // in deze antwoorden zit Milan er nog in
+  const kijkNu = () => { const g = B.groep(G); gezien.add([g.groep.aantal, g.items.some(a => a.wie.id === 'milan'), B.groepen().lijst[0].laatste.wie.naam].join()) };
+  await B.haalWeg(G, 'milan'); kijkNu(); kom(); for (let i = 0; i < 80; i++) { await null; kijkNu() } await oud; await wacht(); kijkNu();
+  assert.deepEqual([...gezien], ['3,false,Anna']); assert.ok(vragen.some(([n]) => n === 'gesprekken'), 'ook de lijst met gesprekken is dan oud');
+});
+
+test('een tweede beheerder: meteen te zien, en je hoeft niet op het verversen te wachten', async t => {
+  const baasjes = () => B.groep(G).groep.leden.filter(p => p.beheerder).map(p => p.id), kom = houTegen(t, 'groep_leden');
+  assert.deepEqual(await B.maakBeheerder(G, 'milan'), { ok: true }); assert.deepEqual(vragen.find(([n]) => n === 'maak_beheerder')[1], { gesprek: G, naam: 'milan' });
+  assert.deepEqual(baasjes(), [JIJ, 'milan']); assert.equal(B.groep(G).groep.beheerder, true); kom(); await wacht(); assert.deepEqual(baasjes(), [JIJ, 'milan']);
+});
+
+test('het lukt niet: er verandert niets; en klopt onze lijst niet meer, dan is die al ververst als je de fout krijgt', async () => {
+  const leden = () => B.groep(G).groep.leden.map(p => p.id + (p.beheerder ? '*' : '')), was = leden();
+  for (const f of ['te-veel-vandaag', 'geschorst']) { stuk = { haal_weg: f, maak_beheerder: f }; assert.deepEqual([await B.haalWeg(G, 'vera'), await B.maakBeheerder(G, 'vera')], [{ fout: f }, { fout: f }]); assert.deepEqual(leden(), was) }
+  stuk = { haal_weg: 'iets-raars' }; assert.deepEqual(await B.haalWeg(G, 'vera'), { fout: 'onbekend' }); assert.deepEqual(leden(), was); stuk = null;
+  weg.add('vera'); assert.deepEqual(await B.maakBeheerder(G, 'vera'), { fout: 'niet-gevonden' }); assert.deepEqual(leden(), [JIJ + '*', 'milan', 'wout'], 'Vera ging intussen zelf weg');
+  weg.clear(); await B.laadGroep(G); assert.deepEqual(leden(), was);
 });
 
 test('elke fout die de server kan geven heeft een tekst', async () => {

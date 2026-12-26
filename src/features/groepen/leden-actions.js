@@ -5,7 +5,7 @@ import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
 import { $ } from '../../core/dom.js';
-import { bron } from '../vrienden/bron.js';
+import { bron, opWijziging } from '../vrienden/bron.js';
 import { mis } from './actions.js';
 import { zetLeden } from './leden-screen.js';
 
@@ -24,16 +24,22 @@ function verderOpPlek(d) {
   };
 }
 /** Eerste tik: de uitleg. Tweede tik: echt doen. Pas als de server ja zei verandert de lijst; lukt het niet, dan blijft het venster staan en kun je het nog eens
- *  proberen. soort = 'weg' of 'beheerder' (zie leden-screen.js). */
+ *  proberen. Ging die persoon intussen zelf weg, dan zeggen we dat, en valt er niets meer te proberen. soort = 'weg' of 'beheerder' (zie leden-screen.js). */
 async function doeMet(soort, werk) {
   const d = open('groepLid'); if (!d || d.bezig) return;
   if (!zeker(d, 'zeker', soort)) { keepTop(); return }
   d.bezig = true; keepTop();
-  const r = await werk(d.id, d.lid); d.bezig = false;
-  if (r.fout) { if (topS() === d) keepTop(); return mis(r.fout) }
-  feedback('gelukt'); toast(t(`groepen.lid.${soort}Klaar`, { naam: d.naam }));
+  const r = await werk(d.id, d.lid), alWeg = r.fout === 'niet-gevonden' && !!bron().groep(d.id).groep && !lidVan(d); d.bezig = false;
+  if (r.fout && !alWeg) { if (topS() === d) keepTop(); return mis(r.fout) }
+  feedback(alWeg ? 'fout' : 'gelukt'); toast(t(`groepen.lid.${alWeg ? 'isWeg' : soort + 'Klaar'}`, { naam: d.naam }));
   if (topS() === d) { verderOpPlek(d); sluit() }
 }
+
+// In het echt verandert de groep ook door een ander: dan klopt wat je ziet meteen. Het venster van één lid wacht zolang jouw eigen tik loopt.
+opWijziging(wat => {
+  const d = topS(); if (wat || !d || bron().voorbeeld) return;
+  if (d.k === 'groepLeden') zetLeden(d); else if (d.k === 'groepLid' && !d.bezig) keepTop();
+});
 
 registerActions({
   groepLeden() { const d = open('groepMenu'); if (d) show({ k: 'groepLeden', id: d.id }) },
