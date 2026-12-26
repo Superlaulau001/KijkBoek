@@ -119,6 +119,8 @@ export function maakPlek({ kijk, gelijk, tot, taal }) {
     gelijk('op dezelfde plek', opPlek(await A.ev('return ' + plekVan(VELD)), y), y); await A.doe('Input.insertText', { text: 'by' });
     await tot(A, 'bewaard', `return $('#qb-staat').textContent`, taal === 'en' ? 'Saved.' : 'Bewaard.'); await kijk(o, 'plek-van-de-laptop');
     const nu = q.vragen[3]; gelijk('geen mengsel van de twee', [nu.vraag, ...nu.antwoorden, nu.goed, nu.film_id], [nieuw.vraag, 'Anna', 'Bobby', 'Carla', 'Dirk', 3, was.film_id]);
+    q.vragen[3] = { ...nu, antwoorden: [...nieuw.antwoorden] }; await A.ev(VERVERS);   // de html is dan weer gelijk aan die van het openen
+    gelijk('zet de laptop jouw letters terug, dan staan ze ook niet meer in het veld', await A.ev(`return [$('${VELD}').value,document.activeElement.id]`), ['Bob', 'qb-a1']);
   });
 
   // ---------- films kiezen en uitsluiten ----------
