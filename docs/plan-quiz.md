@@ -1,6 +1,6 @@
 # Plan: de filmquiz van de week
 
-**Status:** akkoord van Laurens op 24 december 2026, met vijf aanpassingen die hieronder verwerkt zijn. Gebouwd op 24 en 25 december 2026 (versie 13.35), en op deze Mac van begin tot eind getest. Er staat nog niets online. Wat er staat, lees je in [stand-van-de-code.md](stand-van-de-code.md); hoe hij live gaat in [quiz-live.md](quiz-live.md). Dit plan blijft staan zoals het was, op een paar verbeteringen na.
+**Status:** akkoord van Laurens op 24 december 2026, met vijf aanpassingen die hieronder verwerkt zijn. Gebouwd van 24 tot en met 26 december 2026 (versie 13.35), en op deze Mac van begin tot eind getest. Er staat nog niets online. Wat er staat, lees je in [stand-van-de-code.md](stand-van-de-code.md); hoe hij live gaat in [quiz-live.md](quiz-live.md). Dit plan blijft staan zoals het was, op een paar verbeteringen na.
 
 **Waarom:** elke week een reden om Fillem te openen, en elke week iemand die twee bioscoopkaartjes wint.
 
