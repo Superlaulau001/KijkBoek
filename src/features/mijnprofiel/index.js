@@ -27,6 +27,8 @@ registerSettingsPart('acties', profielBlok);   // toont niets zolang flags.vrien
 
 const foutTekst = f => t('mijnprofiel.fout.' + f);
 const isFormulier = d => d && (d.k === 'profielMaken' || d.k === 'profielBewerken');
+/** Je naam staat bovenaan de tab Profiel, en Vrienden vroeg je om een profiel. Die tab kan nog te zien zijn: op een laptop links, naast de quiz. */
+const overalBij = () => { markStale('sociaal', 'profiel'); render(false) };
 
 registerActions({
   profielMaken: () => show({ k: 'profielMaken' }),
@@ -39,13 +41,13 @@ registerActions({
     const r = d.k === 'profielMaken' ? await maak(w) : await bewaar(w);
     d.bezig = false;
     if (topS() !== d) {   // intussen ging je terug. Dat het niet lukte moet je wel weten; lukte het, dan vroegen Vrienden en de quizpagina je er nog om
-      if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) } else { markStale('sociaal'); render(false); refreshSheet() }
+      if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) } else { overalBij(); refreshSheet(); hertekenInstellingen() }
       return;
     }
     if (r.fout) { d.fout = r.fout; feedback('fout'); keepTop(); return }
     toast(r.al ? foutTekst('al-profiel') : t(d.k === 'profielMaken' ? 'mijnprofiel.gemaakt' : 'mijnprofiel.opgeslagen'));
     back();
-    markStale('sociaal'); render(false);   // Vrienden vroeg om een profiel, en kan nog te zien zijn: op een laptop links, naast de quiz
+    overalBij();
   },
   profielDeel: () => eenKeer('profielDeel', async () => {
     const { code, fout } = await haalCode(); if (fout) { feedback('fout'); return toast(foutTekst(fout)) }

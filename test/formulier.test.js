@@ -12,10 +12,10 @@ const paneel = {}; $('#panel').addEventListener = (soort, fn) => { (paneel[soort
 $('#sheet').hidden = true; $('#poort').hidden = true; $('#ln').value = '';
 globalThis.fetch = async () => { throw new TypeError('geen netwerk in een test') };
 const { flags } = await import('../src/flags.js'); Object.assign(flags, { accounts: true, vrienden: true });
-const { zetClientVoorTest } = await import('../src/core/auth/supabase.js'); zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: null } }) }, from: () => ({ select: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }), rpc: async wat => (wat === 'maak_profiel' ? maakProfiel() : { data: [], error: null }) }); let maakProfiel = async () => ({ data: null, error: null });
+const { zetClientVoorTest } = await import('../src/core/auth/supabase.js'); zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: null } }) }, from: () => ({ select: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }), rpc: async wat => (['maak_profiel', 'wijzig_gebruikersnaam'].includes(wat) ? maakProfiel() : { data: [], error: null }) }); let maakProfiel = async () => ({ data: null, error: null });
 const { store } = await import('../src/core/store/index.js'), { syncNow } = await import('../src/core/store/sync.js');
 const { back, openSheet, registerSheetRefresh, show, topS, keepTop, closeSheet } = await import('../src/core/sheets.js'), { registerSheet } = await import('../src/core/router.js'), { dispatch } = await import('../src/core/actions.js'), { onthoudTypen } = await import('../src/core/dom.js');
-const { S } = await import('../src/core/shell.js');
+const { S, built } = await import('../src/core/shell.js');
 await import('../src/features/lijsten/index.js'); await import('../src/features/instellingen/index.js'); await import('../src/features/account/index.js'); await import('../src/features/mijnprofiel/index.js');
 const html = () => $('#panel').innerHTML, wacht = (ms = 20) => new Promise(r => setTimeout(r, ms));
 const typ = (id, value) => { const e = { type: 'input', target: { id, value, matches: () => false, closest: () => null } }; [...(paneel.input || []), ...(luister.input || [])].forEach(fn => fn(e)) };
@@ -50,8 +50,15 @@ test('profiel maken en meteen terug: is het gelukt, dan vraagt de pagina eronder
   for (const [antwoord, keer, melding] of [[{ data: { gebruikersnaam: 'laura', weergavenaam: 'Laura', openbaar: true, code: 'abcdefgh' }, error: null }, 1, ''], [{ data: null, error: { code: 'P0001', message: 'naam-bezet' } }, 0, 'bezet']]) {
     let klaar; maakProfiel = () => new Promise(r => { klaar = () => r(antwoord) }); ververst = 0; toast.textContent = '';
     show({ k: 'proefpagina' }, { fresh: true }); show({ k: 'profielMaken' }); dispatch('profielOpslaan'); await wacht(); back(); assert.equal(topS().k, 'proefpagina'); ververst = 0;
-    klaar(); await wacht(); assert.equal(ververst, keer); assert.ok(melding ? toast.textContent.includes(melding) : !toast.textContent, toast.textContent);
+    built.profiel = S.ver; klaar(); await wacht(); assert.equal(ververst, keer); assert.ok(melding ? toast.textContent.includes(melding) : !toast.textContent, toast.textContent);
+    assert.equal(built.profiel === S.ver, !keer, 'je naam staat bovenaan de tab Profiel: die moet dan opnieuw');
   }
+});
+
+test('je naam wijzigen en teruggaan voor het antwoord er is: in Instellingen staat daarna de nieuwe naam', async () => {
+  let klaar; maakProfiel = () => new Promise(r => { klaar = () => r({ data: { gebruikersnaam: 'laura_nieuw', weergavenaam: 'Laura', openbaar: true, code: 'abcdefgh' }, error: null }) });
+  $('#pf-gebruikersnaam').value = 'laura_nieuw'; show({ k: 'settings' }); assert.match(html(), /@laura</); show({ k: 'profielBewerken' }); dispatch('profielOpslaan'); await wacht();
+  back(); assert.equal(topS().k, 'settings'); assert.match(html(), /@laura</); klaar(); await wacht(); assert.match(html(), /@laura_nieuw</); assert.equal(built.profiel, -1);
 });
 
 test('Instellingen: is wat wachtte verstuurd, dan staat dat er ook, en is de waarschuwing bij Uitloggen weg', async () => {
