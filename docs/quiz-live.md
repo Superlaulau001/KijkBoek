@@ -160,7 +160,7 @@ Het is gelukt als:
 
 'Kaartjes' staat bij elke nieuwe week vanzelf weer aan. Daarna volg je de lijst van [plan-quiz.md](plan-quiz.md#wat-jij-elke-week-doet). De app zegt steeds wat je moet doen, en je krijgt een mail als het nodig is.
 
-Stuur je de kaartjes, stuur er dan ook een berichtje bij met de film, de dag, de tijd en de stoelen. Dat typ je in het gesprek eronder, bij 'Schrijf als Fillem'. Wie de app laat voorlezen heeft niets aan een plaatje, en met weinig bereik komt je tekst eerder aan dan de foto.
+Stuur je de kaartjes, stuur er dan ook een berichtje bij met de film, de dag, de tijd en de stoelen. Dat typ je in het gesprek met de winnaar, bij 'Schrijf als Fillem'. Wie de app laat voorlezen heeft niets aan een plaatje, en met weinig bereik komt je tekst eerder aan dan de foto.
 
 ## Als er iets misgaat
 
