@@ -52,10 +52,10 @@ Hier merkt niemand iets van. Migratie 1 tot en met 36 staan er al.
    npx supabase db push --remote=ozdkidllkamoddzpiedu --yes
    ```
 
-2. 🔒 De twee functies die veranderd zijn:
+2. 🔒 De drie functies die veranderd zijn. `tmdb` hoort niet bij de quiz: die bewaart een lege lijst streamingdiensten niet meer.
 
    ```bash
-   npx supabase functions deploy meldingen-mail ontdek-opruimen --remote=ozdkidllkamoddzpiedu --use-api --no-verify-jwt --yes
+   npx supabase functions deploy meldingen-mail ontdek-opruimen tmdb --remote=ozdkidllkamoddzpiedu --use-api --no-verify-jwt --yes
    ```
 
 3. Alle databasetests, en daarna de Security Advisor. Er mogen geen nieuwe waarschuwingen bij komen.
@@ -130,10 +130,10 @@ Goed is: iedereen ziet elke vraag, bijna iedereen binnen een seconde, en alle pu
    npx supabase db push --remote=ksqfctahbxokhbykkuwu --yes
    ```
 
-2. 🔒 De functies:
+2. 🔒 De functies. `tmdb` mag ook eerder al, los van de quiz: dan blijft ook een oudere app niet meer hangen bij Streamingdiensten als TMDB een lege lijst geeft.
 
    ```bash
-   npx supabase functions deploy meldingen-mail ontdek-opruimen --remote=ksqfctahbxokhbykkuwu --use-api --no-verify-jwt --yes
+   npx supabase functions deploy meldingen-mail ontdek-opruimen tmdb --remote=ksqfctahbxokhbykkuwu --use-api --no-verify-jwt --yes
    ```
 
 3. De Security Advisor. Tests draaien we hier niet.
