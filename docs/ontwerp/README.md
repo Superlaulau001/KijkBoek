@@ -14,6 +14,7 @@ Het gekozen uiterlijk van de app, als bestanden om na te bouwen. Het plan staat 
 | `film/` | De filmpagina met de ronde knop en het menu (gekozen op 24 december 2026, in de app sinds 13.31): eigen [README](film/README.md) met foto's uit de app. `schermen/film.html` en `fotos/film-…` zijn van de pagina daarvoor. |
 | `website/` | De app op een tablet en een laptop (in de app sinds 13.16, met Ontdek in een eigen ontwerp sinds 13.20): eigen [README](website/README.md) met foto's uit de app. |
 | `quiz/` | De filmquiz van de week (in de app sinds 13.35): eigen [README](quiz/README.md) met foto's uit de app. De drie ontwerpen die het niet werden, staan er ook in. |
+| `groep-beheren/` | De leden van een groep: iemand eruit halen en een ander ook beheerder maken (gekozen op 26 december 2026, in de app sinds 13.36): eigen [README](groep-beheren/README.md) met foto's uit de app. |
 | `icoon/` | Het app-icoon: dertig opties en de keuze, nummer 16 (in de app sinds 13.10): eigen [README](icoon/README.md). |
 | `stappen/` | Eén bestand per bouwstap, en `vrienden-vormen.md`: de gegevens die stap 7 tot en met 11 delen. |
 
@@ -38,6 +39,7 @@ Het gekozen uiterlijk van de app, als bestanden om na te bouwen. Het plan staat 
 | Samen (profiel van een vriend) | `samen` | 8 |
 | Een groep | `groep-zaal`, `groep-zaal-klein`; alleen foto's: `groep-zaal-gerold`, `groep-zaal-jij`, `groep-zaal-prive` | 9 |
 | Groepschat en nieuwe groep | `groepschat`, `nieuwe-groep`; alleen foto: `nieuwe-groep-vol` | 9 |
+| De leden van een groep | `groep-beheren/` (eigen README, foto's uit de app) | na 12 |
 
 Van Ontdek, Instellingen, inloggen en snel raten is geen tekening. Die krijgen in stap 12 dezelfde kleuren, letters en onderdelen, maar houden hun indeling.
 

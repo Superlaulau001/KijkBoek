@@ -109,7 +109,7 @@ Goed is: iedereen ziet elke vraag, bijna iedereen binnen een seconde, en alle pu
 
 | Wat | Waarom |
 | --- | --- |
-| De echte Vrienden, chat, groepen en melden staan aan en zijn met vrienden getest | De quizgroep en het gesprek met de winnaar draaien erop. Zet hun vlaggen aan met in `waarde` minstens versie 13.35: daarin zit de quiz. Een oudere app kent de quizgroep niet en noemt iedereen daarin 'Verwijderd account'. |
+| De echte Vrienden, chat, groepen en melden staan aan en zijn met vrienden getest | De quizgroep en het gesprek met de winnaar draaien erop. Zet hun vlaggen aan met in `waarde` minstens versie 13.36: daarin zit de quiz, en kan een beheerder iemand uit een groep halen. Een oudere app kent de quizgroep niet en noemt iedereen daarin 'Verwijderd account'. |
 | Een antwoord van de Kansspelautoriteit | De mail staat klaar in [quiz-mail-kansspelautoriteit.md](quiz-mail-kansspelautoriteit.md) |
 | De datum en het adres zijn ingevuld in `public/spelregels.html` | Er staan nu gele invulplekken. Ze horen er vóór de eerste speler in. |
 | Het privacybeleid is nagelezen | Er staan nieuwe gegevens in: wie er meedoet, antwoorden, punten en het gesprek met Fillem |

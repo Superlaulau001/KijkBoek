@@ -15,18 +15,18 @@ Eén afspraak voor alle schermen van Vrienden, zodat de voorbeeldversie en de ec
 | `gesprekken()` | `{ stand, lijst: [GesprekRij], fout }` |
 | `verzoeken()` | `[Persoon]` die vriend willen worden |
 | `vrienden()` | `{ stand, lijst: [Persoon] }` op naam |
-| `gesprek(id)` | `{ stand, info: GesprekRij, kanSturen, berichten: [Bericht], meer, laadtMeer, fout, dicht }` (`dicht`: de naam van de quizgroep, als die net sloot) |
+| `gesprek(id)` | `{ stand, info: GesprekRij, kanSturen, berichten: [Bericht], meer, laadtMeer, fout, dicht, eruit }` (`dicht`: de naam van de quizgroep, als die net sloot; `eruit`: je zit niet meer in deze groep, en `info` is dan wat je er het laatst van wist) |
 | `samen(persoonId)` | `{ stand, persoon, sinds, ander: [film], kijklijst: [filmId] of null, lijsten, reviews }` |
 | `groepen()` | `{ stand, lijst: [Groep] }` |
-| `groep(id)` | `{ stand, groep: Groep, zaal: [Stoel], items: [Activiteit], meer }` |
+| `groep(id)` | `{ stand, groep: Groep, zaal: [Stoel], items: [Activiteit], meer, was }` (`was`: de groep waar je net nog in zat, alleen als `stand` `weg` is) |
 | `overFilm(filmId)` | `[Activiteit]` van vrienden, voor het filmscherm |
 
-`stand` is `laden`, `ok`, `fout` of `weg`. Doen: `stuur(gesprekId, { tekst, filmId })`, `gelezen(gesprekId)`, `openMet(persoonId)` (geeft het gesprek-id), `accepteer`, `weiger`, `stem(gesprekId, berichtId, filmId)`, `maakGroep({ naam, leden })`, `voegToe(groepId, ids)`, `demp`, `verlaat`. Alles wat doen is, geeft `{ ok }` of `{ fout }`. Na elke verandering roept de bron `opWijziging` aan; de tab en het open venster tekenen dan alleen hun eigen stuk opnieuw.
+`stand` is `laden`, `ok`, `fout` of `weg`. Doen: `stuur(gesprekId, { tekst, filmId })`, `gelezen(gesprekId)`, `openMet(persoonId)` (geeft het gesprek-id), `accepteer`, `weiger`, `stem(gesprekId, berichtId, filmId)`, `maakGroep({ naam, leden })`, `voegToe(groepId, ids)`, `haalWeg(groepId, persoonId)`, `maakBeheerder(groepId, persoonId)`, `demp`, `verlaat`. Alles wat doen is, geeft `{ ok }` of `{ fout }`. Na elke verandering roept de bron `opWijziging` aan; de tab en het open venster tekenen dan alleen hun eigen stuk opnieuw.
 
 ## Vormen
 
 ```
-Persoon    { id, naam, gebruikersnaam, jij, vriend, prive, goud }
+Persoon    { id, naam, gebruikersnaam, jij, vriend, prive, goud, beheerder }   (beheerder: alleen bij de leden van een groep)
 Activiteit { id, soort: 'gezien'|'wilZien'|'lijst', wie: Persoon, moment,
              filmId, custom, titel, r, citaat, lijst: { id, naam, aantal, films: [filmId] } }
 GesprekRij { id, soort: 'twee'|'groep'|'quiz'|'fillem', met: Persoon, groep: Groep, moment, ongelezen, las, gedempt,

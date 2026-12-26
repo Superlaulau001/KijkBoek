@@ -18,7 +18,7 @@ Zelfde opzet als eerdere migraties: tabellen in schema `intern` zonder policies,
 | --- | --- |
 | `maak_groep(id, naam, leden)` | Het id komt van de app; nog eens hetzelfde id geeft dezelfde groep. Alleen eigen vrienden. Maker is beheerder. |
 | `voeg_toe(gesprek, namen)` | Elk lid mag eigen vrienden toevoegen. Wie een blokkade heeft met een lid gaat er niet in; de fout zegt niet met wie. |
-| `haal_weg`, `hernoem_groep`, `maak_beheerder` | Alleen een beheerder. |
+| `haal_weg`, `hernoem_groep`, `maak_beheerder` | Alleen een beheerder. De knoppen voor weghalen en beheerder maken kwamen in 13.36: [groep-beheren](../groep-beheren/README.md). |
 | `verlaat_groep(gesprek)` | De laatste beheerder weg: het langst aanwezige lid wordt beheerder. Ook als een account wordt verwijderd (trigger). |
 | `demp(gesprek, aan)` | Alleen voor jezelf; ook voor een 1-op-1-gesprek. |
 | `groep_leden(gesprek)` | Gebruikersnaam, weergavenaam, rol, relatie, films zichtbaar. |

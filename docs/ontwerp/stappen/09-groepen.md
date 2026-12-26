@@ -43,7 +43,7 @@ Venster `nieuweGroep` met tabbalk. Naam (1 tot 60 tekens), daaronder een zaaltje
 
 ## Groepsmenu
 
-`groepMenu`: leden (tik = Samen, bij niet-vrienden alleen de naam), iemand toevoegen, naam wijzigen (alleen wie de groep maakte), dempen, verlaten (twee tikken). Een gedempte groep telt niet mee voor de stip en heeft een grijze teller.
+`groepMenu`: leden (sinds 13.36 een eigen pagina, zie [groep-beheren](../groep-beheren/README.md)), iemand toevoegen, naam wijzigen (alleen een beheerder), dempen, verlaten (twee tikken). Een gedempte groep telt niet mee voor de stip en heeft een grijze teller.
 
 ## Klaar als
 

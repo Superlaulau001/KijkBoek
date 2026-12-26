@@ -165,7 +165,7 @@ Dit moet af zijn vóór de eerste echte quiz. Met bouwen kunnen we eerder beginn
 
 | Wat | Waarom | Hoe het ervoor staat |
 | --- | --- | --- |
-| De echte Vrienden, chat, groepen en melden staan aan | De quizgroep en het gesprek met de winnaar draaien erop | Gebouwd, maar uit. Er missen nog knoppen om iemand uit een groep te halen en een tweede beheerder te maken. Ook moet je zien waarom iets van jou verborgen is, en horen wat er met je melding gebeurde ([later.md](later.md)). |
+| De echte Vrienden, chat, groepen en melden staan aan | De quizgroep en het gesprek met de winnaar draaien erop | Gebouwd, maar uit. Iemand uit een groep halen en een tweede beheerder maken kan sinds 13.36. Er mist nog: zien waarom iets van jou verborgen is, en horen wat er met je melding gebeurde ([later.md](later.md)). |
 | Een betaald Apple Developer-account (ongeveer € 99 per jaar) | Zonder dat kan niemand anders Fillem op een iPhone zetten | Nog kiezen: op jouw naam of op die van je bedrijf |
 | Supabase Pro op het echte project | Een chatbericht geeft elk lid een live seintje, en nog een als dat lid het leest. In een volle groep van 250 met de chat open zijn dat er tot 500, en het gratis pakket kan er 100 per seconde aan. Pro kan er 2.500 aan, dus ongeveer 5 berichten per seconde. De app bundelt ze, zodat het in een drukke chat minder is. | Stond al gepland voor de lancering |
 | De server-backup op het echte project | Moet er zijn vóór de eerste andere tester | Loopt, zie [plan-backup.md](plan-backup.md) |

@@ -139,7 +139,7 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 8: de rij met vrienden in Samen begint met wie je koos. Kies je daarna een ander, dan blijft de volgorde staan, zodat de rij niet verspringt.
 - 8: delen vanaf het filmscherm opent in het voorbeeld meteen het gewone deelvenster van de telefoon, want sturen naar een verzonnen vriend heeft geen zin.
 - 9: jouw stoel laat altijd je laatste film zien, ook als die langer dan 30 dagen geleden is. Anders stond er "Jij hebt nog niets gelogd", en dat klopt dan niet.
-- 9: in het groepsmenu is dempen een gewone regel met een vinkje, en staan de leden onderaan. Daar was geen ontwerpfoto van.
+- 9: in het groepsmenu is dempen een gewone regel met een vinkje, en staan de leden onderaan. Daar was geen ontwerpfoto van. Sinds 13.36 hebben de leden een eigen pagina ([ontwerp/groep-beheren](ontwerp/groep-beheren/README.md)).
 - 9: iemand blokkeren doet in het voorbeeld hetzelfde als ontvrienden.
 - 10: lukt versturen niet, dan staat "Niet verstuurd" met "Opnieuw sturen" bij het bericht zelf, niet als melding bovenaan.
 - 10: lees je verderop en komt er iets binnen, dan blijft je plek staan en verschijnt de knop "Nieuw bericht".
@@ -150,7 +150,7 @@ Wat de bouwer zelf invulde omdat het niet getekend was. Eén regel per keuze, me
 - 11: wie later bij een groep komt, ziet de eerdere berichten niet.
 - 11: gaat de laatste beheerder weg, dan wordt wie er het langst in zit beheerder.
 - 11: in een groep kun je op ieders naam tikken, ook als je geen vrienden bent; zo kun je iemand vragen.
-- 11: iemand uit de groep halen of beheerder maken kan de server, maar heeft nog geen knop (`docs/later.md`).
+- 11: iemand uit de groep halen of beheerder maken kan de server. Sinds 13.36 zijn er ook knoppen voor ([ontwerp/groep-beheren](ontwerp/groep-beheren/README.md)).
 - 12: Instellingen, je diensten, een lijst, een maker, reviews, het jaaroverzicht en het logboek zijn een heel scherm met een kop en de tabbalk eronder, net als Samen. Een knop "Klaar" of "Sluiten" is daar weg: terug doet hetzelfde.
 - 12: het hart van een maker staat rechtsboven in de kop, net als bij een film.
 - 12: heb je een account, dan staat bij Instellingen "Je films staan veilig op je account."
