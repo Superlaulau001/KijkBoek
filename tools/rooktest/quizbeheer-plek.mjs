@@ -94,7 +94,9 @@ export function maakPlek({ kijk, gelijk, tot, taal }) {
     const { A } = o, s = o.wereld.makers, waar = wat => `const a=document.activeElement;return a.matches(${JSON.stringify(wat)})?${inBeeld('', 'a')}:a.outerHTML.slice(0,90)`;
     const op = (naam, wat) => tot(A, naam, waar(wat), 'te zien'), klik = async wat => { await A.ev(`$('${wat}').focus()`); await enter(A); await A.ev(even(500)) };
     const STUUR = '[data-act="qbStuurBeelden"]', WEG = n => `[data-qb-beeld-weg="${n}"]`;
-    await week(o, s.vorige, '#qb-beeld'); await A.ev(midden('label:has(#qb-beeld)') + `$('#qb-beeld').focus();` + kiesBeelden(3)); await op('gekozen: op Stuur', STUUR);
+    // vlak na het kiezen komt er iets binnen: het venster rolt dan net naar 'Stuur', en opnieuw tekenen zette dat stil
+    const STOOR = `{const p=$('#panel'),rol=p.scrollTo,{refreshSheet}=await import('/src/core/sheets.js');p.scrollTo=function(o){delete p.scrollTo;rol.call(p,o);setTimeout(refreshSheet,120)}}`;
+    await week(o, s.vorige, '#qb-beeld'); await A.ev(STOOR + midden('label:has(#qb-beeld)') + `$('#qb-beeld').focus();` + kiesBeelden(3)); await op('gekozen: op Stuur', STUUR);
     await klik(WEG(1)); await op('de tweede van drie weg', WEG(1)); await enter(A); await A.ev(even(500)); await op('en nog een weg', STUUR);
     await klik(WEG(0)); await op('niets meer over', '#qb-beeld'); await A.ev(kiesBeelden(1)); await op('opnieuw gekozen', STUUR);
     await enter(A); await A.ev(even(700)); await op('de vraag', STUUR); await enter(A); await A.ev(zieAct('qbAndere') + even(900)); await op('verstuurd', '#panel button');

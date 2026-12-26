@@ -6,11 +6,14 @@ import { keepTop } from '../../core/sheets.js';
 const paneel = $('#panel'), vak = e => e.getBoundingClientRect(), RUIMTE = 12;
 /** Het stuk van het venster waar iets te zien is: onder de kop die blijft staan, en boven de tabbalk. */
 function zicht() { const p = vak(paneel), kop = paneel.querySelector('.kopbalk'); return { boven: p.top + (kop ? vak(kop).height : 0), onder: p.bottom } }
+/** Hier rolt het venster nu naartoe: [wat, tot wanneer]. Raak je intussen zelf iets aan, dan niet meer. */
+let heen = null;
+for (const n of ['wheel', 'pointerdown', 'keydown']) paneel.addEventListener(n, () => { heen = null }, { passive: true });
 /** Schuif net genoeg om dit stuk (een selector, of het element zelf) te laten zien. Past het niet, dan het begin ervan. */
 export function laatZien(wat) {
   const e = typeof wat === 'string' ? paneel.querySelector(wat) : wat; if (!e) return; const r = vak(e), { boven, onder } = zicht();
   const omlaag = r.bottom + RUIMTE - onder, over = r.top - RUIMTE - boven, stap = omlaag > 0 ? Math.min(omlaag, over) : Math.min(over, 0); if (!stap) return;
-  paneel.scrollTo({ top: paneel.scrollTop + stap, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  heen = [wat, Date.now() + 1000]; paneel.scrollTo({ top: paneel.scrollTop + stap, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }
 
 /** Staat dit er niet, of niet helemaal in beeld? Dan moet wat daar te lezen is ook nog ergens anders staan. */
@@ -22,7 +25,7 @@ export const zetBovenaan = e => { paneel.scrollTop += vak(e).top - RUIMTE - zich
 
 // Een tekstvak met data-groei is altijd zo hoog als wat erin staat, ook terwijl je typt.
 /** Even kleiner om te meten: daardoor mag de pagina niet verspringen. */
-function groei(el) { const y = paneel.scrollTop; el.style.height = ''; el.style.height = el.scrollHeight + 'px'; paneel.scrollTop = y }
+function groei(el) { const y = paneel.scrollTop; el.style.height = ''; el.style.height = el.scrollHeight + 'px'; if (paneel.scrollTop !== y) paneel.scrollTop = y }
 paneel.addEventListener('input', e => { if ('groei' in e.target.dataset) groei(e.target) });
 /** Na het tekenen: wat er al stond. */
 export const laatGroeien = () => paneel.querySelectorAll('textarea[data-groei]').forEach(groei);
@@ -52,9 +55,9 @@ export function opPlek() {
   } else if (nr >= 0 && !knop.isConnected && (!paneel.contains(document.activeElement) || document.activeElement.matches('h1, h2, h3'))) {   // die knop is weg (dan ben je nergens, of op de titel): verder bij wat er nu op zijn plek staat
     const l = knoppen(); naar = l[Math.min(nr, l.length - 1)]; naar?.focus({ preventScroll: true });
   }
-  if (was.length) {
-    const nu = new Map([...paneel.querySelectorAll(MERK)].map(e => [merk(e), e])), vast = was.find(([m]) => nu.has(m));
-    if (vast) paneel.scrollTop += vak(nu.get(vast[0])).top - vast[1];
-  }
+  const nu = new Map(was.length ? [...paneel.querySelectorAll(MERK)].map(e => [merk(e), e]) : []), vast = was.find(([m]) => nu.has(m)), schuif = vast ? vak(nu.get(vast[0])).top - vast[1] : 0;
+  if (schuif) paneel.scrollTop += schuif;
   if (naar) laatZien(naar);   // die stond misschien half onder de rand
+  // rolde het venster net ergens heen, dan stopte dat door dit schuiven: verder dus, maar pas in het volgende beeldje, want eerder telt het niet
+  else if (schuif && heen && Date.now() < heen[1]) requestAnimationFrame(() => { if (heen) laatZien(typeof heen[0] === 'string' ? heen[0] : focusKnop()) });
 }

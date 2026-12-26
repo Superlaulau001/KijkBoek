@@ -172,8 +172,9 @@ function lukt(d) {
   catch (e) { console.error(`Scherm '${d.k}' tekenen mislukt:`, e); if (getekend === d) return true; toast(t('ui.storing.scherm.titel')); return false }
 }
 
-/** Teken het bovenste sheet opnieuw en houd de scrollpositie, ook van de rijen die je opzij schoof. */
-export function keepTop() { const p = $('#panel'), y = p.scrollTop, rijen = rijStanden(p); drawTop(); p.scrollTop = y; zetRijen(rijen, p) }
+/** Teken het bovenste sheet opnieuw en houd de scrollpositie, ook van de rijen die je opzij schoof. Klopt die nog, dan blijft hij met rust: hem nog eens zetten
+ *  houdt een venster tegen dat net ergens heen rolt. */
+export function keepTop() { const p = $('#panel'), y = p.scrollTop, rijen = rijStanden(p); drawTop(); if (p.scrollTop !== y) p.scrollTop = y; zetRijen(rijen, p) }
 
 /** De open vensters van onder naar boven, en ze in één keer goed zetten: de terugknop van de browser (core/adres.js) kan meer stappen tegelijk doen. */
 export const stapel = () => [...stack];
