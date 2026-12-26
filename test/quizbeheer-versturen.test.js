@@ -191,6 +191,18 @@ test('zijn de kaartjes intussen voor een ander, of mag ze opnieuw kiezen, dan ga
   assert.equal(inGeheugen.size, eerst);
 });
 
+test('sluit je de winnaar uit terwijl de kaartjes gaan, dan krijgt die ze niet, en dat lees je', async () => {
+  for (const wacht of ['bak', 'quiz_beheer_week', 'quiz_stuur']) for (const terug of [null, back, closeSheet]) {
+    schoon(); const p = await gewonnen(1), eerst = inGeheugen.size, los = await verstuur(wacht), wat = `${wacht} ${terug?.name}`; terug?.(); if (terug) await loop(400);
+    zonderMelding(); w.deelnemers[0].reden = 'Twee accounts.'; await los(); assert.deepEqual(weg(p), [0, 0, 1], wat);
+    assert.match(melding(), /De kaartjes zijn niet verstuurd\./, wat); await naarWeek(); staat('Geef de kaartjes aan Kim'); staatNiet('lukte niet', 'Bezig…', 'Stuur 1 kaartje');
+    assert.equal(inGeheugen.size, eerst - 1, wat); await drukZeker('qbGeefDoor'); assert.equal(s.huidige(w).wie, 'kim', wat);
+  }
+  // had ze ze al, dan mogen er nog wel andere voor in de plaats komen: misschien klopte er iets niet
+  schoon(); const p = await gewonnen(1); await drukZeker('qbStuurBeelden'); w.deelnemers[0].reden = 'Twee accounts.'; await ververs();
+  await druk('qbAndere'); await kiesFotos(foto(2)); await drukZeker('qbStuurBeelden'); assert.deepEqual(weg(p), [2, 2, 2]); staatNiet('lukte niet');
+});
+
 test('verandert er iets op een ander toestel terwijl ze gaan: ze gaan gewoon door, behalve als ze voor een ander zijn', async () => {
   const p = await gewonnen(2); let los = await verstuur('bak'); p.ingevuld_op = null; await ververs(); staat(ONDERWEG[0]);
   closeSheet(); await loop(400); await naarWeek(); staat(ONDERWEG[0]); await los(); assert.deepEqual(weg(p), [1, 1, 2]); staat('Sanne heeft de kaartjes');
@@ -198,7 +210,8 @@ test('verandert er iets op een ander toestel terwijl ze gaan: ze gaan gewoon doo
     schoon(); const sanne = await gewonnen(1); los = null; if (wacht) los = await verstuur(wacht); else await mislukt();
     w.deelnemers[0].reden = 'Twee accounts.'; await s.rpc('quiz_doorgeven', { quiz: w.id }); s.vulIn(w); await ververs(); const kim = s.huidige(w);
     for (const klaar of [false, true]) {
-      if (klaar) await los?.(); staat('Koop de kaartjes', 'Dan wil Kim naar de film.'); staatNiet('Kaartjes versturen lukte niet', 'Bezig…', 'Stuur 1 kaartje');
+      if (klaar) { zonderMelding(); await los?.(); assert.equal(/niet verstuurd/.test(melding()), !!los, 'nu staat er een ander scherm: een melding zegt het') }
+      staat('Koop de kaartjes', 'Dan wil Kim naar de film.'); staatNiet('Kaartjes versturen lukte niet', 'Dat kan nu niet meer', 'Bezig…', 'Stuur 1 kaartje');
     }
     staat('Kies schermafbeeldingen'); assert.deepEqual([sanne.beelden, kim.beelden, s.mails.filter(m => m[0] === 'kaartjes')], [[], [], []], wacht);
   }

@@ -8,7 +8,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_prijs; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(181);
+select plan(185);
 
 -- schone start binnen deze transactie: geen weken (met wat eraan hangt), geen instellingen, en nog geen plaatjes die weg mogen
 delete from intern.quizzen where true;
@@ -339,6 +339,19 @@ select from pg_temp.stuurt('Veel plezier', pg_temp.paden(1, 'h', 2), 2);
 select is(pg_temp.ziet(1) || ' ' || pg_temp.ziet(2), 'niets h', 'de kaartjes van tobi kan zij niet openen, en hij wel');
 select pg_temp.sluit_uit('tobi');
 select is(pg_temp.door(), 'te-laat', 'zijn de kaartjes al verstuurd, dan geef je ze niet meer door, ook niet als je de winnaar uitsluit');
+select pg_temp.zet(pg_temp.paden(1, 'y', 2));
+select is(pg_temp.kan(7, format('public.quiz_stuur(%L, null, %L::text[])', pg_temp.prijs(1, 2), pg_temp.paden(1, 'y', 2))), 'ja', 'maar klopte er iets niet aan, dan krijgt tobi nog wel andere');
+-- mila tikte op versturen, en sloot wies uit terwijl de plaatjes nog onderweg waren
+select pg_temp.opnieuw();
+select pg_temp.kiest(10);
+select pg_temp.zet(pg_temp.paden(1, 'z'));
+select is(pg_temp.sturen(null, pg_temp.paden(1, 'z')), 'ja', 'de kaartjes staan klaar voor wies');
+select pg_temp.sluit_uit('wies');
+select is(array[pg_temp.sturen(null, pg_temp.paden(1, 'z')), pg_temp.sturen('Jammer!'), pg_temp.ziet(1)], array['te-laat', 'ja', 'niets'],
+  'is ze intussen uitgesloten, dan krijgt ze die niet meer; een bericht kan nog wel');
+select pg_temp.toch_weer('wies');
+select pg_temp.schors(1);
+select is(pg_temp.sturen(null, pg_temp.paden(1, 'z')), 'te-laat', 'en als ze intussen is geschorst ook niet');
 select pg_temp.opnieuw();
 select pg_temp.schors(1);
 select is(pg_temp.door(), 'Tobi 2 invullen, Wies 1 voorbij', 'is de winnaar geschorst, dan hoeft mila ook niet te wachten');
@@ -408,7 +421,7 @@ reset role;
 select is(intern.ontdek_ruim_op(), null, 'dan wordt er ook niet gebeld');
 select pg_temp.oud('1 day 1 minute');
 set local role service_role;
-select is(pg_temp.mag_weg(), 'a b c d e f g h k', 'daarna mag weg wat nergens meer bij hoort; wat wies kreeg, blijft');
+select is(pg_temp.mag_weg(), 'a b c d e f g h k y z', 'daarna mag weg wat nergens meer bij hoort; wat wies kreeg, blijft');
 reset role;
 select is(pg_temp.verzoek(intern.ontdek_ruim_op()), 'POST https://voorbeeld.supabase.co/functions/v1/ontdek-opruimen {}', 'en wordt de functie gebeld die ze weghaalt');
 delete from intern.instellingen where sleutel = 'project_url';
@@ -693,9 +706,9 @@ select is(pg_temp.won(2), '1 gewonnen', 'dan won hij wel');
 select pg_temp.zet(pg_temp.paden(1, 'n', 2));
 select from pg_temp.stuurt(null, pg_temp.paden(1, 'n', 2), 2);
 select pg_temp.oud('1 day 1 minute');
-select is(pg_temp.mag_weg(), 'a b c d e f g h i j k l m', 'tobi heeft zijn kaartjes, en die blijven staan');
+select is(pg_temp.mag_weg(), 'a b c d e f g h i j k l m y z', 'tobi heeft zijn kaartjes, en die blijven staan');
 delete from auth.users where id = pg_temp.nr(2);
-select is(pg_temp.mag_weg(), 'a b c d e f g h i j k l m n', 'verwijdert hij ook zijn account, dan mogen ze weg');
+select is(pg_temp.mag_weg(), 'a b c d e f g h i j k l m n y z', 'verwijdert hij ook zijn account, dan mogen ze weg');
 select is(array[pg_temp.door(), pg_temp.na('0'), pg_temp.overzicht() #>> '{week,prijs}'], array['te-laat', 'niets', null], 'maar de kaartjes zijn dan al op: er valt niets meer door te geven');
 select is(pg_temp.won(3), '1', 'juul staat nu bovenaan, maar leest niet dat ze won: ze krijgt geen kaartjes');
 insert into intern.instellingen (sleutel, waarde) values ('quiz_minimum', '3') on conflict (sleutel) do update set waarde = excluded.waarde;   -- er zijn er nog maar drie

@@ -41,12 +41,17 @@ language sql stable set search_path = '' as $$ select (pg_catalog.now() at time 
 create function intern.quiz_eind_van_dag(dag date) returns timestamptz
 language sql stable set search_path = '' as $$ select (dag + time '23:59') at time zone 'Europe/Amsterdam' $$;
 
--- 'voorbij': de tijd is om, de kaartjes gaan naar een ander, of de winnaar is uitgesloten of geschorst (tot dat weer is teruggedraaid).
+-- Is de winnaar uitgesloten of geschorst? Dan krijgt die geen kaartjes (tot dat weer is teruggedraaid), en mogen ze naar de volgende.
+create function intern.quiz_winnaar_eruit(p intern.quiz_prijzen) returns boolean
+language sql stable set search_path = '' as $$
+  select intern.is_geschorst(p.winnaar)
+    or exists (select 1 from intern.quiz_deelnemers d where d.quiz_id = p.quiz_id and d.user_id = p.winnaar and d.uitgesloten_op is not null)
+$$;
+-- 'voorbij': de tijd is om, de kaartjes gaan naar een ander, of de winnaar doet niet meer mee.
 create function intern.quiz_prijs_stand(p intern.quiz_prijzen) returns text
 language sql stable set search_path = '' as $$
   select case when p.gestuurd_op is not null then 'gestuurd'
-              when p.vervallen_op is not null or intern.is_geschorst(p.winnaar)
-                or exists (select 1 from intern.quiz_deelnemers d where d.quiz_id = p.quiz_id and d.user_id = p.winnaar and d.uitgesloten_op is not null) then 'voorbij'
+              when p.vervallen_op is not null or intern.quiz_winnaar_eruit(p) then 'voorbij'
               when p.ingevuld_op is not null then 'ingevuld'
               when pg_catalog.now() > p.tot then 'voorbij'
               else 'invullen' end
@@ -163,6 +168,8 @@ declare
   n int := coalesce(pg_catalog.cardinality(beelden), 0);
 begin
   perform intern.moet_appbeheerder_zijn();
+  -- eerst de week en dan de prijs, net als bij uitsluiten en doorgeven: komen die tegelijk binnen, dan wachten ze op elkaar
+  perform 1 from intern.quizzen x where x.id = (select y.quiz_id from intern.quiz_prijzen y where y.id = prijs) for no key update;
   select * into p from intern.quiz_prijzen x where x.id = prijs for no key update;
   if not found or p.gesprek_id is null then raise exception 'niet-gevonden' using errcode = 'P0001'; end if;
   if t is null and n = 0 then raise exception 'leeg' using errcode = 'P0001'; end if;
@@ -175,7 +182,8 @@ begin
   if n = 0 then
     perform intern.fillem_stuurt(p.gesprek_id, t);
   else
-    if p.vervallen_op is not null then raise exception 'te-laat' using errcode = 'P0001'; end if;
+    -- ook als de winnaar is uitgesloten terwijl de plaatjes nog onderweg waren. Had die de kaartjes al, dan mogen er nog wel andere voor in de plaats komen
+    if p.vervallen_op is not null or (p.gestuurd_op is null and intern.quiz_winnaar_eruit(p)) then raise exception 'te-laat' using errcode = 'P0001'; end if;
     if n > 4 or exists (select 1 from pg_catalog.unnest(beelden) b(pad)
                         where b.pad is null or b.pad not like p.id::text || '/%'
                           or not exists (select 1 from storage.objects o where o.bucket_id = 'kaartjes' and o.name = b.pad)) then
@@ -226,8 +234,7 @@ begin
   select * into p from intern.quiz_prijzen x where x.quiz_id = quiz and x.vervallen_op is null for no key update;
   if p.id is not null then
     if p.gestuurd_op is not null then raise exception 'te-laat' using errcode = 'P0001'; end if;
-    stil := not intern.is_geschorst(p.winnaar)
-      and not exists (select 1 from intern.quiz_deelnemers d where d.quiz_id = quiz and d.user_id = p.winnaar and d.uitgesloten_op is not null);
+    stil := not intern.quiz_winnaar_eruit(p);
     if stil and (p.ingevuld_op is not null or pg_catalog.now() <= p.tot) then raise exception 'te-vroeg' using errcode = 'P0001'; end if;
   end if;
   if q.verstuurd_op is not null then raise exception 'te-laat' using errcode = 'P0001'; end if;   -- en daarna verwijderde de winnaar zijn account
@@ -379,7 +386,8 @@ language sql stable security invoker set search_path = '' as $$ select * from in
 
 -- ---------- rechten ----------
 revoke execute on function intern.mag_kaartje_zien(text), intern.moet_appbeheerder_zijn(), intern.quiz_vandaag(), intern.quiz_eind_van_dag(date),
-  intern.quiz_prijs_stand(intern.quiz_prijzen), intern.quiz_prijs_vorm(intern.quiz_prijzen), intern.quiz_uitslag(uuid), intern.quiz_volgende(uuid),
+  intern.quiz_winnaar_eruit(intern.quiz_prijzen), intern.quiz_prijs_stand(intern.quiz_prijzen), intern.quiz_prijs_vorm(intern.quiz_prijzen),
+  intern.quiz_uitslag(uuid), intern.quiz_volgende(uuid),
   intern.quiz_prijs_vrij(intern.quizzen), intern.quiz_mail(text, uuid, uuid), intern.quiz_mail_opnieuw(uuid, uuid), intern.quiz_geef_prijs(uuid, uuid, int),
   intern.quiz_prijs(uuid), intern.quiz_kaartje(uuid, bigint, text, date, text, bigint), intern.quiz_stuur(uuid, text, text[]), intern.quiz_heropen(uuid),
   intern.quiz_doorgeven(uuid), intern.quiz_herinner(), intern.quiz_mail_te_doen(), intern.quiz_mail_claim(), intern.quiz_mail_klaar(uuid[]), intern.quiz_mail_bel(),

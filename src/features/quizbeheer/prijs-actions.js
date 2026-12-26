@@ -72,16 +72,18 @@ async function stuurKaartjes(d, p) {
       if (b.er) continue; const uit = await stuurBeeld(b.pad, b.blob); if (uit.fout) return uit; b.er = true;
     }
     return null;
-  }, bericht = () => stuur(p.id, '', rij.map(b => b.pad));
+  }, bericht = () => stuur(p.id, '', rij.map(b => b.pad)), NIET = tk('prijs.nietVerstuurd');
   const r = await doe(d, STUUR, async () => {
     const er = await vraagWeek(d.id), hij = er.prijzen?.find(x => x.id === p.id); if (er.fout || (hij && heeftZe(hij, rij))) return er;
     if (hij && topS() === d && openBerichten(hij).some(b => !d.kent.has(b.id))) return { ...er, fout: 'bericht' };
     const uit = await bericht(); if (uit.fout !== 'ongeldig') return uit;
     // dan liggen ze er niet meer (na een dag ruimt de server op wat bij geen prijs hoort), of ze stonden klaar voor een vorige winnaar: opnieuw erin
     for (const b of rij) Object.assign(b, { pad: null, er: false }); return await inBak() || bericht();
-  }, () => { d.andere = false; if (topS() !== d) toast(tk('stand.verstuurd')) }, { mis: tk('prijs.nietVerstuurd'), vooraf: inBak });
+  }, () => { d.andere = false; if (topS() !== d) toast(tk('stand.verstuurd')) }, { mis: NIET, vooraf: inBak });
   if (r?.fout === 'bericht') { const nu = prijsVan(d); delete nu.zending; kiesIn(d); magWeg(d, nu, true) }
   else if (r?.fout && topS() !== d) herteken();   // ook in het overzicht staat nu dat het niet lukte
+  // geweigerd: de winnaar doet niet meer mee, of ze zijn voor een ander. Zo staat er iets anders op het scherm, dus dit zegt een melding
+  else if (['te-laat', 'niet-gevonden'].includes(r?.fout)) { d.fout = null; teken(d); toast(NIET) }
 }
 /** Een fout over de kaartjes geldt niet meer als je iets anders kiest. Kwam je berichtje niet aan, dan blijft dat staan. */
 const geenFout = d => { if (['openen', STUUR].includes(d.foutBij)) d.fout = null };

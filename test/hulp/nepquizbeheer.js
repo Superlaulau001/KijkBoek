@@ -233,7 +233,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       const [w, p] = prijsVan(prijs), t = (tekst || '').trim(), n = beelden?.length || 0; if (!t && !n) mis('leeg'); if (len(t) > 2000) mis('te-lang');
       const l = laatste(p), zelfde = l?.van_fillem && (!t || l.tekst === t) && (l.kaart === 'kaartjes') === n > 0;
       if (zelfde && (!n || String(p.beelden) === String(beelden))) return heel(w);   // twee keer getikt, of het antwoord kwam niet aan
-      if (!n) { zeg(p, t); return heel(w) } if (p.vervallen) mis('te-laat');
+      if (!n) { zeg(p, t); return heel(w) } if (p.vervallen || (!p.gestuurd_op && eruit(w, p))) mis('te-laat');
       if (n > 4 || beelden.some(b => !b?.startsWith(p.id + '/') || !(b in s.bak))) mis('ongeldig');
       zeg(p, t || (p.beelden.every(b => beelden.includes(b)) ? KLAAR : NIEUW), 'kaartjes');
       Object.assign(p, { beelden, gestuurd_op: nu() }); w.verstuurd = true; s.mails.push(['kaartjes', p.wie]); return heel(w);
