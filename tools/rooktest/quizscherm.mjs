@@ -5,7 +5,7 @@
 //      later binnenkomt, en met 'Verminder beweging'.
 //   3. Wat je aanraakt: het kruisje en de terugknop van de browser ('Blijf' en 'Toch weg' kunnen nooit per ongeluk een antwoord zijn, en andersom), echte vingers
 //      op de antwoorden, en je telefoon draaien. Op een laptop: Enter ingedrukt houden, en in een ander venster bezig zijn als de vraag begint.
-// node tools/rooktest/quizscherm.mjs <url van een dev-server> [--maat=telefoon,1366x768] [--alleen=maten|tijd|vingers,terugknop,…]      Duurt een halve minuut. Exit 1 als er iets niet klopt.
+// node tools/rooktest/quizscherm.mjs <url van een dev-server> [--maat=telefoon,1366x768] [--alleen=maten|tijd|vingers,terugknop,…]      Duurt een minuut. Exit 1 als er iets niet klopt.
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
 import { MATEN } from './breed-schermen.mjs';
 
