@@ -107,6 +107,9 @@ test('bouwde de laptop verder op de vraag die hier al terug was gezet, of staat 
     assert.deepEqual([V.vraagOp(w.id, 3).goed, w.vragen[3].goed], [1, 3]); schoon();
     await zet('2027-01-18', '14:00', { vragen: vijftien().slice(0, 9) }); tunnel(); await nieuweVraag(9); V.haalWeg(w.id, 9); await rust(200); laptop(8, { vraag: 'Van de laptop?' });
     weerGoed(); await merkt(); await rust(200); await open('qbVragen', { id: w.id }); staat('Welke vragen wil je houden?', 'Hoort hier niet?', 'Van de laptop?'); schoon();
+    // hij kwam daar aan, en schoof op omdat de laptop er een tussenuit haalde: dan komt hij hier niet stil terug
+    await zet('2027-01-18', '14:00', { vragen: vijftien().slice(0, 9) }); tunnel(); await nieuweVraag(9); V.haalWeg(w.id, 9); await rust(200); w.vragen.splice(1, 1);
+    weerGoed(); await merkt(); await rust(200); assert.ok(V.werkStand(w.id).anders); await open('qbVragen', { id: w.id }); staat('Welke vragen wil je houden?', 'Hoort hier niet?'); schoon();
     await zet('2027-01-18', '14:00'); storing(); V.haalWeg(w.id, 4); await rust(200); laptop(8, { vraag: 'Van de laptop?' });   // en eentje die je zonder bereik weghaalde
     weerGoed(); await merkt(); await rust(200); await open('qbVragen', { id: w.id }); staat('Welke vragen wil je houden?', 'Voorbeeldvraag 5?', 'Van de laptop?');
   }

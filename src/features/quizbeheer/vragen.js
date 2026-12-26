@@ -115,10 +115,11 @@ function bewaard(w, { af, plek }, vragen) {
 /** Op wat we stuurden kwam geen antwoord, en nu staat er daar iets anders. Wat er staat zoals we het stuurden, kwam aan. → veranderde je hier daarna nog iets,
  *  of draaide je het terug, en staat dat daar niet zo? Dan mag dat niet stil verdwijnen. */
 function kwamAan(w, vragen) {
-  const nu = new Map(teSturen(w).map(x => [x.i, afdruk([x.v])])); let nog = false;
+  const nu = new Map(teSturen(w).map(x => [x.i, afdruk([x.v])])), er = new Set(vragen.map(v => afdruk([v]))); let nog = false;
   JSON.parse(w.weg.af).forEach((v, j) => {
-    const i = w.weg.plek[j], p = w.plekken[i], daar = afdruk(vragen.slice(j, j + 1)), toen = afdruk([v]);
-    if (p && daar === toen) p.was = kern(vragen[j]); if (![toen, daar].includes(nu.get(i) ?? '[]')) nog = true;   // '[]': hier weg, en daar kwam hij nooit
+    const i = w.weg.plek[j], p = w.plekken[i], daar = afdruk(vragen.slice(j, j + 1)), toen = afdruk([v]), hier = nu.get(i) ?? '[]';
+    // '[]' = weg. Haalde je hem hier weg en staat hij daar nog wel, misschien op een andere plek, dan komt hij niet stil terug
+    if (p && daar === toen) p.was = kern(vragen[j]); if (![toen, daar].includes(hier) || (hier === '[]' && er.has(toen))) nog = true;
   });
   return nog;
 }
