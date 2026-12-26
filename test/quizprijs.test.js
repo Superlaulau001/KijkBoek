@@ -282,3 +282,14 @@ test('kiezen: wat nu draait, met een affiche eerst; de eerste film kan niet ook 
   assert.deepEqual(ids({ gesprek: G, welke: 1, q: '' }), [EEN, TWEE, 13]); C.kiesFilm(G, 1, EEN); assert.deepEqual(ids({ gesprek: G, welke: 2, q: '' }), [TWEE, 13]);
   assert.equal(filmkeuze({ gesprek: G, welke: 1, q: '' }).films.find(f => f.aan).id, EEN, 'wat je koos is aangegeven');
 });
+test('zoeken: je hoort hoeveel er gevonden zijn, en niet meer als er intussen iets anders staat', async t => {
+  const { zetFilms } = await import('../src/features/quizprijs/film-screen.js'), { zoekTitel } = await import('../src/features/zoeken/titels.js'), hoor = document.querySelector('#zeg');
+  (await import('../src/core/i18n/index.js')).addTexts('nl', JSON.parse(readFileSync('src/features/zoeken/nl.json', 'utf8')), 'zoeken');
+  const client = (await import('../src/core/auth/supabase.js')).geefClient(), was = globalThis.fetch, wacht = ms => new Promise(r => setTimeout(r, ms));
+  t.after(() => { globalThis.fetch = was; delete client.auth }); client.auth = { getSession: async () => ({ data: { session: { access_token: 'tok-1' } } }) };
+  globalThis.fetch = async (url, { body }) => new Response(JSON.stringify({ antwoorden: JSON.parse(body).verzoeken.map(v => ({
+    status: 200, at: Date.now(), data: { total_pages: 1, results: v.params.query === 'maan' ? [{ id: 71, title: 'Maan' }] : [] } })) }));
+  await win(); show({ k: 'quizFilm', gesprek: G, welke: 1, q: 'maan' }); const d = topS(); await new Promise(r => { zoekTitel('maan', r, true) });
+  zetFilms(d); await wacht(130); assert.equal(hoor.textContent, '1 resultaat');
+  d.q = 'xyz'; zetFilms(d); hoor.textContent = ''; d.q = 'maan'; zetFilms(d); d.q = 'xyz'; zetFilms(d); await wacht(130); assert.equal(hoor.textContent, '', 'binnen een tiende tel staat er iets anders');
+});

@@ -23,7 +23,8 @@ function inhoud(d) {
 }
 export function zetFilms(d) {
   const el = $('#qp-films'); if (!el || !zetHtml(el, inhoud(d))) return;
-  const { stand, films, oud } = filmkeuze(d); if (stand === 'gevonden' && !oud) zeg(t('zoeken.gevonden', { n: films.length }));   // de rest zegt de regel zelf (role=status)
+  const { stand, films, oud } = filmkeuze(d);
+  zeg(stand === 'gevonden' && !oud ? t('zoeken.gevonden', { n: films.length }) : '');   // leeg: een aantal dat nog moest komen, geldt niet meer. De rest zegt de regel zelf (role=status)
 }
 export function drawFilms(d) {
   openSheet(`${kopBalk({ titel: tp(d.welke === 2 ? 'tweede' : 'vraag.film') })}<div class="kiesvak">${zoekVeld('qp-zoek', tp('zoekFilm'), d.q)}<div id="qp-films">${inhoud(d)}</div></div>`, { kaal: true, smal: true });
