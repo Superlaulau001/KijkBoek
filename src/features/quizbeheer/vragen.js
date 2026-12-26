@@ -228,7 +228,7 @@ async function stuur(quiz, w, zelf) {
   const teWeinig = (vol = false) => mist(w) > 0 && (vol || w.gezien || (!!q && laatsteUur(q, nu()))); if (teWeinig()) return { fout: 'te-weinig' };
   const r = await verander(async () => {
     // eerst kijken: staan er intussen andere vragen (op de laptop geplakt), dan gaan die niet stil verloren
-    const er = await vraagWeek(quiz); if (!er.ok) return er; vergelijk(w, er.vragen); if (w.anders) return { fout: 'anders' };
+    const er = await vraagWeek(quiz); if (!er.ok) return er; vergelijk(w, er.vragen); metGezien(w, er.vragen, !isDicht(quiz)); if (w.anders) return { fout: 'anders' };
     const heen = pakket(w); if (heen.af === w.basis) { w.weg = heen; return er }
     if (teWeinig(!zelf && er.vragen.length === VRAGEN)) return { fout: 'te-weinig' };   // of in de tussentijd haalde je er nog een weg
     w.weg = heen; schrijf(); const uit = await zetWeek(quiz, { vragen: JSON.parse(heen.af) });

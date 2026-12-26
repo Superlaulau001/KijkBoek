@@ -3,7 +3,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  F, L, V, beeld, begin, denk, dispatch, druk, drukZeker, el, herstart, houdVast, klokOp, loop, melding, open, rust, schoon, staat, staatNiet, tekst, tikOp, typ,
+  F, L, V, ams, beeld, begin, denk, dispatch, druk, drukZeker, el, herstart, houdVast, klokOp, loop, melding, open, rust, schoon, staat, staatNiet, tekst, tikOp, typ,
   vijftien, vinger, zonderMelding
 } from './hulp/quizbeheerscherm.js';
 import { mem } from './hulp/browser.js';
@@ -214,6 +214,23 @@ test('plak je iets, en zet de laptop intussen ook op een andere plek iets neer, 
   await loop(300); dispatch('qbNeemOver'); await rust(); assert.match(gelezen(), /Tik nogmaals: 1 vraag wordt vervangen/); denk();
   w.vragen.push({ ...vijftien()[11], vraag: 'Van de laptop?' }); await L.laadWeek(w.id); herteken(); staat('Bewaar 2 vragen'); staatNiet('Tik nogmaals'); dispatch('qbNeemOver'); await rust(); assert.equal(s.keren('quiz_zet'), 0);
   assert.match(gelezen(), /Tik nogmaals: 2 vragen worden vervangen/); denk(); dispatch('qbNeemOver'); await rust(200); assert.deepEqual(w.vragen.slice(10).map(v => v.vraag), ['Geplakt 11?', 'Geplakt 12?']);
+});
+
+// ---------- de quiz is verzet ----------
+test('kwam na het verzetten alleen het overzicht binnen, dan tellen vragen die de spelers al zagen niet stil weer mee', async () => {
+  const tellen = () => w.vragen.filter(v => !v.geschrapt).length, t = (dag, tijd) => new Date(ams(dag, tijd)).toISOString();
+  for (const vanzelf of [false, true]) {   // vanzelf: vlak voor de start veranderde je nog iets zonder bereik
+    schoon(); await zet('2027-01-20', '19:58'); await open('qbVragen', { id: w.id }); if (vanzelf) { storing(); await typVraag(4, 'bron', 'https://voorbeeld.example/beter') }
+    klokOp('2027-01-20', '20:12'); weerGoed(); w.vragen.forEach(v => { v.gezien = true });
+    const tijden = { start_op: t('2027-01-21', '20:00'), uitslag_op: t('2027-01-22', '12:00'), sluit_op: t('2027-01-22', '23:59') };
+    await s.client.rpc('quiz_verzet', { quiz: w.id, tijden }); assert.equal(tellen(), 0);   // op de laptop
+    s.stuk = naam => (naam === 'quiz_beheer_week' ? 'voor' : null); await L.laad(); weerGoed(); if (vanzelf) await V.alsnog(w.id); else await typVraag(0, 'vraag', 'Een nieuwe vraag 1?');
+    await rust(400); assert.equal(tellen(), 0); await open('qbVragen', { id: w.id }); staat('Nog 14 nieuwe vragen'); staatNiet('staan klaar');
+    for (let i = 0; i < 15; i++) {   // en zijn het er weer vijftien, dan gaan ze gewoon mee
+      if (V.standVan(V.plekken(w.id)[i]) === 'leeg') for (const [veld, x] of Object.entries({ vraag: `Nieuw ${i}?`, a0: 'a', a1: 'b', a2: 'c', a3: 'd', goed: 1 })) V.zetVeld(w.id, i, veld, x);
+    }
+    await typVraag(14, 'bron', 'x'); await rust(400); assert.deepEqual([tellen(), nietVerstuurd()], [15, 0]); await open('qbVragen', { id: w.id }); staat('Alle 15 vragen staan klaar');
+  }
 });
 
 // ---------- twee tabbladen ----------
