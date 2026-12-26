@@ -10,6 +10,7 @@ import { huidigePrijs, keurStart, tijdenBij } from './taken.js';
 import { inNederland, plusDagen, tijdstip } from './tijd.js';
 import { foutTekst, tk } from './woorden.js';
 import { alsnog } from './vragen.js';
+import { filmsNog } from './films.js';
 import { tijdUit } from './week-screen.js';
 import { doe, herteken, isTop, teken, vergeetVraag, weetZeker, wek } from './doen.js';
 
@@ -42,10 +43,10 @@ registerActions({
     if (mis === 'zelfde' && !weer) return back();
     if (mis && mis !== 'zelfde') return feedback('fout');   // waarom niet staat er al
     if (!weetZeker(d, 'zekerTijd', startOp)) return undefined;
-    // een afgezegde week gaat daarna meteen weer door, en vragen die nog op dit toestel wachtten kunnen er nu heen
+    // een afgezegde week gaat daarna meteen weer door, en vragen en films die nog op dit toestel wachtten kunnen er nu heen
     return doe(d, 'zekerTijd', async () => {
       const r = mis ? { ok: true } : await verzet(d.id, tijdenBij(q, startOp, alle)); return r.ok && weer ? zegAf(d.id, false) : r;
-    }, () => { alsnog(d.id); if (topS() === d) back() });   // was je zelf al terug, dan sluit er niets meer
+    }, () => { alsnog(d.id); filmsNog(d.id, herteken); if (topS() === d) back() });   // was je zelf al terug, dan sluit er niets meer
   },
   qbSchrap() {
     const d = topS(), v = isTop('qbNakijk') && heleWeek(d.id)?.vragen.find(x => x.nr === d.nr); if (v) doe(d, 'schrap', () => schrap(d.id, d.nr, !v.geschrapt));

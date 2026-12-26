@@ -4,12 +4,12 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   F, L, V, ams, begin, closeSheet, denk, dispatch, druk, drukZeker, el, herstart, houdVast, internet, klokOp, loop, melding, open, openWeek, rust, schoon,
-  setSetting, staat, staatNiet, tekst, tikOp, vijftien, zonderMelding
+  setSetting, staat, staatNiet, tekst, tikOp, typ, vijftien, zonderMelding
 } from './hulp/quizbeheerscherm.js';
 import { mem } from './hulp/browser.js';
 
 const { quizBlok } = await import('../src/features/quizbeheer/alles.js'), { nieuweTijden } = await import('../src/features/quizbeheer/tijd.js');
-const { verzet } = await import('../src/core/gedeeld/quizbeheer.js');
+const { verzet } = await import('../src/core/gedeeld/quizbeheer.js'), { wek } = await import('../src/features/quizbeheer/doen.js');
 let s, w; const zet = async (...a) => { ({ s, w } = await begin(...a)); await L.laadWeek(w.id) };
 beforeEach(schoon);
 const storing = () => { s.stuk = () => 'voor' }, weerGoed = () => { s.stuk = null };
@@ -84,11 +84,31 @@ test('de quiz op de laptop verzet terwijl de app op de telefoon open bleef: wat 
   await straks('2027-01-20', '21:00'); await terug(); assert.deepEqual(daar(), [15, 15]);
 });
 
+test('verzet je de quiz op dit toestel, dan gaan de vragen en de films die daarop wachtten meteen mee', async () => {
+  await zet('2027-01-20', '18:50', { vragen: [] }); storing(); await plak(true); F.wissel(w.id, 201, () => {}); await rust(200); await straks('2027-01-20', '20:10');
+  weerGoed(); await terug(); assert.deepEqual([w.afgezegd_om, ...daar(), wacht()], ['geen-vragen', 0, 0, true]); await openWeek(w); await tikOp('qbTijd', w.id);
+  await typ('input', { id: 'qb-dag', value: '2027-01-21' }); await typ('input', { id: 'qb-uur', value: '20:00' }); await drukZeker('qbVerzet'); await rust(400);
+  assert.deepEqual([w.afgezegd_om, ...daar(), w.films.at(-1), wacht()], [null, 15, 15, 201, false]); await openWeek(w); staat('Alles staat klaar');
+});
+
+test('is er iets bewaard, dan staat er niet meer dat de server niet reageert', async () => {
+  const zin = 'De server reageert niet.'; await zet('2027-01-19', '20:00'); storing(); await L.laad(); await overal(WEEK, zin);
+  s.log.length = 0; await verander(3, 'vraag', 'Beter 3?'); assert.equal(s.keren('quiz_beheer'), 0, 'zolang het bewaren niet lukt, vraagt hij dat niet elke keer');
+  weerGoed(); await verander(4, 'vraag', 'Beter 4?'); assert.deepEqual(daar(), [15, 2]); for (const k of WEEK) { await open(k, { id: w.id }); staatNiet(zin) }
+  // en anders kijkt het beheer elke minuut, tot het lukt: bij het overzicht, en bij één week
+  for (const [k, naam] of [['quizBeheer', 'quiz_beheer'], ['quizWeek', 'quiz_beheer_week']]) {
+    s.stuk = x => (x === naam ? 'voor' : null); await L.laad(); await L.laadWeek(w.id); await open(k, { id: w.id }); staat(zin); wek(); await loop(61_000); staat(zin);
+    weerGoed(); await loop(61_000); staatNiet(zin); s.log.length = 0; await loop(5 * 60_000); assert.deepEqual(s.log, [], 'daarna niet meer');
+  }
+});
+
 test('staat er op het andere toestel weer wat er stond, dan valt er niets te kiezen en gaat je wijziging mee', async () => {
-  await zet('2027-01-19', '20:00'); storing(); await verander(4, 'vraag', 'Van de telefoon?'); weerGoed(); const was = w.vragen[3];
-  w.vragen[3] = { ...was, vraag: 'Van de laptop?' }; await terug(); await openWeek(w); staat('Welke vragen wil je houden?');
-  w.vragen[3] = was; await openWeek(w); await rust(200); staatNiet('welke je wilt houden'); staat('Alles staat klaar');
-  assert.equal(w.vragen[3].vraag, 'Van de telefoon?');
+  for (const merkt of [terug, () => L.laadWeek(w.id)]) {   // de app merkt het bij het versturen, of doordat de week weer binnenkomt
+    schoon(); closeSheet(); await zet('2027-01-19', '20:00'); storing(); await verander(4, 'vraag', 'Van de telefoon?'); weerGoed(); const was = w.vragen[3];
+    w.vragen[3] = { ...was, vraag: 'Van de laptop?' }; await merkt(); await openWeek(w); staat('Welke vragen wil je houden?');
+    w.vragen[3] = was; await openWeek(w); await rust(200); staatNiet('welke je wilt houden'); staat('Alles staat klaar');
+    assert.equal(w.vragen[3].vraag, 'Van de telefoon?');
+  }
 });
 
 test('Toch laten doorgaan met een verbetering die niet klopt: elk scherm zegt welke, en dat de spelers de oude krijgen', async () => {
@@ -150,4 +170,11 @@ test('begint de quiz, dan wacht er niets meer. Is hij afgezegd en kan hij nog na
   await zet('2027-01-20', '18:50', { vragen: [] }); await kies(201); await straks('2027-01-20', '20:10'); await terug();
   assert.deepEqual([w.afgezegd_om, wacht()], ['geen-vragen', true]); await opDeLaptopVerzet(); await terug();
   assert.deepEqual([w.films.at(-1), wacht()], [201, false]);
+});
+
+test('typ je nog aan een vraag terwijl de quiz begint, dan staat er niet dat hij bewaard wordt', async () => {
+  const vul = value => typ('input', { id: 'qb-vraag', value, dataset: { veld: 'vraag' } }), stand = () => tekst(el('#qb-staat').innerHTML);
+  await zet('2027-01-20', '19:59'); await open('qbVraag', { id: w.id, i: 3 }); await vul('Kan dit nog?'); assert.equal(stand(), 'Bewaren…'); await loop(2600);
+  assert.deepEqual([stand(), w.vragen[3].vraag], ['Bewaard.', 'Kan dit nog?']); await straks('2027-01-20', '20:00'); await vul('En dit ook nog?');
+  const LAAT = 'Nog niet bewaard, wel op dit toestel. Dat kan nu niet meer.'; assert.equal(stand(), LAAT); await loop(2600); assert.deepEqual([stand(), w.vragen[3].vraag], [LAAT, 'Kan dit nog?']);
 });

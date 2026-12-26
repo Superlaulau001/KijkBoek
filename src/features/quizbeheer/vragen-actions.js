@@ -22,7 +22,7 @@ import { filmsAlsnog, filmsHier, filmsNog, filmsVan, haalVoorstellen, metTitels,
 import { filmMis, zetFilms } from './films-screen.js';
 import { zetMeldingen } from './vraag-screen.js';
 import { proef, zetGelezen } from './vragen-screen.js';
-import { herteken, hier, isTop, kopieer, teken } from './doen.js';
+import { herteken, hier, isTop, kopieer, teken, ververs } from './doen.js';
 import { buitenBeeld, zetBovenaan } from './plek.js';
 import { hertekenBlok } from './overzicht-screen.js';
 import { openWeek } from './week-actions.js';
@@ -34,9 +34,10 @@ const paneel = $('#panel');
 /** Zo vaak (ms) proberen we het opnieuw, zolang de app open is. */
 const NOG_EENS = 60_000;
 let wekker = 0;
-/** Er is iets vanzelf bewaard, of dat lukte niet: laat dat zien waar je nu bent. */
+/** Er is iets vanzelf bewaard, of dat lukte niet: laat dat zien waar je nu bent. Lukte het, en het overzicht ophalen eerder niet, dan nu ook dat. */
 function bijgewerkt() {
-  if (isTop('qbVraag')) zetMeldingen(topS()); else if (isTop('qbFilms')) filmsKlaar(); else { herteken(); hertekenBlok() } straks();
+  if (isTop('qbVraag')) zetMeldingen(topS()); else if (isTop('qbFilms')) filmsKlaar(); else { herteken(); hertekenBlok() }
+  straks(); if (stand().fout && !kanMee()) ververs();
 }
 opBewaard(bijgewerkt);
 function straks() {

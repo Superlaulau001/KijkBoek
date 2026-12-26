@@ -45,28 +45,36 @@ export function werkStand(quiz) {
   const w = van(quiz); return { fout: w ? waarom(w) : null, anders: !!w?.anders, gezien: !!w?.gezien, mist: w ? mist(w) : VRAGEN };
 }
 /** Zoveel vragen heeft de server nog niet zoals ze hier staan. */
-const nietDaar = w => w.plekken.filter(p => ['mis', 'los'].includes(standVan(p))).length, onbewaard = w => !!w.minder || nietDaar(w) > 0;
+const nietDaar = w => w.plekken.filter(p => ['mis', 'los'].includes(standVan(p))).length;
+/** Kwam er geen antwoord op wat we stuurden (weg), dan kan er daar iets anders staan dan hier, ook als je het intussen terugdraaide. */
+const onbewaard = w => !!w.minder || !!w.weg || nietDaar(w) > 0;
+/** Weten we zeker dat deze vraag daar staat zoals hier? */
+export function isDaar(quiz, i) {
+  const w = van(quiz), p = w?.plekken[i], j = w?.weg ? w.weg.plek.indexOf(i) : -1; if (standVan(p) !== 'klaar') return false;
+  return !w.weg || (j >= 0 && afdruk([JSON.parse(w.weg.af)[j]]) === afdruk([schoon(p.v)]));
+}
 /** Wat er van deze week alleen op dit toestel staat, of null als de server alles heeft. Ook na een herstart, als de week zelf nog niet is opgehaald. wat:
  *  'bezig' (het is onderweg), 'los' (dat lukte niet, of moet nog), 'weinig' (ze gaan er pas heen als het er vijftien zijn), 'anders' (kies eerst welke je
- *  houdt) of 'mis' (er klopt iets niet). los = zoveel kloppen er en moeten er nog heen, mis = de nummers die niet kloppen, mist = zoveel ontbreken er nog. */
+ *  houdt) of 'mis' (er klopt iets niet). los = zoveel kloppen er en moeten er nog heen, mis = de nummers die niet kloppen, mist = zoveel ontbreken er nog.
+ *  nee = het ligt niet aan het internet: de server neemt het nu niet aan. */
 export function alleenHier(quiz) {
   const w = van(quiz) || kopie(sleutel(quiz)); if (!w || !onbewaard(w)) return null;
   const nrs = soort => w.plekken.flatMap((p, i) => (standVan(p) === soort ? [i + 1] : [])), los = nrs('los').length;
-  const fout = w.anders ? 'anders' : waarom(w) || stand().mis.get(quiz), gaat = los > 0 || w.minder;
+  const fout = w.anders ? 'anders' : waarom(w) || stand().mis.get(quiz), gaat = los > 0 || w.minder || !!w.weg;
   const wat = fout === 'anders' ? fout : fout === 'te-weinig' ? 'weinig' : !gaat ? 'mis' : fout || !(w.loopt || w.straks) ? 'los' : 'bezig';
-  return { wat, los, mis: nrs('mis'), mist: mist(w) };
+  return { wat, los, mis: nrs('mis'), mist: mist(w), nee: VAN_SERVER.has(fout) || isDicht(quiz) };
 }
 /** Zoals de spelers ze krijgen: van een vraag die hier niet klopt, de oude. */
 export const voorSpelers = quiz => { const w = van(quiz); return w ? teSturen(w).map(x => x.v) : [] };
 /** Moet dit op het toestel blijven staan? Ook als alles bewaard is, zolang er een gat in zit (anders schuiven de nummers op) of een film nog geen nummer heeft. */
-const moetStaan = w => onbewaard(w) || !!w.weg || w.plekken.some((p, i) => (p ? p.v.film && !p.v.filmId : w.plekken.slice(i).some(Boolean)));
+const moetStaan = w => onbewaard(w) || w.plekken.some((p, i) => (p ? p.v.film && !p.v.filmId : w.plekken.slice(i).some(Boolean)));
 
 // ---------- op het toestel ----------
 let klok = 0;
 const opToestel = ({ plekken, basis, weg = null, minder = false }) => ({ plekken, basis, weg, minder });
 function schrijf() {
   clearTimeout(klok); klok = 0;
-  const meer = w => ({ n: nietDaar(w) || +!!w.minder, mee: kanWeg(w) && !VAN_SERVER.has(waarom(w)) });
+  const meer = w => ({ n: nietDaar(w) || +onbewaard(w), mee: kanWeg(w) && !VAN_SERVER.has(waarom(w)) });
   naarToestel('vragen', [...werk.values()].map(w => [w.k, moetStaan(w) && { ...opToestel(w), ...meer(w) }]));
 }
 const straks = () => { klok ||= setTimeout(schrijf, WACHT.toestel) };
@@ -100,6 +108,23 @@ function bewaard(w, { af, plek }, vragen) {
   });
   Object.assign(w, { basis: afdruk(vragen), weg: null, minder: plek.some(i => !w.plekken[i]), anders: null, fout: null });
 }
+/** Op wat we stuurden kwam geen antwoord, en nu staat er daar iets anders. Wat er staat zoals we het stuurden, kwam aan. → veranderde je hier daarna nog iets,
+ *  of draaide je het terug, en staat dat daar niet zo? Dan mag dat niet stil verdwijnen. */
+function kwamAan(w, vragen) {
+  const nu = new Map(teSturen(w).map(x => [x.i, afdruk([x.v])])); let nog = false;
+  JSON.parse(w.weg.af).forEach((v, j) => {
+    const i = w.weg.plek[j], p = w.plekken[i], daar = afdruk(vragen.slice(j, j + 1)), toen = afdruk([v]);
+    if (p && daar === toen) p.was = kern(vragen[j]); if (![toen, daar].includes(nu.get(i))) nog = true;
+  });
+  return nog;
+}
+/** Leg wat er op de server staat naast wat hier staat. Staat daar iets nieuws, dan nemen we dat over als hier niets te bewaren valt. Anders kies je zelf welke
+ *  je houdt (anders). */
+function vergelijk(w, vragen) {
+  const daar = afdruk(vragen); let nog = false; if (daar === w.weg?.af) bewaard(w, w.weg, vragen); else if (w.weg) nog = kwamAan(w, vragen);
+  const hier = pakket(w); if (daar === w.basis) w.anders = null; else if (!w.minder && !nog && !nietDaar(w)) Object.assign(w, vers(vragen));
+  else if (daar === hier.af) bewaard(w, hier, vragen); else w.anders = vragen;
+}
 /** Na het verzetten van een quiz die al begonnen was. De plek van een vraag die de spelers al zagen is weer leeg, tenzij er al iets anders staat: anders
  *  telde die vraag gewoon weer mee zodra er één andere bewaard werd. voor = de quiz moet nog beginnen. */
 function metGezien(w, vragen, voor) {
@@ -110,16 +135,10 @@ function metGezien(w, vragen, voor) {
 /** Kan deze quiz nog komen? Vóór de start, en daarna alleen als hij is afgezegd en nog naar een ander moment kan. Zo lang blijft staan waar je aan werkte. */
 export const kanNog = q => magKlaarzetten(q, nu()) || terugWeg(q, nu(), stand().beheer?.minimum ?? 0, weken()) !== null;
 opWeek(({ week, vragen }) => {
-  const k = sleutel(week.id), daar = afdruk(vragen), w = werk.get(k) || kopie(k) || { k }; werk.set(k, w);   // hetzelfde ding, ook terwijl er iets loopt
-  if (!w.plekken || !kanNog(week)) Object.assign(w, vers(vragen));
-  else {
-    if (daar === w.weg?.af) bewaard(w, w.weg, vragen);   // het kwam aan, alleen het antwoord raakte kwijt
-    const hier = pakket(w);
-    if (daar === w.basis) w.anders = null; else if (!onbewaard(w)) Object.assign(w, vers(vragen));
-    else if (daar === hier.af) bewaard(w, hier, vragen); else w.anders = vragen;
-  }
-  const weer = w.fout === 'anders' && !w.anders; if (weer) w.fout = null;   // op het andere toestel staat weer wat er stond: er valt niets meer te kiezen
-  metGezien(w, vragen, magKlaarzetten(week, nu())); schrijf(); if (weer) alsnog(week.id);
+  const k = sleutel(week.id), w = werk.get(k) || kopie(k) || { k }, koos = !!w.anders; werk.set(k, w);   // hetzelfde ding, ook terwijl er iets loopt
+  if (!w.plekken || !kanNog(week)) Object.assign(w, vers(vragen)); else vergelijk(w, vragen);
+  if (koos && !w.anders) w.fout = null;   // op het andere toestel staat weer wat er stond: er valt niets meer te kiezen
+  metGezien(w, vragen, magKlaarzetten(week, nu())); schrijf(); if (onbewaard(w) && !w.loopt && !w.straks) alsnog(week.id);   // de server doet het weer
 });
 /** Neem over wat er op de server staat. Wat hier nog niet bewaard was, is dan weg. */
 export function neemNieuwste(quiz) { const w = van(quiz), daar = w?.anders; if (daar) { metGezien(Object.assign(w, vers(daar)), daar, true); schrijf() } }
@@ -187,16 +206,16 @@ export function koppel(quiz, films) {
 
 // ---------- bewaren ----------
 async function stuur(quiz, w, zelf) {
-  const q = weekVan(quiz); clearTimeout(w.straks); w.straks = null; if (w.anders) return { fout: 'anders' }; if (isDicht(quiz)) return {};
+  const q = weekVan(quiz), ander = w.anders; clearTimeout(w.straks); w.straks = null;
+  if (ander) { vergelijk(w, ander); metGezien(w, ander, !isDicht(quiz)) }   // draaide je je eigen wijziging terug, dan valt er niets meer te kiezen
+  if (w.anders) return { fout: 'anders' }; if (isDicht(quiz)) return {};
   const nuHier = pakket(w); if (!w.weg && nuHier.af === w.basis) { bewaard(w, nuHier, JSON.parse(w.basis)); return { ok: true } }
   // in het laatste uur neemt de server geen halve lijst aan. En staan er daar vijftien, dan gaat de quiz met minder niet door: dat gebeurt nooit vanzelf
   const teWeinig = (vol = false) => mist(w) > 0 && (vol || w.gezien || (!!q && laatsteUur(q, nu()))); if (teWeinig()) return { fout: 'te-weinig' };
   const r = await verander(async () => {
     // eerst kijken: staan er intussen andere vragen (op de laptop geplakt), dan gaan die niet stil verloren
-    const er = await vraagWeek(quiz); if (!er.ok) return er; const daar = afdruk(er.vragen);
-    if (daar === w.weg?.af) bewaard(w, w.weg, er.vragen);   // de vorige keer kwam het dus wel aan
-    const heen = pakket(w); if (daar === heen.af) { w.weg = heen; return er }
-    if (daar !== w.basis) { w.anders = er.vragen; return { fout: 'anders' } }
+    const er = await vraagWeek(quiz); if (!er.ok) return er; vergelijk(w, er.vragen); if (w.anders) return { fout: 'anders' };
+    const heen = pakket(w); if (heen.af === w.basis) { w.weg = heen; return er }
     if (teWeinig(!zelf && er.vragen.length === VRAGEN)) return { fout: 'te-weinig' };   // of in de tussentijd haalde je er nog een weg
     w.weg = heen; schrijf(); const uit = await zetWeek(quiz, { vragen: JSON.parse(heen.af) });
     if (VAN_SERVER.has(uit.fout)) w.weg = null;   // een duidelijk nee. Bij een andere fout weten we het niet

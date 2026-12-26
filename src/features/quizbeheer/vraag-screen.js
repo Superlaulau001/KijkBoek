@@ -9,7 +9,7 @@ import { VRAGEN } from '../quiz/klok.js';
 import { LETTERS, MAX, NIVEAUS, bijTypen, lengte, net, tips } from './keuring.js';
 import { magKlaarzetten } from './taken.js';
 import { heleWeek, nu, stand, weekVan } from './logic.js';
-import { kanNog, plekken, schoon, standVan, vraagOp, werkStand } from './vragen.js';
+import { isDaar, kanNog, plekken, schoon, standVan, vraagOp, werkStand } from './vragen.js';
 import { filmsVan, titelVan } from './films.js';
 import { foutTekst, genreKop, standKop, tk } from './woorden.js';
 import { kopDeel, laadt, zekerKnop } from './delen.js';
@@ -53,11 +53,13 @@ function meldingen(d) {
   bijTypen(v).forEach(f => zet(f, 'qbmis', foutZin)); tips(v, filmsVan(d.id)).filter(f => !LEEG.includes(f.wat)).forEach(f => zet(f, 'qblet', tipZin));
   return uit;
 }
-/** Is het bewaard? Een vraag die niet klopt, blijft op dit toestel staan. */
+/** Is het bewaard? Een vraag die niet klopt, blijft op dit toestel staan. Valt er te kiezen tussen hier en een ander toestel, dan gaat dat over de hele lijst.
+ *  Zat je nog te typen toen de quiz begon, dan kan het niet meer. */
 function bewaarStand(d) {
-  const s = standVan(plekken(d.id)[d.i]), { fout } = werkStand(d.id); if (s === 'leeg') return '';
-  if (s === 'mis') return tk('vraag.wacht'); if (s === 'klaar' || !fout) return tk(s === 'klaar' ? 'bewaard' : 'bewaren');
-  return (EIGEN.includes(fout) ? '' : tk('vraag.nogNiet') + ' ') + bewaarFout(fout);
+  const s = standVan(plekken(d.id)[d.i]), { fout: mis, anders } = werkStand(d.id); if (s === 'leeg') return '';
+  if (s === 'mis') return tk('vraag.wacht'); if (anders) return bewaarFout('anders'); if (isDaar(d.id, d.i)) return tk('bewaard');
+  const q = weekVan(d.id), fout = q && !magKlaarzetten(q, nu()) ? 'te-laat' : mis;
+  if (!fout) return tk('bewaren'); return (EIGEN.includes(fout) ? '' : tk('vraag.nogNiet') + ' ') + bewaarFout(fout);
 }
 /** Na elke letter: alleen de tellers en de meldingen, want het veld waar je in typt blijft staan. */
 export function zetMeldingen(d) {

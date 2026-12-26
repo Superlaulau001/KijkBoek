@@ -138,6 +138,22 @@ test('films kiezen zonder internet: na een herstart zijn ze er nog, en gaan ze v
   w.films = [101, 107]; await internet(true); await rust(400); assert.deepEqual([w.films, wacht()], [[107, 102, 103, 104, 105, 106], false]);
 });
 
+test('kwam je film er wel, maar het antwoord niet, dan zegt het scherm dat zodra de week weer binnenkomt', async () => {
+  await zet('2027-01-19', '20:00'); await open('qbFilms', { id: w.id }); s.stuk = naam => (naam === 'quiz_zet' ? 'na' : null); await tikOp('qbFilm', 107); await rust(200);
+  assert.match(stand(), /De server reageert niet/); s.stuk = naam => (naam === 'quiz_zet' ? 'voor' : null); await tikOp('qbFilm', 101); await rust(200); assert.equal(F.filmsHier(w.id).n, 2);
+  await L.laadWeek(w.id); assert.deepEqual([F.filmsHier(w.id).n, F.filmsHier(w.id).eraf, films().includes(107)], [1, true, true], 'die ene staat er, de andere moet nog weg');
+  w.films = w.films.filter(id => id !== 101); await L.laadWeek(w.id); assert.deepEqual([F.filmsHier(w.id), F.filmStand(w.id), wacht()], [null, 'bewaard', false]);
+});
+
+test('komt de week binnen terwijl je tik nog onderweg is, dan gaat ook je volgende tik gewoon mee', async () => {
+  await zet('2027-01-19', '20:00'); await open('qbFilms', { id: w.id }); const los = houdVast(s, 'quiz_zet'); await tikOp('qbFilm', 107);
+  w.films = [...w.films, 107]; await L.laadWeek(w.id); await tikOp('qbFilm', 102); assert.equal(films().includes(102), false); await los(); await rust(200);
+  assert.deepEqual([w.films, films(), wacht()], [[101, 103, 104, 105, 106, 107], [101, 103, 104, 105, 106, 107], false]);
+  // haal je er een weg en zet je hem meteen terug, dan staat hij in een week van net ervoor nog gewoon in de lijst. Toch moet hij er weer heen
+  const later = houdVast(s, 'quiz_zet'); await tikOp('qbFilm', 103); await tikOp('qbFilm', 103); await L.laadWeek(w.id); await later(); await rust(200);
+  assert.deepEqual([w.films.includes(103), films().includes(103), wacht()], [true, true, false]);
+});
+
 test('films voor een quiz die intussen begonnen is, blijven niet wachten', async () => {
   await zet('2027-01-20', '19:59', { films: [101, 102, 103, 104, 105] }); storing(); F.wissel(w.id, 106, () => {}); await rust(200); assert.ok(wacht());
   await herstart(); weerGoed(); klokOp('2027-01-20', '20:01'); await terug(); assert.deepEqual([w.films.length, wacht()], [5, false]);

@@ -77,7 +77,7 @@ function kopVan(d, q, leeg) {
   }
   if (werk.mist) return kopDeel({ kop: tk('doe.vragen.nog', { n: werk.mist }), zin: hierTekst(mis), knop });
   const { kop, zin } = mis ? taakKop({ q, wat: 'hier', voor: q.startOp, hier: mis }, nu())
-    : { kop: tk('vragen.klaar'), zin: tk('vragen.verdeling', verdeling(vraagLijst(d.id))) };
+    : { kop: tk(hier ? 'bewaren' : 'vragen.klaar'), zin: tk('vragen.verdeling', verdeling(vraagLijst(d.id))) };
   return kopDeel({ kop, zin, knop: speelKnop(d) + knop });
 }
 

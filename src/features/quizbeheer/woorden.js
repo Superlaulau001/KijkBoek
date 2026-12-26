@@ -69,10 +69,10 @@ function filmsKop({ wat, nog, over }) {
 export function filmsTekst(hier) { if (!['veel', 'weinig'].includes(hier?.wat)) return ''; const { kop, zin } = filmsKop(hier); return `${kop}. ${zin}` }
 /** Klein, bij de regel 'Films': '3 alleen op dit toestel', of '1 wijziging alleen op dit toestel' als er ook een film af moet. */
 export const filmsBij = hier => (!hier || hier.wat === 'bezig' ? '' : tk(hier.eraf ? 'rij.hierAnders' : 'rij.hier', { n: hier.n }));
-/** Waarom er bij het uitloggen nog iets alleen hier staat, als Laurens er eerst zelf iets aan moet doen. alle = alleenHier en filmsHier van elke week. Moet er
- *  ook iets gewoon nog heen, dan niets: dat ligt aan het internet. */
+/** Waarom er bij het uitloggen nog iets alleen hier staat, als dat niet aan het internet ligt. alle = alleenHier en filmsHier van elke week. Moet er ook iets
+ *  gewoon nog heen, dan niets. */
 export function uitTekst(alle) {
-  if (!alle.length || alle.some(h => ['los', 'bezig'].includes(h.wat))) return ''; const mis = alle.length === 1 && alle[0].mis;
+  if (!alle.length || alle.some(h => ['los', 'bezig'].includes(h.wat) && !h.nee)) return ''; const mis = alle.length === 1 && alle[0].mis;
   return mis?.length ? tk('uit.kloptNiet', { n: mis.length, nrs: lijstTekst(mis.map(String)) }) : tk('uit.nietAf');
 }
 /** Gaat een taak over de films? Dan gaat wat er alleen hier staat dat ook. */

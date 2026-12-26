@@ -6,7 +6,7 @@ import { kanTmdb, tmdb } from '../../core/tmdb/client.js';
 import { META, hasFailed, remember, want } from '../../core/tmdb/meta.js';
 import { GENRES } from '../quiz/genres.js';
 import { MAX_FILMS, MIN_FILMS, magKlaarzetten } from './taken.js';
-import { nu, verander, vraagWeek, weekVan } from './logic.js';
+import { nu, opWeek, verander, vraagWeek, weekVan } from './logic.js';
 import { naarToestel, sleutel, vanToestel, wekenHier } from './toestel.js';
 import { kanNog } from './vragen.js';
 
@@ -25,13 +25,21 @@ export function filmsVan(quiz) { const q = weekVan(quiz); return q ? samen(q.fil
 export const filmStand = quiz => { const k = keuze(quiz); return !k ? 'bewaard' : !k.fout || k.fout === 'te-weinig' ? 'bezig' : k.fout };
 /** Wat er van je keuze alleen op dit toestel staat, of null als de server alles heeft. wat: 'bezig' (je tikte net, het is onderweg), 'los' (dat lukte niet, of
  *  moet nog), 'veel' (samen met een ander toestel meer dan acht) of 'weinig' (het gaat er pas heen als het er vijf zijn). n = zoveel wijzigingen, eraf = er
- *  gaat ook een film af, nog = zoveel zijn het er te veel of te weinig, over = de titels die er nu niet bij passen, als we die allemaal weten. */
+ *  gaat ook een film af, nog = zoveel zijn het er te veel of te weinig, over = de titels die er nu niet bij passen, als we die allemaal weten. nee: zie
+ *  alleenHier in vragen.js. */
 export function filmsHier(quiz) {
   const k = keuze(quiz), films = filmsVan(quiz); if (!k?.wens.length) return null;
   const veel = films.slice(MAX_FILMS), over = veel.map(titelVan), weinig = MIN_FILMS - films.length;
   const wat = veel.length ? 'veel' : k.fout === 'te-weinig' && weinig > 0 ? 'weinig' : k.vers && k.loopt ? 'bezig' : 'los';
-  return { wat, n: k.wens.length, eraf: k.wens.some(([, erbij]) => !erbij), nog: veel.length || weinig, over: over.every(Boolean) ? over : [] };
+  return { wat, n: k.wens.length, eraf: k.wens.some(([, erbij]) => !erbij), nog: veel.length || weinig, over: over.every(Boolean) ? over : [], nee: VAN_SERVER.has(k.fout) };
 }
+/** Een week komt opnieuw binnen. Wat er daar al zo staat, hoeft niet meer: je tik kwam aan en alleen het antwoord niet, of je koos op een ander toestel
+ *  hetzelfde. Niet zolang er iets onderweg is: dan kan deze week nog van ervoor zijn. Haalde je een film weg en zet je hem meteen terug, dan lijkt hij er
+ *  nog te staan, en is hij even later weg. */
+opWeek(({ week }) => {
+  const sl = sleutel(week.id), k = keuze(week.id); if (!k?.wens.length || k.loopt) return;
+  k.wens = k.wens.filter(([id, erbij]) => week.films.includes(id) !== erbij); bewaarHier(sl, k); if (!k.wens.length) keuzes.delete(sl);
+});
 export function vergeetFilms() { keuzes.clear(); lijsten.clear() }
 /** Alles gewist: toestel.js haalt het van het toestel, en dan zetten we hier niets meer terug. */
 store.subscribe(e => { if (e.type === 'wis') keuzes.clear() });

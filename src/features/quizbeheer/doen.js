@@ -7,7 +7,7 @@ import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { isVoorgrond } from '../../core/levensloop.js';
 import { zodraLos } from '../../core/vinger.js';
-import { laad, laadWeek, nu, verander, volgendMoment, weekVan } from './logic.js';
+import { laad, laadWeek, nu, stand, verander, volgendMoment, weekVan } from './logic.js';
 import { foutTekst, tk } from './woorden.js';
 import { isBovenaan, laatZien, opPlek } from './plek.js';
 
@@ -31,13 +31,14 @@ function tekenNu() { if (hier()) nieuws(topS()); else if (isTop('settings')) kee
 $('#panel').addEventListener('focusout', () => { if (straks) setTimeout(() => { if (straks) herteken() }, 60) });
 for (const k of ['quizWeek', 'qbVragen', 'qbVraag']) registerSheetRefresh(k, herteken);   // de titel van een film is binnen
 
-/** Zo vaak (ms) kijken we of de winnaar iets terugschreef, zolang die week in beeld staat. */
+/** Zo vaak (ms) kijken we of de winnaar iets terugschreef, zolang die week in beeld staat. En of de server het weer doet, als ophalen niet lukte. */
 const PRAAT = 60_000;
 let klok = 0;
 /** Zet de wekker voor het moment waarop er iets verandert (de groep gaat open, de uitslag is er). Mag na elke stap in de app. */
 export function wek() {
   clearTimeout(klok); klok = 0; if (!hier() || !isVoorgrond()) return;
-  const d = topS(), praat = d.k === 'quizWeek' && weekVan(d.id)?.prijs ? PRAAT : Infinity, over = Math.min(volgendMoment() - nu() + 1500, praat);
+  const d = topS(), { fout, mis } = stand(), vaak = fout || mis.has(d.id) || (d.k === 'quizWeek' && weekVan(d.id)?.prijs);
+  const over = Math.min(volgendMoment() - nu() + 1500, vaak ? PRAAT : Infinity);
   if (over < Infinity) klok = setTimeout(ververs, Math.min(over, 2 ** 31 - 1));
 }
 /** Alles wat in beeld staat opnieuw ophalen. */
