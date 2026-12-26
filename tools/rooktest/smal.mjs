@@ -67,10 +67,12 @@ proef('Het codescherm van de inlogpoort past, ook met een lang e-mailadres', asy
 const raak = (t, sel) => t.ev(`${STIL}const uit=[];for(const e of document.querySelectorAll(${JSON.stringify(sel)})){if(!e.checkVisibility())continue;e.scrollIntoView({block:'center'});await w(30);
   const q=e.getBoundingClientRect(),is=(x,y)=>{const o=document.elementFromPoint(x,y);return !!o&&(o===e||e.contains(o))},x=q.left+Math.min(q.width/2,40),y=q.top+q.height/2;let hoog=1,mis=0;for(let i=1;i<60&&is(x,y-i);i++)hoog++;for(let i=1;i<60&&is(x,y+i);i++)hoog++;
   for(let a=q.left+1;a<q.right-1;a+=4)for(let b=q.top+1;b<q.bottom-1;b+=2)if(!is(a,b))mis++;uit.push([e.textContent.trim().slice(0,30),hoog,mis])}return uit`);
-/** Minstens `hoog` punten om op te tikken, en geen punt van de knop opent iets anders. De eigen regel is 44 (docs/stijl.md); 43 = een half punt afronding. */
+/** Minstens `hoog` punten om op te tikken, en geen punt van de knop opent iets anders. De eigen regel is 44 (docs/stijl.md); 43 = een half punt afronding.
+ *  Tekent het scherm zich net opnieuw (er komen filmgegevens binnen), dan is de gemeten knop al vervangen: dan nog eens. Een echte fout blijft staan. */
 async function goedTeRaken(t, wat, sel, hoog = 43) {
-  const l = await raak(t, sel); if (!l.length) throw new Error(`${wat}: niet gevonden (${sel})`);
-  const mis = l.filter(([, h, m]) => h < hoog || m); if (mis.length) throw new Error(`${wat}: [tekst, hoogte, punten die iets anders openen] ${JSON.stringify(mis)}, verwacht minstens ${hoog} hoog en 0 mis`);
+  let l, mis; for (let i = 0; i < 4 && !(l?.length && !mis.length); i++) { if (i) await sleep(250); l = await raak(t, sel); mis = l.filter(([, h, m]) => h < hoog || m) }
+  if (!l.length) throw new Error(`${wat}: niet gevonden (${sel})`);
+  if (mis.length) throw new Error(`${wat}: [tekst, hoogte, punten die iets anders openen] ${JSON.stringify(mis)}, verwacht minstens ${hoog} hoog en 0 mis`);
 }
 /** Vegen met één vinger, in stapjes. */
 async function veeg(t, [x, y], [dx, dy]) {
