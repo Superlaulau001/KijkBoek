@@ -42,7 +42,7 @@ export async function toon(naam, { zelfde = false, beweeg = false } = {}) {
     import(/* @vite-ignore */ '/src/core/i18n/index.js'), import(/* @vite-ignore */ '/src/core/sheets.js')]);   // deze twee voluit: anders laadt Vite ze een tweede keer, los van de app
   const st = STANDEN[naam], d = TEKST[I.lang()], nu = new Date(2026, 11, 23, 20, 3).getTime();
   const s = { nr: 7, aantal: 15, totaal: 715, aantalGoed: 6, stop: null, vraag: st.lang ? d.lang : st.net ? d.net : d.vraag, antwoorden: st.lang ? d.lange : d.antwoorden, keuze: null, weg: false, vast: false, mislukt: null, uitkomst: null, storing: false, ...st.s };
-  const quiz = { startOp: nu + 864e5, uitslagOp: nu + 16 * 3600e3, aantal: s.aantal, bezet: st.bezet ?? 143 }, week = { ...quiz, punten: null, uitgesloten: st.uitgesloten ? d.reden : null, ...st.week };
+  const quiz = { startOp: nu + 864e5, uitslagOp: new Date(2026, 11, 24, 12).getTime(), aantal: s.aantal, bezet: st.bezet ?? 143 }, week = { ...quiz, punten: null, uitgesloten: st.uitgesloten ? d.reden : null, ...st.week };
   const beeld = s.uitkomst && st.beeld ? `<img class="fi ok" src="${BEELD[st.beeld]}" alt="">` : '', over = st.over ?? 0, rest = st.rest ?? over + 5000, sec = Math.ceil(over / 1000);
   const blijf = I.t(innerWidth < 700 ? 'quiz.spel.blijf' : 'quiz.spel.blijfWeb'); lagen = L;   // innerWidth eerst: anders tekent de browser de laag al voordat de stand erin staat
   if (!zelfde) { weg(); document.body.insertAdjacentHTML('beforeend', `<div class="qspel" role="dialog" aria-label="${I.t('quiz.naam')}" tabindex="-1">${T.schil()}</div>`); L.bovenlaag(true, 'quiz', weg) }
