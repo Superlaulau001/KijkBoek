@@ -2,11 +2,12 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  L, ams, beeld, begin, closeSheet, denk, dispatch, druk, drukOp, drukZeker, el, foto, fotos, houdVast, inGeheugen, kiesFotos, klokOp, loop, melding, open,
-  openWeek, rust, schoon, staat, staatNiet, tekst, tikOp, topS, typ, vijftien, zonderMelding
+  L, ams, back, beeld, begin, closeSheet, denk, dispatch, druk, drukOp, drukZeker, el, foto, fotos, houdVast, inGeheugen, kiesFotos, klokOp, loop, melding,
+  open, openWeek, rust, schoon, staat, staatNiet, tekst, tikOp, topS, typ, vijftien, zonderMelding
 } from './hulp/quizbeheerscherm.js';
 
 const { maatVan, MAX_PUNTEN } = await import('../src/features/quizbeheer/kaartje.js'), { ververs } = await import('../src/features/quizbeheer/doen.js');
+const { stapel } = await import('../src/core/sheets.js'), { handle } = await import('../src/core/actions.js');
 let s, w; const zet = async (...a) => { ({ s, w } = await begin(...a)); await L.laadWeek(w.id) };
 beforeEach(schoon);
 
@@ -207,6 +208,23 @@ test('de winnaar uitgesloten: dan alleen doorgeven, en geen kaartjes meer sturen
   staatNiet('Kies schermafbeeldingen', 'Laat opnieuw invullen', 'Geef meer tijd', 'Toch kaartjes sturen');
   assert.equal((beeld().match(/class="btn pri"/g) || []).length, 1, 'één hoofdknop'); w.deelnemers.forEach(d => { d.reden = 'Weg.' }); await L.laadWeek(w.id);
   await openWeek(w); staat('Er is geen winnaar', 'Er is niemand meer om de kaartjes aan te geven.');
+});
+
+test('sluit je iemand uit met het toetsenbord, dan sta je daarna bij wie er nu op die plek staat', async () => {
+  const paneel = el('#panel'), echt = paneel.querySelectorAll, knoppen = new Map(), kreeg = [];
+  // de rijen zoals ze er op dat moment staan. Wie de focus krijgt, komt in kreeg
+  const rij = v => ({ dataset: { qbSpeler: v }, getAttribute: () => null, focus() { kreeg.push(v.split('/')[1]) } });
+  const rijen = () => [...beeld().matchAll(/data-qb-speler="([^"]+)"/g)].map(([, v]) => knoppen.get(v) || knoppen.set(v, rij(v)).get(v));
+  paneel.querySelectorAll = zoek => (zoek === '[data-qb-speler]' ? rijen() : []);
+  const naUitsluiten = async (nr, { vinger = false, intussen = () => {} } = {}) => {
+    schoon(); knoppen.clear(); const { s, w } = await begin('2027-01-20', '21:15', { speel: true }); await openWeek(w); await tikOp('qbSpelers', w.id);
+    handle(rijen().at(nr)); await rust(); if (!vinger) stapel().at(-2).focus = () => kreeg.push('de oude rij');   // met je vinger is er geen focus
+    await druk('qbUitsluiten'); await typ('input', { id: 'qb-reden', value: 'Twee accounts.' }); intussen(s, w); await druk('qbUitsluiten');
+    kreeg.length = 0; back(); await rust(); return kreeg.join();
+  };
+  assert.equal(await naUitsluiten(0), 'kim', 'Sanne stond bovenaan'); assert.equal(await naUitsluiten(2), 'tim', 'Bo was de derde');
+  assert.equal(await naUitsluiten(-1, { intussen: (s, w) => s.accountWeg(w, 'bo') }), 'lot', 'de lijst werd korter: dan de laatste');
+  assert.equal(await naUitsluiten(2, { vinger: true }), ''); paneel.querySelectorAll = echt;
 });
 
 test('een kaartje houdt zijn volle maat, zodat de code te scannen blijft', () => {
