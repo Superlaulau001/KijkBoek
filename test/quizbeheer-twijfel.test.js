@@ -184,6 +184,12 @@ test('ligt je vinger nog op de oude vraag, dan telt die tik niet, en staat daarn
   await zet('2027-01-18', '14:00'); await onder(3); const zo = beeld(); await typIn('vraag', 'Voorbeeldvraag 4, of'); await bewaard(); await typIn('vraag', 'Voorbeeldvraag 4, of '); await verandert(8);
   assert.equal(beeld(), zo); await typIn('vraag', 'Voorbeeldvraag 4, of 5?'); await bewaard(); assert.deepEqual([w.vragen[3].vraag, w.vragen[8].vraag], ['Voorbeeldvraag 4, of 5?', 'Van de laptop?']);
 });
+test('zet de laptop de vraag terug zoals hij was toen je hem opende, dan staat dat er ook, en niet meer wat je zelf typte', async () => {
+  // wat je typt of aantikt staat wel in het veld, maar niet in de html waar het scherm mee vergelijkt
+  await zet('2027-01-18', '14:00'); await onder(3); const was = beeld(), getypt = () => { el('#panel').innerHTML = was.replace('Voorbeeldvraag 4?', 'Van de telefoon?') };
+  await typIn('vraag', 'Van de telefoon?'); getypt(); await bewaard(); assert.equal(w.vragen[3].vraag, 'Van de telefoon?'); staat('Van de telefoon?');
+  laptop(3, { vraag: 'Voorbeeldvraag 4?' }); await L.laadWeek(w.id); await rust(); assert.equal(beeld(), was);
+});
 test('stond er \'Tik nogmaals\' en verandert er daarna nog iets, dan begint de vraag opnieuw: je bevestigt nooit iets wat je niet zag', async () => {
   for (const act of ['qbHoud', 'qbNieuwste']) {
     schoon(); await zet('2027-01-18', '14:00'); storing(); await typVraag(3, 'vraag', 'Van de telefoon?'); laptop(8, { vraag: 'Van de laptop?' }); weerGoed(); await L.laadWeek(w.id); await open('qbVragen', { id: w.id });

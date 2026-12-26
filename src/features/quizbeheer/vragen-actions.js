@@ -1,5 +1,5 @@
 // Films kiezen, vragen bewerken en vragen plakken. Alles bewaart vanzelf; wat er bij het typen verandert, komt in beeld zonder het veld te vervangen.
-import { $ } from '../../core/dom.js';
+import { $, vergeetHtml } from '../../core/dom.js';
 import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
 import { back, belowTop, keepTop, registerSheetRefresh, show, topS } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
@@ -42,8 +42,9 @@ function bijgewerkt(gelukt = false) {
 }
 /** Is de vraag in het venster nog de vraag die de app heeft? */
 const klopt = d => zelfdeVraag(plekken(d.id)[d.i], d.plek);
-/** Zo niet, dan kwam er een andere van de server. Die staat er meteen, ook als je in een veld staat: wat je typt hoort altijd bij wat je ziet. */
-function vraagBij(d) { if (klopt(d)) return zetMeldingen(d); vergeetVraag(d); zodraLos(() => teken(d)) }
+/** Zo niet, dan kwam er een andere van de server. Die staat er meteen, ook als je in een veld staat: wat je typt hoort altijd bij wat je ziet. Altijd opnieuw
+ *  tekenen: is hij weer zoals toen je hem opende, dan is de html gelijk, maar staat in de velden nog wat je zelf typte. */
+function vraagBij(d) { if (klopt(d)) return zetMeldingen(d); vergeetVraag(d); zodraLos(() => { vergeetHtml(paneel); teken(d) }) }
 opBewaard(bijgewerkt); opTeLaat(() => toast(tk('vragen.laat'))); opWeek(() => { if (isTop('qbVraag')) vraagBij(topS()); else if (isTop('qbVragen')) herteken() });
 /** Iets veranderen aan de vraag die er staat. Ligt je vinger nog op de vorige, dan telt het niet. → is het veranderd? */
 function zet(d, veld, waarde) { const kan = klopt(d); if (kan) zetVeld(d.id, d.i, veld, waarde); return kan }
