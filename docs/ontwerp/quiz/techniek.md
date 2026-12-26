@@ -200,6 +200,16 @@ Het invulkaartje en de verstuurde kaartjes staan in `src/features/quizprijs/`, h
 - In de wachtruimte haalt de app elke 15 s (met wat spreiding) de stand op, zodat verzetten of afzeggen meteen te zien is.
 - **Met 250 mensen tegelijk** (`tools/rooktest/quizdruk.mjs`, 24 december 2026, op de Mac van Laurens met een nagebootst traag internet): de vraag staat er na 0,25 s, voor 95% van de mensen binnen 0,5 s. De database heeft per verzoek minder dan 1 ms nodig, ook met een volle groep. Alle punten klopten, en 300 mensen die zich tegelijk opgaven gaven precies 250 plekken. De proef op het testproject, over het echte internet, moet nog.
 
+### Het beheer
+
+- **Laden:** `index.js` is klein en zit altijd in de app. De rest (`alles.js`) komt erbij als een beheerder Instellingen opent, of als er op dit toestel nog vragen of films staan die naar de server moeten.
+- **Nog niet bewaard:** wat je klaarzet staat meteen op het toestel (`toestel.js`, onder `kb-quizvragen` en `kb-quizfilms`, per account en per week, hooguit zestig dagen) en gaat daar pas weg als de server het heeft. Lukt dat niet meteen, dan gaat het vanzelf: kort na het openen van de app, als het internet terug is, na het inloggen en voordat je uitlogt (`core/wachten.js`). Zolang er iets wacht, telt het mee in 'nog niet op je account' en zeggen de schermen wat er wacht en waarom.
+- **Nooit stil minder:** staan er op de server vijftien vragen of vijf films, dan worden het er daar alleen minder als je er net zelf een weghaalde. Anders wacht de wijziging tot de lijst weer heel is. De spelers houden dan de oude.
+- **Twee toestellen, de films:** de app haalt eerst op wat er op de server staat en past daar alleen op toe wat je hier veranderde. Zijn het er samen meer dan acht, dan wacht de rest hier tot er plek is.
+- **Twee toestellen, de vragen:** die gaan als hele lijst. Staan er op de server intussen andere vragen, dan kies je welke je houdt.
+- **De kaartjes versturen** (`prijs-actions.js`): eerst gaan de plaatjes in de bak, dan kijkt de app of de winnaar net nog iets schreef, en dan pas gaat het bericht weg. Sluit je het venster, dan gaat dat door. Is een plaatje intussen uit de bak (`ongeldig`), dan zet de app het er één keer opnieuw in.
+- **Berichten die op antwoord wachten** (`openBerichten` in `taken.js`): voor de server zijn kaartjes een antwoord op alles wat ervoor kwam. De app is strenger: kwam er iets binnen dat er bij je tweede tik nog niet stond, dan blijft dat wachten. Welke berichten geen antwoord nodig hebben, staat alleen op dat toestel (`stil.js`, onder `kb-quizstil`, hooguit honderd). Op een ander toestel geldt alles van meer dan tien minuten vóór de kaartjes als gelezen.
+
 ### Vlaggen
 
 `quiz` (de quiz met de server; vraagt `vrienden`, `chat`, `groepen`, `melden` en `goud`), `quizBeheer` (jouw scherm), `quizDemo` (de voorbeeldquiz; uit vóór de App Store), `goud` (de gouden stoel met de server: pas aan als migratie 37 op het project staat).
