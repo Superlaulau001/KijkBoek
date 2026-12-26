@@ -123,6 +123,12 @@ export function inGroepjes(sleutels, max = 4000) {
 /** Mag dit antwoord in de cache? Alleen geslaagde antwoorden, niet te groot (een rij hoort klein te blijven). */
 export const bewaarbaar = (status, tekst) => status === 200 && typeof tekst === 'string' && tekst.length <= 200_000;
 
+/**
+ * De lijst met streamingdiensten, maar dan leeg. Dat gaf TMDB op 25 december 2026 voor Nederland. Het telt als mislukt: anders krijgt iedereen die lege lijst
+ * uren lang uit de cache, ook na 'Opnieuw'. Ook een lege lijst die er van eerder nog in staat telt dus niet.
+ */
+export const legeDiensten = (sleutel, data) => sleutel.split('?')[0] === '/watch/providers/movie' && !data?.results?.length;
+
 /** Is dit een filmdetail-antwoord dat compact moet? */
 export const isFilm = pad => FILM.test(pad);
 /** Is dit de sleutel van een film met extra's (cast, streaming, …)? */

@@ -249,6 +249,14 @@ test('een lege lijst streamingdiensten is mislukt en wordt niet bewaard: de volg
   assert.deepEqual([a.status, a.data.results.length], [200, 1]); assert.equal(db.log.geschreven.length, 1);
 });
 
+test('staat er van eerder nog een lege lijst streamingdiensten in de database, dan haalt de functie hem toch vers op', async () => {
+  const lijst = { pad: '/watch/providers/movie', params: { watch_region: 'NL', language: 'nl-NL' } }, sleutel = sleutelVan(controleer(lijst)), db = nepDb();
+  db.cache.set(sleutel, { data: { results: [] }, at: 1e12 - 1000, geldig_tot: 1e12 + 6 * 36e5 }); let namen = [];
+  const { f } = maak({ db, tmdb: { haal: async () => new Response(JSON.stringify({ results: namen })) } }), vraagLijst = async () => (await (await f(vraag({ verzoeken: [lijst] }))).json()).antwoorden[0];
+  assert.deepEqual(await vraagLijst(), { status: 502, fout: 'leeg' }, 'TMDB geeft nog steeds niets');
+  namen = [{ provider_id: 900, provider_name: 'Verzonnen' }]; assert.equal((await vraagLijst()).data.results.length, 1); assert.equal(db.cache.get(sleutel).data.results.length, 1, 'de lege is vervangen');
+});
+
 test('bundel: cache, TMDB, dubbele en verboden verzoeken; token in de header, niet in de URL', async () => {
   const db = nepDb({ cache: new Map([['/movie/now_playing?region=NL', { data: { uit: 'cache' }, at: 5e11, geldig_tot: 2e12 }]]) });
   const { f, tmdb, klussen } = maak({ db });

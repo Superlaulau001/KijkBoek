@@ -13,7 +13,7 @@
 // - Inpakken (gzip) doet Supabase zelf al voor elk antwoord als de app erom vraagt (gemeten op 11 december).
 // - Tellen (tmdb_teller) per instantie bij elkaar: hooguit eens per 10 s één databasevraag, niet één per aanroep.
 // - Noodknop: staat app_vlaggen.tmdbUit aan, dan 503 {fout: 'tmdb-uit'}, het geheugen leeg en geen verzoek naar TMDB.
-import { controleer, sleutelVan, geldigheid, bewaarbaar, isFilm, isVolleFilm, isImportZoek, inDatabase, MAX_VERZOEKEN } from './regels.js';
+import { controleer, sleutelVan, geldigheid, bewaarbaar, isFilm, isVolleFilm, isImportZoek, legeDiensten, inDatabase, MAX_VERZOEKEN } from './regels.js';
 import { compactFilm, compactZoek, compleet } from './compact.js';
 import { maakRem } from './rem.js';
 import { maakInstantiegeheugen } from './instantiegeheugen.js';
@@ -59,8 +59,7 @@ export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.
     if (!r.ok) return { status: 502, fout: 'tmdb-' + r.status };
     let data;
     try { data = await r.json() } catch (e) { return { status: 502, fout: 'antwoord' } }
-    // Een lege lijst streamingdiensten (dat gaf TMDB op 25 december 2026 voor Nederland) is mislukt. Anders kreeg iedereen hem uren lang uit de cache, ook na 'Opnieuw'.
-    if (v.pad === '/watch/providers/movie' && !data?.results?.length) return { status: 502, fout: 'leeg' };
+    if (legeDiensten(v.pad, data)) return { status: 502, fout: 'leeg' };
     if (isFilm(v.pad)) data = compactFilm(data, { kort: !v.params.append_to_response });
     else if (isImportZoek(v)) data = compactZoek(data);
     return { status: 200, data, tekst: JSON.stringify(data) };
@@ -130,7 +129,7 @@ export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.
     if (uit.status === 'fulfilled' && uit.value) { geheugen.wis(); return antwoord(503, { fout: 'tmdb-uit' }) }
     if (cacheUit.status === 'fulfilled') {
       for (const [k, r] of cacheUit.value) {
-        if (isVolleFilm(k) && !compleet(r.data)) continue;   // bewaard toen er nog een veld ontbrak: opnieuw ophalen
+        if (legeDiensten(k, r.data) || (isVolleFilm(k) && !compleet(r.data))) continue;   // bewaard toen er nog iets aan ontbrak: opnieuw ophalen
         const tekst = JSON.stringify(r.data);
         klaar.set(k, { status: 200, tekst, at: r.at });
         geheugen.zet(k, tekst, r.at, r.tot);
