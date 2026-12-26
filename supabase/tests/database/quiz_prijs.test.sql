@@ -243,7 +243,8 @@ create function pg_temp.knoeit() returns void language sql as $$   -- iets toevo
   select pg_temp.raakt($x$ insert into storage.objects (bucket_id, name) select 'kaartjes', unnest(pg_temp.paden(1, 'vals')) $x$);
   select pg_temp.raakt($x$ update storage.objects set name = name || 'x' where bucket_id = 'kaartjes' $x$);
   select pg_temp.raakt($x$ delete from storage.objects where bucket_id = 'kaartjes' $x$) $$;
-create function pg_temp.ziet(n int) returns text language plpgsql as $$ begin perform pg_temp.als(n); perform pg_temp.knoeit(); return pg_temp.ziet(); end $$;   -- na het knoeien
+create function pg_temp.ziet(n int) returns text language plpgsql as $$   -- na het knoeien. Met execute: anders houdt Postgres 17 na 'set role' het plan van de vorige rol vast
+declare r text; begin perform pg_temp.als(n); perform pg_temp.knoeit(); execute 'select pg_temp.ziet()' into r; return r; end $$;
 set local role authenticated;
 select pg_temp.als(1);
 select ok(public.quiz_prijs(pg_temp.fil(1, 1)) @> jsonb_build_object('stand', 'gestuurd', 'gestuurd_op', now(), 'beelden', pg_temp.paden(1, 'a b')), 'wies heeft de kaartjes');

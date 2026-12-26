@@ -132,13 +132,13 @@ als laatste onderdeel van fase 2 (plan-fase2, 'Filmmaatjes').
 
 ## 5. De filmquiz van de week ([plan-quiz.md](plan-quiz.md))
 
-Gebouwd van 24 tot en met 26 december 2026, en op de Mac van begin tot eind getest. Nog nergens online: de vijf migraties staan op geen enkel project, en alle vlaggen staan uit. In de testversie speel je een voorbeeld met verzonnen spelers (`flags.quizDemo`). Hoe hij live gaat, staat stap voor stap in [quiz-live.md](quiz-live.md).
+Gebouwd van 24 tot en met 26 december 2026, en op de Mac van begin tot eind getest. Sinds 26 december staan de vijf migraties en de gewijzigde functies op het testproject, nog niet op het echte. Alle vlaggen staan uit. In de testversie speel je een voorbeeld met verzonnen spelers (`flags.quizDemo`). Hoe hij live gaat, staat stap voor stap in [quiz-live.md](quiz-live.md).
 
 | Onderdeel | Waar | Status |
 | --- | --- | --- |
 | **De quizpagina en de kaart bij Groepen**: opgeven met het vinkje, de films van de week, de spelregels, je punten en de uitslag met de top 5 | `features/quiz` (`pagina.js`, `kaart-screen.js`, `meedoen.js`), `flags.quiz` uit | 🟡 |
 | **Het spel**: 15 vragen op de klok van de server. Het rode gordijn is de klok en gaat open op de film. Vooraf kun je oefenen met drie vragen | `features/quiz` (`spelen.js`, `spel.js`, `klok.js`), `core/serverklok.js`, `core/wakker.js` | 🟡 |
-| **De server**: weken klaarzetten, opgeven, vragen op tijd, punten, uitslag, nakijken, opruimen | migratie 37 t/m 41, `supabase/tests/`, `core/gedeeld/quiz.js` | 🟡 Op geen enkel project |
+| **De server**: weken klaarzetten, opgeven, vragen op tijd, punten, uitslag, nakijken, opruimen | migratie 37 t/m 41, `supabase/tests/`, `core/gedeeld/quiz.js` | 🟡 Alleen op het testproject |
 | **Herinneringen**: vier meldingen per week, die je iPhone zelf inplant. Op de website zet je de quiz in je agenda | `features/quiz/herinner.js`, `agenda.js`, `core/wekker.js` | 🟡 Meldingen pas met het pakket `@capacitor/local-notifications` (nog niet geïnstalleerd) |
 | **De quizgroep en het gesprek met Fillem**: de chat gaat open na de quiz en dicht op donderdag | `features/chat`, migratie 39 | 🟡 |
 | **Het invulkaartje en de bioscoopkaartjes** van de winnaar | `features/quizprijs`, migratie 40 | 🟡 |
