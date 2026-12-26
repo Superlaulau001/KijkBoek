@@ -1,12 +1,12 @@
 // De films van een week kiezen (qbFilms). Elke tik bewaart vanzelf. Tik je snel door, dan gaat er één verzoek tegelijk en telt de laatste stand. Tot de server
 // het heeft, blijft je keuze op het toestel staan (toestel.js).
-import { VAN_SERVER, zetWeek } from '../../core/gedeeld/quizbeheer.js';
+import { VAN_SERVER } from '../../core/gedeeld/quizbeheer.js';
 import { store } from '../../core/store/index.js';
 import { kanTmdb, tmdb } from '../../core/tmdb/client.js';
 import { META, hasFailed, remember, want } from '../../core/tmdb/meta.js';
 import { GENRES } from '../quiz/genres.js';
 import { MAX_FILMS, MIN_FILMS, magKlaarzetten } from './taken.js';
-import { nu, opWeek, verander, vraagWeek, weekVan } from './logic.js';
+import { kijkEnZet, nu, opWeek, weekVan } from './logic.js';
 import { naarToestel, sleutel, vanToestel, wekenHier } from './toestel.js';
 import { kanNog } from './vragen.js';
 
@@ -68,11 +68,11 @@ export const filmsNog = (quiz, klaar) => { const k = keuze(quiz); return k && (k
 export const filmsAlsnog = klaar => Promise.all(wekenHier('films', keuzes).map(quiz => filmsNog(quiz, klaar(quiz))));
 /** Eerst kijken wat er nu op de server staat, en daar alleen op toepassen wat je hier veranderde. Wat daar staat gaat voor: samen hooguit acht. */
 async function stuur(quiz, sl, k, zelf) {
-  let mee = [], past = [], week = null; const r = await verander(async () => {
-    const er = await vraagWeek(quiz); if (!er.ok) return er; week = er.week; const daar = week.films, nee = fout => ({ ...er, ok: false, fout });
+  let mee = [], past = [], week = null; const r = await kijkEnZet(quiz, async (er, zet) => {
+    week = er.week; const daar = week.films, nee = fout => ({ ...er, ok: false, fout });
     mee = k.wens; past = samen(daar, mee).slice(0, MAX_FILMS); if (mee.length && !magKlaarzetten(week, nu())) return nee('te-laat');
     if (!zelf && daar.length >= MIN_FILMS && past.length < MIN_FILMS) return nee('te-weinig');
-    return String(past) === String(daar) ? er : zetWeek(quiz, { films: past });
+    return String(past) === String(daar) ? er : zet({ films: past });
   });
   const over = ([id, erbij]) => !!r.ok && erbij && !past.includes(id);   // paste er niet bij: dat blijft hier wachten
   // te laat: de quiz is begonnen. Kan hij niet meer naar een ander moment, dan hoeft dit ook niet meer

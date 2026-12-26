@@ -66,6 +66,7 @@ create table intern.quizzen (
   maandag            date not null unique,
   genre              text not null,
   films              bigint[] not null default '{}',     -- alleen TMDB-nummers
+  versie             int not null default 0,             -- telt elke quiz_zet en quiz_verzet: zo merkt een toestel dat een ander er net tussendoor kwam
   open_op            timestamptz not null,               -- aanmelden kan
   dicht_op           timestamptz not null,               -- aanmelden is dicht
   films_op           timestamptz not null,               -- de films zijn te zien

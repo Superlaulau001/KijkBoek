@@ -158,6 +158,8 @@ async function schors(n, aan) {
 const lijst = n => Array.from({ length: n }, (_, k) => {
   const v = voorbeeldVraag(k + 1, { vraag: `Vraag ${k + 1} van stap ${stap}?` }); return { ...v, filmId: v.film_id };
 });
+/** Bij welke versie van de week de app keek, en of dat nog de nieuwste is: meestal wel, soms bewaarde een ander toestel er net iets tussendoor. */
+const gekeken = q => { const versie = kies([q.versie, q.versie, q.versie, null, q.versie - 1, q.versie + 1]); return [versie, versie === null || versie === q.versie] };
 /** Eén van de prijzen van een week, meestal die van nu, en hoe hij op allebei de servers heet. */
 function eenPrijs(i, j) { const p = heel.get(i).prijzen[j]; return [p, kant => (kant === 'echt' ? p.id : nepWeek(i).prijzen[j].id)] }
 const BEHEER = {
@@ -170,12 +172,12 @@ const BEHEER = {
     await voorspel('kaartjes', K.magGenre(q, nu) || wil === q.kaartjes, !!r.ok);
   },
   async films(i, q) {
-    const films = Array.from({ length: tussen(2, 8) }, (_, k) => 101 + k), r = await doe('films', i, x => app.zetWeek(x, { films }));
-    await voorspel('films', K.magKlaarzetten(q, nu), !!r.ok);
+    const films = Array.from({ length: tussen(2, 8) }, (_, k) => 101 + k), [versie, nieuwste] = gekeken(q);
+    const r = await doe('films', i, x => app.zetWeek(x, { films, versie })); await voorspel('films', K.magKlaarzetten(q, nu) && nieuwste, !!r.ok);
   },
   async vragen(i, q) {
-    const vragen = lijst(kans(.8) ? 15 : tussen(1, 14)), r = await doe('vragen', i, x => app.zetWeek(x, { vragen }));
-    await voorspel('vragen', K.magKlaarzetten(q, nu) && !(K.laatsteUur(q, nu) && vragen.length < 15), !!r.ok);
+    const vragen = lijst(kans(.8) ? 15 : tussen(1, 14)), [versie, nieuwste] = gekeken(q), r = await doe('vragen', i, x => app.zetWeek(x, { vragen, versie }));
+    await voorspel('vragen', K.magKlaarzetten(q, nu) && nieuwste && !(K.laatsteUur(q, nu) && vragen.length < 15), !!r.ok);
   },
   async schrap(i, q) {
     if (!q.vragen) return; const nr = tussen(1, q.vragen), aan = kans(.7), r = await doe('schrap', i, x => app.schrap(x, nr, aan));

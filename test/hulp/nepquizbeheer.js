@@ -36,7 +36,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       id: uuid('a'), maandag, genre: 'horror', films: [], vragen: [], open_op: ams(plus(maandag, -1), '13:00'), dicht_op: ams(plus(maandag, -1), '23:59'),
       films_op: ams(maandag, '12:00'), start_op: ams(plus(maandag, 2), '20:00'),
       uitslag_op: ams(plus(maandag, 3), '12:00'), sluit_op: ams(plus(maandag, 3), '23:59'),
-      kaartjes: true, verstuurd: false, besloten: false, afgezegd_om: null, uitslag: false, spelers: null, deelnemers: [], prijzen: [], ...o
+      versie: 0, kaartjes: true, verstuurd: false, besloten: false, afgezegd_om: null, uitslag: false, spelers: null, deelnemers: [], prijzen: [], ...o
     };
     w.vragen = w.vragen.map((v, i) => ({ nr: i + 1, geschrapt: false, gezien: false, ...v })); s.weken.push(w); s.weken.sort((a, b) => klein(a.maandag, b.maandag)); return w;
   };
@@ -128,7 +128,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   const laatste = p => p.berichten[p.berichten.length - 1], TIJDEN = ['open_op', 'dicht_op', 'films_op', 'start_op', 'uitslag_op', 'sluit_op'];
   const weekVorm = w => ({
     id: w.id, maandag: w.maandag, genre: w.genre, kaartjes: w.kaartjes, ...Object.fromEntries(TIJDEN.map(k => [k, iso(w[k])])),
-    films: w.films, vragen: w.vragen.length, bezet: w.deelnemers.filter(d => !d.reden).length, spelers: w.spelers, afgezegd: w.afgezegd_om, uitslag: w.uitslag,
+    versie: w.versie, films: w.films, vragen: w.vragen.length, bezet: w.deelnemers.filter(d => !d.reden).length, spelers: w.spelers, afgezegd: w.afgezegd_om, uitslag: w.uitslag,
     geteld: w.besloten,
     prijs: huidige(w) ? { stand: stand(w, huidige(w)), wacht: w.prijzen.some(p => laatste(p) && !laatste(p).van_fillem) }
       : vrij(w) ? { stand: 'voorbij', wacht: false } : null
@@ -175,12 +175,14 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
   const F = {
     quiz_beheer: alles, quiz_beheer_week: ({ quiz }) => heel(van(quiz)),
     quiz_zet_aan({ aan }) { s.aan = aan; if (aan) s.zetKlaar(); return alles() },
-    quiz_zet({ quiz, genre, films, vragen, kaartjes = null }) {
+    quiz_zet({ quiz, genre, films, vragen, kaartjes = null, versie = null }) {
       const w = van(quiz), anders = (genre && genre !== w.genre) || (kaartjes !== null && kaartjes !== w.kaartjes);
       if ((anders && nu() >= w.open_op) || ((films || vragen) && nu() >= w.start_op)) mis('te-laat');
+      if (versie !== null && versie !== w.versie) mis('tussendoor');   // een ander toestel bewaarde nog iets nadat dit toestel keek
       if ((genre && !GENRES.includes(genre)) || (films && (new Set(films).size > 8 || films.some(f => !(f > 0))))) mis('ongeldig');
       const nieuw = vragen && keurVragen(vragen); if (vragen && nu() >= w.start_op - UUR && vragen.length < STAPPEN) mis('te-weinig');
       if (genre) w.genre = genre; if (kaartjes !== null) w.kaartjes = kaartjes; if (films) w.films = [...new Set(films)]; if (nieuw) w.vragen = nieuw;
+      if (genre || films || vragen || kaartjes !== null) w.versie++;
       return heel(w);
     },
     quiz_schrap({ quiz, nr, aan }) {
@@ -206,7 +208,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
       if (botst(w, n.open_op, n.sluit_op)) mis('botst');
       const goed = n.open_op < n.dicht_op && n.dicht_op < n.start_op && n.open_op <= n.films_op && n.films_op <= n.start_op;
       if (!goed || !(n.start_op + 240_000 <= n.uitslag_op && n.uitslag_op < n.sluit_op)) mis('ongeldig');
-      for (const k of TIJDEN) w[k] = n[k]; if (n.dicht_op > nu()) w.besloten = false;
+      for (const k of TIJDEN) w[k] = n[k]; w.versie++; if (n.dicht_op > nu()) w.besloten = false;
       if (was <= nu() && n.start_op > nu()) {   // de vragen die iemand al zag, tellen niet meer mee tot er nieuwe staan
         w.vragen.forEach(v => { if (v.gezien) v.geschrapt = true }); w.deelnemers.forEach(d => { d.antwoorden = [] });
       }

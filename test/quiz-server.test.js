@@ -54,16 +54,16 @@ test('het kaartje invullen en het plaatje ophalen', async () => {
   bak['kaartjes/p1/x.png'] = new Blob(['x']); assert.equal((await Q.haalKaartje('p1/x.png')).ok, true); assert.ok((await Q.haalKaartje('p1/y.png')).fout);
 });
 test('beheer: vragen en tijden gaan in de vorm van de server terug', async () => {
-  const week = { id: 'q1', maandag: '2027-01-11', genre: 'horror', ...tijden, films: [603], vragen: 15, bezet: 3, spelers: null, afgezegd: null, uitslag: false, prijs: { stand: 'invullen', wacht: true } };
+  const week = { id: 'q1', maandag: '2027-01-11', genre: 'horror', ...tijden, versie: 7, films: [603], vragen: 15, bezet: 3, spelers: null, afgezegd: null, uitslag: false, prijs: { stand: 'invullen', wacht: true } };
   antwoord.quiz_zet = antwoord.quiz_verzet = { week, vragen: [{ nr: 1, vraag: 'v', antwoorden: ['a', 'b', 'c', 'd'], goed: 2, film_id: 603, bron: null, niveau: null, geschrapt: false, gespeeld: 3, goed_door: 1 }],
     spelers: [{ gebruikersnaam: 'anna', weergavenaam: 'Anna', punten: 100, goed: 1, ms: 10, gespeeld: 1, weg: 0, plek: 1, uitgesloten: null, geschorst: false }],
     prijzen: [{ id: 'p1', stand: 'invullen', plek: 1, tot: '2027-01-21T22:59:00Z', gebruikersnaam: null, gesprek: 'g', berichten: [{ id: 'b', van_fillem: true, tekst: 'hoi', kaart: 'gewonnen', film_id: null, created_at: '2027-01-14T11:00:00Z' }], genre: 'horror', maandag: '2027-01-11' }] };
   roep.length = 0;
-  const r = await B.zetWeek('q1', { vragen: [{ nr: 9, vraag: 'v', antwoorden: ['a', 'b', 'c', 'd'], goed: 2, filmId: 603, bron: '', niveau: 'makkelijk' }] });
-  assert.deepEqual(roep[0][1], { quiz: 'q1', genre: null, films: null, kaartjes: null, vragen: [{ vraag: 'v', antwoorden: ['a', 'b', 'c', 'd'], goed: 2, film_id: 603, bron: null, niveau: 'makkelijk' }] });
+  const r = await B.zetWeek('q1', { versie: 6, vragen: [{ nr: 9, vraag: 'v', antwoorden: ['a', 'b', 'c', 'd'], goed: 2, filmId: 603, bron: '', niveau: 'makkelijk' }] });
+  assert.equal(r.week.versie, 7); assert.deepEqual(roep[0][1], { quiz: 'q1', genre: null, films: null, kaartjes: null, versie: 6, vragen: [{ vraag: 'v', antwoorden: ['a', 'b', 'c', 'd'], goed: 2, film_id: 603, bron: null, niveau: 'makkelijk' }] });
   assert.deepEqual([r.week.prijs, r.vragen[0].goedDoor, r.spelers[0].plek, r.prijzen[0].berichten[0].vanFillem], [{ stand: 'invullen', wacht: true }, 1, 1, true]);
   await B.verzet('q1', { startOp: T('2027-01-13T19:30:00Z') }); assert.deepEqual(roep[1][1], { quiz: 'q1', tijden: { start_op: '2027-01-13T19:30:00.000Z' } });
-  stuk.quiz_zet = 'botst'; assert.equal((await B.zetWeek('q1', {})).fout, 'botst'); stuk = {};
+  for (const fout of ['botst', 'tussendoor']) { stuk.quiz_zet = fout; assert.equal((await B.zetWeek('q1', {})).fout, fout) } stuk = {};
 });
 test('beheer: een kaartje in de bak zetten', async () => {
   roep.length = 0; const pad = B.nieuwPad('p1', 'image/png'); assert.match(pad, /^p1\/[0-9a-f-]{36}\.png$/);

@@ -433,7 +433,7 @@ end $$;
 -- ---------- 4. het beheer ----------
 create function intern.quiz_week(q intern.quizzen) returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select intern.quiz_week_vorm(q) || pg_catalog.jsonb_build_object('films', pg_catalog.to_jsonb(q.films),
+  select intern.quiz_week_vorm(q) || pg_catalog.jsonb_build_object('films', pg_catalog.to_jsonb(q.films), 'versie', q.versie,
     'vragen', (select count(*) from intern.quiz_vragen v where v.quiz_id = q.id),
     'bezet', (select count(*) from intern.quiz_deelnemers d where d.quiz_id = q.id and d.uitgesloten_op is null),
     'spelers', q.spelers, 'geteld', q.besloten_op is not null,   -- er is gekeken of er genoeg waren. Dat gebeurt één keer: wie zich daarna afmeldt, verandert het niet
@@ -507,7 +507,10 @@ end $$;
 
 -- Genre, films en vragen klaarzetten. Wat null is, blijft zoals het was. vragen vervangt alle vragen: [{vraag, antwoorden, goed, film_id, bron, niveau}].
 -- kaartjes = false: een week zonder prijs. Dat kan alleen tot de groep opengaat, net als het genre: daarna gaven mensen zich ervoor op.
-create function intern.quiz_zet(quiz uuid, genre text default null, films bigint[] default null, vragen jsonb default null, kaartjes boolean default null) returns jsonb
+-- versie = die van de week waar dit toestel net naar keek. Bewaarde een ander toestel er daarna nog iets, dan is het 'tussendoor': films en vragen gaan als
+-- hele lijst, dus anders verdween dat zonder dat iemand het merkt. Ook een oud verzoek dat veel te laat aankomt, verandert zo niets meer.
+create function intern.quiz_zet(quiz uuid, genre text default null, films bigint[] default null, vragen jsonb default null, kaartjes boolean default null,
+  versie int default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   nu timestamptz := pg_catalog.now();
@@ -519,9 +522,10 @@ begin
   if ((genre <> q.genre or kaartjes <> q.kaartjes) and nu >= q.open_op) or ((films is not null or vragen is not null) and nu >= q.start_op) then
     raise exception 'te-laat' using errcode = 'P0001';
   end if;
+  if versie <> q.versie then raise exception 'tussendoor' using errcode = 'P0001'; end if;
   begin
-    if genre is not null or films is not null or kaartjes is not null then
-      update intern.quizzen x set genre = coalesce(quiz_zet.genre, x.genre), kaartjes = coalesce(quiz_zet.kaartjes, x.kaartjes), films = case when quiz_zet.films is null then x.films else (
+    if genre is not null or films is not null or vragen is not null or kaartjes is not null then
+      update intern.quizzen x set versie = x.versie + 1, genre = coalesce(quiz_zet.genre, x.genre), kaartjes = coalesce(quiz_zet.kaartjes, x.kaartjes), films = case when quiz_zet.films is null then x.films else (
         select coalesce(pg_catalog.array_agg(f.film order by f.nr), '{}')
         from (select u.film, min(u.nr) as nr from pg_catalog.unnest(quiz_zet.films) with ordinality u(film, nr) group by u.film) f) end
       where x.id = quiz;
@@ -651,7 +655,7 @@ begin
     if n.start_op <> oud.start_op and n.start_op <= nu then raise exception 'ongeldig' using errcode = 'P0001'; end if;
     if oud.open_op <= nu and n.open_op > nu then raise exception 'te-laat' using errcode = 'P0001'; end if;   -- de groep is al open
     if intern.quiz_botst(quiz, n.open_op, n.sluit_op) then raise exception 'botst' using errcode = 'P0001'; end if;
-    update intern.quizzen x set open_op = n.open_op, dicht_op = n.dicht_op, films_op = n.films_op, start_op = n.start_op, uitslag_op = n.uitslag_op, sluit_op = n.sluit_op,
+    update intern.quizzen x set versie = x.versie + 1, open_op = n.open_op, dicht_op = n.dicht_op, films_op = n.films_op, start_op = n.start_op, uitslag_op = n.uitslag_op, sluit_op = n.sluit_op,
       besloten_op = case when n.dicht_op <= nu then x.besloten_op end, aanmeldingen = case when n.dicht_op <= nu then x.aanmeldingen end   -- het aanmelden gaat weer open
     where x.id = quiz;
   exception when data_exception or integrity_constraint_violation then raise exception 'ongeldig' using errcode = 'P0001';
@@ -765,8 +769,9 @@ create function public.quiz_beheer_week(quiz uuid) returns jsonb
 language sql security invoker set search_path = '' as $$ select intern.quiz_beheer_week(quiz) $$;
 create function public.quiz_zet_aan(aan boolean) returns jsonb
 language sql security invoker set search_path = '' as $$ select intern.quiz_zet_aan(aan) $$;
-create function public.quiz_zet(quiz uuid, genre text default null, films bigint[] default null, vragen jsonb default null, kaartjes boolean default null) returns jsonb
-language sql security invoker set search_path = '' as $$ select intern.quiz_zet(quiz, genre, films, vragen, kaartjes) $$;
+create function public.quiz_zet(quiz uuid, genre text default null, films bigint[] default null, vragen jsonb default null, kaartjes boolean default null,
+  versie int default null) returns jsonb
+language sql security invoker set search_path = '' as $$ select intern.quiz_zet(quiz, genre, films, vragen, kaartjes, versie) $$;
 create function public.quiz_schrap(quiz uuid, nr int, aan boolean default true) returns jsonb
 language sql security invoker set search_path = '' as $$ select intern.quiz_schrap(quiz, nr, aan) $$;
 create function public.quiz_sluit_uit(quiz uuid, naam text, reden text default null) returns jsonb
@@ -782,18 +787,18 @@ revoke execute on function intern.quiz_telling(uuid, uuid, int), intern.quiz_ran
   intern.quiz_weer_vanaf(uuid), intern.quiz_mijn_punten(intern.quizzen, uuid), intern.quiz_mijn_uitslag(intern.quizzen, uuid), intern.quiz_stand(), intern.quiz_meedoen(uuid, boolean, int),
   intern.quiz_afmelden(uuid), intern.quiz_speelt(uuid, uuid, int), intern.quiz_volgorde(uuid, int, uuid), intern.quiz_op_volgorde(text[], int[]), intern.quiz_gezien(uuid, int),
   intern.quiz_vraag(uuid, int), intern.quiz_antwoord(uuid, int, int, boolean), intern.quiz_uitkomst(uuid, int), intern.mijn_quiz(), intern.quiz_week(intern.quizzen), intern.quiz_beheer(),
-  intern.quiz_beheer_week(uuid), intern.quiz_zet_aan(boolean), intern.quiz_zet(uuid, text, bigint[], jsonb, boolean), intern.quiz_schrap(uuid, int, boolean),
+  intern.quiz_beheer_week(uuid), intern.quiz_zet_aan(boolean), intern.quiz_zet(uuid, text, bigint[], jsonb, boolean, int), intern.quiz_schrap(uuid, int, boolean),
   intern.quiz_sluit_uit(uuid, text, text), intern.quiz_botst(uuid, timestamptz, timestamptz), intern.quiz_verzet(uuid, jsonb), intern.quiz_zeg_af(uuid, boolean),
   intern.quiz_ruim_op(), intern.quiz_werk() from public, anon, authenticated, service_role;
 grant execute on function intern.quiz_stand(), intern.quiz_meedoen(uuid, boolean, int), intern.quiz_afmelden(uuid), intern.quiz_vraag(uuid, int),
   intern.quiz_antwoord(uuid, int, int, boolean), intern.quiz_uitkomst(uuid, int), intern.mijn_quiz(), intern.quiz_beheer(), intern.quiz_beheer_week(uuid),
-  intern.quiz_zet_aan(boolean), intern.quiz_zet(uuid, text, bigint[], jsonb, boolean), intern.quiz_schrap(uuid, int, boolean), intern.quiz_sluit_uit(uuid, text, text),
+  intern.quiz_zet_aan(boolean), intern.quiz_zet(uuid, text, bigint[], jsonb, boolean, int), intern.quiz_schrap(uuid, int, boolean), intern.quiz_sluit_uit(uuid, text, text),
   intern.quiz_verzet(uuid, jsonb), intern.quiz_zeg_af(uuid, boolean) to authenticated;
 revoke execute on function public.quiz_stand(), public.quiz_meedoen(uuid, boolean, int), public.quiz_afmelden(uuid), public.quiz_vraag(uuid, int),
   public.quiz_antwoord(uuid, int, int, boolean), public.quiz_uitkomst(uuid, int), public.mijn_quiz(), public.quiz_beheer(), public.quiz_beheer_week(uuid),
-  public.quiz_zet_aan(boolean), public.quiz_zet(uuid, text, bigint[], jsonb, boolean), public.quiz_schrap(uuid, int, boolean), public.quiz_sluit_uit(uuid, text, text),
+  public.quiz_zet_aan(boolean), public.quiz_zet(uuid, text, bigint[], jsonb, boolean, int), public.quiz_schrap(uuid, int, boolean), public.quiz_sluit_uit(uuid, text, text),
   public.quiz_verzet(uuid, jsonb), public.quiz_zeg_af(uuid, boolean) from public, anon, authenticated, service_role;
 grant execute on function public.quiz_stand(), public.quiz_meedoen(uuid, boolean, int), public.quiz_afmelden(uuid), public.quiz_vraag(uuid, int),
   public.quiz_antwoord(uuid, int, int, boolean), public.quiz_uitkomst(uuid, int), public.mijn_quiz(), public.quiz_beheer(), public.quiz_beheer_week(uuid),
-  public.quiz_zet_aan(boolean), public.quiz_zet(uuid, text, bigint[], jsonb, boolean), public.quiz_schrap(uuid, int, boolean), public.quiz_sluit_uit(uuid, text, text),
+  public.quiz_zet_aan(boolean), public.quiz_zet(uuid, text, bigint[], jsonb, boolean, int), public.quiz_schrap(uuid, int, boolean), public.quiz_sluit_uit(uuid, text, text),
   public.quiz_verzet(uuid, jsonb), public.quiz_zeg_af(uuid, boolean) to authenticated;

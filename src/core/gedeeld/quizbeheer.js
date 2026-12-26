@@ -6,13 +6,14 @@ import { of, veilig as veiligMet } from './rpc.js';
 import { BAK, getal, naarPrijs, naarWeek, tijd } from './quiz.js';
 
 export const VAN_SERVER = new Set([
-  'geen-toegang', 'niet-gevonden', 'ongeldig', 'te-laat', 'te-vroeg', 'te-weinig', 'geen-vragen', 'botst', 'niemand', 'leeg', 'te-lang'
+  'geen-toegang', 'niet-gevonden', 'ongeldig', 'te-laat', 'te-vroeg', 'te-weinig', 'geen-vragen', 'botst', 'niemand', 'leeg', 'te-lang', 'tussendoor'
 ]);
 const veilig = (fn, bron) => veiligMet(fn, VAN_SERVER, bron);
 
-/** Een week in de lijst. vragen = hoeveel er klaarstaan; geteld = is er al gekeken of er genoeg aanmeldingen zijn; prijs = {stand, wacht} of null (wacht: een winnaar van deze week schreef en wacht op antwoord). */
+/** Een week in de lijst. versie: zie zetWeek; vragen = hoeveel er klaarstaan; geteld = is er al gekeken of er genoeg aanmeldingen zijn; prijs = {stand, wacht}
+ *  of null (wacht: een winnaar van deze week schreef en wacht op antwoord). */
 export const naarBeheerWeek = r => ({
-  ...naarWeek(r), films: (r.films || []).map(Number), vragen: getal(r.vragen) ?? 0, bezet: getal(r.bezet) ?? 0, spelers: getal(r.spelers),
+  ...naarWeek(r), versie: getal(r.versie), films: (r.films || []).map(Number), vragen: getal(r.vragen) ?? 0, bezet: getal(r.bezet) ?? 0, spelers: getal(r.spelers),
   geteld: !!r.geteld, afgezegd: r.afgezegd ?? null, uitslag: !!r.uitslag, prijs: r.prijs ? { stand: r.prijs.stand, wacht: !!r.prijs.wacht } : null
 });
 const naarVraag = v => ({
@@ -49,9 +50,10 @@ export const zetAan = aan => veilig(async c => alles(of(await c.rpc('quiz_zet_aa
 // Vanaf hier geeft alles {ok, week, vragen, spelers, prijzen}.
 export const haalWeek = quiz => doe('quiz_beheer_week', { quiz });
 /** Wat je weglaat, blijft zoals het was. vragen vervangt alle vragen van die week: [{vraag, antwoorden, goed, filmId, bron, niveau}]. kaartjes: false = een
- *  week zonder prijs; dat ligt vast zodra de groep open is, net als het genre. */
-export const zetWeek = (quiz, { genre = null, films = null, vragen = null, kaartjes = null }) => doe('quiz_zet', {
-  quiz, genre, films, kaartjes, vragen: vragen && vragen.map(v => ({
+ *  week zonder prijs; dat ligt vast zodra de groep open is, net als het genre. versie = die van de week waar je net naar keek: bewaarde een ander toestel er
+ *  daarna nog iets, dan is het {fout: 'tussendoor'} en verandert er niets. */
+export const zetWeek = (quiz, { genre = null, films = null, vragen = null, kaartjes = null, versie = null }) => doe('quiz_zet', {
+  quiz, genre, films, kaartjes, versie, vragen: vragen && vragen.map(v => ({
     vraag: v.vraag, antwoorden: v.antwoorden, goed: v.goed, film_id: v.filmId ?? null, bron: v.bron || null, niveau: v.niveau ?? null
   }))
 });

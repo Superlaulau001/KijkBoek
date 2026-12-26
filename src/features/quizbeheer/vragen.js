@@ -3,13 +3,13 @@
 // terwijl hij ergens anders iets opzoekt.
 import { opAchtergrond } from '../../core/levensloop.js';
 import { store } from '../../core/store/index.js';
-import { VAN_SERVER, zetWeek } from '../../core/gedeeld/quizbeheer.js';
+import { VAN_SERVER } from '../../core/gedeeld/quizbeheer.js';
 import { VRAGEN } from '../quiz/klok.js';
 import { fouten, isLeeg, legeVraag, net } from './keuring.js';
 import { filmBij } from './plakken.js';
 import { laatsteUur, magKlaarzetten, terugWeg } from './taken.js';
 import { naarToestel, sleutel, vanToestel, wekenHier } from './toestel.js';
-import { laadWeek, nu, opWeek, stand, verander, vraagWeek, weekVan, weken } from './logic.js';
+import { kijkEnZet, laadWeek, nu, opWeek, stand, weekVan, weken } from './logic.js';
 
 /** Zo lang (ms) na je laatste letter staat het op het toestel, en gaat het naar de server. */
 export const WACHT = { toestel: 500, server: 2000 };
@@ -226,13 +226,14 @@ async function stuur(quiz, w, zelf) {
   const nuHier = pakket(w); if (!w.weg && nuHier.af === w.basis) { bewaard(w, nuHier, JSON.parse(w.basis)); return { ok: true } }
   // in het laatste uur neemt de server geen halve lijst aan. En staan er daar vijftien, dan gaat de quiz met minder niet door: dat gebeurt nooit vanzelf
   const teWeinig = (vol = false) => mist(w) > 0 && (vol || w.gezien || (!!q && laatsteUur(q, nu()))); if (teWeinig()) return { fout: 'te-weinig' };
-  const r = await verander(async () => {
-    // eerst kijken: staan er intussen andere vragen (op de laptop geplakt), dan gaan die niet stil verloren
-    const er = await vraagWeek(quiz); if (!er.ok) return er; vergelijk(w, er.vragen); metGezien(w, er.vragen, !isDicht(quiz)); if (w.anders) return { fout: 'anders' };
-    const heen = pakket(w); if (heen.af === w.basis) { w.weg = heen; return er }
+  const r = await kijkEnZet(quiz, async (er, zet) => {
+    // staan er intussen andere vragen (op de laptop geplakt), dan gaan die niet stil verloren
+    vergelijk(w, er.vragen); metGezien(w, er.vragen, !isDicht(quiz)); if (w.anders) return { fout: 'anders' };
+    // vorig: daar kwam geen antwoord op. Komt het toch nog aan, dan mag het niets meer veranderen. Dus ook als er nu niets te bewaren valt, sturen we
+    const heen = pakket(w), vorig = w.weg; if (heen.af === w.basis && !vorig) { w.weg = heen; return er }
     if (teWeinig(!zelf && er.vragen.length === VRAGEN)) return { fout: 'te-weinig' };   // of in de tussentijd haalde je er nog een weg
-    w.weg = heen; schrijf(); const uit = await zetWeek(quiz, { vragen: JSON.parse(heen.af) });
-    if (VAN_SERVER.has(uit.fout)) w.weg = null;   // een duidelijk nee. Bij een andere fout weten we het niet
+    w.weg = heen; schrijf(); const uit = await zet({ vragen: JSON.parse(heen.af) });
+    if (VAN_SERVER.has(uit.fout)) w.weg = vorig;   // een duidelijk nee: dit kwam er niet. Bij een andere fout weten we het niet
     return uit;
   });
   if (r.ok && w.weg) bewaard(w, w.weg, r.vragen);   // meestal deed opWeek dat al, tenzij de server er zelf iets aan veranderde

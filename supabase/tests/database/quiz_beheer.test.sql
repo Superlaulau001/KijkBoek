@@ -9,7 +9,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_beheer; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(206);
+select plan(212);
 
 -- schone start binnen deze transactie: geen weken (met wat eraan hangt) en geen instellingen
 delete from intern.quizzen where true;
@@ -225,6 +225,26 @@ select is((select string_agg(v.a || ' → ' || u.uit, ', ') from (values ('["Ali
 select is((select string_agg(v.anders || ' → ' || u.uit, ', ') from (values ('{"vraag": "\n"}'), ('{"antwoorden": ["a", "b", "c", "\t"]}')) v(anders)
   cross join lateral (select pg_temp.mag_zetten(null, null, pg_temp.lijst(1, v.anders::jsonb)) as uit) u where u.uit <> 'ongeldig'), null, 'een vraag of antwoord van alleen een enter of een tab is leeg');
 
+-- twee toestellen tegelijk: elke wijziging telt, en wie een oudere week zag, zet daar niets overheen. zet_na(1, …) = na gekeken te hebben bij versie 1
+create function pg_temp.versie(j jsonb default public.quiz_beheer_week(pg_temp.w(1))) returns int language sql immutable as $$ select (j #>> '{week,versie}')::int $$;
+create function pg_temp.zet_na(versie int, films text, vragen jsonb) returns text language sql as $$
+  select pg_temp.kan(format('quiz_zet(%L, null, %L, %L, versie => %L)', pg_temp.w(1), films, vragen, versie), true) $$;
+select pg_temp.nieuw('open', '-1 hour', 0, 0);
+select is(array[pg_temp.versie(), pg_temp.versie(pg_temp.doe($$quiz_zet(pg_temp.w(1), 'drama')$$)), pg_temp.versie(pg_temp.doe($$quiz_zet(pg_temp.w(1), null, '{603}')$$)),
+    pg_temp.versie(pg_temp.doe('quiz_zet(pg_temp.w(1), null, null, pg_temp.lijst(15))')), pg_temp.versie(pg_temp.doe('quiz_zet(pg_temp.w(1), kaartjes => false)')),
+    pg_temp.versie(pg_temp.verzet(1, 'start_op', '85 hours')), pg_temp.versie(pg_temp.doe('quiz_zet(pg_temp.w(1))'))], array[0, 1, 2, 3, 4, 5, 5],
+  'elke wijziging telt: genre, films, vragen, kaartjes en tijden. Niets veranderen telt niet');
+select is(array[pg_temp.zet_na(5, '{603,348}', null), pg_temp.zet_na(5, '{27205}', null), pg_temp.zet_na(5, null, pg_temp.lijst(3)), pg_temp.kort()], array['ja', 'tussendoor', 'tussendoor', 'drama [603, 348] 15'],
+  'wie als tweede bewaart en de eerste niet zag, hoort dat, en er verandert niets');
+select is(array[pg_temp.zet_na(6, null, pg_temp.lijst(3)), pg_temp.zet_na(6, null, pg_temp.lijst(9)), pg_temp.zet_na(7, null, pg_temp.lijst(9)), pg_temp.kort()], array['ja', 'tussendoor', 'ja', 'drama [603, 348] 9'],
+  'kijk je opnieuw, dan kan het gewoon');
+select is(array[pg_temp.zet_na(9, null, '[]'), pg_temp.zet_na(-1, null, '[]'), pg_temp.zet_na(null, '{348}', null), pg_temp.kort()], array['tussendoor', 'tussendoor', 'ja', 'drama [348] 9'],
+  'een versie die niet bestaat telt ook als tussendoor; zonder versie kijkt de server er niet naar');
+select is(array[pg_temp.versie(pg_temp.verzet(1, 'start_op', '86 hours'))::text, pg_temp.zet_na(9, null, pg_temp.lijst(15))], array['10', 'tussendoor'],
+  'ook verzetten telt: anders gingen er vragen overheen die de spelers al zagen');
+select pg_temp.week(1, 'start');
+select is(array[pg_temp.zet_na(9, null, pg_temp.lijst(15)), pg_temp.zet_na(10, null, pg_temp.lijst(15))], array['te-laat', 'te-laat'], 'is de quiz begonnen, dan is het te laat, welke versie je ook zag');
+
 select pg_temp.nieuw('open', '-1 microsecond');
 select is(pg_temp.mag_zetten('drama', null, null), 'ja', 'het genre kan tot de groep opengaat');
 select pg_temp.week(1, 'open');
@@ -299,7 +319,7 @@ select pg_temp.nieuw('open', '-1 hour');   -- open over 1 uur, dicht over 11:59,
 select pg_temp.onthoud(pg_temp.rij());
 select pg_temp.veeg();
 select is((pg_temp.verzet(1, 'start_op', '81 hours') #>> '{week,start_op}')::timestamptz, now() + interval '81 hours', 'de start gaat een uur later');
-select is(pg_temp.rij() - 'start_op', pg_temp.was() - 'start_op', 'wat je niet noemt, blijft zoals het was');
+select is(pg_temp.rij() - array['start_op', 'versie'], pg_temp.was() - array['start_op', 'versie'], 'wat je niet noemt, blijft zoals het was');
 select is(pg_temp.seintjes('123456'), '123456', 'iedereen in de groep krijgt een seintje');
 select from pg_temp.verzet(1, 'sluit_op', '5 hours', 'uitslag_op', '4 hours', 'start_op', '3 hours', 'films_op', '2 hours', 'dicht_op', '1 hour', 'open_op', '0');
 select is((select array_agg((pg_temp.rij() ->> t)::timestamptz - now()) from unnest(array['open_op', 'dicht_op', 'films_op', 'start_op', 'uitslag_op', 'sluit_op']) t),

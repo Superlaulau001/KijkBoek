@@ -4,7 +4,7 @@ import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { bezigMet } from '../../core/rust.js';
 import { maakServerklok } from '../../core/serverklok.js';
-import { haalBeheer, haalWeek } from '../../core/gedeeld/quizbeheer.js';
+import { haalBeheer, haalWeek, zetWeek } from '../../core/gedeeld/quizbeheer.js';
 import { volgendeWissel } from '../quiz/klok.js';
 import { isBeheerder } from '../beheer/logic.js';
 import { alleTaken, isGewist, isVerzet, schreef, vragenVoor, zendStand } from './taken.js';
@@ -99,6 +99,15 @@ export async function verander(werk, vooraf = null) {
     rij = beurt.catch(() => {}); return await beurt;
   } finally { onderweg-- }
 }
+/** Films of vragen klaarzetten: eerst kijken wat er nu op de server staat, en dan pas sturen. maak(er, zet) krijgt die week, en geeft het antwoord terug.
+ *  zet({films}) of zet({vragen}) stuurt. Bewaarde een ander toestel er net tussendoor iets, dan neemt de server het niet aan en kijken we opnieuw: zo gaat er
+ *  nooit stil iets overheen. */
+export const kijkEnZet = (quiz, maak) => verander(async () => {
+  for (let keer = 1; ; keer++) {
+    const er = await vraagWeek(quiz); if (!er.ok) return er;
+    const r = await maak(er, wat => zetWeek(quiz, { ...wat, versie: er.week.versie })); if (r.fout !== 'tussendoor' || keer === 3) return r;
+  }
+});
 
 /** Het eerstvolgende moment (ms) waarop er iets verandert: dan halen we alles opnieuw op. */
 export const volgendMoment = () => Math.min(...weken().flatMap(q => [volgendeWissel(q, nu()), vragenVoor(q)]).filter(ms => ms > nu()), Infinity);

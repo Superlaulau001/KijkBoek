@@ -111,7 +111,7 @@
   "bewaard": "Bewaard.", "bewaren": "Bewaren…", "gekopieerd": "Gekopieerd", "nog": "nog {n}", "teVeel": "{n} te veel", "deFilm": "deze film",
   "fout": {
     "geen-toegang": "Je bent geen beheerder (meer).", "niet-gevonden": "Dat bestaat niet meer. Misschien is het account verwijderd.", "ongeldig": "De server keurt dit niet goed. Kijk na wat je invulde.", "te-laat": "Dat kan nu niet meer.", "te-vroeg": "Dat kan nu nog niet.",
-    "te-weinig": "Er zijn te weinig aanmeldingen.", "geen-vragen": "Zet eerst de 15 vragen klaar.", "botst": "Dan loopt er al een andere week.", "niemand": "Er is niemand meer om de kaartjes aan te geven.", "leeg": "Schrijf eerst iets.", "te-lang": "Dat is te lang.",
+    "te-weinig": "Er zijn te weinig aanmeldingen.", "geen-vragen": "Zet eerst de 15 vragen klaar.", "botst": "Dan loopt er al een andere week.", "niemand": "Er is niemand meer om de kaartjes aan te geven.", "leeg": "Schrijf eerst iets.", "te-lang": "Dat is te lang.", "tussendoor": "Op een ander toestel veranderde net ook iets. Probeer het opnieuw.",
     "niet-beschikbaar": "De quiz staat nog niet op deze server.", "offline": "Je hebt geen internet. Probeer het zo opnieuw.", "server": "De server reageert niet. Probeer het zo opnieuw.", "te-groot": "Dit plaatje is te groot. Kies een ander.",
     "geen-foto": "Dit plaatje gaat niet open. Kies een ander.", "geen-kopie": "Kopiëren lukt hier niet. Neem het met de hand over.", "anders": "Dat lukte niet. Probeer het opnieuw."
   }
