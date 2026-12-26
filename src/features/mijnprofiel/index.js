@@ -5,7 +5,7 @@ import { APP_NAME } from '../../app.config.js';
 import { $ } from '../../core/dom.js';
 import { registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs, zeker, eenKeer } from '../../core/actions.js';
-import { show, back, topS, keepTop } from '../../core/sheets.js';
+import { show, back, topS, keepTop, refreshSheet } from '../../core/sheets.js';
 import { markStale, render } from '../../core/shell.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -38,7 +38,10 @@ registerActions({
     Object.assign(d, { naam: w.gebruikersnaam, weergave: w.weergavenaam, bio: w.bio, fout: null, bezig: true }); keepTop();
     const r = d.k === 'profielMaken' ? await maak(w) : await bewaar(w);
     d.bezig = false;
-    if (topS() !== d) { if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) } return }   // weggeveegd: dat het niet lukte moet je wel weten
+    if (topS() !== d) {   // intussen ging je terug. Dat het niet lukte moet je wel weten; lukte het, dan vroegen Vrienden en de quizpagina je er nog om
+      if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) } else { markStale('sociaal'); render(false); refreshSheet() }
+      return;
+    }
     if (r.fout) { d.fout = r.fout; feedback('fout'); keepTop(); return }
     toast(r.al ? foutTekst('al-profiel') : t(d.k === 'profielMaken' ? 'mijnprofiel.gemaakt' : 'mijnprofiel.opgeslagen'));
     back();
