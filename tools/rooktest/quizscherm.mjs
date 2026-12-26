@@ -1,4 +1,4 @@
-// Het spelscherm van de filmquiz nagemeten in een echte browser, op acht maten: van een iPhone SE met vergrote weergave tot een laptop.
+// Het spelscherm van de filmquiz nagemeten in een echte browser, op elf maten: van een iPhone SE met vergrote weergave tot een laptop, ook met de browser op een halve hoogte.
 //   1. Er verspringt niets, en alles past: elke stand (quizstanden.mjs) met gewone en grote letters, in het Nederlands en het Engels, met de langste teksten.
 //      En elke stand heeft voor VoiceOver precies één kop (en geen zolang de vraag er nog niet is).
 //   2. Het gordijn en het cijfer lopen gelijk met de klok: tijdens echt spelen (de oefenvragen), na drie seconden weg, na een toestel dat bleef hangen, als je
@@ -12,7 +12,7 @@ import { MATEN } from './breed-schermen.mjs';
 const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--')), alleen = (args.find(a => a.startsWith('--maat=')) || '').slice(7).split(',').filter(Boolean);
 if (!url) { console.log('Gebruik: node tools/rooktest/quizscherm.mjs http://localhost:5173/'); process.exit(1) }
 /** Elke maat met de ruimte voor de statusbalk en de thuisbalk (Chrome heeft die niet). */
-const VEILIG = { 'telefoon-smal': [20, 0], 'telefoon-klein': [20, 0], telefoon: [47, 34], 'telefoon-groot': [59, 34], tablet: [24, 20], liggend: [24, 20], laptop: [0, 0], laag: [0, 0] };
+const VEILIG = { 'telefoon-smal': [20, 0], 'telefoon-klein': [20, 0], telefoon: [47, 34], 'telefoon-groot': [59, 34], tablet: [24, 20], liggend: [24, 20], laptop: [0, 0], laag: [0, 0], '1280x560': [0, 0], '1728x450': [0, 0], '1100x400': [0, 0] };
 const maten = alleen.length ? alleen : Object.keys(VEILIG), mis = [], deel = (args.find(a => a.startsWith('--alleen=')) || '').slice(9).split(',').filter(Boolean), wil = naam => !deel.length || deel.includes(naam);
 /** Een naam uit MATEN, of een eigen maat: --maat=1366x768 */
 const maatVan = m => MATEN[m] || m.split('x').map(Number);

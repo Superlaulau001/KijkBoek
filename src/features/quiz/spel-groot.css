@@ -33,17 +33,17 @@
   html.groot .qweg { flex-direction: row; align-items: center; gap: 12px; } html.groot .qweg .btn { width: auto; min-width: 170px; margin: 0; }
   html.groot .qzaalvak { background: radial-gradient(ellipse 50% 62% at 50% 0%, var(--zaal-wand), var(--waas-0)); }
 }
-/* laptop: de vier antwoorden naast elkaar, met de toets erboven waarmee je ze kiest */
-@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+/* laptop: de vier antwoorden naast elkaar, met de toets erboven waarmee je ze kiest. Op een laag venster krimpt alles in zo'n rij mee, anders steken twee regels eruit */
+@media (min-width: 1100px) and (min-height: 541px) and (hover: hover) and (pointer: fine) {
   html.groot .qbinnen { --qtussen: 12px; --qletter: min(1.375rem, 26px, 3.2cqh); --qrijh: calc(2.4 * var(--qletter) + min(84px, 11.5cqh)); --qblok: var(--qrijh); --qvraagletter: min(3rem, 54px, 5.6cqh); }
   html.groot .qantwoorden { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  html.groot .qantw { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 16px 0; }
-  html.groot .qantw kbd { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--kleur-rand); border-radius: 6px; color: var(--kleur-tekst-zacht); font: 500 1.125rem/1 var(--font-tekst); } html.groot .qantw:is(.goed, .mijn) kbd { color: inherit; }
-  html.groot .qteken { top: 20px; right: 60px; } html.groot .qwie { top: 16px; right: 16px; }
+  html.groot .qantw { flex-direction: column; align-items: flex-start; gap: min(12px, 2cqh); padding: min(16px, 2.7cqh) 16px 0; }
+  html.groot .qantw kbd { display: grid; place-items: center; width: 34px; height: min(34px, 6cqh); border: 1px solid var(--kleur-rand); border-radius: 6px; color: var(--kleur-tekst-zacht); font: 500 min(1.125rem, 4.4cqh)/1 var(--font-tekst); } html.groot .qantw:is(.goed, .mijn) kbd { color: inherit; }
+  html.groot .qteken { top: min(20px, 3.4cqh); right: 60px; } html.groot .qwie { top: min(16px, 2.7cqh); right: 16px; }
   html.groot .qantw:not([aria-disabled="true"]):hover { box-shadow: inset 0 0 0 1px var(--kleur-rand); }
 }
-/* een telefoon op zijn kant (dat kan alleen op de website): het doek links, en rechts ervan de vraag met de antwoorden */
-@media (orientation: landscape) and (max-height: 440px) {
+/* een laag venster, zoals de browser op de onderste helft van je scherm: het doek links, en rechts ervan de vraag met de antwoorden */
+@media (orientation: landscape) and (max-height: 440px), (min-width: 1100px) and (max-height: 540px) {
   html .qspel .qbinnen {
     --qzijde: 16px; --qkoph: calc(var(--top) + 44px); --qvoet: max(var(--bot), 10px); --qtussen: 6px; --qlucht: 4px; --qluchtonder: 8px;
     --qletter: min(1.0625rem, 19px, 4.8cqh); --qrijh: max(44px, 2.4 * var(--qletter) + 6px); --qblok: calc(4 * var(--qrijh) + 3 * var(--qtussen));
