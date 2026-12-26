@@ -13,7 +13,7 @@ const beeld = () => { const b = beelden; beelden = []; b.forEach(f => f()) };
 mock.timers.enable({ apis: ['setTimeout'] });
 
 const { registerSheet } = await import('../src/core/router.js');
-const V = await import('../src/core/sheets.js');
+const V = await import('../src/core/sheets.js'), { maakVolger } = await import('../src/core/dom.js');
 for (const k of ['a', 'b']) registerSheet(k, d => V.openSheet('<p>' + k + '</p>', { tabs: d.tabs }));
 const stand = () => ({ zichtbaar: !el('#sheet').hidden, open: el('#sheet').classList.contains('open'), pagina: !el('#scroller').inert, balk: !el('#tabs').inert });
 const DICHT = { zichtbaar: false, open: false, pagina: true, balk: true }, OPEN = { zichtbaar: true, open: true, pagina: false, balk: false };
@@ -122,13 +122,39 @@ test('met VoiceOver of een toetsenbord sta je na het sluiten weer waar je begon,
   }
 });
 
+/** Het venster met een titel en deze knoppen ('uit:' ervoor = hij staat even uit): bij elke keer tekenen zijn het nieuwe elementen, zoals in het echt. → {teken(knoppen), staOp(naam), waar(), klaar()} */
+function metKnoppen() {
+  const maak = (naam, tagName = 'BUTTON') => ({ naam: naam.replace('uit:', ''), id: naam.replace('uit:', ''), disabled: naam.startsWith('uit:'), tagName, textContent: naam, attributes: [], isConnected: true, setAttribute() {}, blur() { if (document.activeElement === this) document.activeElement = document.body },
+    matches: s => s.startsWith(tagName.toLowerCase()), focus() { if (!this.disabled) document.activeElement = this } });
+  const p = el('#panel'), was = { ...p }; let er = [], straks = [];
+  Object.assign(p, { contains: k => er.includes(k), querySelector: s => er.find(e => s.toUpperCase().includes(e.tagName)) || null, querySelectorAll: tag => er.filter(e => e.tagName === tag) });
+  Object.defineProperty(p, 'innerHTML', { configurable: true, get: () => '', set() { for (const e of er) e.isConnected = false; if (er.includes(document.activeElement)) document.activeElement = document.body; er = straks } });
+  const klaarzetten = knoppen => { straks = [maak('titel', 'H3'), ...knoppen.map(k => maak(k))]; p.__kbHtml = null };
+  return { klaarzetten, teken: (...knoppen) => { klaarzetten(knoppen); V.keepTop() }, staOp: naam => er.find(e => e.naam === naam).focus(), waar: () => document.activeElement.naam, klaar() { delete p.innerHTML; Object.assign(p, was); document.activeElement = document.body } };
+}
 test('een knop die even uitgaat omdat er iets loopt: je gaat niet naar de titel. Is hij echt weg, dan wel', () => {
-  const maak = (naam, uit) => ({ naam, disabled: uit, tagName: 'BUTTON', id: naam, attributes: [], isConnected: true, matches: s => s.startsWith('button'), blur() {}, focus() { if (!this.disabled) document.activeElement = this } });
-  const p = el('#panel'), was = { ...p }, titel = { ...maak('titel'), tagName: 'H3', textContent: 'Titel' }; V.show({ k: 'a' }); beeld(); beeld();
-  for (const [nieuw, wil] of [[[maak('opslaan', true)], undefined], [[], 'titel'], [[maak('opslaan')], 'opslaan']]) {
-    const knop = maak('opslaan'); Object.assign(p, { __kbHtml: null, contains: k => k === knop || nieuw.includes(k), querySelector: s => (s.includes('h3') ? titel : null), querySelectorAll: () => nieuw });
-    document.activeElement = knop; Object.defineProperty(p, 'innerHTML', { configurable: true, get: () => '', set() { knop.isConnected = false; document.activeElement = document.body } });
-    V.keepTop(); assert.equal(document.activeElement.naam, wil);
-  }
-  delete p.innerHTML; Object.assign(p, was); document.activeElement = document.body;
+  V.show({ k: 'a' }); beeld(); beeld(); const v = metKnoppen(); try {
+    for (const [nieuw, wil] of [['uit:opslaan', undefined], ['anders', 'titel'], ['opslaan', 'opslaan']]) { v.teken('opslaan'); v.staOp('opslaan'); v.teken(nieuw); assert.equal(v.waar(), wil) }
+  } finally { v.klaar() }
+});
+test('is de knop waar je op stond even weg, of even uit, dan sta je er weer op zodra hij terug is', t => {
+  let nu = 1000; t.mock.method(Date, 'now', () => nu); V.show({ k: 'a' }); beeld(); beeld(); const v = metKnoppen(), opnieuw = (...rij) => { v.teken('terug', 'opnieuw'); v.staOp('opnieuw'); return rij.map(knoppen => { v.teken('terug', ...knoppen); return v.waar() }) };
+  try {
+    assert.deepEqual(opnieuw([], ['opnieuw']), ['titel', 'opnieuw'], 'het laden mislukte weer'); assert.deepEqual(opnieuw([], [], ['uit:opnieuw'], ['opnieuw']), ['titel', 'titel', 'titel', 'opnieuw'], 'ook als er vaker getekend werd');
+    assert.deepEqual(opnieuw(['uit:opnieuw'], ['uit:opnieuw'], ['opnieuw']), [undefined, undefined, 'opnieuw']); assert.deepEqual(opnieuw(['uit:opnieuw'], [], ['opnieuw']), [undefined, 'titel', 'opnieuw'], 'eerst uit, en dan toch weg');
+    opnieuw([]); v.staOp('terug'); v.teken('terug', 'opnieuw'); assert.equal(v.waar(), 'terug', 'je ging intussen zelf ergens anders heen');
+    opnieuw([]); nu += 9000; v.teken('terug', 'opnieuw'); assert.equal(v.waar(), 'opnieuw'); opnieuw([]); nu += 6000; v.teken('terug'); nu += 6000; v.teken('terug', 'opnieuw'); assert.equal(v.waar(), 'titel', 'na tien seconden ben je met VoiceOver vast al verder');
+    opnieuw(['opnieuw']); nu += 9000; v.teken('terug'); nu += 2000; v.teken('terug', 'opnieuw'); assert.equal(v.waar(), 'opnieuw', 'die tien seconden tellen vanaf dat hij weg is');
+    opnieuw(['uit:opnieuw'], ['opnieuw']); document.activeElement = document.body; v.teken('terug', 'opnieuw'); assert.equal(v.waar(), undefined, 'je klikte er zelf naast');
+    // een ander venster met dezelfde knop: daar begin je gewoon bij de titel
+    for (const ervoor of [['opnieuw'], []]) { V.show({ k: 'a' }, { fresh: true }); opnieuw(ervoor); v.klaarzetten(['opnieuw']); V.show({ k: 'b' }); assert.equal(v.waar(), 'titel'); v.teken('opnieuw'); assert.equal(v.waar(), 'titel') }
+  } finally { v.klaar() }
+});
+test('tik je gewoon op het scherm, dan krijgt de titel van een nieuw venster de focus niet', () => {
+  const v = metKnoppen(); try { document.activeElement = document.body; v.klaarzetten(['sluit']); V.show({ k: 'a' }); beeld(); beeld(); assert.equal(v.waar(), undefined); v.teken('sluit'); assert.equal(v.waar(), undefined) } finally { v.klaar() }
+});
+test('gaf het tekenen zelf al iets anders de focus, dan blijft dat zo', () => {
+  const v = metKnoppen(), p = el('#panel'), volg = maakVolger(); V.show({ k: 'a' }); beeld(); beeld(); try {
+    v.teken('stuur'); v.staOp('stuur'); let begin = 0; const weer = volg(p); v.teken('veld'); v.staOp('veld'); weer(() => begin++); assert.deepEqual([v.waar(), begin], ['veld', 0]);
+  } finally { v.klaar() }
 });

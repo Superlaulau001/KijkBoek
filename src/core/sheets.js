@@ -2,7 +2,7 @@
 // Een feature registreert de tekenfunctie met router.registerSheet('soort', desc => openSheet(html)),
 // en opent hem met show({k:'soort', ...}). desc is het 'beschrijvings'-object van dat sheet; het
 // mag eigen staat bewaren (zoals desc.confirm), want het blijft op de stapel staan.
-import { $, zetHtml, vergeetHtml, stopScroll, focusKnop, onthoudFocus, onthoudTypen, staatUit } from './dom.js';
+import { $, zetHtml, vergeetHtml, stopScroll, focusKnop, maakVolger, onthoudFocus, onthoudTypen } from './dom.js';
 import { rijStanden, zetRijen } from './tabstand.js';
 import { getSheet, genavigeerd, accountUitleg, sheetAdressen } from './router.js';
 import { registerActions } from './actions.js';
@@ -18,6 +18,7 @@ let stack = [], getekend = null;   // getekend = het scherm (desc) dat nu in het
 let sluitT = 0, keer = 0;           // sluitT: het venster glijdt nu weg; keer: telt openen en sluiten, voor de beelden die nog komen
 let sleept = false, verversNa = false;   // sleept: je veegt het venster nu omlaag; verversNa: er kwamen intussen nieuwe gegevens
 let terugFocus = null;                   // VoiceOver/toetsenbord: terug naar de knop waar je het venster mee opende
+const volg = maakVolger();               // en binnen het venster: op de knop waar je op stond
 const refreshers = new Map(), openHooks = [], closeHooks = [], showHooks = [];
 
 /** Het bovenste sheet (desc), of undefined. */
@@ -98,9 +99,9 @@ export function openSheet(html, opt = {}) {
   if (!d) return;   // intussen gesloten
   if (opt.kaal) paginas.add(d); else paginas.delete(d);
   const pagina = opt.kaal ? d : klein ? paginaIn(stack) : null, naast = naastLijst(pagina);
-  const ander = d !== getekend, a = focusKnop(), erin = !!a && p.contains(a);   // a: alleen als je VoiceOver of een toetsenbord gebruikt
+  const ander = d !== getekend, a = focusKnop(), weer = volg(p);   // a: alleen als je VoiceOver of een toetsenbord gebruikt
   // Niet als hetzelfde scherm opnieuw getekend wordt onder een eigen laag (Snel raten, het spel): de knop in die laag is straks weg, en je kwam ergens anders vandaan.
-  if (a && !erin && (ander || !lagen.size)) terugFocus = onthoudFocus(a.closest('#scroller,#tabs') || document.body);
+  if (a && !p.contains(a) && (ander || !lagen.size)) terugFocus = onthoudFocus(a.closest('#scroller,#tabs') || document.body);
   if (ander) { wissel(p, d, klein); a?.blur() }   // blur: de focus hoort bij het oude scherm
   if (achter && (!klein || !stack.includes(achter.d))) ruimAchter();
   if (!s.classList.contains('open')) feedback('sheet-open');
@@ -122,8 +123,7 @@ export function openSheet(html, opt = {}) {
     const k = ++keer;
     requestAnimationFrame(() => requestAnimationFrame(() => { if (k === keer) s.classList.add('open') }));   // intussen al gesloten: niet
   }
-  // erin: de knop waar je op stond kan bij het tekenen verdwenen zijn. Staat hij alleen even uit, dan niet naar de titel: hij gaat zo weer aan
-  if (a && (ander || (erin && !staatUit(p, a)))) focusErin(p);
+  if (!ander) weer(() => focusErin(p)); else if (a) focusErin(p);
 }
 
 const NAV = ['navin', 'navback', 'opkomst'];

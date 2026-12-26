@@ -336,6 +336,21 @@ test('de groep gaat dicht terwijl je typt: VoiceOver en het toetsenbord gaan ver
   finally { document.activeElement = null; p.contains = was; Object.assign(veld, { id: undefined, matches: () => false }) }
 });
 
+test('met het toetsenbord op \'Oudere berichten\': je blijft daar staan terwijl ze laden, en is hij daarna weg, dan sta je bij de kop', async () => {
+  const oud = Array.from({ length: 120 }, (_, i) => bericht(i + 1, { ...mens('femke'), tekst: 'nr ' + (i + 1) })); berichten[QUIZ] = oud;
+  stuk = (n, a) => (n === 'berichten' && a.gesprek === QUIZ && a.na_volgnr == null ? oud.filter(b => b.volgnr < (a.voor_volgnr ?? 1e9)).slice(-a.aantal) : null);
+  await C.laadGesprekken({ opnieuw: true }); await scherm(QUIZ);
+  const p = document.querySelector('#panel'), lijst = document.querySelector('#ch-berichten'), kop = document.querySelector('#panel .kopbalk h1'), was = { contains: p.contains, querySelectorAll: p.querySelectorAll }; let html = '', knop = null;
+  // de knop zoals hij in de html staat: bij elke keer tekenen een nieuwe, en de browser haalt de focus van de oude af
+  const maak = uit => ({ naam: 'ouder', tagName: 'BUTTON', disabled: uit, isConnected: true, attributes: [{ name: 'data-act', value: 'gesprekMeer' }], matches: s => /button/.test(s), focus() { if (!uit) document.activeElement = this } });
+  Object.defineProperty(lijst, 'innerHTML', { configurable: true, get: () => html, set(h) { const m = (html = h).match(/<button[^>]*data-act="gesprekMeer"[^>]*>/), stond = document.activeElement === knop; if (knop) knop.isConnected = false; knop = m && maak(/ disabled/.test(m[0])); if (stond) document.activeElement = document.body } });
+  Object.assign(p, { contains: e => e === kop || (!!knop && e === knop), querySelectorAll: s => (s === 'BUTTON' && knop ? [knop] : []) }); Object.assign(kop, { naam: 'kop', focus() { document.activeElement = kop } }); document.activeElement = document.body;
+  const waar = () => document.activeElement?.naam, teken = () => { lijst.__kbHtml = null; zetBerichten(topS()) }, haal = async () => { knop.focus(); const r = B.meerBerichten(QUIZ); teken(); const tijdens = [knop.disabled, waar()]; await r; teken(); return [tijdens, waar()] };
+  try {
+    teken(); assert.ok(knop); assert.deepEqual(await haal(), [[true, undefined], 'ouder'], 'er zijn er nog meer'); assert.deepEqual(await haal(), [[true, undefined], 'kop'], 'dit waren de laatste'); assert.equal(knop, null);
+  } finally { delete lijst.innerHTML; Object.assign(p, was); document.activeElement = null }
+});
+
 // ---------- de streep 'N nieuw' ----------
 /** Boven welk bericht de streep staat, en wat erin staat: 'b4: 2 nieuw'. */
 const streepIn = html => { const m = html.match(/<li class="gstreep">(.*?)<\/li>(.*)/s); return m ? `${(m[2].match(/data-(?:bericht|van)="(\w+)"/) || [])[1]}: ${m[1]}` : null };

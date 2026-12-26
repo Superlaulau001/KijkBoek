@@ -2,7 +2,7 @@
 // desc: {id, film: {id, titel} (staat klaar), open (aangetikt bericht), las (tot waar je las toen je hem opende), tot (het nieuwste van toen), streep, volgt (je
 // staat onderaan, dus nieuwe berichten schuiven in beeld), vanaf (het eerste bericht dat er staat, als er boven iets af is)}. Wat je typte: concept.js.
 import { esc } from '../../core/format.js';
-import { $, zetHtml, onthoudFocus } from '../../core/dom.js';
+import { $, focusKnop, maakVolger, onthoudFocus, zetHtml } from '../../core/dom.js';
 import { openSheet, topS } from '../../core/sheets.js';
 import { metMuis } from '../../core/groot.js';
 import { t } from '../../core/i18n/index.js';
@@ -146,18 +146,19 @@ function zetRand(d, s) {
   if (kop !== d.kop) { const el = $('#panel .kopbalk'), focus = onthoudFocus($('#panel')); d.kop = kop; el.outerHTML = kop; focus?.() }
   if (kan !== d.kan) { d.kan = kan; $('.gvoet').outerHTML = voetHtml(d, kan, s.info); zetVoet(d) }
 }
+const volg = maakVolger();
 /** Alleen de berichten opnieuw tekenen (typen gaat door). Stond je onderaan, dan blijf je daar; anders blijft je plek staan, ook als er
  *  oudere berichten boven komen. */
 export function zetBerichten(d, { onder = false } = {}) {
   const el = $('#ch-berichten'), p = $('#panel'); if (!el) return;
-  const was = onder || isOnder(p), vanOnder = p.scrollHeight - p.scrollTop, eerste = d.eerste, laatste = d.laatste, bezig = p.contains(document.activeElement);
+  const was = onder || isOnder(p), vanOnder = p.scrollHeight - p.scrollTop, eerste = d.eerste, laatste = d.laatste, typte = p.contains(document.activeElement) && !focusKnop(), weer = volg(p);
   const s = bron().gesprek(d.id); zetStreep(d, s);
   if (zetHtml(el, berichtenHtml(d, s, was))) { onthoud(d, s); if (!was && eerste !== d.eerste) p.scrollTop = p.scrollHeight - vanOnder }
   const bij = laatste && laatste !== d.laatste;
   if (was) naarOnder(); else if (bij) zetNieuwKnop(true);
   if (bij) leesVoor(d, s.berichten[s.berichten.length - 1], s.info?.groep);
   zetRand(d, s);
-  if (bezig && !p.contains(document.activeElement)) naarKop();
+  weer(naarKop); if (typte && !p.contains(document.activeElement)) naarKop();
 }
 /** Wat je net gebruikte is er niet meer (de groep ging dicht terwijl je typte): VoiceOver en het toetsenbord gaan verder bij de kop, niet weer bovenaan de app. */
 function naarKop() { const h = $('#panel .kopbalk h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }

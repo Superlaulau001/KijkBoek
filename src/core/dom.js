@@ -8,7 +8,7 @@ export const focusKnop = () => { const a = document.activeElement; return a && a
 /** Waaraan je een knop herkent nadat alles opnieuw is getekend: zijn id, of wat hij doet (data-act, data-open, …). */
 const kenmerk = e => e.tagName + (e.id ? '#' + e.id : [...e.attributes].filter(a => a.name.startsWith('data-')).map(a => `|${a.name}=${a.value}`).join(''));
 /** Staat deze knop nog in el, maar doet hij het even niet (disabled, omdat er iets loopt)? */
-export const staatUit = (el, a) => [...el.querySelectorAll(a.tagName)].some(e => e.disabled && kenmerk(e) === kenmerk(a));
+const staatUit = (el, a) => [...el.querySelectorAll(a.tagName)].some(e => e.disabled && kenmerk(e) === kenmerk(a));
 /**
  * Vervang je de knop waar VoiceOver op staat, dan begint VoiceOver weer bovenaan. Vraag dit vóór het vervangen: je krijgt een
  * functie die de focus daarna aan dezelfde knop in de nieuwe inhoud geeft (true = gelukt), of null als er niets te onthouden is.
@@ -21,6 +21,24 @@ export function onthoudFocus(el, naar) {
     const l = a.isConnected ? [a] : zelfde(), e = l[nr] || l[0] || (naar && el.querySelector(naar)); if (!e) return false;
     if (!e.matches('button,a,input,select,[tabindex]')) e.setAttribute('tabindex', '-1');   // een kop: die kan van zichzelf geen focus krijgen
     e.focus({ preventScroll: true }); return document.activeElement === e;
+  };
+}
+/** Zo lang (ms) nadat je knop verdween zetten we je er nog op terug. Daarna ben je met VoiceOver vast alweer verder. */
+const WEER = 10_000;
+/**
+ * Voor een vak dat zichzelf steeds opnieuw tekent. De knop waar je op staat kan dan even weg zijn, of even uit staan, omdat er iets loopt ('Opnieuw proberen'). Is hij
+ * er daarna weer, dan sta je er ook weer op, als je intussen nergens anders heen ging. Vraag volg(vak) vóór het tekenen, en roep wat je krijgt erna aan.
+ * naarBegin: naar de titel, want je knop is er niet meer.
+ */
+export function maakVolger() {
+  let kwijt = null;   // {op: waar je sindsdien staat (de titel, of nergens), knop, terug, tot}
+  return vak => {
+    const toen = kwijt?.op === document.activeElement && Date.now() < kwijt.tot && kwijt, k = toen || { knop: focusKnop(), terug: onthoudFocus(vak), tot: Date.now() + WEER }; kwijt = null;
+    return naarBegin => {
+      if (!k.terug || k.terug()) return;
+      if (!vak.contains(document.activeElement) && !staatUit(vak, k.knop)) naarBegin();
+      kwijt = { ...k, op: document.activeElement };
+    };
   };
 }
 /**
