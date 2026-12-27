@@ -246,5 +246,15 @@
   "maker": {
     "regie": "maakte {films}",
     "acteur": "speelde in {films}"
+  },
+  "waar": {
+    "alles": "Zoek films of vrienden",
+    "kies": "Wat zoek je?",
+    "films": "Films",
+    "vrienden": "Vrienden",
+    "naam": "Zoek op gebruikersnaam",
+    "begin": "Typ minstens drie letters van iemands gebruikersnaam.",
+    "meer": "Typ minstens drie letters om ook andere mensen te vinden.",
+    "hoe": "Zoek op het begin van iemands gebruikersnaam."
   }
 }

@@ -246,5 +246,15 @@
   "maker": {
     "regie": "made {films}",
     "acteur": "was in {films}"
+  },
+  "waar": {
+    "alles": "Search films or friends",
+    "kies": "What are you looking for?",
+    "films": "Films",
+    "vrienden": "Friends",
+    "naam": "Search by username",
+    "begin": "Type at least three letters of someone's username.",
+    "meer": "Type at least three letters to find other people too.",
+    "hoe": "Search for the start of someone's username."
   }
 }

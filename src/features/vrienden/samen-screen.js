@@ -49,14 +49,14 @@ const lijnen = (kopTekst, rijen, p, samen) => (rijen.length ? `${sectieKop(kopTe
 const film = (id, r) => { const titel = titelBij({ id }); return `<button data-open="${id}">${affiche(bigPoster(id, titel), r, true)}<span class="vo">${esc(titel)}</span></button>` };
 /** Wat je kunt doen met iemand die (nog) geen vriend is. */
 function relatieHtml(p) {
-  if (bron().voorbeeld || p.vriend || p.id === WEG) return '';
+  if (p.vriend || p.id === WEG) return '';
   const knop = (label, attr, variant) => button({ label: t('vrienden.echt.' + label), variant, attrs: { ['data-' + attr]: p.id } });
   return `<div class="srelatie">${p.status === 'binnen' ? knop('accepteren', 'vr-ja', 'pri') + knop('weigeren', 'vr-nee') : p.status === 'verstuurd' ? `<p>${t('vrienden.echt.status.verstuurd')}</p>` + knop('intrekken', 'vr-in') : knop('wordVrienden', 'vr-vraag', 'pri')}</div>`;
 }
 /** Er is (nog) niets te vergelijken: aan het laden, prive, weg of een fout. */
 function zonderFilms(s, p) {
   if (!p) return `<p class="vstand">${t('vrienden.echt.pv.weg')}</p>`;
-  if (s.stand === 'weg') return `<p class="vstand">${bron().voorbeeld ? esc(tk('geenVriend', { naam: p.naam })) : t('vrienden.echt.pv.weg')}</p>`;
+  if (s.stand === 'weg') return bron().voorbeeld ? relatieHtml(p) + `<p class="vstand">${esc(tk('geenVriend', { naam: p.naam }))}</p>` : `<p class="vstand">${t('vrienden.echt.pv.weg')}</p>`;
   if (s.stand === 'laden') return `${legeCirkels}<p class="vo" role="status">${t('ui.laden')}</p>`;
   return s.stand === 'prive' ? relatieHtml(p) + `<p class="vstand">${esc(tk('prive', { naam: p.naam }))}</p>` : standHtml(s, laadFout, 'samenOpnieuw');
 }

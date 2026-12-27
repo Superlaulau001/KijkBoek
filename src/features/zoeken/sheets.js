@@ -6,7 +6,7 @@ import { openSheet } from '../../core/sheets.js';
 import { seasons } from '../../core/seizoenen.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
-import { melding } from './screen.js';
+import { melding } from './melding.js';
 import { genres, themes, runtimes, certs, langs, STUDIOS, COLLS, FGROUPS, TOGGLES, filterName, decLabel, chipFor, fAvail } from './filters.js';
 
 function catRows() {

@@ -67,7 +67,8 @@ export const zoekStand = () => (zoekUit.lijst
 
 /**
  * Terwijl je typt: mensen zoeken. klaar(zoekStand()) met stand 'leeg' | 'kort' | 'bezig' | 'ok' | 'fout'.
- * Pas na een korte pauze naar de server, en alleen het laatste antwoord telt.
+ * Pas na een korte pauze naar de server, en alleen het laatste antwoord telt. De server zoekt op het begin van de gebruikersnaam. Dus wie al gevonden was
+ * en nog past, blijft bij 'bezig' gewoon staan (lijst): dan knippert de lijst niet bij elke letter.
  */
 export function zoek(tekst, klaar, { wacht = 300 } = {}) {
   clearTimeout(zoekTimer);
@@ -75,7 +76,8 @@ export function zoek(tekst, klaar, { wacht = 300 } = {}) {
   const zet = uit => { zoekUit = { tekst: String(tekst ?? ''), ...uit }; klaar(zoekStand()) };
   if (!t) return zet({ stand: 'leeg' });
   if (t.length < 2) return zet({ stand: 'kort' });
-  zet({ stand: 'bezig' });
+  const past = (zoekUit.lijst || []).filter(p => p.gebruikersnaam.startsWith(t.toLowerCase()));
+  zet({ stand: 'bezig', ...(past.length && { lijst: past }) });
   zoekTimer = setTimeout(async () => {
     const r = await zoekMensen(t);
     if (nr !== zoekNr) return;

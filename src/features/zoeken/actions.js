@@ -14,13 +14,16 @@ import { onlineSearch, meerZoeken, zoekOpnieuw, resetQuery, brErbij, fSearch, su
 import { setF, removeF, toggleF, pickF, toggleGenre } from './filters.js';
 import { renderResults, brDone, zoekBinnen } from './screen.js';
 import { kprof } from './open.js';
+import { sluitKnoppen } from './veld.js';
+import { zoekWie } from './vrienden-actions.js';
+import { inVrienden } from './waar.js';
 import { fresHtml } from './sheets.js';
 import { zodraLos } from '../../core/vinger.js';
 
 /** Ander zoekwoord terwijl je naar beneden gerold was: de beste resultaten staan bovenaan. */
 const naarBoven = () => { const sc = $('#scroller'); if (sc.scrollTop) stopScroll(sc, 0) };
 /** Filter veranderd: naar Zoeken, opnieuw tekenen, naar boven. */
-function brChanged() { if (S.tab !== 'browse') { S.tab = 'browse'; render(false) } renderResults(); stopScroll($('#scroller'), 0); genavigeerd() }
+function brChanged() { if (S.tab !== 'browse') { S.tab = 'browse'; render(false) } sluitKnoppen(); renderResults(); stopScroll($('#scroller'), 0); genavigeerd() }
 const zet = f => { S.flt = f; brChanged() };
 
 let sugBusy = false;
@@ -65,13 +68,13 @@ registerActions({
     };
     meerZoeken(() => zodraLos(verder)); verder();
   },
-  zoekopnieuw() { zoekOpnieuw(zoekBinnen) },
+  zoekopnieuw() { if (inVrienden()) zoekWie(); else zoekOpnieuw(zoekBinnen) },
   fcats: () => show({ k: 'fcats' }),
   fclear: () => zet({}),
   zelftoe: () => show({ k: 'add', titel: S.q.trim() }),
   fhome() { S.flt = {}; resetQuery(); const q = $('#q'); if (q) q.value = ''; brChanged() },
   bretry: () => brErbij(brDone),
-  clearq() { resetQuery(); $('#q').value = ''; renderResults(); naarBoven(); $('#q').focus(); genavigeerd() },
+  clearq() { resetQuery(); $('#q').value = ''; zoekWie(); renderResults(); naarBoven(); $('#q').focus(); genavigeerd() },
   fopnieuw: () => zoekInFilter(topS()),
   suggest,
   sugmine(b) { if (sugBusy) return; toggleSugMine(); b.classList.toggle('on', S.sugMine); b.setAttribute('aria-pressed', S.sugMine); suggest() }
@@ -81,7 +84,7 @@ let qT = 0, fqT = 0;
 const zoekTekenen = () => { const klaar = werk('zoekresultaten'); try { renderResults() } finally { klaar() } };   // werk: opstartmeting
 document.addEventListener('input', e => {
   const el = e.target;
-  if (el.id === 'q') { S.q = el.value; cancelAnimationFrame(qT); qT = requestAnimationFrame(() => { zoekTekenen(); naarBoven() }); onlineSearch(() => zodraLos(zoekTekenen)); genavigeerd(); return }
+  if (el.id === 'q') { S.q = el.value; cancelAnimationFrame(qT); qT = requestAnimationFrame(() => { zoekTekenen(); naarBoven() }); if (inVrienden()) zoekWie(); else onlineSearch(() => zodraLos(zoekTekenen)); genavigeerd(); return }
   if (el.id === 'fq') {
     const desc = topS(); if (!desc || desc.k !== 'fpick') return; desc.q = el.value; desc.res = null; const pre = $('#fpre'); if (pre) pre.hidden = !!desc.q;
     tekenF(desc); clearTimeout(fqT); fqT = setTimeout(() => zoekInFilter(desc), 350);

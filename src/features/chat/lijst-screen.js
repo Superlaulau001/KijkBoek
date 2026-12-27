@@ -37,15 +37,11 @@ function rijHtml(l) {
     <span class="vrt"><span class="vrk"><b>${esc(naamVan(l))}</b><span>${fmtKort(l.moment)}</span></span><span class="vrl"><span>${esc(voorproef(l.laatste, !!l.groep))}</span>${teller(l.ongelezen, stil)}</span></span>
     ${f ? `<span class="vrp">${poster(f.id, 'w92', f.titel) || phHtml(f.titel, true)}<span class="vo">${esc(tk('over', { t: f.titel }))}</span></span>` : ''}</button></li>`;
 }
-/** Wie het is: in het echt open je er zijn profiel mee; in het voorbeeld is daar niets te zien. */
-function verzoeker(p) {
-  const wie = `${avatar(p.naam, p.id, { maat: 54 })}<span><b>${esc(p.naam)}</b><span>${t('vrienden.wilVrienden')}</span></span>`;
-  return bron().voorbeeld ? wie : `<button class="vvwie" data-vriend="${esc(p.id)}">${wie}</button>`;
-}
-const verzoekHtml = p => `<li class="vverzoek">${verzoeker(p)}
+/** Wie jou vroeg: tik = zijn profiel, met rechts nee en ja. */
+const verzoekHtml = p => `<li class="vverzoek"><button class="vvwie" data-vriend="${esc(p.id)}">${avatar(p.naam, p.id, { maat: 54 })}<span><b>${esc(p.naam)}</b><span>${t('vrienden.wilVrienden')}</span></span></button>
   <button data-vr-nee="${esc(p.id)}" aria-label="${esc(t('vrienden.weiger', { naam: p.naam }))}">${svg('x', 2.2)}</button><button class="ja" data-vr-ja="${esc(p.id)}" aria-label="${esc(t('vrienden.accepteer', { naam: p.naam }))}">${svg('check', 2.6)}</button></li>`;
 
-/** Alleen de open verzoeken (bovenaan Activiteiten als er geen chat is). */
+/** Alleen de open verzoeken (bovenaan Activiteiten als er geen chat is, en in Zoeken onder Vrienden). */
 export const verzoekenHtml = () => { const v = bron().verzoeken(); return v.length ? `<ul class="vrijen">${v.map(verzoekHtml).join('')}</ul>` : '' };
 
 /** De rijen: wat ongelezen is, dan open verzoeken, dan de rest (alles nieuwste eerst). */

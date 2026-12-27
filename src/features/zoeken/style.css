@@ -1,7 +1,7 @@
 /* Zoeken. Alleen tokens uit src/styles/tokens.css. */
 
 /* het veld blijft staan bij het rollen (ook in het filtervenster: .search) */
-.zkop { position: sticky; top: var(--top); z-index: 4; display: flex; align-items: center; gap: 4px; margin: 0 calc(-1 * var(--zij)); padding: max(3px, calc(12px - var(--top))) var(--zij) 10px; background: var(--kleur-achtergrond); }
+.zkop { position: sticky; top: var(--top); z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 calc(-1 * var(--zij)); padding: max(3px, calc(12px - var(--top))) var(--zij) 10px; background: var(--kleur-achtergrond); }
 .zterug { flex: none; display: grid; place-items: center; width: 44px; height: 52px; margin-left: -12px; color: var(--kleur-accent); }
 .zterug[hidden] { display: none; }
 .zterug svg { width: 24px; height: 24px; }
@@ -9,6 +9,7 @@
 .search > svg { position: absolute; left: 15px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); color: var(--kleur-tekst-zacht); pointer-events: none; }
 .search input { display: block; width: 100%; height: 52px; padding: 0 52px 0 47px; border: 0; border-radius: 10px; background: var(--kleur-vlak-2); color: var(--kleur-tekst); font: inherit; font-size: 1.125rem; -webkit-appearance: none; appearance: none; }
 .search input::placeholder { color: var(--kleur-tekst-zacht); opacity: 1; }
+.search input:placeholder-shown { text-overflow: ellipsis; } .search:has(.filterknop[hidden]) input:placeholder-shown { padding-right: 15px; }   /* rechts staat dan geen knop */
 .search input::-webkit-search-cancel-button, .search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .search button { position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--kleur-tekst-zacht); }
 .search button[hidden] { display: none; }
@@ -26,6 +27,18 @@
 .search.bezig::after { opacity: 1; transition-delay: var(--duur-snel); animation: zoek-balk var(--duur-puls) linear infinite; }
 @keyframes zoek-balk { from { background-position: -60% 0; } to { background-position: 160% 0; } }
 @media (prefers-reduced-motion: reduce) { .search.bezig::after { animation: none; background-size: 100% 100%; } }
+
+/* De knoppen Films en Vrienden onder het veld (veld.js), elk de helft. Hoe ze eruitzien staat bij de knoppen van de tab Vrienden (.vdelen in vrienden/style.css). */
+.zwaar { flex: 0 0 100%; display: flex; gap: 8px; margin-top: 4px; animation: zwaar-in var(--duur-snel); }
+.zwaar[hidden] { display: none; }
+.zwaar button { flex-basis: 0; }
+@keyframes zwaar-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .zwaar { animation: none; } }
+
+/* onder Vrienden: rijen met mensen (.nrij en .vverzoek, uit de chat) */
+.zmensen > :first-child { margin-top: 0; }
+.zmensen > .skop { margin: 18px 0 2px; }
+.zmensen > .vrijen { margin-inline: calc(-1 * var(--zij)); padding: 6px 0 0; }
 
 /* de open pagina */
 #res > .skop:first-child { margin-top: 12px; }

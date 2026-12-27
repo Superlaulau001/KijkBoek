@@ -36,6 +36,8 @@ export const flags = {
   kaartjes: false,    // GEPARKEERD (zie docs/plan-ontdek.md). Filmscherm: knop 'Kaartjes en speeltijden' als de film nu in de bioscoop draait in NL (features/film/kaartjes.js).
                       // Uit: de link naar Filmladder klopte in de proef maar bij 7 van 12 films (zie plan-ontdek, 'Kaartjesknop'); eerst de linkvorm kiezen
   vrienden: false,    // echte vrienden i.p.v. de huidige demo (fase 2)
+  zoekVrienden: true, // Zoeken: in hetzelfde veld ook vrienden zoeken, met de knoppen Films en Vrienden eronder (features/zoeken/waar.js), en daar ook vrienden toevoegen.
+                      // Doet alleen iets als de tab Vrienden er is. Uit = noodrem, dan zoek en vraag je mensen weer in Nieuw gesprek
   reviews: false,     // openbare reviews (fase 2, S4): keuze bij het schrijven, reviews van anderen onder de film, eenmalige vraag.
                       // Werkt alleen samen met vrienden (een openbare review vraagt een profiel)
   vriendenDemo: true, // de demo-tab Vrienden (nepmensen, nepchats): aan zolang Laurens test (ook in de iOS-app); vóór stap 11 beslissen, uit vóór de App Store (RELEASE=1 bewaakt dat)

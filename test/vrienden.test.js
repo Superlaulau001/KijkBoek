@@ -174,6 +174,9 @@ test('tab: zoeken tijdens het typen (alleen het laatste antwoord telt), met de r
   assert.equal(L.zoekStand().lijst[0].status, 'verstuurd', 'zoekresultaat volgt de lijst');
   L.zoek('bo', () => {}, { wacht: 1 }); await wacht(10);
   assert.ok(L.zoekStand().lijst.some(p => p.gebruikersnaam === 'bob_kijkt'));
+  const verder = q => { const uit = []; L.zoek(q, z => uit.push([z.stand, (z.lijst || []).map(p => p.gebruikersnaam)]), { wacht: 1 }); return uit };
+  const bob = verder('@BOB'); assert.deepEqual(bob, [['bezig', ['bob_kijkt']]], 'wie nog past, blijft staan tot het antwoord er is'); await wacht(10); assert.equal(bob.at(-1)[0], 'ok'); assert.deepEqual(verder('bobx'), [['bezig', []]], 'wie niet meer past, is meteen weg');
+  L.zoek('bo', () => {}, { wacht: 1 }); await wacht(10);
   await L.blokkeerPersoon('bob_kijkt', 'Bob');
   assert.ok(!L.zoekStand().lijst.some(p => p.gebruikersnaam === 'bob_kijkt'), 'geblokkeerd: weg uit de zoekresultaten');
 });

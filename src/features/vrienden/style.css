@@ -1,11 +1,11 @@
 /* Vrienden: de tab, Activiteiten en de meldingen. Alleen variabelen uit src/styles/tokens.css. */
-/* De tab: vier knoppen die mee wegrollen. Passen de woorden niet, dan rolt de rij opzij. */
+/* De tab: vier knoppen die mee wegrollen. Passen de woorden niet, dan rolt de rij opzij. Films en Vrienden in Zoeken (.zwaar) zien er net zo uit. */
 #main > #v-sociaal { padding: 0 0 var(--ruimte-5); }
 .vdelen.hscroll { display: flex; gap: 6px; margin: 0; overflow: auto hidden; scrollbar-width: none; padding: max(8px, calc(14px - var(--top))) 14px 4px; }
 .vdelen::-webkit-scrollbar { display: none; }
-.vdelen button { flex: 1 0 auto; display: grid; align-items: center; height: var(--knop); }
-.vdelen button > span { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 6px 8px; border-radius: 18px; background: var(--kleur-vlak-2); font-weight: 500; line-height: 1.3; white-space: nowrap; }
-.vdelen [aria-selected="true"] > span { background: var(--kleur-tekst); color: var(--kleur-achtergrond); }
+:is(.vdelen, .zwaar) button { flex: 1 0 auto; display: grid; align-items: center; height: var(--knop); }
+:is(.vdelen, .zwaar) button > span { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 6px 8px; border-radius: 18px; background: var(--kleur-vlak-2); font-weight: 500; line-height: 1.3; white-space: nowrap; }
+:is(.vdelen, .zwaar) [aria-selected="true"] > span { background: var(--kleur-tekst); color: var(--kleur-achtergrond); }
 .vdelen i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--kleur-accent); }
 .vdelen [aria-selected="true"] i { background: var(--kleur-helder); }
 .vdeel:has(.vpen) { padding-bottom: 68px; }   /* de laatste regel blijft vrij van de zwevende knop */

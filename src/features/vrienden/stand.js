@@ -9,6 +9,8 @@ export const laadFout = f => t('vrienden.echt.fout.' + (LAADFOUTEN.includes(f) ?
 
 /** Een leeg deel: het maatje, een korte zin, een uitleg en een knop. */
 export const leegHtml = ({ staat = 'rust', kop: k, tekst = '', knop = '' }) => `<div class="vleeg">${mascotte({ staat, maat: 132, klasse: 'vmaatje' })}<p><b>${k}</b></p>${tekst ? `<p>${tekst}</p>` : ''}${knop}</div>`;
+/** Zonder profiel kan niemand je vinden: eerst een profiel maken. */
+export const geenProfiel = () => leegHtml({ kop: t('vrienden.echt.geenProfielKop'), tekst: t('vrienden.echt.geenProfiel'), knop: button({ label: t('vrienden.echt.profielMaken'), act: 'profielMaken', variant: 'pri' }) });
 /** Laden of een fout, voor elk deel hetzelfde. act = wat 'Opnieuw' doet. Leeg als er niets aan de hand is. */
 export function standHtml(s, foutTekst, act) {
   if (s.stand === 'laden') return `<p class="vstand" role="status">${t('ui.laden')}</p>`;

@@ -6,6 +6,7 @@ import { store } from '../../../core/store/index.js';
 import { docOf } from '../../../core/films.js';
 import { iso, toDate } from '../../../core/format.js';
 import { lang } from '../../../core/i18n/index.js';
+import { normaliseerNaam } from '../../../core/gedeeld/naam.js';
 import { META, want } from '../../../core/tmdb/meta.js';
 import { zaalVan } from '../../groepen/logic.js';
 import { quizNaam } from '../../quiz/genres.js';
@@ -14,7 +15,7 @@ import { filmsVan } from './samen.js';
 
 /** Het is een voorbeeld: er gaat niets naar iemand anders. */
 export const voorbeeld = true;
-const UUR = 36e5, MIN = 6e4, DAG = 24 * UUR, PER = 10, MIJN_DAGEN = 30, MIJN_AANTAL = 5, FILM_IN_LAATSTE = 12;
+const UUR = 36e5, MIN = 6e4, DAG = 24 * UUR, PER = 10, MIJN_DAGEN = 30, MIJN_AANTAL = 5, FILM_IN_LAATSTE = 12, ZOEK_VANAF = 3;
 const MENSEN = new Map([...demo.mensen, demo.verzoek].map(p => [p.id, p])), OP_NAAM = new Map([...MENSEN.values()].map(p => [p.naam, p.id]));
 const TITELS = new Map(Object.values(demo.films).map(f => [f.id, f.t]));
 const idVan = naam => (naam === 'ik' || naam === 'jij' ? JIJ : OP_NAAM.get(naam));
@@ -24,9 +25,10 @@ const zeg = x => (!x ? '' : typeof x === 'string' ? x : x[lang()] ?? x.nl ?? '')
 
 let st = null;
 const luisteraars = [];
-/** fn() na elke verandering. */
+/** fn(wat) na elke verandering. wat = 'persoon' als jullie relatie veranderde, zoals in het echt. */
 export const opWijziging = fn => { luisteraars.push(fn) };
-const klaar = (uit = {}) => { luisteraars.forEach(f => f()); return { ok: true, ...uit } };
+const klaar = (uit = {}, wat) => { luisteraars.forEach(f => f(wat)); return { ok: true, ...uit } };
+const relatieAnders = uit => klaar(uit, 'persoon');
 
 /** Berichten met een tijd: het laatste op `eind`, de rest er een paar minuten voor. */
 function berichten(rij, eind) {
@@ -40,7 +42,7 @@ function berichten(rij, eind) {
 function begin() {
   const start = Date.now(), op = uur => start - uur * UUR;
   return {
-    start, dicht: new Map(), getoond: PER, verzoeken: [demo.verzoek.id], vrienden: new Map(demo.mensen.filter(p => p.vriend).map(p => [p.id, p.sinds])),
+    start, dicht: new Map(), getoond: PER, verzoeken: [demo.verzoek.id], verstuurd: [], geblokkeerd: [], zoekwoord: '', vrienden: new Map(demo.mensen.filter(p => p.vriend).map(p => [p.id, p.sinds])),
     doen: demo.doen.map((a, i) => ({ id: 'doen-' + i, soort: a.soort, wie: idVan(a.wie), moment: op(a.uur), filmId: film(a.film), r: a.r || null,
       citaat: a.soort === 'gezien' ? a : '', lijst: a.soort === 'lijst' ? { naam: a, films: a.films.map(film) } : null })),
     groepen: demo.groepen.map(g => ({ id: 'groep-' + g.id, naam: g.naam, leden: g.leden.map(idVan), beheerders: [idVan(g.leden[0])], gedempt: false })),
@@ -53,10 +55,13 @@ const nu = () => (st ??= begin());
 export function vergeet() { st = null }
 
 // ---------- omzetten naar de gedeelde vormen ----------
+/** Hoe jullie ervoor staan: 'vrienden', 'binnen' (diegene vroeg jou), 'verstuurd' (jij vroeg diegene) of null. */
+const relatie = id => { const s = nu(); return s.vrienden.has(id) ? 'vrienden' : s.verzoeken.includes(id) ? 'binnen' : s.verstuurd.includes(id) ? 'verstuurd' : null };
 export const persoon = id => {
   if (id === JIJ) return ikPersoon();
   if (id === FILLEM) return fillemPersoon();
-  const p = MENSEN.get(id); return p && { id, naam: p.naam, gebruikersnaam: p.gebruikersnaam, vriend: nu().vrienden.has(id), prive: !!p.prive, goud: !!p.goud };
+  const p = MENSEN.get(id), status = p && relatie(id);
+  return p && { id, naam: p.naam, gebruikersnaam: p.gebruikersnaam, vriend: status === 'vrienden', status, prive: !!p.prive, goud: !!p.goud };
 };
 /** Titel van een film: van TMDB of uit je eigen films, en tot die er is die uit het voorbeeld. */
 export function titelVan(id) { want(id, false); return META.get(id)?.t || docOf(id)?.t || TITELS.get(id) || '' }
@@ -129,6 +134,14 @@ export function haalGesprekWeg(id) {
   s.gesprekken = s.gesprekken.filter(x => x !== c); if (c.soort === 'quiz') s.dicht.set(id, { ...c, nieuw: 0, b: [] }); klaar();
 }
 export const verzoeken = () => nu().verzoeken.map(persoon);
+export const verstuurd = () => nu().verstuurd.map(persoon);
+/** Mensen zoeken, zoals op de server: het begin van de gebruikersnaam, vanaf drie letters. Hier is het antwoord er meteen. */
+export function zoekMensen(q) { nu().zoekwoord = normaliseerNaam(q) }
+/** Wie er bij je zoekwoord hoort en nog geen vriend is. */
+export function anderen() {
+  const s = nu(); if (s.zoekwoord.length < ZOEK_VANAF) return { stand: 'leeg', lijst: [] };
+  return { stand: 'ok', lijst: [...MENSEN.keys()].filter(id => !s.geblokkeerd.includes(id)).map(persoon).filter(p => !p.vriend && p.gebruikersnaam.startsWith(s.zoekwoord)) };
+}
 export const vrienden = () => ({ stand: 'ok', lijst: [...nu().vrienden.keys()].map(persoon).sort((a, b) => a.naam.localeCompare(b.naam)) });
 export function gesprek(id) {
   const s = nu(), c = s.gesprekken.find(x => x.id === id);
@@ -171,11 +184,20 @@ export function openMet(persoonId) {
   if (!c) nu().gesprekken.push(c = { id: 'met-' + persoonId, met: persoonId, groep: null, nieuw: 0, gemaakt: Date.now(), b: [] });
   return { ok: true, id: c.id };
 }
-export function accepteer(id) { const s = nu(); if (!s.verzoeken.includes(id)) return WEG; s.verzoeken = s.verzoeken.filter(x => x !== id); s.vrienden.set(id, iso(new Date())); return klaar() }
-export function weiger(id) { const s = nu(); s.verzoeken = s.verzoeken.filter(x => x !== id); return klaar() }
-export function ontvriend(id) { const s = nu(); if (!s.vrienden.delete(id)) return WEG; s.gesprekken = s.gesprekken.filter(c => c.met !== id); return klaar() }
-/** Blokkeren is in het voorbeeld hetzelfde als ontvrienden: je ziet deze persoon niet meer. */
-export const blokkeer = ontvriend;
+/** Geen verzoek meer tussen jullie, en geen vriendschap. */
+function los(id) { const s = nu(); for (const k of ['verzoeken', 'verstuurd']) s[k] = s[k].filter(x => x !== id); if (s.vrienden.delete(id)) s.gesprekken = s.gesprekken.filter(c => c.met !== id) }
+export function accepteer(id) { const s = nu(); if (!s.verzoeken.includes(id)) return WEG; los(id); s.vrienden.set(id, iso(new Date())); return relatieAnders() }
+export function weiger(id) { los(id); return relatieAnders() }
+/** Iemand vragen. Vroeg diegene jou al, dan zijn jullie meteen vrienden, zoals in het echt. */
+export function vraag(id) {
+  const s = nu(), was = relatie(id); if (!MENSEN.has(id)) return WEG;
+  if (was === 'binnen') { los(id); s.vrienden.set(id, iso(new Date())) } else if (!was) s.verstuurd.push(id);
+  return relatieAnders({ persoon: { weergavenaam: MENSEN.get(id).naam, status: relatie(id) } });
+}
+export const intrekken = weiger;
+export function ontvriend(id) { if (!nu().vrienden.has(id)) return WEG; los(id); return relatieAnders() }
+/** Je ziet deze persoon niet meer, ook niet als je zoekt. */
+export function blokkeer(id) { los(id); nu().geblokkeerd.push(id); return relatieAnders() }
 /** Jouw stem: nog eens op dezelfde = weg, op een andere = verplaatsen. */
 export function stem(id, berichtId, filmId) {
   const s = gesprekMet(id)?.b.find(b => b.id === berichtId)?.stem; if (!s) return WEG;

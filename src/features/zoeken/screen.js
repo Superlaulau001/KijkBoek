@@ -1,5 +1,5 @@
 // Zoeken-tab ('browse'): het zoekveld, de resultaten tijdens het typen, en de films bij een filter.
-// Zonder zoekwoord en zonder filter: open.js.
+// Zonder zoekwoord en zonder filter: open.js. De knoppen onder het veld: veld.js. Zoek je vrienden in plaats van films: vrienden-screen.js.
 import { flags } from '../../flags.js';
 import { $, zetHtml, zetRijen } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
@@ -21,13 +21,19 @@ import { BR, perKeer, brFilms, brMeer, brOnderweg } from './bladeren.js';
 import { activeChips, anyFree } from './filters.js';
 import { markeer } from './markeer.js';
 import { openHtml, raadAan } from './open.js';
+import { melding } from './melding.js';
+import { waarHtml, zetKop } from './veld.js';
+import { vriendenUit } from './vrienden-screen.js';
+import { inVrienden } from './waar.js';
 
-export function syncBack() { const b = $('#tback'); if (b) b.hidden = !(S.tab === 'browse' && tmdbOn() && activeChips().length) }
+export function syncBack() { const b = $('#tback'); if (b) b.hidden = !(S.tab === 'browse' && !inVrienden() && tmdbOn() && activeChips().length) }
+/** Staan er nu films bij een filter (of de open pagina)? Dus geen zoekwoord, en je zoekt geen vrienden. */
+const bladert = () => S.tab === 'browse' && !S.q.trim() && !inVrienden();
 
 /** Na bladeren: opnieuw tekenen (klaar = er kwam iets binnen: alleen als je nog op Zoeken zonder zoekwoord staat, anders zodra je terugkomt). */
 export function brDone(klaar) { if (klaar) zodraLos(brBinnen); else renderResults() }
 function brBinnen() {
-  if (S.tab !== 'browse' || S.q.trim()) return markStale('browse');
+  if (!bladert()) return markStale('browse');
   renderResults(); kijkOnderaan();
 }
 /** Er zijn zoekresultaten binnen. Niet tekenen onder je vinger: dan verspringt de lijst net als je een film aantikt. */
@@ -35,26 +41,25 @@ export const zoekBinnen = () => zodraLos(renderResults);
 /** Bijna onderaan de films bij je filter (minder dan een scherm te gaan)? Dan komen er vanzelf bij. Pas als je zelf scrolt: eerst zie je er PER_KEER.
  *  Vullen die een heel groot scherm nog niet, dan valt er niets te scrollen en komen de volgende er meteen bij. */
 export function kijkOnderaan() {
-  const sc = $('#scroller'); if (S.tab !== 'browse' || !BR.key || S.q.trim() || (!sc.scrollTop && sc.scrollHeight > sc.clientHeight)) return;
+  const sc = $('#scroller'); if (!bladert() || !BR.key || (!sc.scrollTop && sc.scrollHeight > sc.clientHeight)) return;
   if (sc.scrollHeight - sc.scrollTop - sc.clientHeight < sc.clientHeight) brErbij(brDone, true);
 }
 
 export function renderResults() {
-  syncBack();
+  syncBack(); zetKop();
   const res = $('#res'); if (!res) return;
-  const veld = $('.search', $('#v-browse')), typt = !!S.q;
-  $('.clear', veld).hidden = !typt; $('.filterknop', veld).hidden = typt || !tmdbOn();
-  if (!S.q.trim()) { veld.classList.remove('bezig'); zegStand(null); tekenBladeren(res); brMaybeLoad(brDone); return }
+  const veld = $('.search', $('#v-browse')), typt = !!S.q, wie = inVrienden();
+  $('.clear', veld).hidden = !typt; $('.filterknop', veld).hidden = typt || wie || !tmdbOn();
+  if (wie) { const v = vriendenUit(); veld.classList.toggle('bezig', !!v.bezig); zetHtml(res, v.html); return zeg(v.zeg) }
+  if (!S.q.trim()) { veld.classList.remove('bezig'); zeg(''); tekenBladeren(res); brMaybeLoad(brDone); return }
   zorgVoorZoeken(zoekBinnen);   // bijv. terug naar Zoeken of terug online: zoeken als dat nog moet
   const r = results();
   veld.classList.toggle('bezig', r.zoekt || r.meerBezig);   // dun balkje onder het zoekveld: de lijst verspringt niet
-  zetHtml(res, zoekHtml(r)); zegStand(r);
+  zetHtml(res, zoekHtml(r)); zeg(r.zoekt ? '' : hoeveel(r));
 }
 /** Wat er gevonden is, voor VoiceOver: pas als het antwoord er is. */
-function zegStand(r) {
-  const n = r ? r.rows.length + r.makers.length : 0, el = $('#zstand'), tekst = !r || r.zoekt ? '' : n ? t('zoeken.gevonden', { n }) : t(leeg(r));
-  if (el && el.textContent !== tekst) el.textContent = tekst;
-}
+function zeg(tekst = '') { const el = $('#zstand'); if (el && el.textContent !== tekst) el.textContent = tekst }
+const hoeveel = r => { const n = r.rows.length + r.makers.length; return n ? t('zoeken.gevonden', { n }) : t(leeg(r)) };
 /** Waarom er niets staat. */
 const leeg = r => (r.offline ? 'zoeken.geenInternet' : r.uit ? 'zoeken.sleutelWerktNiet' : r.fout ? 'zoeken.zoekFout' : 'zoeken.nietsGevondenKort');
 
@@ -70,7 +75,6 @@ const makerRij = m => `<li><button class="zrij maker" data-person="${m.id}" data
 
 /** Het denkende maatje (als hij aan staat) met een korte zin, en eventueel een knop. */
 const denkt = (kop, uitleg, onder) => `<div class="zniets">${mascotte({ staat: 'denken' })}<p>${t(kop)}<br><span>${t(uitleg)}</span></p></div>${onder || ''}`;
-export const melding = (tekst, act, knop = 'zoeken.opnieuw') => `<div class="zfout"><span>${esc(tekst)}</span>${act ? `<button data-act="${act}">${t(knop)}</button>` : ''}</div>`;
 
 /** De lijst bij een zoekwoord. 'Die ken ik niet' pas als het antwoord er echt is; tot dan plaatshouders of de vorige treffers. */
 function zoekHtml(r) {
@@ -94,7 +98,7 @@ function zoekHtml(r) {
 export function viewSearch(m) {
   if (!$('#q', m)) {
     const l = t('zoeken.zoekEenFilm');
-    m.innerHTML = `<div class="zkop"><button class="zterug" id="tback" data-act="fhome" aria-label="${t('ui.terugFilters')}" hidden>${svg('back', 2.2)}</button><div class="search">${svg('browse', 2)}<input id="q" type="search" placeholder="${l}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${l}"><button class="filterknop" data-act="fcats" aria-label="${t('zoeken.alleFilters')}">${svg('schuiven', 2)}</button><button class="clear" data-act="clearq" aria-label="${t('zoeken.leegmaken')}" hidden>${svg('x', 2.2)}</button></div></div><p class="vo" id="zstand" role="status"></p><div id="res"></div>`;
+    m.innerHTML = `<div class="zkop"><button class="zterug" id="tback" data-act="fhome" aria-label="${t('ui.terugFilters')}" hidden>${svg('back', 2.2)}</button><div class="search">${svg('browse', 2)}<input id="q" type="search" placeholder="${l}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="${l}"><button class="filterknop" data-act="fcats" aria-label="${t('zoeken.alleFilters')}">${svg('schuiven', 2)}</button><button class="clear" data-act="clearq" aria-label="${t('zoeken.leegmaken')}" hidden>${svg('x', 2.2)}</button></div>${waarHtml()}</div><p class="vo" id="zstand" role="status"></p><div id="res"></div>`;
     $('#q').value = S.q;
   }
   renderResults();

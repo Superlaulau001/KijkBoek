@@ -26,6 +26,7 @@ import './echt-actions.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { zetKijkt } from './kijkt.js';
+import { inVrienden } from '../zoeken/waar.js';
 import './style.css';
 import './samen.css';
 import './groot.css';
@@ -46,7 +47,7 @@ registerTab({
 registerSheet('vriend', drawSamen, { account: 'vrienden', id: d => d.naam, van: naam => ({ k: 'vriend', naam }) }); registerSheet('lijstVan', drawVriendLijst);
 // TMDB-gegevens (posters, titels) binnen: opnieuw tekenen
 ['vriend', 'lijstVan'].forEach(k => registerSheetRefresh(k, keepTop));
-zetKijkt(() => S.tab === 'sociaal' || S.tab === 'profiel' || !!topS());   // je Profiel toont je naam en bio
+zetKijkt(() => S.tab === 'sociaal' || S.tab === 'profiel' || inVrienden() || !!topS());   // je Profiel toont je naam en bio
 opVoorgrond(() => { if (echtAan()) bron().terug() });
 opOnline(() => { if (echtAan()) bron().weerInternet() });
 // na een venster (profiel gemaakt, iemand geblokkeerd…) de tab bijwerken
