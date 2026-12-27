@@ -1,14 +1,5 @@
 /* Basisopmaak voor de hele app. Alleen tokens uit tokens.css. */
-/* Bronserif (Source Serif 4, ingekort en hernoemd) en Hanken Grotesk, allebei met de SIL Open Font License: public/fonts/*-OFL.txt.
-   Geen nagemaakt vet of cursief (font-synthesis). Bij -ext de letters met accenten die niet in het gewone bestand zitten.
-   core/letters.js laadt ze voordat de spoel weggaat, zodat er daarna niets verspringt. */
-@font-face { font-family: Bronserif; src: url(/fonts/bronserif.woff2) format("woff2"); font-weight: 400 700; font-display: block; }
-@font-face { font-family: Bronserif; src: url(/fonts/bronserif-ext.woff2) format("woff2"); font-weight: 400 700; font-display: swap;
-  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EA0-1EFF, U+20A0-20AB, U+20AD-20C0; }
-@font-face { font-family: Hanken; src: url(/fonts/hanken.woff2) format("woff2"); font-weight: 400 700; font-display: block; }
-@font-face { font-family: Hanken; src: url(/fonts/hanken-ext.woff2) format("woff2"); font-weight: 400 700; font-display: swap;
-  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EA0-1EFF, U+20A0-20AB, U+20AD-20C0; }
-
+/* Geen nagemaakt vet of cursief (font-synthesis). De letters zitten in het toestel (tokens.css): er zijn geen letterbestanden. */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { font-synthesis: none; background: var(--kleur-achtergrond); height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: pan-x pan-y; }
 html.web { touch-action: manipulation; }   /* op de website mag je met twee vingers inzoomen */
@@ -21,7 +12,7 @@ input, button, textarea, select { font-family: inherit; }
 b, strong { font-weight: 600; }
 .mq { font-family: var(--font-kop); font-weight: 600; line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
 /* wat mensen over een film schrijven: reviews en citaten. Nooit voor knoppen, uitleg of berichten */
-.citaat { font-family: var(--font-mens); font-weight: 400; letter-spacing: 0; quotes: none; }
+.citaat { font-family: var(--font-mens); font-weight: 400; font-size-adjust: .5155; letter-spacing: 0; quotes: none; }   /* New York heeft lagere kleine letters: zo oogt een review even groot als gewone tekst */
 /* alleen voor VoiceOver */
 .vo { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* website: geen animatie als de browser hem zelf al liet zien (vegen om terug te gaan), of als je op dit scherm begint (core/adres.js) */

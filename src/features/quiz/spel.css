@@ -11,7 +11,7 @@
   --qkoph: calc(var(--top) + 44px);
   /* letters krimpen mee met een smal scherm, en groeien niet eindeloos met grote letters mee */
   --qletter: min(1.1875rem, 22px, 5.4cqw);
-  --qvraagletter: min(2rem, 36px, 9.2cqw, 4.1cqh);
+  --qvraagletter: min(2rem, 33px, 8.4cqw, 4.1cqh);
   --qlangeletter: min(1.5rem, 25px, 6.4cqw, 3.75cqh);
   /* een rij is altijd hoog genoeg voor twee regels */
   --qrijh: max(clamp(54px, 7.6cqh, 66px), calc(2.4 * var(--qletter) + 12px));

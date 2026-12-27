@@ -13,7 +13,7 @@ const { s, draai } = maakProef('capacitor://localhost/', {
 window.__open=0;{const was=IDBFactory.prototype.open;IDBFactory.prototype.open=function(...x){window.__open++;return was.apply(this,x)}}`
 }), A = (naam, code, uitkomst) => s('A', naam, code, uitkomst);
 
-A('de app start', `return [location.href,document.title,$('#tabs').children.length>0,!$('#v-zoek').hidden,document.fonts.check('16px Hanken')&&document.fonts.check('16px Bronserif')]`, ['capacitor://localhost/', 'Fillem', true, true, true]);
+A('de app start', `return [location.href,document.title,$('#tabs').children.length>0,!$('#v-zoek').hidden,getComputedStyle(document.body).fontFamily.startsWith('system-ui')&&document.fonts.size===0]`, ['capacitor://localhost/', 'Fillem', true, true, true]);
 A('de spoel blijft even staan', `return [__weg[0]>1550&&__weg[0]<2600,__weg[1]]`, [true, false]);
 // dat doen de viewport en touch-action (base.css) samen; luisteraars die het ook doen, laten elke scroll wachten tot de app klaar is (core/viewport.js)
 A('niet inzoomen, zonder luisteraars', `const e=new Event('gesturestart',{bubbles:true,cancelable:true});document.dispatchEvent(e);return [$('meta[name=viewport]').content.includes('user-scalable=no'),e.defaultPrevented,document.documentElement.classList.contains('web'),getComputedStyle(document.documentElement).touchAction]`, [true, false, false, 'pan-x pan-y']);

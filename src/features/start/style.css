@@ -13,10 +13,10 @@
 .top10 ol { --u: calc(min(100cqi, 460px) / 350); margin: 0; padding: 0; list-style: none; }
 .top10 ol:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: calc(18 * var(--u)) 0; }
 .top10 .hscroll { gap: calc(12 * var(--u)); margin: calc(18 * var(--u) - 4px) calc(-1 * var(--zij)) 0; padding: 4px var(--zij); }
-.tt { --b: 144; --h: 126; --f: 186.6; --x: -7; --y: -6; --p: 84; position: relative; flex: none; width: calc(var(--b) * var(--u)); height: calc(var(--h) * var(--u)); }
-.tt.n1 { --b: 350; --h: 342; --f: 527.4; --x: -38.3; --y: -13.8; --p: 228; }
-.tt.n2, .tt.n3 { --b: 168; --h: 153; --f: 228.9; --x: -10.3; --y: -6.6; --p: 102; }
-.tt.n3 { --x: -8.4; } .tt.n4 { --x: -5.1; } .tt.n5 { --x: -6.8; } .tt.n7 { --x: -7.7; } .tt.n9 { --x: -5.7; } .tt.n10 { --b: 196; --x: -13.6; }
+.tt { --b: 144; --h: 126; --f: 172.8; --x: -10.8; --y: -4.4; --p: 84; position: relative; flex: none; width: calc(var(--b) * var(--u)); height: calc(var(--h) * var(--u)); }
+.tt.n1 { --b: 350; --h: 342; --f: 485.4; --x: -31.7; --y: -12.4; --p: 228; }
+.tt.n2, .tt.n3 { --b: 168; --h: 153; --f: 209.9; --x: -13.3; --y: -5.4; --p: 102; }
+.tt.n3 { --x: -12.5; } .tt.n4 { --x: -9.9; } .tt.n5 { --x: -13.5; } .tt.n6 { --x: -10.7; } .tt.n7 { --x: -9.2; } .tt.n9 { --x: -11.9; } .tt.n10 { --b: 196; --x: -11.3; }
 .ttn { position: absolute; top: 0; left: calc(var(--x) * var(--u)); color: var(--rang-3); font-weight: var(--gewicht-groot); font-size: calc(var(--f) * var(--u)); letter-spacing: var(--spatie-groot); font-family: var(--font-kop); line-height: calc(var(--h) * var(--u)); }
 .ttn i { display: block; font-style: normal; transform: translateY(calc(var(--y) * var(--u))); }
 .n1 .ttn { color: var(--rang-1); } .n2 .ttn, .n3 .ttn { color: var(--rang-2); } .n10 .ttn { letter-spacing: -.09em; }
@@ -51,7 +51,7 @@
 .zg { position: relative; display: block; min-width: 0; padding: calc(9.5 * var(--u)) calc(6 * var(--u)) calc(2.5 * var(--u)); overflow: hidden; text-align: left; }
 button.zg:active { opacity: .75; }
 .zg .po { width: 100%; height: auto; aspect-ratio: 96 / 141; border-radius: 0; background: var(--zegel-vlak); }
-.zo { display: flex; justify-content: space-between; gap: 3px; height: calc(var(--tekst-xs) * 1.385); margin-top: 3px; font-weight: 500; font-size: min(var(--tekst-xs), max(calc(10 * var(--u)), calc((96 * var(--u) - 3px) / var(--b, 1)))); line-height: calc(var(--tekst-xs) * 1.385); letter-spacing: -.015em; white-space: nowrap; }
+.zo { font-stretch: 85%; display: flex; justify-content: space-between; gap: 3px; height: calc(var(--tekst-xs) * 1.385); margin-top: 3px; font-weight: 500; font-size: min(var(--tekst-xs), max(calc(10 * var(--u)), calc((96 * var(--u) - 3px) / var(--b, 1)))); line-height: calc(var(--tekst-xs) * 1.385); letter-spacing: -.015em; white-space: nowrap; }
 .zo > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* gezien: gestempeld. Op je kijklijst: van het vel af, met de titel in het gat */
 .zg.gezien .po { opacity: .5; }

@@ -30,7 +30,7 @@
 
 /* Kop boven een deel van een scherm (ui/balk.js, sectieKop), met rechts een rustige tekst of een link */
 .skop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-3); margin: 28px 0 11px; }
-.skop h2 { margin: 0; min-width: 0; font-weight: var(--gewicht-xl); font-size: var(--tekst-xl); letter-spacing: var(--spatie-xl); font-family: var(--font-kop); line-height: 1.2; }
+.skop h2 { margin: 0; min-width: 0; text-wrap: balance; font-weight: var(--gewicht-xl); font-size: var(--tekst-xl); letter-spacing: var(--spatie-xl); font-family: var(--font-kop); line-height: 1.2; }
 .skop > :not(h2) { flex: none; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
 .skop > button { position: relative; color: var(--kleur-accent); }
 .skop > button::after { content: ""; position: absolute; inset: -11px -10px; }   /* raakvlak minstens 44 */
@@ -41,15 +41,15 @@
   padding: max(3px, calc(var(--ruimte-3) - var(--top))) var(--zij) 11px;
   background: var(--kleur-achtergrond); color: var(--kleur-tekst);
 }
-/* De naam van de app bovenaan Start (ui/balk.js, naamBalk): 36 hoog. De maat hoort bij de letter Bronserif. Het pauzeteken: twee blokjes van 6 breed, 4 uit elkaar. Samen
+/* De naam van de app bovenaan Start (ui/balk.js, naamBalk): 36 hoog. De maat hoort bij SF Pro. Het pauzeteken: twee blokjes van 6 breed, 4 uit elkaar. Samen
    is dat 10, een heel getal; anders rondt een scherm het ene blokje smaller af dan het andere. */
 .naambalk {
   position: sticky; top: var(--top); z-index: 4; margin: 0 calc(-1 * var(--zij)) 18px; padding: 4px 0 5px;
   background: var(--kleur-achtergrond); border-bottom: 1px solid var(--kleur-lijn);
-  font-family: var(--font-kop); font-weight: var(--gewicht-kop); font-size: 1.6875rem; letter-spacing: var(--spatie-kop); line-height: 1; text-align: center; white-space: nowrap; -webkit-user-select: none; user-select: none;
+  font-family: var(--font-kop); font-weight: var(--gewicht-kop); font-size: 1.625rem; letter-spacing: var(--spatie-kop); line-height: 1; text-align: center; white-space: nowrap; -webkit-user-select: none; user-select: none;
 }
-.naambalk i { display: inline-block; width: .375rem; height: 1.24rem; margin-left: .13rem; overflow: hidden; border-radius: 1px; background: var(--kleur-accent); color: transparent; }
-.naambalk i + i { margin: 0 .16rem 0 .25rem; }
+.naambalk i { display: inline-block; width: .375rem; height: 1.15rem; margin-left: .15rem; overflow: hidden; border-radius: 1px; background: var(--kleur-accent); color: transparent; }
+.naambalk i + i { margin: 0 .19rem 0 .25rem; }
 .naambalk button { position: absolute; inset: -4px calc(var(--zij) - 10px) -4px auto; padding: 0 10px; font-weight: 600; font-size: var(--tekst-sm); letter-spacing: 0; font-family: var(--font-tekst); }   /* 'Inloggen', als je rondkijkt zonder account */
 .rond {
   flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop);

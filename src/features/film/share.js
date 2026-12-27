@@ -26,7 +26,7 @@ function cijfer(x, r, { px, py, K, vet }) {
   const tekst = fmtR(r), ster = 56, h = 88; x.save(); x.font = vet(76); x.textAlign = 'left'; x.textBaseline = 'middle';
   const b = 20 + ster + 10 + x.measureText(tekst).width + 22;
   x.fillStyle = K('cijfer-vlak'); x.beginPath(); x.roundRect(px + 24, py + 24, b, h, 20); x.fill();
-  x.fillStyle = K('cijfer'); x.fillText(tekst, px + 24 + 20 + ster + 10, py + 24 + h / 2 + 4);
+  x.fillStyle = K('cijfer'); x.fillText(tekst, px + 24 + 20 + ster + 10, py + 24 + h / 2);
   x.fillStyle = K('ster'); x.translate(px + 24 + 20, py + 24 + (h - ster) / 2); x.scale(ster / 24, ster / 24); x.fill(new Path2D(STAR_P)); x.restore();
 }
 
@@ -34,9 +34,8 @@ function cijfer(x, r, { px, py, K, vet }) {
 export async function shareCard({ f, d }) {
   const l = latest(d) || {};
   toast(t('film.kaartMaken'));
-  const K = n => cssVar('--kleur-' + n), letter = cssVar('--font-tekst'), kop = maat => `540 ${maat}px ${cssVar('--font-kop')}`, vet = maat => `600 ${maat}px ${letter}`, gewoon = maat => `400 ${maat}px ${letter}`, mens = maat => `400 ${maat}px ${cssVar('--font-mens')}`;
+  const K = n => cssVar('--kleur-' + n), letter = cssVar('--font-tekst'), kop = maat => `700 ${maat}px ${cssVar('--font-kop')}`, vet = maat => `600 ${maat}px ${letter}`, gewoon = maat => `400 ${maat}px ${letter}`, mens = maat => `400 ${maat}px ${cssVar('--font-mens')}`;
   const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  try { await Promise.all([kop(100), gewoon(40)].map(f => document.fonts.load(f, 'aé'))) } catch (e) {}
   x.fillStyle = K('achtergrond'); x.fillRect(0, 0, W, H);
   const m = META.get(f.id);
   const img = T.key && m && m.p ? await posterBitmap(m.p) : null;

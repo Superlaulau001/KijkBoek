@@ -4,25 +4,25 @@
    rol, dus een tweede stand (bijv. licht) is later een tweede set waarden voor dezelfde rollen. */
 
 :root {
-  /* lettertypes (ontwerp "Filmblad", 27 december 2026) */
-  --font-tekst: Hanken, system-ui, sans-serif;   /* alles van de app zelf: 400, 500 en 600 */
-  --font-kop: Bronserif, Georgia, serif;         /* titels, namen en grote getallen: alles vanaf --tekst-xl */
+  /* lettertypes (ontwerp "De letter van je iPhone", 27 december 2026). Ze zitten in het toestel, dus er wordt niets geladen. Op Windows wordt het Segoe UI */
+  --font-tekst: system-ui, "Segoe UI Variable Text", "Segoe UI", sans-serif;   /* SF Pro, voor alles: 400, 500 en 600 */
+  --font-kop: var(--font-tekst);                 /* titels, namen en grote getallen: alles vanaf --tekst-xl, vet */
   --font-cijfer: var(--font-tekst);              /* een cijfer of datum die niet als titel telt, ook als hij groot is */
-  --font-mens: var(--font-kop);                  /* wat mensen over een film schrijven (.citaat) */
+  --font-mens: ui-serif, Georgia, serif;         /* New York: wat mensen over een film schrijven (.citaat) */
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;   /* vaste breedte: meetrapporten (features/meting) */
 
-  /* lettergroottes (1rem = 16px): gebruik alleen deze acht */
-  --tekst-xs: 0.875rem;    /* 14px: bijschrift */
-  --tekst-sm: 1rem;        /* 16px: tweede regel, uitleg, knop */
-  --tekst-base: 1.125rem;  /* 18px: gewone tekst */
-  /* vanaf hier een titel: --font-kop, met de dikte en letterafstand van dezelfde maat erbij. Hoe groter, hoe dunner en dichter op elkaar */
-  --tekst-xl: 1.4375rem;   --gewicht-xl: 560;   --spatie-xl: -.005em;    /* 23px: kop boven een rij */
-  --tekst-kop: 1.625rem;   --gewicht-kop: 560;  --spatie-kop: -.008em;   /* 26px: kop van een venster */
-  --tekst-2xl: 2rem;       --gewicht-2xl: 540;  --spatie-2xl: -.012em;   /* 32px */
-  --tekst-3xl: 2.5rem;     --gewicht-3xl: 520;  --spatie-3xl: -.015em;   /* 40px */
-  --tekst-4xl: 3.5rem;     --gewicht-4xl: 500;  --spatie-4xl: -.02em;    /* 56px: titel van een film */
-  --gewicht-groot: 500;    --spatie-groot: -.02em;   /* wat met het scherm meegroeit, zoals de cijfers van de Top 10 */
-  --regelhoogte: 1.4;
+  /* lettergroottes (1rem = 16px): gebruik alleen deze acht. Het zijn de maten van Apple */
+  --tekst-xs: 0.8125rem;   /* 13px: bijschrift */
+  --tekst-sm: 0.9375rem;   /* 15px: tweede regel, uitleg, knop */
+  --tekst-base: 1.0625rem; /* 17px: gewone tekst */
+  /* vanaf hier een titel: --font-kop, met de dikte en letterafstand van dezelfde maat erbij. SF Pro regelt de letterafstand zelf, dus die is overal 0 */
+  --tekst-xl: 1.25rem;     --gewicht-xl: 700;   --spatie-xl: 0;    /* 20px: kop boven een rij */
+  --tekst-kop: 1.375rem;   --gewicht-kop: 700;  --spatie-kop: 0;   /* 22px: kop van een venster */
+  --tekst-2xl: 1.75rem;    --gewicht-2xl: 700;  --spatie-2xl: 0;   /* 28px */
+  --tekst-3xl: 2.125rem;   --gewicht-3xl: 700;  --spatie-3xl: 0;   /* 34px */
+  --tekst-4xl: 3rem;       --gewicht-4xl: 700;  --spatie-4xl: 0;   /* 48px: titel van een film */
+  --gewicht-groot: 700;    --spatie-groot: 0;   /* wat met het scherm meegroeit, zoals de cijfers van de Top 10 */
+  --regelhoogte: 1.35;
 
   /* afstanden */
   --ruimte-1: 4px;

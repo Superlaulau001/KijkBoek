@@ -1,16 +1,16 @@
 # Stijl: Nachtblauw
 
-Blauw, maar bijna zwart, gekozen op 24 december 2026 (versie 13.28) omdat het felle donkerblauw van daarvoor te wild aanvoelde. (13.27 was even Leisteen: blauwgrijs.) De kleur komt van de posters; de app zelf blijft rustig. Indeling en onderdelen zijn die van 22 december; de letters zijn sinds 27 december (13.38) die van het ontwerp Filmblad. De schermen staan als HTML en foto in [ontwerp/](ontwerp/README.md), nog in het oude blauw en met de oude letters: gebruik ze voor de indeling, en de kleuren en letters van hier; hoe het gebouwd wordt in [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md).
+Blauw, maar bijna zwart, gekozen op 24 december 2026 (versie 13.28) omdat het felle donkerblauw van daarvoor te wild aanvoelde. (13.27 was even Leisteen: blauwgrijs.) De kleur komt van de posters; de app zelf blijft rustig. Indeling en onderdelen zijn die van 22 december; de letters zijn sinds 27 december (13.39) die van de iPhone zelf. (13.38 was even Filmblad, met Bronserif en Hanken; die letters staan nog in [ontwerp/letters/](ontwerp/letters/).) De schermen staan als HTML en foto in [ontwerp/](ontwerp/README.md), nog in het oude blauw en met de oude letters: gebruik ze voor de indeling, en de kleuren en letters van hier; hoe het gebouwd wordt in [plan-nieuw-ontwerp.md](plan-nieuw-ontwerp.md).
 
 ## Regels
 
 - **Achtergrond**: één effen kleur voor het scherm, de balken en de tabbalk. Een vlak heeft een reden: zet niet elk onderdeel in een eigen kaart met ronde hoeken.
-- **Letters**: twee, met elk een eigen taak.
-  - **Bronserif** (`--font-kop`) voor titels, namen van films en makers, grote getallen, en wat mensen over een film schrijven (klasse `.citaat`, rechtop). Nooit voor knoppen, uitleg of berichten.
-  - **Hanken** (`--font-tekst`; 400, 500, 600) voor al het andere: knoppen, uitleg, gesprekken, datums, en het cijfer op een poster.
-- **Lettergroottes**: alleen de acht maten in `tokens.css`: 14, 16, 18, 23, 26, 32, 40 en 56 punten. 14 is de kleinste, en alleen voor een bijschrift. Vanaf 23 (`--tekst-xl`) is het een titel: dan altijd `--font-kop`, met `--gewicht-…` en `--spatie-…` van dezelfde maat. Hoe groter, hoe dunner en dichter op elkaar. Maten zijn rem; een vak met tekst krijgt een `min-height`.
+- **Letters**: de letters die al in de iPhone zitten. Op een ander toestel komt er een vervanger, zoals Segoe UI op Windows.
+  - **SF Pro** (`--font-tekst`, en `--font-kop` is dezelfde) voor alles: titels, namen, getallen, knoppen, uitleg en gesprekken. Titels zijn vet (700).
+  - **New York** (`--font-mens`, klasse `.citaat`, rechtop) alleen voor wat mensen over een film schrijven, en voor een citaat van een maker. Nooit voor titels, knoppen of berichten.
+- **Lettergroottes**: alleen de acht maten in `tokens.css`: 13, 15, 17, 20, 22, 28, 34 en 48 punten, bijna allemaal maten die Apple zelf gebruikt. 13 is de kleinste, en alleen voor een bijschrift. Vanaf 20 (`--tekst-xl`) is het een titel: dan altijd `--font-kop`, met `--gewicht-…` en `--spatie-…` van dezelfde maat. Maten zijn rem; een vak met tekst krijgt een `min-height`.
 - **Uitzonderingen**: wat meegroeit met een tekening of een vak (de bijschriften op een postzegel, de naamplaatjes in de zaal, de naam over een foto) rekent met `min()` of `clamp()`, met een van de acht maten als grens. `vel.js` en `ontdek/agenda.js` hebben een tabel met letterbreedtes: kies je ooit een andere letter, meet die dan opnieuw.
-- **Laden**: beide letters zitten in de app zelf (`public/fonts/`) en worden als eerste opgehaald. `core/letters.js` laat het openingsscherm er hooguit een halve seconde op wachten, zodat tekst niet verspringt.
+- **Laden**: er wordt geen letter geladen, dus er verspringt ook niets. Houd dat zo: geen `@font-face` en geen letterbestanden (`test/letters.test.js` let daarop).
 - **Geel is van jou**: je cijfer (ook op de ronde knop van een film), je sterren, je avatar. Nergens anders. Het cijfer van een ander is wit. Eén uitzondering: in de bioscoopzaal van Fillem's Cinema zijn de knop Neem plaats en de naamkaartjes geel, zoals in [het ontwerp van die zaal](ontwerp/bioscoopzaal/README.md).
 - **Cijfer op een poster** (`ui/affiche.js`): klein linksboven, wit op een doorzichtig vlak. De ster is `ster` bij jouw cijfer en wit bij dat van een ander. Nooit een score van TMDB of van onbekenden: sorteren erop mag, tonen niet.
 - **Beoordelen** (`ui/stars.js`): vijf sterren; tikken = halve sterren, vegen = stapjes van 0,1.

@@ -54,7 +54,7 @@ Van Ontdek, Instellingen, inloggen en snel raten is geen tekening. Die krijgen i
 
 ## Kleuren en letters
 
-**Let op:** deze schetsen en foto's hebben nog het donkerblauw van 22 december 2026. De app is sinds 24 december Nachtblauw, en heeft sinds 27 december andere letters (Bronserif en Hanken); de goede kleuren, letters en maten staan in [stijl.md](../stijl.md).
+**Let op:** deze schetsen en foto's hebben nog het donkerblauw van 22 december 2026. De app is sinds 24 december Nachtblauw, en heeft sinds 27 december de letters van de iPhone (SF Pro en New York); de goede kleuren, letters en maten staan in [stijl.md](../stijl.md).
 
 De waarden staan in `schermen/stijl.css`. Zo gebruik je ze:
 

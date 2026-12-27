@@ -8,8 +8,8 @@ import { OP_VEL } from './kies.js';
 
 /** Het poststempel met jouw cijfer, of met een vinkje als je de film zag zonder cijfer te geven. */
 export const stempel = r => `<span class="stempel" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M88 26q12-9 24 0t24 0M94 42q12-9 24 0t24 0M94 58q12-9 24 0t24 0M88 74q12-9 24 0t24 0"/><circle cx="50" cy="50" r="47"/><circle class="ring" cx="50" cy="50" r="40"/></svg><b>${r ? fmtR(r) : svg('check', 2.6)}</b></span>`;
-const LETTERS = [['ijlïI ’.,()', .25], ['-ftr', .36], ['cçgksvxyzL', .52], ['ACDHKNUVX', .67], ['mwGMOQ', .8], ['W', .97]];
-/** Ongeveer hoe breed een tekst is, in keer de lettergrootte (Hanken, halfvet). Genoeg om te weten of iets past. */
+const LETTERS = [['ijlïI ', .26], ['’\'.,', .3], ['ftr()', .37], ['-1', .44], ['aáäåcçeéëksvxyzEFJL', .54], ['ABKPRSVXYZ023456789', .62], ['CDGHNOQU', .69], ['mwM', .83], ['W', .9]];
+/** Ongeveer hoe breed een tekst is, in keer de lettergrootte (SF Pro, halfvet). Genoeg om te weten of iets past. */
 export const breedte = s => [...s].reduce((n, l) => n + (LETTERS.find(g => g[0].includes(l))?.[1] || .57), 0);
 /** Land en jaar onder de poster. Het land kan (nog) ontbreken; het jaar staat altijd rechts. --b: een lang land (Denemarken) krijgt
  *  net iets kleinere letters, zodat het naast het jaar past (style.css). */

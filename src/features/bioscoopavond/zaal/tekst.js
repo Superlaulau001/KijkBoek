@@ -2,9 +2,7 @@
 import { cssVar } from '../../../core/dom.js';
 
 const canvas = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
-const letter = (gewicht, maat) => `${gewicht} ${maat}px ${cssVar('--font-tekst')}`, titel = maat => `500 ${maat}px ${cssVar('--font-kop')}`;   // een filmtitel staat overal in de titelletter
-/** Eerst de letters laden: een canvas wacht daar niet zelf op. */
-export const laadLetters = () => Promise.all([letter(500, 40), titel(40)].map(f => document.fonts.load(f).catch(() => {})));
+const letter = (gewicht, maat) => `${gewicht} ${maat}px ${cssVar('--font-tekst')}`, titel = maat => `700 ${maat}px ${cssVar('--font-kop')}`;   // een filmtitel staat overal in de titelletter
 
 /** Twee regels als licht op het gordijn: wit op zwart. Een lange titel wordt kleiner, zodat hij altijd past. → (boven, onder) => canvas */
 export function maakTekst() {

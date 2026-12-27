@@ -59,7 +59,7 @@ test('onder de maker van de week: elke andere maker één keer, met naam, film e
   assert.equal(meerMakers({ makers: [], week: E.haal(DAG).week }), '');
   // hoe breed de naam minstens moet passen: een dubbele naam mag na het streepje breken, een woord nooit
   const maat = (voornaam, achternaam) => +meerMakers({ makers: [{ ...d.makers.map(m => E.haal(DAG).makers.find(x => x.id === m.id)).find(m => m.id !== E.haal(DAG).week.maker.id), voornaam, achternaam }], week: E.haal(DAG).week }).match(/--m:([\d.]+)/)[1];
-  assert.equal(maat('Bo', 'Wouwermans-Tan'), naamBreed('Wouwermans-')); assert.equal(maat('Anna-Lena', 'Li'), naamBreed('Anna-Lena')); assert.equal(maat('Bo', 'van Eck'), naamBreed('van Eck')); assert.equal(maat('', ''), 0);
+  assert.equal(maat('Bo', 'Wouwermans-Tan'), naamBreed('Wouwermans-')); assert.equal(maat('Eva-Lena', 'Li'), naamBreed('Eva-Lena')); assert.equal(maat('Bo', 'van Eck'), naamBreed('van Eck')); assert.equal(maat('', ''), 0);
 });
 test('dezelfde vorm als het voorbeeld, zonder kijklijstknop', async () => {
   await met(nepOntdek(DAG));

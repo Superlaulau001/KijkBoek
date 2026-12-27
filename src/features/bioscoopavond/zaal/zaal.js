@@ -5,7 +5,7 @@ import { maakFilmlicht } from './filmlicht.js';
 import { haalSet, setNaam } from './laden.js';
 import { DUUR, LICHT, stoelplek } from './maten.js';
 import { klem, meng, vloeiend, zacht } from './reken.js';
-import { laadLetters, maakStrook, maakTekst, tekenNamen } from './tekst.js';
+import { maakStrook, maakTekst, tekenNamen } from './tekst.js';
 import { DICHT, verloop } from './verloop.js';
 import { VRIENDEN } from './vrienden.js';
 
@@ -128,7 +128,7 @@ export function maakZaal({ vak, canvas, video, sluier, namen, menu, hoe, bijLade
   /** Haalt op wat je nu ziet, en daarna alvast de rest. Klaar zodra er iets te zien is. */
   async function laad() {
     const nieuw = maakKast(B, ladend = schermvorm(breed, hoog), bijLaden), [eerst, dan] = bestemming === 'deur' ? ['deur', 'stoel'] : ['stoel', 'deur'];
-    try { await Promise.all([nieuw.haal(eerst), laadLetters()]) } finally { ladend = '' }
+    try { await nieuw.haal(eerst) } finally { ladend = '' }
     if (nieuw.bouwer !== B || nieuw.vorm !== schermvorm(breed, hoog)) { nieuw.weg(); return laad() }   // intussen gedraaid, of het beeld was gewist
     if (!B.namen) { B.zetNamen(VRIENDEN, tekenNamen(VRIENDEN)); B.zetTekst(tekenTekst(...opGordijn)) }
     kast?.weg(); kast = nieuw; spring(); nieuw.haal(dan).catch(() => {});

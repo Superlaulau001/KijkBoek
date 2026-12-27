@@ -76,7 +76,7 @@
 .ctegels.drie3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ctegels li { min-width: 0; padding: 14px; border-radius: var(--radius-lg); background: var(--kleur-vlak); color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); line-height: 1.3; }
 .ctegels b { display: block; margin-bottom: 5px; color: var(--kleur-tekst); font-weight: var(--gewicht-3xl); font-size: var(--tekst-3xl); letter-spacing: var(--spatie-3xl); font-family: var(--font-kop); line-height: 1; }
-.ctegels .jij b { color: var(--kleur-jij); } .drie3 li { padding: 12px; } .drie3 b { font-size: var(--tekst-2xl); letter-spacing: var(--spatie-2xl); font-family: var(--font-kop); }
+.ctegels .jij b { color: var(--kleur-jij); } .ctegels.drie3 li { padding: min(12px, 3.1vw); font-size: min(var(--tekst-sm), max(13px, 4.2vw)); } .drie3 b { font-size: var(--tekst-2xl); letter-spacing: var(--spatie-2xl); font-family: var(--font-kop); }
 .cjaren button { display: flex; align-items: center; gap: var(--ruimte-4); width: 100%; min-height: 54px; border-bottom: 1px solid var(--kleur-lijn); text-align: left; }
 .cjaren b { flex: none; font-weight: var(--gewicht-kop); font-size: var(--tekst-kop); letter-spacing: var(--spatie-kop); font-family: var(--font-kop); } .cjaren span { flex: 1; color: var(--kleur-tekst-zacht); } .cjaren svg { flex: none; width: 18px; height: 18px; color: var(--kleur-tekst-zacht); }
 .mijlpalen { margin: 0; padding: 0; list-style: none; }

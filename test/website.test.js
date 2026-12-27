@@ -41,13 +41,12 @@ test('pagina\'s zonder script erin: dat laten de beveiligingsregels niet toe', (
 test("'Fillem komt eraan' laadt niets van een ander, en alles wat hij laadt bestaat", () => {
   const html = lees(PAGINA + 'index.html'), css = lees(PAGINA + 'stijl.css'), er = readdirSync(new URL('../' + PAGINA, import.meta.url));
   const laadt = [...html.matchAll(/(?:src|href)="([^"]*)"/g), ...css.matchAll(/url\(([^)]*)\)/g)].map(m => m[1]).filter(u => !u.startsWith('mailto:') && u !== 'https://fillem.nl/');
-  assert.ok(laadt.length >= 4); for (const u of laadt) assert.ok(u.startsWith('/') && er.includes(u.slice(1)), u);
+  assert.ok(laadt.includes('/stijl.css') && laadt.includes('/icoon.png'), laadt.join()); for (const u of laadt) assert.ok(u.startsWith('/') && er.includes(u.slice(1)), u);
   assert.match(html, /<!--email_off--><a href="mailto:hallo@fillem\.nl">hallo@fillem\.nl<\/a><!--\/email_off-->/);
 });
 
-test("'Fillem komt eraan' gebruikt het icoon, het lettertype en de kleuren van de app", () => {
+test("'Fillem komt eraan' gebruikt het icoon en de kleuren van de app", () => {
   assert.ok(lees(PAGINA + 'icoon.png', null).equals(lees('public/icons/icon-192.png', null)), 'kopieer public/icons/icon-192.png');
-  for (const f of ['bronserif.woff2', 'hanken.woff2']) assert.ok(lees(PAGINA + f, null).equals(lees('public/fonts/' + f, null)), 'kopieer public/fonts/' + f);
   const tokens = lees('src/styles/tokens.css');
   for (const [, naam, kleur] of lees(PAGINA + 'stijl.css').matchAll(/(--kleur-[a-z-]+): (#[0-9A-F]{6})/g)) assert.match(tokens, new RegExp(`${naam}: ${kleur};`, 'i'), naam);
 });

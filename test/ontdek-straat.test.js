@@ -43,8 +43,8 @@ test('straat op een breed scherm: vanaf het huis dat je koos loop je langs elk h
   }
 });
 test('titelbeeld: hoe breed een naam wordt, klopt met wat er in de browser gemeten is', () => {
-  const gemeten = { 'Yara Boumans': 5.64, 'Bo Tan': 2.7, 'Emma Wammes': 6.47, 'Jip Gijsberts': 4.73, 'Sebastiaan van der Meulen': 10.46, 'Mohammed El Khatib': 8.6, 'Willem Wouwermans': 8.49, 'Lili Fili': 2.69,
-    'Çağla Şimşek': 5.18, 'Zoë d’Hondt': 4.77, 'Łukasz Nowak': 5.6, 'GÜLSÜM ÖZTÜRK': 7.22, 'Quinten Vrij': 4.8, 'Fatma Yıldırım': 5.86, 'Ngô Thị Ánh': 4.95, 'Kofi Annan-Mensah': 7.84 };
+  const gemeten = { 'Yara Boumans': 6.49, 'Bo Tan': 3.02, 'Emma Wammes': 7.29, 'Jip Gijsberts': 5.72, 'Sebastiaan van der Meulen': 12.22, 'Mohammed El Khatib': 9.63, 'Willem Wouwermans': 9.56, 'Lili Fili': 2.74,
+    'Çağla Şimşek': 6.18, 'Zoë d’Hondt': 5.61, 'Łukasz Nowak': 6.57, 'GÜLSÜM ÖZTÜRK': 8.36, 'Quinten Vrij': 5.32, 'Fatma Yıldırım': 6.47, 'Ngô Thị Ánh': 5.55, 'Kofi Annan-Mensah': 9.03 };
   for (const [naam, em] of Object.entries(gemeten)) { const scheelt = A.naamBreed(naam) / em - 1; assert.ok(scheelt > -.03 && scheelt < .12, `${naam}: ${A.naamBreed(naam)} in plaats van ${em}`) }
   assert.deepEqual(['Yara Boumans', 'Bo Tan', 'Jan Bakker', 'Ayla Demirci', 'Teun Akkerhuis', 'Çelik', 'Zoë', 'Ngô Thị'].map(A.heeftStaart), [false, false, true, true, false, true, false, true]);
 });

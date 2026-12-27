@@ -11,7 +11,6 @@ import './styles/groot.css';   // tablet en laptop; per onderdeel staat de rest 
 import { eersteScherm } from './core/adres.js';   // vóór de features: hij wil weten waar je was voordat de inlogpoort alles sluit
 import './features/index.js';
 import { meldSpoel, sluitOpening } from './core/opening.js';
-import { laadLetters } from './core/letters.js';
 import { bewaakOpenen, toonStoring } from './core/storing.js';
 import { vulRandomUUID } from './core/uuid.js';
 import { store } from './core/store/index.js';
@@ -47,7 +46,6 @@ import { toonWerkBij } from './core/nieuweversie.js';
 import { flags } from './flags.js';
 
 meldSpoel();   // iOS-app: zodra de spoel van de pagina er staat, mag het opstartscherm van iOS weg
-const letters = laadLetters();   // de spoel blijft staan tot de letters er zijn: dan verspringt er daarna niets
 vulRandomUUID();   // iPhone via http://…local (geen https): crypto.randomUUID aanvullen, zie core/uuid.js
 
 // tabs wisselen: data-tab="zoek" en route navigate('tab', {id}); als laatste geregistreerd, na de features
@@ -94,7 +92,7 @@ async function open() {
 }
 const geopend = bewaakOpenen();   // duurt het te lang of gaat het mis: uitleg en een knop, nooit een spoel die blijft staan
 open().catch(e => { console.error('Openen mislukt:', e); return 'openen' })
-  .then(mis => { geopend(mis); sluitOpening(Promise.all([eerst, letters])); return eerst }).then(mis => { if (mis) toonStoring(mis) });   // de spoel gaat zacht over in de app, of in het inlogscherm
+  .then(mis => { geopend(mis); sluitOpening(eerst); return eerst }).then(mis => { if (mis) toonStoring(mis) });   // de spoel gaat zacht over in de app, of in het inlogscherm
 
 if (!naarApp) startPwa();   // het scherm met de knop naar de App Store bewaren we niet: zo is het altijd het nieuwste
 startTikBovenaan();   // iOS-app: tik op de statusbalk = naar boven
