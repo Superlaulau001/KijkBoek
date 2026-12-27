@@ -9,7 +9,6 @@ import { t } from '../../core/i18n/index.js';
 import { onderwegHtml } from '../../core/onderweg.js';
 import { svg } from '../../ui/icon.js';
 import { sectieKop } from '../../ui/balk.js';
-import { leesSterren } from '../../ui/stars.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { afficheKnop, bigPoster, phHtml, breedBeeld } from '../film/parts.js';
 import { listsGrid } from '../lijsten/screen.js';
@@ -26,19 +25,17 @@ const link = (attr, tekst) => `<button ${attr}>${tekst}</button>`;
 const nogNiets = () => `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('profiel.nogGeenFilms')}</b>${t('profiel.nogGeenFilmsUitleg')}<button class="btn pri" data-tab="browse">${t('profiel.zoekEerste')}</button></div>`;
 
 /* --- onderdeel Profiel --- */
+/** Een rij affiches. De titel is er alleen voor VoiceOver. */
+const affiches = films => films.map(d => `<button class="affk" data-open="${d.id}">${d.custom ? phHtml(d.t, false) : bigPoster(d.id, titelVan(d))}<span class="vo">${esc(titelVan(d))}</span></button>`).join('');
 function favorieten() {
   const f = favFilms(), uitleg = `<p class="puitleg">${t('profiel.favUitleg')}</p>`;
   const vak = `<button class="pleeg" data-cv="films" aria-label="${t('profiel.favKies')}">${svg('plus', 2)}</button>`;
-  return sectieKop(t('profiel.favorieten')) + (f.length ? `<div class="pfav">${f.map(d => `<button class="affk" data-open="${d.id}">${d.custom ? phHtml(d.t, false) : bigPoster(d.id, titelVan(d))}<span class="vo">${esc(titelVan(d))}</span></button>`).join('')}${vak.repeat(Math.max(0, 4 - f.length))}</div>` : '') + (f.length < 4 ? uitleg : '');
+  return sectieKop(t('profiel.favorieten')) + (f.length ? `<div class="pfav">${affiches(f)}${vak.repeat(Math.max(0, 4 - f.length))}</div>` : '') + (f.length < 4 ? uitleg : '');
 }
-const cijfer = r => (r ? `<span class="psc">${leesSterren(r)}<span class="vo">, ${t('ui.sterren', { c: fmtR(r) })}. </span><span aria-hidden="true">${fmtR(r)}</span></span>` : '');
-/** De foto van een film met je cijfer erin. De titel is er alleen voor VoiceOver; zonder foto staat hij in het lege vak. */
-const metCijfer = ({ d, l }) => `<span class="pfoto">${breedBeeld(d.id, titelVan(d), { custom: d.custom, heel: true })}<span class="vo">${esc(titelVan(d))}</span>${cijfer(l.r)}</span>`;
-function laatst() {
-  const [eerste, ...rest] = laatstGezien(5); if (!eerste) return '';
-  return sectieKop(t('profiel.laatstGezien'), link('data-cv="dagboek"', t('profiel.heleDagboek')))
-    + `<button class="pgroot1" data-open="${eerste.d.id}">${metCijfer(eerste)}${eerste.l.rev ? `<span class="citaat">${esc(eerste.l.rev)}</span>` : ''}</button>`
-    + (rest.length ? `<div class="ptwee">${rest.map(x => `<button data-open="${x.d.id}">${metCijfer(x)}</button>`).join('')}</div>` : '');
+/** De vier films die je het laatst zag, even groot als je favorieten. */
+function recent() {
+  const films = laatstGezien(4).map(x => x.d);
+  return films.length ? sectieKop(t('profiel.recent'), link('data-cv="dagboek"', t('profiel.heleDagboek'))) + `<div class="pfav">${affiches(films)}</div>` : '';
 }
 function kijkStrook() {
   const L = heleKijklijst(), n = L.length; if (!n) return '';
@@ -54,7 +51,7 @@ function lijstenBlok() {
 }
 /** Elk stuk in een eigen vak: op een telefoon staan ze onder elkaar, op een laptop naast elkaar (groot.css). */
 const blok = (naam, html) => (html ? `<section class="pblok ${naam}">${html}</section>` : '');
-const profielDeel = () => blok('pmij', mijBlok()) + (profileStats().seen ? blok('pvier', favorieten()) + blok('plaatst', laatst()) + blok('pcijfers', cijfersBlok()) + blok('pjaren', jarenBlok()) + blok('pmijl', mijlpalenBlok()) : nogNiets())
+const profielDeel = () => blok('pmij', mijBlok()) + (profileStats().seen ? blok('pvier', favorieten()) + blok('plaatst', recent()) + blok('pcijfers', cijfersBlok()) + blok('pjaren', jarenBlok()) + blok('pmijl', mijlpalenBlok()) : nogNiets())
   + blok('pkijk', kijkStrook()) + blok('plijst', lijstenBlok());
 
 /* --- onderdelen Films en Lijsten --- */

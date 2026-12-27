@@ -33,6 +33,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Profielfoto**: je eigen foto, in het rondje onder de filmfoto. Alleen jij ziet hem. Bij anderen sta je met een letter in een kleur: je **avatar**.
 - **Zin**: wat je over jezelf schrijft onder je profielfoto, hooguit 40 tekens. Alleen jij ziet hem. Niet je **bio**: die hoort bij je profiel voor vrienden (fase 2).
 - **Favoriete Fillems**: je vier favoriete films, op je Profiel.
+- **Recent**: de vier films die je het laatst zag, op je Profiel onder je favorieten.
 
 ## Ontdekken
 

@@ -283,12 +283,13 @@ proef('Profiel: de kop staat bovenaan en is dicht, de foto loopt er net een stuk
   await rol(700); await tot(A, 'gerold: de kop blijft staan', KOP, ['films', 0, 88, -292, 700]); klopt('er schijnt geen film door de kop heen', await kopFoto(A) === leeg);
   await klik(A, '.ptabs [data-cv="dagboek"]'); await tot(A, 'een ander onderdeel begint onder de kop', KOP, ['dagboek', 0, 88, 88, 320]); await klik(A, '.ptabs [data-cv="films"]'); await tot(A, 'en terug sta je waar je was', KOP, ['films', 0, 88, -292, 700]);
 });
-proef('Profiel op een telefoon: je foto, je zin en je favorieten staan er meteen helemaal op', 'telefoon', async ({ A }) => {
+proef('Profiel op een telefoon: je foto, je zin, je favorieten en je vier recentste films staan er meteen helemaal op', 'telefoon', async ({ A }) => {
   await A.ev(`click('#tabs [data-tab="profiel"]:not(.merk)');await tot(()=>$('.pfav'))`);
   for (const [width, height, top, bottom] of [[390, 844, 47, 34], [320, 568, 20, 0], [375, 667, 20, 0], [402, 874, 62, 34], [430, 932, 59, 34], [440, 956, 62, 34]]) {   // echte iPhones, met hun statusbalk en de streep onderin
     await A.doe('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true }); await A.doe('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom, left: 0, right: 0 } }); await sleep(250);
-    const [over, foto, volgorde] = await A.ev(`const r=s=>$(s).getBoundingClientRect(),l=['.pbalk','.mijfoto','.mijzin','.pvier h2','.pfav','#tabs'].map(r);return [Math.round(r('#tabs').top-r('.pfav').bottom),Math.round(r('.pbeeld').bottom-r('.pbalk').bottom),l.every((x,i)=>!i||x.top>=l[i-1].bottom-1)]`);
-    klopt(`${width} bij ${height}: je favorieten staan net boven de tabbalk`, over >= 0 && over < 40, over); klopt(`${width} bij ${height}: er is genoeg te zien van de foto`, foto >= 120, foto); klopt(`${width} bij ${height}: alles onder elkaar`, volgorde);
+    const [over, foto, volgorde] = await A.ev(`const r=s=>$(s).getBoundingClientRect(),l=['.pbalk','.mijfoto','.mijzin','.pvier h2','.pvier .pfav','.plaatst h2','.plaatst .pfav','#tabs'].map(r);return [Math.round(r('#tabs').top-r('.plaatst .pfav').bottom),Math.round(r('.pbeeld').bottom-r('.pbalk').bottom),l.every((x,i)=>!i||x.top>=l[i-1].bottom-1)]`);
+    klopt(`${width} bij ${height}: je recentste films staan net boven de tabbalk`, over >= 0 && over < 40, over); klopt(`${width} bij ${height}: er is genoeg te zien van de foto`, foto >= 120, foto); klopt(`${width} bij ${height}: alles onder elkaar`, volgorde);
+    gelijk(`${width} bij ${height}: vier films, de koppen even groot, en je profielfoto ligt voor de filmfoto`, await A.ev(`const m=$('.mijfoto').getBoundingClientRect();return [document.querySelectorAll('.plaatst .affk').length,getComputedStyle($('.plaatst h2')).fontSize===getComputedStyle($('.pvier h2')).fontSize,!!document.elementFromPoint(m.left+m.width/2,m.top+m.height/2)?.closest('.mijfoto')]`), [4, true, true]);
   }
 });
 

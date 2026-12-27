@@ -8,10 +8,10 @@ import { beginStand, zetKop } from './logic.js';
 let plekken = {};   // per onderdeel: hoe ver je was, zolang je op deze tab bent
 const teken = () => { markStale('profiel'); render(false) };
 
-/** Vanaf deze scrollplek is de foto weg, achter de rij met onderdelen die onder de statusbalk vaststaat. */
+/** Vanaf deze scrollplek staat het onderdeel tegen de kop die onder de statusbalk vaststaat. Op het eerste onderdeel is dat eerder: dat ligt deels over de foto. */
 function grens(sc) {
   const kop = $('#v-profiel .pkop'); if (!kop) return 0;
-  return Math.max(0, Math.round(kop.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop - $('header.top').offsetHeight - $('#v-profiel .pbalk').offsetHeight));
+  return Math.max(0, Math.round(kop.getBoundingClientRect().bottom + parseFloat(getComputedStyle(kop).marginBottom) - sc.getBoundingClientRect().top + sc.scrollTop - $('header.top').offsetHeight - $('#v-profiel .pbalk').offsetHeight));
 }
 /** Naar een onderdeel. Staat de kop nog in beeld, dan blijft hij staan; anders kom je terug waar je in dat onderdeel was. */
 export function kiesDeel(v) {
@@ -20,7 +20,7 @@ export function kiesDeel(v) {
   if (vast) plekken[S.cv] = y;
   S.cv = v; teken();
   if (knop && !knop.isConnected && !focusKnop()) $(`#v-profiel .pbalk [data-cv="${v}"]`)?.focus({ preventScroll: true });   // 'Hele dagboek' staat niet op het nieuwe onderdeel
-  stopScroll(sc, vast ? Math.max(g, plekken[v] || 0) : y);
+  stopScroll(sc, vast ? Math.max(grens(sc), plekken[v] || 0) : y);
 }
 /** Langer dan 2 minuten weg geweest: alles vanaf het begin. */
 export function opnieuw() { plekken = {}; beginStand() }

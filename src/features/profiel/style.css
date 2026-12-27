@@ -29,6 +29,13 @@
   position: relative; margin: 0 calc(-1 * var(--zij)); }
 .pkop:is(.favdeels, .favgeen) { --uitleg: calc(10px + 1.35 * var(--tekst-base)); } .pkop.favgeen { --fav: 0px; }   /* met de uitleg over het hart */
 .pkop.met { height: calc(var(--foto) + var(--in)); margin-top: calc(-1 * var(--in)); }
+/* Op het eerste onderdeel schuift alles onder de foto erover omhoog, precies zo ver dat ook je vier recentste films nog in beeld staan. De foto zelf blijft
+   even groot. --klein = een van de twee kleine koppen, --rijhoog = een rij posters */
+.pkop.op { --klein: calc(22px + 1.2 * var(--tekst-xs)); --rijhoog: calc((100vw - 2 * var(--zij) - 18px) * .375); margin-bottom: calc(-1 * min(var(--foto), 2 * var(--klein) - var(--kop) + var(--rijhoog))); }
+.phouder:has(> .op) + .pdeel { z-index: 3; } .phouder:has(> .op) + .pdeel .mijzin { color: var(--kleur-tekst); text-shadow: 0 0 6px var(--waas-3), 0 1px 2px var(--waas-3); }   /* leesbaar op elke foto */
+/* Dat stuk ligt dan voor de foto. Het bovenste randje van het verloop zit daarom in de kop zelf: zo verdwijnt ook dat stuk netjes als je scrolt. */
+#v-profiel:has(.op) .pbalk { background: linear-gradient(var(--kleur-achtergrond), var(--kleur-achtergrond)) top / 100% calc(100% - var(--in)) no-repeat, linear-gradient(var(--kleur-achtergrond), var(--waas-3)) bottom / 100% var(--in) no-repeat; }
+.op .pbeeld::before { background: linear-gradient(var(--waas-0) var(--in), var(--waas-3) var(--in), var(--waas-1) 48%, var(--waas-0)); }
 /* clip en niet hidden: met hidden blijft het verloop bovenaan niet staan */
 .pbeeld { position: absolute; inset: 0; overflow: clip; background: var(--kleur-vlak); }
 .pbeeld img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -40,7 +47,7 @@
 /* de koppen zijn klein: de foto's en posters doen het werk */
 #v-profiel .skop { margin: 32px 0 10px; } #v-profiel .skop h2 { font-weight: 600; font-size: var(--tekst-sm); line-height: 1.2; letter-spacing: 0; font-family: var(--font-tekst); }
 #v-profiel .skop > button { font-weight: 500; font-size: var(--tekst-xs); line-height: 1.2; }
-#v-profiel :is(.pvier, .pdeel) > .skop:first-child { margin: 14px 0 8px; }
+#v-profiel :is(.pvier, .plaatst, .pdeel) > .skop:first-child { margin: 14px 0 8px; } #v-profiel :is(.pvier, .plaatst) > .skop h2 { font-size: var(--tekst-xs); }
 #v-profiel .empty .btn { margin-top: 20px; }
 .puitleg { margin: 10px 0 0; color: var(--kleur-tekst-zacht); }
 
@@ -48,15 +55,6 @@
 .pfav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .pleeg { display: grid; place-items: center; aspect-ratio: 2 / 3; border: 1.5px dashed var(--kleur-rand); border-radius: var(--radius-sm); color: var(--kleur-rand); }
 .pleeg svg { width: 24px; height: 24px; }
-.pgroot1, .ptwee button { display: block; width: 100%; min-width: 0; text-align: left; }
-.pfoto { position: relative; display: block; overflow: hidden; border-radius: 6px; } .pgroot1 .pfoto { border-radius: var(--radius-lg); }
-.pfoto .po { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 0; }
-/* je cijfer, rechtsonder in de foto */
-.psc { position: absolute; inset: auto 0 0; display: flex; align-items: center; justify-content: flex-end; gap: 7px; padding: 28px 8px 8px; background: linear-gradient(var(--waas-0), var(--waas-3) 85%); color: var(--kleur-jij); font-weight: 600; font-size: var(--tekst-sm); line-height: 1; }
-.psc .sterren { --b: 70px; }
-.pgroot1 .psc { gap: 9px; padding: 36px 12px 11px; font-size: var(--tekst-base); } .pgroot1 .sterren { --b: 84px; }
-.pgroot1 .citaat { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin-top: 10px; white-space: pre-line; }
-.ptwee { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; margin-top: 14px; }
 .pstrook { display: flex; gap: 3px; width: 100%; height: 124px; border-radius: 6px; overflow: hidden; }
 .pstrook > * { flex: 1; width: 0; min-width: 0; height: 100%; border-radius: 0; }
 .pstrook .meer { display: grid; place-items: center; background: var(--kleur-vlak-2); font-weight: 600; font-size: var(--tekst-base); }

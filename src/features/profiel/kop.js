@@ -6,6 +6,7 @@ import { S, render, markStale } from '../../core/shell.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { pimg, phHtml } from '../film/parts.js';
+import { laatstGezien } from '../dagboek/logic.js';
 import { wieBenIk, kopBeeld, kopKeuzes, gekozenKop, profileStats, favFilms } from './logic.js';
 
 const ikBinnen = () => { markStale('profiel'); if (S.tab === 'profiel') render(false) };
@@ -17,11 +18,11 @@ export function naamRij() {
   <button data-act="mij" aria-label="${t('profiel.mij.titel')}">${svg('puntjes', 1.3)}</button></div>`;
 }
 
-/** De foto wordt zo hoog dat je favorieten er nog net onder passen (style.css). Hoeveel plek die nodig hebben hangt af van hoeveel je er hebt. */
+/** Hoe hoog de foto is en hoe ver je profielfoto en je favorieten eroverheen schuiven (op), rekent style.css uit. Dat hangt af van hoeveel favorieten je hebt. */
 const ruimte = () => { const n = favFilms().length; return n >= 4 ? '' : n ? ' favdeels' : ' favgeen' };
 export function kopHtml() {
   const beeld = kopBeeld();
-  return `<header class="pkop${beeld ? ' met' + ruimte() : ''}">${beeld ? `<div class="pbeeld">${beeld.b ? pimg(beeld.b, 'w1280') : ''}</div>` : ''}</header>`;
+  return `<header class="pkop${beeld ? ' met' + ruimte() + (S.cv === 'profiel' && laatstGezien(1).length ? ' op' : '') : ''}">${beeld ? `<div class="pbeeld">${beeld.b ? pimg(beeld.b, 'w1280') : ''}</div>` : ''}</header>`;
 }
 
 /** De regel waarmee je een ander beeld kiest: in Instellingen, en bij 'Profiel aanpassen' (mij.js). */
