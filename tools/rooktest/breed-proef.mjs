@@ -274,11 +274,11 @@ proef('Ontdek: van een laptop naar een telefoon en terug krijg je steeds het goe
 
 /** Profiel: [welk onderdeel, waar de kop begint, waar hij ophoudt, waar de foto ophoudt, hoe ver het scherm gerold is] */
 const KOP = `const r=s=>$(s).getBoundingClientRect(),b=r('.pbalk');return [$('.ptabs [aria-selected="true"]').dataset.cv,...[b.top,b.bottom,r('.pbeeld').bottom,$('#scroller').scrollTop].map(Math.round)]`;
-/** Een foto van alleen het dichte deel van de kop (in de onderste 24 punten loopt de foto van je film door): schuift er iets achter langs en je ziet dat, dan is hij anders. */
-async function kopFoto(t) { const [x, y, width, height] = await t.ev(`const b=$('.pbalk').getBoundingClientRect();return [b.left,b.top,b.width,b.height-24]`); return (await t.doe('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })).data }
-proef('Profiel: de kop staat bovenaan en is dicht, de foto loopt er net een stukje onder door', 'laptop', async ({ A }) => {
+/** Een foto van alleen de kop: schuift er iets achter langs en je ziet dat, dan is hij anders. */
+async function kopFoto(t) { const [x, y, width, height] = await t.ev(`const b=$('.pbalk').getBoundingClientRect();return [b.left,b.top,b.width,b.height]`); return (await t.doe('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })).data }
+proef('Profiel: de kop staat bovenaan en is dicht, en de foto begint er precies onder', 'laptop', async ({ A }) => {
   const rol = y => A.ev(`$('#scroller').scrollTop=${y};await w(200)`);
-  await klik(A, '#tabs [data-tab="profiel"]:not(.merk)'); await tot(A, 'kop en foto', KOP, ['profiel', 0, 88, 408, 0]); gelijk('de foto begint 24 punten hoger dan de kop ophoudt', await A.ev(`return Math.round($('.pbeeld').getBoundingClientRect().top)`), 64);
+  await klik(A, '#tabs [data-tab="profiel"]:not(.merk)'); await tot(A, 'kop en foto', KOP, ['profiel', 0, 88, 408, 0]); gelijk('de foto begint waar de kop ophoudt', await A.ev(`return Math.round($('.pbeeld').getBoundingClientRect().top)`), 88);
   await klik(A, '.ptabs [data-cv="films"]'); await tot(A, 'een klik op een knop: niets verspringt', KOP, ['films', 0, 88, 408, 0]); await A.ev(`document.activeElement.blur();await w(100)`); const leeg = await kopFoto(A);
   await rol(700); await tot(A, 'gerold: de kop blijft staan', KOP, ['films', 0, 88, -292, 700]); klopt('er schijnt geen film door de kop heen', await kopFoto(A) === leeg);
   await klik(A, '.ptabs [data-cv="dagboek"]'); await tot(A, 'een ander onderdeel begint onder de kop', KOP, ['dagboek', 0, 88, 88, 320]); await klik(A, '.ptabs [data-cv="films"]'); await tot(A, 'en terug sta je waar je was', KOP, ['films', 0, 88, -292, 700]);
