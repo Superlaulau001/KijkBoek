@@ -30,12 +30,14 @@ Niets uit `viewEcht` verdwijnt:
 | Nog geen profiel, profiel maken | De hele tab, in plaats van de vier knoppen |
 | Vraag over oude reviews (`vraagKaart`), "je account is geschorst", foutmelding | Smalle melding onder de knoppen, in elk deel |
 | Verzoeken aan jou | Bovenaan Chat en in Ongelezen. Zonder chat: bovenaan Activiteiten |
-| Verzoeken van jou | Nieuw gesprek, onder "Verstuurd", met "Intrekken" |
-| Zoeken op naam | Nieuw gesprek, vanaf drie letters: eerst je vrienden, dan "Andere mensen" met "Vraag" |
-| Code invullen, eigen code delen | Nieuw gesprek |
+| Verzoeken van jou | Zoeken, onder de knop Vrienden: "Verstuurd", met "Intrekken" |
+| Zoeken op naam | Zoeken, onder de knop Vrienden: eerst je vrienden, en vanaf drie letters ook "Andere mensen" met "Vraag" |
+| Code invullen, eigen code delen | Zoeken, onder de knop Vrienden |
 | Lijst met vrienden | Nieuw gesprek en de rij in Samen |
 
-Welke knoppen er zijn: zonder `chatAan()` alleen Activiteiten, zonder knoppenrij en met rechtsboven een knop `ikplus` naar Nieuw gesprek (kop dan "Vrienden"). Met chat maar zonder `flags.groepen`: Activiteiten, Chat, Ongelezen.
+Welke knoppen er zijn: zonder `chatAan()` alleen Activiteiten, zonder knoppenrij en met rechtsboven een knop `ikplus` naar Zoeken, met Vrienden al gekozen (kop dan "Vrienden"). Met chat maar zonder `flags.groepen`: Activiteiten, Chat, Ongelezen.
+
+Tot 13.37 stond het toevoegen van vrienden in Nieuw gesprek. Met `flags.zoekVrienden` uit is dat weer zo.
 
 ## Samen met een echt mens
 

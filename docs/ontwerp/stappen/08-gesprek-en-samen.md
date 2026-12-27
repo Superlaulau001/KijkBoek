@@ -28,7 +28,9 @@ Vanaf het filmscherm blijft delen werken: `chatKies` toont dezelfde rijen als Ni
 
 Venster `nieuwGesprek` met tabbalk. Kop "Nieuw gesprek", zoekveld, dan "Nieuwe groep" (stap 9), "Vriend toevoegen met een code", en "Je vrienden 14" op alfabet met letters ertussen. Rij: avatar, naam, @gebruikersnaam. Tik = `openMet(id)`, dan het gesprek in plaats van dit venster (`replace`). Typen filtert op naam en gebruikersnaam; niets gevonden: "Niemand gevonden met die naam."
 
-In de demo heet de coderij "Vrienden uitnodigen" (bestaande actie `invite`). Een voorbeeldmens met wie nog geen gesprek is, krijgt het lege gesprek.
+Sinds 13.37 is Nieuw gesprek alleen nog voor vrienden die je al hebt: de coderij is "Vriend toevoegen" geworden, en die brengt je naar Zoeken met Vrienden al gekozen. Daar staat nu ook het invullen en delen van een code. Typte je al een naam, dan gaat die mee.
+
+In de demo is er geen code: daar staat "Vrienden uitnodigen" (bestaande actie `invite`). Een voorbeeldmens met wie nog geen gesprek is, krijgt het lege gesprek.
 
 ## Samen
 

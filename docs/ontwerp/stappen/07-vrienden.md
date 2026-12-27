@@ -32,7 +32,7 @@ Eén kolom met grote beelden, zonder stories, hartjes of zwevende knop.
 - Titel 600 op 1.375rem, daaronder de tekst als `.citaat`. Rechts een knop om de vriend te schrijven (opent het gesprek) en een plus of vinkje voor je kijklijst; heb je de film gezien, dan staat daar "jij" met je cijfer in geel.
 - Een lijst: strook van vier posters, naam, "Lijst met 4 films". Tik = de lijst.
 - Direct onder elkaar twee keer dezelfde film: het tweede item krijgt een smalle rij met poster in plaats van het grote beeld.
-- Onderaan "Meer" zolang er meer is. Leeg: maatje, "Nog niets te zien" en een knop naar Nieuw gesprek om vrienden te zoeken.
+- Onderaan "Meer" zolang er meer is. Leeg: maatje, "Nog niets te zien" en een knop om vrienden te zoeken (sinds 13.37 naar Zoeken, daarvoor naar Nieuw gesprek).
 
 ## Chat
 
