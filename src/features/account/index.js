@@ -25,7 +25,7 @@ import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { P, SCHERMEN, kiesScherm, beginPoort, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand, bestandKlaar, legKlaar, gooiGeweigerdWeg } from './logic.js';
 import {
-  tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, uitWaarschuwing, privacyRegel, toonPagina, sluitPrivacy, syncStand
+  tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, uitWaarschuwing, paginaRegel, toonPagina, sluitPrivacy, syncStand
 } from './screen.js';
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
@@ -138,5 +138,5 @@ if (flags.accounts) {
   }, { account: { mijnGegevens: 'profiel', accountVerwijderen: 'profiel', geweigerdWeg: 'profiel', uitloggen: 'profiel' } });
   document.addEventListener('keydown', escape, true);
   store.subscribe(e => { if (['sync', 'verstuurd'].includes(e.type) && topS()?.k === 'settings' && P.syncStand !== syncStand()) zodraLos(hertekenInstellingen) });
-  registerSettingsPart('acties', accountBlok); registerSettingsPart('over', privacyRegel);
+  registerSettingsPart('acties', accountBlok); registerSettingsPart('over', paginaRegel);
 }

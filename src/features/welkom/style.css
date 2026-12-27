@@ -2,7 +2,7 @@
    Het vel zelf heeft de maten van dat op Start (features/start/style.css): --u = een maat van een vel van 324 breed. */
 .poort:has(.welkom) { padding-top: var(--veilig-boven); }
 .welkom { display: flex; flex-direction: column; min-height: 100%; margin: 0 calc(-1 * var(--zij)); padding: 0 var(--zij); overflow-x: clip; }
-.welkom .naambalk { align-self: stretch; margin-bottom: 0; padding: 10px 0 11px; border-bottom: 0; background: none; }
+.welkom .naambalk { align-self: stretch; margin-bottom: 0; padding: 10px 0 11px; border-bottom: 0; background: none; position: relative; top: 0; }   /* rolt mee: bleef hij staan, dan liep de tekst eronderdoor, of sneed zijn achtergrond de hoek van het vel af */
 .wtekst { position: relative; z-index: 1; }
 .wtekst h1 { margin: 0; font-weight: var(--gewicht-3xl); font-size: var(--tekst-3xl); letter-spacing: var(--spatie-3xl); font-family: var(--font-kop); line-height: 1.04; text-wrap: balance; }
 .wtekst > p { margin: var(--ruimte-3) 0 0; color: var(--kleur-tekst-zacht); font-size: var(--tekst-base); line-height: 1.45; text-wrap: pretty; }

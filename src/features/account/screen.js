@@ -1,10 +1,10 @@
 // Account: de inlogpoort (eigen laag #poort over de hele app, niet weg te vegen) en het stuk in Instellingen.
 // Alleen tekenen; wat de knoppen doen staat in logic.js.
 import { sectieKop } from '../../ui/balk.js';
-import { APP_NAME } from '../../app.config.js';
+import { APP_NAME, CONTACT } from '../../app.config.js';
 import { dispatch } from '../../core/actions.js';
 import { $, focusKnop } from '../../core/dom.js';
-import { esc, cap } from '../../core/format.js';
+import { esc } from '../../core/format.js';
 import { magRondkijken } from '../../core/bezoek.js';
 import { t, lang } from '../../core/i18n/index.js';
 import { bovenlaag } from '../../core/sheets.js';
@@ -86,8 +86,9 @@ export function sluitPrivacy() {
   const el = $('.poort-privacy'); if (!el) return false;
   el.remove(); bovenlaag(false, 'privacy'); $('#poort').inert = false; el.__terug?.focus({ preventScroll: true }); return true;
 }
-/** Onder 'Over Fillem' in Instellingen: het privacybeleid moet ook na het inloggen te vinden zijn (regel van Apple). */
-export const privacyRegel = () => `<button class="linkbtn" data-act="poortPrivacy">${esc(cap(t('account.privacyLink')))}</button>`;
+/** Onder 'Over Fillem' in Instellingen: het privacybeleid, de voorwaarden en ons adres moeten ook na het inloggen te vinden zijn (regels van Apple). Dezelfde
+ *  drie als onderaan de welkomstpagina, ook voor wie rondkijkt zonder account. */
+export const paginaRegel = () => `<p class="bzlinks"><button type="button" data-act="poortPrivacy">${t('welkom.privacy')}</button> <button type="button" data-act="poortVoorwaarden">${t('welkom.voorwaarden')}</button> <a href="mailto:${CONTACT}">${CONTACT}</a></p>`;
 
 export function sluitPoort() { const el = $('#poort'); el.hidden = true; el.innerHTML = ''; P.open = false; bovenlaag(false, 'poort') }
 

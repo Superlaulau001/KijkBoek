@@ -2,11 +2,11 @@
 import { sectieKop } from '../../ui/balk.js';
 import { openScherm } from '../../ui/scherm.js';
 import { button } from '../../ui/button.js';
-import { APP_NAME, CONTACT, VERSION } from '../../app.config.js';
+import { APP_NAME, VERSION } from '../../app.config.js';
 import { flags } from '../../flags.js';
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
-import { t, lang } from '../../core/i18n/index.js';
+import { t } from '../../core/i18n/index.js';
 import { isBezoeker } from '../../core/bezoek.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { refreshSheet, topS, keepTop } from '../../core/sheets.js';
@@ -27,9 +27,13 @@ function tmdbBlok() {
 /** Opnieuw tekenen als dit scherm nog boven staat (je kunt het intussen gesloten hebben). */
 export const hertekenInstellingen = () => { if (topS()?.k === 'settings') keepTop() };
 
+let getoond = '';   // de aantallen zoals ze er nu staan
+/** Er kwamen nieuwe gegevens (een import is klaar, films van een ander toestel, posters). Alleen opnieuw tekenen als er iets anders moet staan. */
+export const verversInstellingen = () => { if (JSON.stringify(overzicht()) !== getoond) keepTop() };
+
 /** Je gegevens, en wat andere features toevoegen (je account, je profiel…). */
 function mijnGegevens(desc) {
-  const o = overzicht();
+  const o = overzicht(); getoond = JSON.stringify(o);
   return `<p class="small">${t(metAccount() ? 'instellingen.subAccount' : 'instellingen.sub')}</p>
   <div>
   ${kv(t('instellingen.filmsMetCijfer'), o.rated)}
@@ -45,11 +49,9 @@ function mijnGegevens(desc) {
 const wisTekst = desc => t('instellingen.' + (watLoopt() === 'wissen' ? 'wissenBezig' : !desc?.confirm ? 'wissen' : metAccount() ? 'wissenBevestigAccount' : 'wissenBevestig'));
 const wissen = desc => `<div class="acts">${button({ label: wisTekst(desc), act: 'wipe', variant: 'dng', attrs: bezigAttrs('wissen') })}</div>
   ${metAccount() ? `<p class="small">${t('instellingen.wissenAccountUitleg')}</p>` : ''}`;
-/** Kijk je rond zonder account, dan valt er niets te wissen. Wel staat hier wat onderaan de welkomstpagina staat. */
-const paginas = () => `<p class="bzlinks">${link('/privacy.html?lang=' + lang(), t('welkom.privacy'))} ${link('/voorwaarden.html?lang=' + lang(), t('welkom.voorwaarden'))} ${link('mailto:' + CONTACT, CONTACT)}</p>`;
 
 export function drawSettings(desc) {
-  const gast = isBezoeker();
+  const gast = isBezoeker(); if (gast) getoond = JSON.stringify(overzicht());
   openScherm({ titel: t(gast ? 'profiel.instellingen' : 'instellingen.titel') }, `${gast ? '' : mijnGegevens(desc)}
   ${sectieKop(t('instellingen.taalKop'))}
   <div class="seg" style="margin-top:0">${taalKeuzes().map(o => `<button class="${o.aan ? 'on' : ''}" data-taal="${o.k}" aria-pressed="${o.aan}">${o.k === 'auto' ? t('instellingen.taalAuto') : t('instellingen.taalNaam.' + o.k)}</button>`).join('')}</div>
@@ -61,9 +63,9 @@ export function drawSettings(desc) {
   ${sectieKop(t('instellingen.overKop', { app: APP_NAME }))}
   <div class="credit"><img src="/icons/tmdb.svg" alt="TMDB" data-weg-bij-fout><p class="small">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
   <p class="small">${t('instellingen.bronnen')}</p>
-  ${gast ? '' : settingsParts('over', desc)}
+  ${settingsParts('over', desc)}
   ${flags.clips ? `<p class="small">${t('instellingen.youtube', { voorwaarden: link('https://www.youtube.com/t/terms', t('instellingen.ytVoorwaarden')), privacy: link('https://policies.google.com/privacy', t('instellingen.ytPrivacy')) })}</p>` : ''}
-  ${gast ? paginas() : wissen(desc)}
+  ${gast ? '' : wissen(desc)}
   <p class="small">${t('instellingen.versie', { app: APP_NAME, v: VERSION })}</p>`, { smal: true });
   isPersisted().then(p => { const e = $('#pers'); if (e && p) e.textContent = t('instellingen.opslagBeschermd') });
 }

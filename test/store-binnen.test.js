@@ -58,6 +58,13 @@ test('zeker geen internet: niet "komen eraan", ook niet na een tik op de knop; w
   s.stuk = false; await syncNow(); assert.equal(store.nogOphalen(), ''); assert.equal(store.films.all().length, 1);
 });
 
+test('je films kwamen binnen, maar je kijkbeurten nog niet: niet "Welkom", en geen download die compleet heet', async () => {
+  stop(); await store.wisselNaar('acc-half'); const s = await server('acc-half'), haal = s.haal; let stuk = true;
+  s.haal = async (tabel, ...r) => { if (stuk && tabel === 'kijkbeurten') throw new TypeError('Load failed'); return haal(tabel, ...r) };
+  koppel(s); await syncNow(); assert.equal(store.films.all().length, 1); assert.equal(store.nogOphalen(), 'mislukt'); assert.match(start(), /Je films zijn er nog niet/);
+  stuk = false; await syncNow(); assert.equal(store.nogOphalen(), ''); assert.equal(store.films.get('m550').logs.length, 1);
+});
+
 test('een nieuw account zonder films: na de eerste ronde gewoon Welkom, ook als er niets binnenkwam', async () => {
   stop(); await store.wisselNaar('acc-leeg'); const s = await server('acc-leeg', { films: false });
   assert.match(start(), /komen eraan/); events.length = 0; koppel(s); await syncNow(); assert.ok(events.includes('sync')); assert.match(start(), /Welkom bij/);
@@ -71,5 +78,5 @@ test('na Alles wissen is er niets meer om op te halen, ook zonder internet', asy
 
 test('iOS gooide de opslag weg: je films moeten opnieuw komen; en wie de app al had voor deze versie hoort hier niets van', async () => {
   vergeetCursors(); assert.notEqual(store.nogOphalen(), '');
-  mem.set('kb-sync-acc-1', JSON.stringify({ films: { at: '2026-12-01T00:00:00Z', id: 'x' } })); assert.equal(store.nogOphalen(), ''); stop();
+  mem.set('kb-sync-acc-1', JSON.stringify({ films: { at: '2026-12-01T00:00:00Z', id: 'x' }, kijkbeurten: { at: '2026-12-01T00:00:00Z', id: 'y' } })); assert.equal(store.nogOphalen(), ''); stop();
 });

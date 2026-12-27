@@ -109,6 +109,17 @@ test('twee keer dezelfde film op één dag blijven twee kijkbeurten, ook na nog 
   assert.deepEqual(logs('Film M'), [['2024-07-01', 80, 'Middag'], ['2024-07-01', 100, 'Avond']]);
 });
 
+test('later nog eens gezien, op Letterboxd zonder cijfer: het cijfer dat je in Fillem gaf blijft dat van de film', async () => {
+  const rij = (dag, cijfer = '') => `${dag},Film Cijfer,1979,,${cijfer},Yes,,${dag}\n`, KOP = 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n', film = () => store.films.get('m' + idVan('Film Cijfer'));
+  await eigen('Film Cijfer', { rating: 90, logs: [{ d: '2020-03-03', r: 90, rev: '', at: Date.parse('2020-03-03') }] });
+  await doe({ 'diary.csv': KOP + rij('2023-06-01') }); assert.equal(film().rating, 90); assert.deepEqual(logs('Film Cijfer').sort(), [['2020-03-03', 90, ''], ['2023-06-01', 90, '']]);
+  await store.syncNu(); const voor = JSON.stringify(film()); await doe({ 'diary.csv': KOP + rij('2023-06-01') }); assert.equal(JSON.stringify(film()), voor, 'nog eens importeren verandert niets');
+  // een oudere zonder cijfer blijft zonder; en geeft het bestand wel een cijfer, dan telt dat
+  await doe({ 'diary.csv': KOP + rij('2023-06-01') + rij('2010-01-01') + rij('2024-01-01', '2') }); assert.equal(film().rating, 40); assert.deepEqual(logs('Film Cijfer').sort()[0], ['2010-01-01', null, '']);
+  // nooit een cijfer gegeven: dan komt er ook geen
+  await doe({ 'diary.csv': KOP + rij('2023-06-01').replace('Film Cijfer', 'Film Geen') }); assert.equal(store.films.get('m' + idVan('Film Geen')).rating, null);
+});
+
 const wijzig = async (n, f) => { const d = store.films.kopie(store.films.get('m' + idVan(n))); f(d); await store.films.put(d) };
 const DAGBOEK = 'Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date\n';
 

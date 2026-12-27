@@ -21,4 +21,4 @@
 @media (min-width: 700px) { html.groot .bznodig { padding-top: 14vh; } }
 /* onderaan Instellingen, zoals op de welkomstpagina */
 .bzlinks { display: flex; flex-wrap: wrap; gap: 0 var(--ruimte-5); margin: var(--ruimte-3) 0 0; }
-.bzlinks a { display: inline-flex; align-items: center; min-height: var(--knop); color: var(--kleur-accent); font-weight: 500; font-size: var(--tekst-sm); text-decoration: none; }
+.bzlinks :is(a, button) { display: inline-flex; align-items: center; min-height: var(--knop); color: var(--kleur-accent); font-weight: 500; font-size: var(--tekst-sm); text-decoration: none; }

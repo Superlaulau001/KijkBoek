@@ -1,6 +1,6 @@
 // Een film uit het Letterboxd-bestand bij je eigen film zetten (logic.js), ook als je hetzelfde of een nieuwer bestand nog eens importeert. Je eigen films gaan
 // voor: niets raakt kwijt, niets komt dubbel, en wat je in Fillem hebt verbeterd blijft zo.
-import { byDate, recompute } from '../../core/films.js';
+import { byDate, latest, recompute } from '../../core/films.js';
 import { iso } from '../../core/format.js';
 
 /** (Bijna) hetzelfde moment? Haalde je op Letterboxd iets weg, dan is in een nieuwer bestand het rijnummer van alles erna iets verschoven. */
@@ -23,8 +23,11 @@ function koppel(logs, oude) {
  * stond (nog eens importeren zou anders je eigen aanpassingen terugzetten). Elke kijkbeurt die er al was telt hooguit één keer mee: twee keer
  * dezelfde film op één dag blijven er twee. Een cijfer zonder datum (Start, Snel raten) krijgt de laatste kijkdatum die nog nergens bij hoort.
  * Niet in het dagboek van Letterboxd ('gezien', of een review zonder datum) is geen extra kijkbeurt als je hem in Fillem al gezien had.
+ * Had de film al een cijfer en zag je hem volgens het bestand later nog eens zonder cijfer, dan krijgt die laatste kijkbeurt het cijfer dat er al was: een
+ * film heeft het cijfer van de laatste kijkbeurt, en was het jouwe anders kwijt.
  */
 export function voegToe(d, x) {
+  const had = d.rating;
   const was = new Map(d.logs.map(o => [o, o.d])), hadden = new Set(d.logs.map(o => o.rev)), logs = [...x.logs].sort(byDate);
   const bij = koppel(logs, d.logs), vrij = new Set(d.logs.filter(o => ![...bij.values()].includes(o)));
   const laatste = (l, f) => { const o = [...vrij].filter(f).sort(byDate).at(-1); if (o) { vrij.delete(o); bij.set(l, o) } };
@@ -50,4 +53,5 @@ export function voegToe(d, x) {
   // nog eens zien.
   else if (d.watch && d.watchAt && d.logs.some(o => o.d && was.get(o) !== o.d && o.d >= iso(new Date(d.watchAt)))) { d.watch = false; delete d.watchAt }
   if (d.logs.length) recompute(d);
+  if (had && !d.rating && d.logs.length) { latest(d).r = had; recompute(d) }
 }

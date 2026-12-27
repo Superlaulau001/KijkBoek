@@ -63,6 +63,7 @@ insert into intern.meldingen (melder, soort, doel, doel_user, film_id, reden, to
   (pg_temp.u('m1'), 'review', 'x', pg_temp.u('m2'), 5, 'anders', E'een\ntwee "q"', 'open', null, null, now(), E'inhoud\t\\ x'), (null, 'profiel', 'y', null, null, 'spam', null, 'afgehandeld', 'laten', now(), null, null);
 insert into intern.verborgen (soort, doel, doel_user, reden, oud) values ('review', 'x', pg_temp.u('m2'), 'beheer', '{"a": "b\nc\\d", "n": null}'), ('profiel', 'z', null, 'automatisch', null);
 insert into intern.ontdek_weg (pad) values ('makers/oud.webp');
+insert into intern.aangekomen (user_id, toestel, bon) values (pg_temp.u('m1'), pg_temp.u('telefoon'), pg_temp.u('bon'));
 insert into public.account_stand (user_id, gewist_op) values (pg_temp.u('m3'), now()), (pg_temp.u('m4'), null);
 insert into public.blokkades (blokker, geblokkeerd) values (pg_temp.u('m1'), pg_temp.u('m2'));
 insert into public.makers (id, voornaam, achternaam, leeftijd, citaat_nl, foto, over_nl, toestemming_op, gepubliceerd) values (pg_temp.u('maker'), 'Jan', 'O''Brien "de" \ Groot', 20, E'citaat\nmet enter', 'makers/a.webp', E'over\tmij', date '2026-12-01', true);
