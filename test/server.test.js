@@ -28,6 +28,14 @@ test('stuur met gewist: dat staat alleen in de eerste rij, en de rijen zelf vera
   assert.deepEqual(rijen, [{ id: 'x' }, { id: 'y' }]);
 });
 
+test('ontvangstbewijs: toestel en bon alleen in de eerste rij; opvragen, en een server die het nog niet kent', async () => {
+  const c = nepClient(), s = maakServer(c); await s.stuur('films', [{ id: 'x' }, { id: 'y' }], { gewist: '', toestel: 't1', bon: 'b1' });
+  assert.deepEqual(c.log[0].args.rijen, [{ id: 'x', na_wissen: '', toestel: 't1', bon: 'b1' }, { id: 'y' }]);
+  const met = antwoord => maakServer(nepClient(antwoord)).laatsteBon('t1');
+  assert.equal(await met({ data: 'b1', error: null }), 'b1'); assert.equal(await met({ data: null, error: null }), '');
+  assert.equal(await met({ data: null, error: { code: 'PGRST202', message: 'geen functie' } }), null); await assert.rejects(met({ data: null, error: { code: '57014', message: 'te traag' } }));
+});
+
 test('haal: eerste keer alles, daarna na de cursor, daarna verder na (tijd, id)', async () => {
   const c = nepClient(), s = maakServer(c);
   await s.haal('kijkbeurten', { vanaf: null, naId: null, limiet: 1000 });

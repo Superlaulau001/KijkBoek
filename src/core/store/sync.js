@@ -8,9 +8,10 @@
 //             gebruikerswijziging; kan fn opnieuw doen als een ander tabblad er net tussen schreef),
 //             gewist(op) (optioneel) → elders is alles gewist: ook weg wat hier van vóór het account nog staat (overnemen.js),
 //             begin() (optioneel) → vóór elke ronde: het geheugen bijwerken, of gooien als dit account weg is }
-//   server: { stuur(tabel, rijen, {gewist}) → rijen zoals ze op de server staan (met id en updated_at van de server); gewist: zie wasGewist,
+//   server: { stuur(tabel, rijen, {gewist, toestel, bon}) → rijen zoals ze op de server staan (met id en updated_at van de server); gewist: zie wasGewist, toestel en bon: zie onderweg.js,
 //             haal(tabel, {vanaf, naId, limiet}) → rijen met (updated_at, id) > (vanaf, naId), op die volgorde }
 //   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel; 'gewist': zie onder, 'onderweg': onderweg.js)
+//   server.laatsteBon(toestel) (optioneel) → het nummer dat het laatst aankwam, '' = nog geen, null = de server weet het niet
 //   server.stand() (optioneel) → gewist_op van het account (servertijd) of null: 'Alles wissen' op een ander toestel
 //   server.teruggezet() (optioneel) → is de database teruggezet naar een backup? Zie teruggezet.js
 //
@@ -21,7 +22,7 @@ import { bijOphalen, zoekLokaal } from './samenvoegen.js';
 import { naWissen } from './records.js';
 import { gat, inGat, hierLater, opnieuwVersturen } from './teruggezet.js';
 import { alleRijen } from './ophalen.js';
-import { gaatWeg, zekerWeten } from './onderweg.js';
+import { gaatWeg, metBon, zekerWeten } from './onderweg.js';
 import { maakPlanner } from './planner.js';
 
 export const BROK = 500;              // records per keer omhoog
@@ -55,7 +56,7 @@ const afgewezen = new Map();
 /** Een brok versturen. Weigert de database hem, dan in tweeën en opnieuw, tot de rij(en) die niet mogen gevonden zijn:
  *  die blijven dirty, de rest gaat gewoon mee. Andere fouten (geen netwerk): gooien, de hele ronde later opnieuw. */
 async function stuurVeilig(stuur, brok, afwijzen) {
-  try { return await stuur(brok.map(([, rij]) => rij)) }
+  try { return await stuur(brok) }
   catch (e) {
     if (!geweigerd(e)) throw e;
     if (brok.length === 1) { afwijzen(brok[0][0], e.code); return [] }
@@ -93,7 +94,7 @@ async function omhoog(ctx) {
     for (const brok of brokken(goed, BROK)) {
       if (brokkenWeg++ && await wasGewist(ctx)) return { aantal, fouten: [], gewist: true };
       const klaar = gaatWeg(cursors, store, brok.map(([r]) => r));
-      const terug = await stuurVeilig(rijen => server.stuur(TABELLEN[store], rijen, { gewist }), brok, afwijzen);
+      const terug = await stuurVeilig(b => metBon(cursors, b.map(([r]) => r.id), nr => server.stuur(TABELLEN[store], b.map(([, rij]) => rij), { gewist, ...nr })), brok, afwijzen);
       const sl = SLEUTEL[store], opSleutel = new Map(terug.map(t => [sl ? t[sl] : t.id, t]));
       await lokaal.rij(async () => {
         const nu = new Map((await lokaal.alle(store)).map(x => [x.id, x]));

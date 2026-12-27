@@ -34,12 +34,20 @@ export function maakServer(client) {
       if (error) gooi(error, 'Alles wissen');
       return data;
     },
+    /** Welk brok van dit toestel kwam het laatst aan (migratie 42)? → het nummer, '' = nog geen, of null: deze server heeft die migratie nog niet. */
+    async laatsteBon(toestel) {
+      const { data, error } = await client.rpc('laatste_bon', { toestel });
+      if (error && error.code === 'PGRST202') return null;
+      if (error) gooi(error, 'Ophalen van het ontvangstbewijs');
+      return data || '';
+    },
     /** gewist: het laatste 'Alles wissen' dat dit toestel kent ('' = geen). Het gaat mee in de eerste rij (na_wissen): was dit brok nog onderweg toen er
-     *  gewist werd, dan weigert de server het (migratie eigen_gegevens_grenzen). Een server van vóór die migratie kijkt er niet naar. */
-    async stuur(tabel, rijen, { gewist } = {}) {
+     *  gewist werd, dan weigert de server het (migratie eigen_gegevens_grenzen). Een server van vóór die migratie kijkt er niet naar.
+     *  toestel en bon: het ontvangstbewijs (onderweg.js), ook in de eerste rij. */
+    async stuur(tabel, rijen, { gewist, toestel, bon } = {}) {
       check(tabel);
       if (!rijen.length) return [];
-      if (gewist !== undefined) rijen = [{ ...rijen[0], na_wissen: gewist }, ...rijen.slice(1)];
+      if (gewist !== undefined) rijen = [{ ...rijen[0], na_wissen: gewist, ...(bon ? { toestel, bon } : {}) }, ...rijen.slice(1)];
       const { data, error } = await client.rpc('sync_' + tabel, { rijen });
       if (error) gooi(error, 'Versturen naar ' + tabel);
       return data || [];
@@ -56,4 +64,12 @@ export function maakServer(client) {
       return data || [];
     }
   };
+}
+
+/** 'Alles wissen' op de server, en eerlijk over wat er gebeurde: het kan gelukt zijn terwijl het antwoord wegviel. Daarom ervoor en erna kijken wanneer er voor
+ *  het laatst gewist is. → {op} (gewist, servertijd) of {fout}: 'mislukt' = zeker niets gewist, 'onzeker' = we konden het niet meer navragen */
+export async function wisZeker(server) {
+  let voor; try { voor = await server.stand() } catch (e) { return { fout: 'mislukt' } }
+  try { return { op: await server.wisAlles() } } catch (e) { console.warn('Alles wissen: geen antwoord.', e) }
+  try { const na = await server.stand(); return na && na !== voor ? { op: na } : { fout: 'mislukt' } } catch (e) { return { fout: 'onzeker' } }
 }

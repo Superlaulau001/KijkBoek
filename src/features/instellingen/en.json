@@ -28,6 +28,7 @@
   "wissenAccountUitleg": "You're logged in: this also erases everything on your account and your other devices. Your account itself stays.",
   "wissenBezig": "Erasing…",
   "wissenOffline": "No internet: erasing everything only works online. Nothing was erased.",
+  "wissenOnzeker": "The connection dropped, so we don't know if everything was erased. If it was, you'll see that here as soon as you're back online.",
   "wissenMislukt": "Erasing didn't work. Please try again.",
   "wissenBevestig": "Tap again: erase everything",
   "gewist": "Everything erased",

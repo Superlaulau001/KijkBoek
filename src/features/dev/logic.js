@@ -3,6 +3,7 @@
 import { store, REVIEW_MAX } from '../../core/store/index.js';
 import { keyOf } from '../../core/films.js';
 import { toStep, today } from '../../core/format.js';
+import { binnenTijd } from '../../core/netwerk.js';
 import { cacheRaw, cacheSetRaw } from '../../core/cache.js';
 import { APP_NAME } from '../../app.config.js';
 import { SERV, setServ } from '../../core/diensten.js';
@@ -64,6 +65,8 @@ export async function importBackup(text) {
   for (const d of Array.isArray(list) ? list.filter(validDoc).map(x => cleanDoc(x, eigen)) : []) { const p = perKey.get(d.key); if (!p || d.upd > p.upd) perKey.set(d.key, d) }
   const ls = Array.isArray(data.lijsten) ? data.lijsten.filter(l => l && l.id && l.name && Array.isArray(l.items)) : [];
   if (!perKey.size && !ls.length) return { ok: false, reden: 'geenFilms' };
+  // eerst weten wat er elders gebeurde: deed je daar net 'Alles wissen', dan haalde de volgende ronde ook deze oude films weer weg
+  await binnenTijd(store.syncNu(), 8000);
   const write = []; let added = 0, updated = 0;
   for (const d of perKey.values()) { const ex = store.films.get(d.key); if (!ex) { added++; write.push(d) } else if (d.upd > (ex.upd || 0)) { updated++; write.push(d) } }
   try { await store.films.putMany(write); store.askPersist() } catch (e) { return { ok: false, reden: 'mislukt' } }

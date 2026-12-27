@@ -225,6 +225,21 @@ test('alles wissen zonder netwerk: niets gewist, sync loopt daarna weer', async 
   assert.ok([...server.tabellen.films.values()].some(f => f.key === 'm13'), 'sync is weer gestart');
 });
 
+test('alles wissen lukte op de server, maar het antwoord kwam niet: nooit "er is niets gewist"', async () => {
+  const { wisAlles, stand } = server; let daarna = () => {};
+  server.wisAlles = async () => { await wisAlles(); daarna(); throw new TypeError('Load failed') };
+  const vul = async () => { await store.films.put({ key: 'm14', id: 14, t: 'Elf', custom: false, rating: 70, watch: false, logs: [] }); await store.syncNu(); assert.ok(server.tabellen.films.size) };
+  try {
+    await vul(); assert.deepEqual(await sessie.wisAllesAccount(), { ok: true }, 'de server zegt dat het gelukt is'); assert.equal(store.films.all().length, 0);
+    await vul(); daarna = () => { server.stand = async () => { throw new TypeError('Load failed') } };
+    assert.deepEqual(await sessie.wisAllesAccount(), { fout: 'onzeker' }); assert.ok(store.films.get('m14'), 'hier nog niet gewist'); assert.equal(server.tabellen.films.size, 0);
+    server.stand = stand; await store.syncNu(); assert.equal(store.films.all().length, 0, 'dat doet de volgende ronde');
+    server.stand = async () => { throw new TypeError('Load failed') }; let gevraagd = 0; server.wisAlles = async () => { gevraagd++ };
+    assert.deepEqual([(await sessie.wisAllesAccount()).fout, gevraagd], ['mislukt', 0], 'geen verbinding: er is zeker niets gewist');
+  } finally { Object.assign(server, { wisAlles, stand }) }
+  for (const id of [12, 13]) await store.films.put({ key: 'm' + id, id, t: 'Film ' + id, custom: false, rating: 80, watch: false, logs: [] }); await store.syncNu();
+});
+
 test('mijn gegevens: alles uit de app plus de accountgegevens; volledig als alles verstuurd is', async () => {
   const d = await sessie.mijnGegevens();
   assert.equal(d.volledig, true);
@@ -242,6 +257,14 @@ test('mijn gegevens zonder internet, met iets dat nog niet verstuurd is: de down
   server.zetOffline(true); await store.films.put({ key: 'm12', id: 12, t: 'Nieuw', custom: false, rating: 88, watch: false, logs: [] });
   const d = await sessie.mijnGegevens({ wacht: 50 }); assert.equal(d.volledig, false); assert.equal(d.films.find(f => f.key === 'm12').rating, 88, 'maar hij staat er wel in');
   server.zetOffline(false); await store.syncNu(); assert.equal((await sessie.mijnGegevens()).volledig, true);
+});
+
+test('mijn gegevens terwijl het ophalen bij de server mislukt: niet volledig, ook al is alles verstuurd', async () => {
+  const { haal } = server; server.haal = async () => { throw new TypeError('Load failed') };
+  try { assert.equal(store.status().nietVerstuurd, 0); assert.equal((await sessie.mijnGegevens()).volledig, false) } finally { server.haal = haal }
+  assert.equal((await sessie.mijnGegevens()).volledig, true);
+  // stonden je films hier nog niet (nieuw toestel), dan ook niet
+  server.haal = () => new Promise(r => setTimeout(r, 300, [])); try { assert.equal((await sessie.mijnGegevens({ wacht: 30 })).volledig, false, 'te traag') } finally { server.haal = haal; await store.syncNu() }
 });
 
 test('account verwijderen mislukt: er verandert niets', async () => {

@@ -4,12 +4,13 @@
 /**
  * Server met een eigen klok (servertijd). films en voorkeuren zijn uniek op key/name per account: bij een botsing
  * wordt de bestaande rij bijgewerkt en blijft haar id (zoals sync_films in de database).
+ * bonnen: false = een server van vóór migratie 42 (ontvangstbewijs).
  * De klok begint bij `start` en telt per wijziging een milliseconde door. loopt: hij loopt met de echte tijd mee, voor tests waarin dat uitmaakt.
  */
-export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id = 'acc-1', maxRijen = Infinity, loopt = false } = {}) {
+export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id = 'acc-1', maxRijen = Infinity, loopt = false, bonnen = true } = {}) {
   const tabellen = { films: new Map(), kijkbeurten: new Map(), lijsten: new Map(), voorkeuren: new Map() };
   const UNIEK = { films: 'key', voorkeuren: 'name' };
-  let klok = start, offline = false, voorStuur = null, gewistOp = null, weiger = null, keerGestuurd = 0, merk = null;
+  let klok = start, offline = false, voorStuur = null, gewistOp = null, weiger = null, keerGestuurd = 0, merk = null; const bon = new Map();
   const begin = Date.now(), tik = () => new Date(klok = Math.max(klok + 1, loopt ? start + Date.now() - begin : 0)).toISOString();
   const kopie = o => JSON.parse(JSON.stringify(o));
   return {
@@ -25,13 +26,14 @@ export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id 
     /** Rij met de hand op de server zetten (bijv. een andere app, of een late transactie). */
     zet(tabel, rij) { tabellen[tabel].set(rij.id, kopie(rij)) },
     /** gewist: het laatste 'Alles wissen' dat het toestel kent. Is er intussen gewist, dan weigert de server (migratie eigen_gegevens_grenzen). */
-    async stuur(tabel, rijen, { gewist } = {}) {
+    async stuur(tabel, rijen, { gewist, toestel, bon: nummer } = {}) {
       if (offline) throw new Error('offline');
       keerGestuurd++;
       if (voorStuur) await voorStuur(tabel, rijen);
       if (gewist !== undefined && gewistOp && (gewist || '') < gewistOp) throw Object.assign(new Error('intussen gewist'), { code: 'GW001' });
       const code = weiger && rijen.map(r => weiger(tabel, r)).find(Boolean);
       if (code) throw Object.assign(new Error('geweigerd door de database'), { code });
+      if (toestel) bon.set(toestel, nummer);
       const t = tabellen[tabel], u = UNIEK[tabel];
       return rijen.map(r => {
         const bestaand = u ? [...t.values()].find(x => x[u] === r[u]) : t.get(r.id);
@@ -43,6 +45,8 @@ export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id 
     },
     /** Zoals wis_alles (migratie 2): alles weg, gewist_op = nu. */
     async wisAlles() { if (offline) throw new Error('offline'); Object.values(tabellen).forEach(t => t.clear()); return gewistOp = tik() },
+    /** Zoals laatste_bon (migratie 42): '' = nog niets van dit toestel, null = deze server kent het nog niet. */
+    async laatsteBon(toestel) { if (offline) throw new Error('offline'); return bonnen ? bon.get(toestel) || '' : null },
     async stand() { if (offline) throw new Error('offline'); return gewistOp },
     /** De nachtelijke backup, en later de database daarnaar terugzetten. Zijn klok loopt gewoon door. */
     backup: () => kopie({ rijen: Object.fromEntries(Object.entries(tabellen).map(([n, t]) => [n, [...t]])), gewistOp }),

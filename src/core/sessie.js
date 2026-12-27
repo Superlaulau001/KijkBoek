@@ -11,7 +11,7 @@
 import { flags } from '../flags.js';
 import { isNative } from './platform.js';
 import { store } from './store/index.js';
-import { maakServer } from './store/server.js';
+import { maakServer, wisZeker } from './store/server.js';
 import { binnenTijd, zekerOffline } from './netwerk.js';
 import { nietVerstuurd, stuurWachtend } from './wachten.js';
 import { meerTabbladen } from './store/tabbladen.js';
@@ -221,15 +221,14 @@ async function ruimToestel(opties, bericht = '') {
 
 /**
  * 'Alles wissen' met een account: eerst op de server (wis_alles, migratie 2; alleen online), dan hier. Andere toestellen
- * wissen bij hun volgende sync (sync.js, wasGewist). Je blijft ingelogd. Lokale films die niet zijn overgezet
- * (flags.overzetten uit) blijven staan: die horen niet bij het account. → {ok} of {fout: 'offline' | 'mislukt'}
+ * wissen bij hun volgende sync (sync.js, wasGewist). Je blijft ingelogd. Jouw films van vóór je account die nog niet waren overgezet, gaan ook weg; die van
+ * iemand anders blijven (store/onderhoud.js). → {ok} of {fout}: 'offline' en 'mislukt' = er is niets gewist, 'onzeker' = misschien wel (dan volgt het toestel vanzelf)
  */
 export async function wisAllesAccount() {
   if (!ingelogd() || !sb) return { fout: 'mislukt' };
   await stopSync(WIS_WACHT.ms); stopSync = () => {};   // geen sync-ronde tijdens het wissen (die zou oude records terugsturen)
   const uit = await store.omDeBeurt(async () => {   // ook niet van een ander tabblad
-    let op;
-    try { op = await naarServer(sb.geefClient()).wisAlles() } catch (e) { return { fout: zekerOffline() ? 'offline' : 'mislukt' } }
+    const { op, fout } = await wisZeker(naarServer(sb.geefClient())); if (fout) return { fout: fout === 'mislukt' && zekerOffline() ? 'offline' : fout };
     // op de server is alles weg. Lukt het hier niet meteen, dan doet de volgende sync-ronde het (sync.js, wasGewist)
     try { await store.leegAccount(op) } catch (e) { console.warn('Wissen op dit toestel mislukt, de sync probeert het opnieuw:', e) }
     return { ok: true };
@@ -278,15 +277,15 @@ async function kijkVerwijderd() {
 
 /**
  * 'Mijn gegevens downloaden' (AVG): eerst synchroniseren, dan alles wat de app van je heeft plus wat Supabase over je
- * account weet. Offline of met wijzigingen die nog niet verstuurd zijn: volledig = false (het scherm zegt dat erbij).
+ * account weet. Lukte dat synchroniseren niet, of is er nog iets niet verstuurd: volledig = false (het scherm zegt dat erbij).
  */
 export async function mijnGegevens({ wacht = UITLOG_WACHT_MS } = {}) {
-  if (!zekerOffline()) await binnenTijd(store.syncNu(), wacht);
+  const rondje = !zekerOffline() && await binnenTijd(store.syncNu(), wacht);   // false = mislukt
   const info = sb ? await sb.accountInfo() : null;
   // je profiel, vrienden, blokkades, eigen berichten, groepen, meldingen, wat de moderatie over je bewaart en de filmquiz (fase 2): leeg als je
   // niets hebt; lukt ophalen niet, dan is de download niet volledig (maar hij gaat wel door)
   const sociaal = sb ? await mijnSocialeGegevens({ client: sb.geefClient(), foutSoort: sb.foutSoort }) : { ok: true, profiel: null };
-  const volledig = !!info && !sociaal.fout && !store.status().nietVerstuurd;
+  const volledig = !!info && !sociaal.fout && !!rondje && rondje !== 'te-laat' && !store.nogOphalen() && !store.status().nietVerstuurd;
   return { ...store.exportAll(), account: info || ingelogd(), profiel: sociaal.profiel ?? null,
     vrienden: sociaal.vrienden ?? [], geblokkeerd: sociaal.geblokkeerd ?? [], berichten: sociaal.berichten ?? [],
     meldingen: sociaal.meldingen ?? [], moderatie: sociaal.moderatie ?? null, groepen: sociaal.groepen ?? [], filmquiz: sociaal.quiz ?? null, volledig };

@@ -100,7 +100,7 @@ export const metAccount = () => !!ingelogd();
 /**
  * Alles wissen, echt. Zonder account: alles op dit toestel (store.wisAlles). Met een account: alles van het account,
  * eerst op de server en dan hier (core/sessie wisAllesAccount; alleen online). Features luisteren naar {type:'wis'}.
- * → {ok} of {fout: 'offline' | 'mislukt'}
+ * → {ok} of {fout: 'offline' | 'mislukt' | 'onzeker'}
  */
 export async function wisAlles() {
   if (metAccount()) return wisAllesAccount();

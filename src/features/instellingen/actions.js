@@ -17,7 +17,7 @@ registerActions({
     desc.confirm = false;
     const r = await metBezig('wissen', hertekenInstellingen, wisAlles);
     render();
-    toast(r.fout ? t(r.fout === 'offline' ? 'instellingen.wissenOffline' : 'instellingen.wissenMislukt') : t('instellingen.gewist'));
+    toast(r.fout ? t({ offline: 'instellingen.wissenOffline', onzeker: 'instellingen.wissenOnzeker' }[r.fout] || 'instellingen.wissenMislukt') : t('instellingen.gewist'));
   }
 }, { account: { services: 'diensten', dienstenOpnieuw: 'diensten', wipe: 'profiel' } });
 

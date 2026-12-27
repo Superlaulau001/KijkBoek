@@ -16,8 +16,8 @@ after(() => stop());
 
 /** Een vers account op dit toestel. voor = hoeveel de klok van de server voorloopt op die van dit toestel. val: 'heen' = het verzoek komt niet aan, 'terug' =
  *  het komt aan, maar het antwoord niet. Eerst gaat er één film gewoon mee: daarna weet het toestel hoe de klokken verschillen. */
-async function begin(voor = 0) {
-  await stop(); const id = 'acc-' + ++nr; server = nepServer({ user_id: id, start: Date.now() + voor, loopt: true }); val = null;
+async function begin(voor = 0, opties = {}) {
+  await stop(); const id = 'acc-' + ++nr; server = nepServer({ user_id: id, start: Date.now() + voor, loopt: true, ...opties }); val = null;
   const { stuur } = server;
   server.stuur = async (tabel, ...r) => {
     if (val?.tabel === tabel && val.kant === 'heen') throw new TypeError('Load failed');
@@ -81,6 +81,47 @@ test('de verbinding blijft weg: het toestel blijft weten wat er onderweg was', a
   server.zetOffline(true); await ronde(3); server.zetOffline(false); assert.deepEqual(hier(7), [80, '']);
   const { haal } = server; server.haal = async () => { throw new TypeError('Load failed') }; await ronde(2); server.haal = haal; assert.equal(logOp(7).rev, 'van de laptop', 'pas versturen als hij het zeker weet');
   await ronde(); assert.deepEqual(hier(7), [80, 'van de laptop']);
+});
+
+// ---------- het ontvangstbewijs (migratie 42): niet meer schatten met de klok ----------
+test('niet aangekomen, en op je laptop veranderde je intussen iets: wat je hier deed verdwijnt niet', async () => {
+  await begin(); const id = crypto.randomUUID(), lijst = () => [...server.tabellen.lijsten.values()].find(l => l.id === id);
+  await store.lists.put({ id, name: 'Zomer', items: [{ id: 10, at: 1 }], at: 1, upd: 1 }); await ronde();
+  val = { tabel: 'lijsten', kant: 'heen' }; await store.lists.put({ ...store.lists.get(id), items: [{ id: 10, at: 1 }, { id: 11, at: 2 }], upd: 2 }); await ronde(); val = null; await wacht();
+  await opLaptop('lijsten', lijst(), { name: 'Zomer 2027' }); await ronde();
+  assert.deepEqual([store.lists.get(id).items.map(x => x.id), lijst().items.map(x => x.id), store.status().nietVerstuurd], [[10, 11], [10, 11], 0]);
+});
+
+test('wel aangekomen, maar de klok is verkeerd geschat: de nieuwere versie van je laptop blijft', async () => {
+  await begin(); const { stuur } = server, kijk = id => log(id, '', { rating: null, watch: true, logs: [] });
+  server.stuur = async (...a) => { await wacht(400); return stuur(...a) }; await kijk(21); await ronde(); server.stuur = stuur;   // nu denkt dit toestel dat de server voorloopt
+  await kijk(22); await metUitval('films', 'terug'); await opLaptop('films', filmOp(22), { fav: 7 }); await ronde();
+  assert.deepEqual([store.films.get('m22').fav, filmOp(22).fav, store.status().nietVerstuurd], [7, 7, 0]);
+});
+
+test('het brok ging in stukken, omdat de server één rij weigerde: per stuk weten of het aankwam', async () => {
+  await begin(); server.weiger((t, r) => (r.rev === 'mag niet' ? '23514' : null)); const { stuur } = server; let n = 0;
+  await log(31, 'mag niet'); await log(32, 'gewoon');
+  server.stuur = async (tabel, rijen, o) => { if (tabel === 'kijkbeurten' && ++n === 3) throw new TypeError('Load failed'); return stuur(tabel, rijen, o) };   // eerst samen (geweigerd), dan los: het tweede komt niet aan
+  await ronde(); server.stuur = stuur; assert.equal(logOp(32), undefined); await wacht(); await ronde();
+  assert.equal(logOp(32).rev, 'gewoon'); assert.equal(store.films.get('m31').logs[0].rev, 'mag niet');
+});
+
+test('in stukken, en het eerste stuk was aangekomen: dat gaat niet nog eens over je laptop heen', async () => {
+  await begin(); let stukken = true, n = 0; const { stuur } = server; await log(41, ''); await log(42, '');
+  server.stuur = async (tabel, rijen, o) => {
+    if (tabel !== 'kijkbeurten' || !stukken) return stuur(tabel, rijen, o);
+    if (rijen.length > 1) throw Object.assign(new Error('samen niet'), { code: '21000' });
+    if (++n === 2) throw new TypeError('Load failed'); return stuur(tabel, rijen, o);
+  };
+  await ronde(); stukken = false; const eerste = [41, 42].find(id => logOp(id)); assert.ok(eerste); await wacht();
+  await opLaptop('kijkbeurten', logOp(eerste), { rev: 'van de laptop' }); await ronde();
+  assert.deepEqual([logOp(41)?.rev, logOp(42)?.rev].sort(), ['', 'van de laptop']); assert.equal(store.status().nietVerstuurd, 0);
+});
+
+test('een server die het ontvangstbewijs nog niet kent: schatten met de klok, zoals eerst', async () => {
+  await begin(0, { bonnen: false }); await log(51, ''); await metUitval('kijkbeurten', 'terug'); await opLaptop('kijkbeurten', logOp(51), { rev: 'van de laptop' }); await ronde();
+  assert.deepEqual(hier(51), [80, 'van de laptop']);
 });
 
 test('het antwoord wordt pas na uren gelezen, omdat de telefoon in slaap viel: het verschil tussen de klokken blijft goed', t => {
