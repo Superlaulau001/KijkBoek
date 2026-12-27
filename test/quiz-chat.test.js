@@ -396,7 +396,8 @@ test('maten van het gesprek, ook met grote letters: de kop mag over twee regels,
   const css = ['style', 'gesprek', 'groot'].map(n => readFileSync(new URL(`../src/features/chat/${n}.css`, import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '')).join('');
   /** Wat er in de opmaak staat voor precies deze kiezer → {eigenschap: waarde} */
   const van = kiezer => Object.fromEntries([...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => m[1].trim() === kiezer).flatMap(m => m[2].split(';')).map(r => r.split(':').map(x => x.trim())));
-  const px = maat => maat.split(' ').map(parseFloat), regel = r => parseFloat(r['font-size']) * r['line-height'];   // regel: zo hoog is één regel tekst, in rem
+  const px = maat => maat.split(' ').map(parseFloat), tokens = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8'),
+    rem = v => parseFloat(v.replace(/var\((--[\w-]+)\)/, (_, n) => new RegExp(`${n}: ([^;]+);`).exec(tokens)[1])), regel = r => rem(r['font-size']) * r['line-height'];   // regel: zo hoog is één regel tekst, in rem
   assert.equal(van('.gheel')['white-space'], 'normal'); assert.equal(van('.gheel > span').display, 'inline-block', 'de naam, het aantal mensen en de sluittijd breken elk pas af als het echt niet past');
   const bericht = van('.gbub'), [boven, , onder] = px(bericht.padding), rand = -px(van('button.gbub::after').inset)[0]; assert.ok(boven + onder + 16 * regel(bericht) + 2 * rand >= 44, 'een bericht van één regel');
   const vak = van('.ginvoer textarea'), [, minstens, letters, wit] = /^max\((\d+)px, ([\d.]+)rem \+ (\d+)px\)$/.exec(van('.ginvoer')['--regel']).map(Number);

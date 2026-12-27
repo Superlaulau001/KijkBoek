@@ -13,29 +13,29 @@
 
 /* Alleen Activiteiten (geen chat): een gewone kop met een knop om iemand toe te voegen */
 .vkop { display: flex; align-items: center; justify-content: space-between; padding: max(8px, calc(14px - var(--top))) 14px 0 var(--zij); }
-.vkop h1 { margin: 0; font-weight: 600; font-size: 1.75rem; line-height: 1.2; } .vkop button { display: grid; place-items: center; width: var(--knop); height: var(--knop); color: var(--kleur-accent); } .vkop svg { width: 27px; height: 27px; }
+.vkop h1 { margin: 0; font-weight: var(--gewicht-2xl); font-size: var(--tekst-2xl); letter-spacing: var(--spatie-2xl); font-family: var(--font-kop); line-height: 1.2; } .vkop button { display: grid; place-items: center; width: var(--knop); height: var(--knop); color: var(--kleur-accent); } .vkop svg { width: 27px; height: 27px; }
 /* Een melding over jou of over de verbinding */
-.vmeld, #v-sociaal > .md-geschorst, #v-sociaal > .rv-vraag { margin: 10px 14px 0; padding: 10px 14px; border: 0; border-radius: 10px; background: var(--kleur-vlak); font-size: 1rem; line-height: 1.35; }
+.vmeld, #v-sociaal > .md-geschorst, #v-sociaal > .rv-vraag { margin: 10px 14px 0; padding: 10px 14px; border: 0; border-radius: 10px; background: var(--kleur-vlak); font-size: var(--tekst-sm); line-height: 1.35; }
 .vmeld { display: flex; align-items: center; gap: 12px; } .vmeld span { flex: 1; min-width: 0; } .vmeld button { flex: none; min-height: var(--knop); margin: -6px 0; color: var(--kleur-accent); font-weight: 600; }
 
 /* Activiteiten: grote beelden over de volle breedte */
 .vact { margin-top: 22px; } .vact:first-child { margin-top: 12px; }
 .vakop { display: flex; align-items: center; gap: 11px; width: 100%; min-height: var(--knop); padding: 0 20px 11px; text-align: left; }
-.vawie { flex: 1; min-width: 0; line-height: 1.25; } .vawie b { display: block; font-weight: 600; font-size: 1.125rem; } .vawie span { color: var(--kleur-tekst-zacht); }
+.vawie { flex: 1; min-width: 0; line-height: 1.25; } .vawie b { display: block; font-weight: 600; font-size: var(--tekst-base); } .vawie span { color: var(--kleur-tekst-zacht); }
 .vabeeld { display: block; width: 100%; } .vabeeld .po { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; } .vabeeld.laag .po { aspect-ratio: 16 / 9; }
 .vastrook { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; width: 100%; } .vastrook .po { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 0; }
 .vaonder { display: flex; align-items: flex-start; gap: 2px; padding: 12px 12px 0 20px; }
-.vatekst { flex: 1; min-width: 0; text-align: left; } .vatekst b { display: block; font-weight: 600; font-size: 1.375rem; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
-.vatekst .citaat { margin: 5px 0 0; font-size: 1.125rem; line-height: 1.35; overflow-wrap: anywhere; } .vatekst small { display: block; margin-top: 4px; font-size: 1rem; color: var(--kleur-tekst-zacht); }
+.vatekst { flex: 1; min-width: 0; text-align: left; } .vatekst b { display: block; font-weight: var(--gewicht-xl); font-size: var(--tekst-xl); letter-spacing: var(--spatie-xl); font-family: var(--font-kop); line-height: 1.15; overflow-wrap: anywhere; }
+.vatekst .citaat { margin: 5px 0 0; font-size: var(--tekst-base); line-height: 1.35; overflow-wrap: anywhere; } .vatekst small { display: block; margin-top: 4px; font-size: var(--tekst-sm); color: var(--kleur-tekst-zacht); }
 .vaknop { flex: none; display: flex; align-items: center; margin-top: -8px; }
 .vaknop button { flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop); color: var(--kleur-tekst-zacht); } .vaknop button.on { color: var(--kleur-accent); }
 .vaknop svg { width: 24px; height: 24px; } .vaknop [data-wadd] svg { width: 26px; height: 26px; }
-.vajij { display: inline-flex; align-items: center; gap: 8px; margin-right: 4px; font-size: 1.125rem; color: var(--kleur-jij); } .vajij .ct { font-size: 1.125rem; } .vajij .ct svg { width: 15px; height: 15px; }
+.vajij { display: inline-flex; align-items: center; gap: 8px; margin-right: 4px; font-size: var(--tekst-base); color: var(--kleur-jij); } .vajij .ct { font-size: var(--tekst-base); letter-spacing: 0; font-family: var(--font-tekst); } .vajij .ct svg { width: 15px; height: 15px; }
 .vaonder.smal { padding-top: 0; } .vaposter { flex: none; margin-right: 11px; } .vaposter .po { width: 58px; height: 87px; border-radius: 4px; }
 .vmeer { padding: 26px 20px 0; }
 
 /* Een leeg deel, laden of een fout */
 .vleeg { display: flex; flex-direction: column; align-items: center; padding: 74px 40px 0; text-align: center; }
-.vleeg p { margin: 6px 0 0; color: var(--kleur-tekst-zacht); } .vleeg p b { display: block; margin-top: 12px; font-weight: 600; font-size: 1.375rem; line-height: 1.2; color: var(--kleur-tekst); }
+.vleeg p { margin: 6px 0 0; color: var(--kleur-tekst-zacht); } .vleeg p b { display: block; margin-top: 12px; font-weight: var(--gewicht-xl); font-size: var(--tekst-xl); letter-spacing: var(--spatie-xl); font-family: var(--font-kop); line-height: 1.2; color: var(--kleur-tekst); }
 .vleeg .btn { margin-top: 20px; }
 .vstand { margin: 0; padding: 40px 20px; color: var(--kleur-tekst-zacht); text-align: center; }

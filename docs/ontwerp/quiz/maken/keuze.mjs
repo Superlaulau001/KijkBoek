@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const [van, uit] = process.argv.slice(2), ontwerpen = fileURLToPath(new URL('..', import.meta.url)), wortel = join(ontwerpen, '../../..');
 const data = (pad, type) => `data:${type};base64,${readFileSync(pad).toString('base64')}`;
 const tokens = readFileSync(join(wortel, 'src/styles/tokens.css'), 'utf8'), kleur = naam => new RegExp(`--${naam}:\\s*(#[0-9A-Fa-f]{6})`).exec(tokens)[1];
-const LETTER = `@font-face { font-family: Jost; src: url("${data(join(wortel, 'public/fonts/jost.woff2'), 'font/woff2')}") format("woff2"); font-weight: 100 900; }`;
+const LETTER = `@font-face { font-family: Jost; src: url("${data(join(wortel, 'docs/ontwerp/letters/jost.woff2'), 'font/woff2')}") format("woff2"); font-weight: 100 900; }`;
 
 /** Een schets met alles erin: de opmaak, de letter en de beelden. */
 function inEen(naam) {

@@ -1,7 +1,7 @@
 /* Kleuren, letters en vaste stukjes opmaak van het nieuwe ontwerp. De momentopnamen in deze map gebruiken alleen deze namen.
    De namen zijn die van src/styles/tokens.css: neem de waarden daar over (stap 1 van docs/plan-nieuw-ontwerp.md). */
-@font-face { font-family: Jost; src: url(../../../public/fonts/jost.woff2) format("woff2"); font-weight: 100 900; }
-@font-face { font-family: Literata; src: url(../../../public/fonts/literata-cursief.woff2) format("woff2"); font-weight: 400; font-style: italic; }
+@font-face { font-family: Jost; src: url(../letters/jost.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Literata; src: url(../letters/literata-cursief.woff2) format("woff2"); font-weight: 400; font-style: italic; }
 :root {
   --font-tekst: Jost, Futura, system-ui, sans-serif;   /* alles van de app zelf: 400, 500, 600 */
   --font-mens: Literata, Georgia, serif;               /* altijd cursief: alleen wat mensen over een film schrijven */

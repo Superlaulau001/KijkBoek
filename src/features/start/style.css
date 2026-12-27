@@ -13,11 +13,11 @@
 .top10 ol { --u: calc(min(100cqi, 460px) / 350); margin: 0; padding: 0; list-style: none; }
 .top10 ol:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: calc(18 * var(--u)) 0; }
 .top10 .hscroll { gap: calc(12 * var(--u)); margin: calc(18 * var(--u) - 4px) calc(-1 * var(--zij)) 0; padding: 4px var(--zij); }
-.tt { --b: 144; --h: 126; --f: 177; --x: -13; --y: 2; --p: 84; position: relative; flex: none; width: calc(var(--b) * var(--u)); height: calc(var(--h) * var(--u)); }
-.tt.n1 { --b: 350; --h: 342; --f: 480; --x: -44; --y: 5.5; --p: 228; }
-.tt.n2, .tt.n3 { --b: 168; --h: 153; --f: 215; --x: -12; --y: 2.5; --p: 102; }
-.tt.n3 { --x: -17; } .tt.n4 { --x: -7; } .tt.n5 { --x: -11; } .tt.n7 { --x: -9; } .tt.n10 { --b: 196; --x: -17; }
-.ttn { position: absolute; top: 0; left: calc(var(--x) * var(--u)); color: var(--rang-3); font-weight: 600; font-size: calc(var(--f) * var(--u)); line-height: calc(var(--h) * var(--u)); }
+.tt { --b: 144; --h: 126; --f: 186.6; --x: -7; --y: -6; --p: 84; position: relative; flex: none; width: calc(var(--b) * var(--u)); height: calc(var(--h) * var(--u)); }
+.tt.n1 { --b: 350; --h: 342; --f: 527.4; --x: -38.3; --y: -13.8; --p: 228; }
+.tt.n2, .tt.n3 { --b: 168; --h: 153; --f: 228.9; --x: -10.3; --y: -6.6; --p: 102; }
+.tt.n3 { --x: -8.4; } .tt.n4 { --x: -5.1; } .tt.n5 { --x: -6.8; } .tt.n7 { --x: -7.7; } .tt.n9 { --x: -5.7; } .tt.n10 { --b: 196; --x: -13.6; }
+.ttn { position: absolute; top: 0; left: calc(var(--x) * var(--u)); color: var(--rang-3); font-weight: var(--gewicht-groot); font-size: calc(var(--f) * var(--u)); letter-spacing: var(--spatie-groot); font-family: var(--font-kop); line-height: calc(var(--h) * var(--u)); }
 .ttn i { display: block; font-style: normal; transform: translateY(calc(var(--y) * var(--u))); }
 .n1 .ttn { color: var(--rang-1); } .n2 .ttn, .n3 .ttn { color: var(--rang-2); } .n10 .ttn { letter-spacing: -.09em; }
 .ttp { position: absolute; right: 0; top: 0; width: calc(var(--p) * var(--u)); border-radius: 7px; box-shadow: 0 0 0 4px var(--kleur-achtergrond); }
@@ -32,7 +32,7 @@
    (vak van 324 breed) omgerekend naar dit scherm; alleen de letters onder een poster en in een gat volgen de letterinstelling. */
 .vel { margin-top: 28px; padding: 0 13px; background: var(--zegel-papier); color: var(--zegel-inkt); }
 .velkop, .velvoet { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--ruimte-3); padding: 15px 1px 14px; color: var(--zegel-inkt-zacht); font-size: var(--tekst-sm); }
-.velkop h2 { margin: 0; color: var(--zegel-inkt); font-weight: 600; font-size: var(--tekst-xl); line-height: 1.2; letter-spacing: -.01em; }
+.velkop h2 { margin: 0; color: var(--zegel-inkt); font-weight: var(--gewicht-xl); font-size: var(--tekst-xl); letter-spacing: var(--spatie-xl); font-family: var(--font-kop); line-height: 1.2; }
 .vel button:focus-visible { outline-color: var(--zegel-inkt); outline-offset: -5px; }
 .velvak { position: relative; container-type: inline-size; }
 .velrij { --u: calc(100cqi / 324); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -62,5 +62,5 @@ button.zg:active { opacity: .75; }
 .stempel { position: absolute; left: calc(12 * var(--u)); top: calc(48 * var(--u)); display: block; width: calc(58 * var(--u)); height: calc(58 * var(--u)); transform: rotate(-14deg); }
 .stempel > svg { display: block; width: 100%; height: 100%; overflow: visible; fill: var(--zegel-inkt); }
 .stempel > svg path { fill: none; stroke: var(--zegel-inkt); stroke-width: 5; stroke-linecap: round; } .stempel .ring { fill: none; stroke: var(--kleur-jij); stroke-width: 2.5; }
-.stempel b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--kleur-jij); font-size: calc(23 * var(--u)); line-height: 1; letter-spacing: -.02em; }
+.stempel b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--kleur-jij); font-size: calc(23 * var(--u)); letter-spacing: var(--spatie-groot); font-family: var(--font-kop); line-height: 1; }
 .stempel b svg { width: 1.3em; height: 1.3em; }

@@ -1,18 +1,19 @@
 /* De gewone pagina's van de website: privacy.html, voorwaarden.html en spelregels.html. Los van de app, dus met eigen kleuren (dezelfde als in src/styles/tokens.css). */
-@font-face{font-family:Jost;src:url(fonts/jost.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Bronserif;src:url(fonts/bronserif.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Hanken;src:url(fonts/hanken.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{--nacht:#0A0E18;--zaal:#111726;--rand:#232D44;--doek:#E8ECF5;--mist:#98A5C0;--straal:#9DB4E3}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--nacht);color:var(--doek);font:17px/1.6 Jost,Futura,system-ui,sans-serif}
+body{margin:0;background:var(--nacht);color:var(--doek);font:18px/1.5 Hanken,system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 56px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:6px}
-.merk{font-family:Jost,Futura,system-ui,sans-serif;font-weight:600;font-size:20px;color:var(--doek);text-decoration:none}
+.merk{font-family:Bronserif,Georgia,serif;font-weight:560;font-size:23px;color:var(--doek);text-decoration:none}
 .taal{display:flex;background:var(--zaal);border-radius:999px;padding:3px}
-.taal button{font:600 15px Jost,system-ui,sans-serif;color:var(--mist);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.taal button{font:600 16px Hanken,system-ui,sans-serif;color:var(--mist);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
 .taal button[aria-pressed="true"]{background:var(--straal);color:#0A0E18}
-h1{font-family:Jost,Futura,system-ui,sans-serif;font-weight:600;font-size:34px;line-height:1.1;margin:28px 0 6px}
-h2{font-family:Jost,Futura,system-ui,sans-serif;font-weight:600;font-size:22px;line-height:1.2;margin:40px 0 10px}
-h3{font-size:16px;margin:22px 0 6px}
+h1{font-family:Bronserif,Georgia,serif;font-weight:540;font-size:40px;letter-spacing:-.015em;line-height:1.1;margin:28px 0 6px}
+h2{font-family:Bronserif,Georgia,serif;font-weight:560;font-size:26px;line-height:1.2;margin:40px 0 10px}
+h3{font-size:18px;margin:22px 0 6px}
 p,li{color:var(--doek)}
 .datum{color:var(--mist);margin:0}
 .kort{background:var(--zaal);border-radius:10px;padding:6px 20px;margin-top:26px}
@@ -20,23 +21,23 @@ p,li{color:var(--doek)}
 ul{padding-left:20px}
 a{color:var(--straal)}
 .tabel{overflow-x:auto;margin:14px 0}
-table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:16px}
 th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rand)}
-th{color:var(--mist);font-weight:600;font-size:13px}
+th{color:var(--mist);font-weight:600;font-size:14px}
 td:first-child{font-weight:600;width:28%}
-.klein{color:var(--mist);font-size:14px}
+.klein{color:var(--mist);font-size:16px}
 @media (max-width:600px){
   .tabel table,.tabel tbody,.tabel tr,.tabel td{display:block;min-width:0;width:auto}
   .tabel thead{display:none}
   .tabel tr{background:var(--zaal);border-radius:10px;padding:12px 16px;margin:10px 0}
   .tabel td{border:0;padding:2px 0}
   .tabel td:first-child{width:auto;font-size:16px;margin-bottom:4px}
-  .tabel td:nth-child(3){color:var(--mist);font-size:13.5px;margin-top:6px}
+  .tabel td:nth-child(3){color:var(--mist);font-size:14px;margin-top:6px}
   [data-lang="nl"] .tabel td:nth-child(3)::before{content:"Grondslag: "}
   [data-lang="en"] .tabel td:nth-child(3)::before{content:"Legal basis: "}
 }
 .vul{background:#FFE36E;color:#1a1400;border-radius:4px;padding:0 5px;font-weight:600}
-.concept{background:#3a3214;border:1px solid #6b5a1c;color:#FFE9A3;border-radius:12px;padding:12px 16px;font-size:14px;margin-top:20px}
+.concept{background:#3a3214;border:1px solid #6b5a1c;color:#FFE9A3;border-radius:12px;padding:12px 16px;font-size:16px;margin-top:20px}
 [data-lang]{display:none}
 html[lang="nl"] [data-lang="nl"],html[lang="en"] [data-lang="en"]{display:block}
-footer{margin-top:48px;color:var(--mist);font-size:14px}
+footer{margin-top:48px;color:var(--mist);font-size:16px}

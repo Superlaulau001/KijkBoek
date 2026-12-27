@@ -24,7 +24,7 @@
   html.groot #main > #v-sociaal { --zij: 24px; }
   html.groot #v-sociaal:has(> .vkies) > :not(.vkies, .vo) { width: var(--lijst); } html.groot #v-sociaal:has(> .vkies) > :is(.vmeld, .md-geschorst, .rv-vraag) { width: auto; max-width: calc(var(--lijst) - 2 * var(--zij)); }
   html.groot .vdelen.hscroll { gap: 4px; } html.groot .vdelen button > span { padding-inline: 10px; }   /* zo passen ze precies boven de lijst, en blijven ze in elk deel op hun plek */
-  html.groot .vkies { position: fixed; inset: 0 0 0 calc(var(--menu) + var(--lijst)); display: grid; place-content: center; justify-items: center; border-left: 1px solid var(--kleur-lijn); color: var(--kleur-tekst-zacht); font-size: 1.125rem; }
+  html.groot .vkies { position: fixed; inset: 0 0 0 calc(var(--menu) + var(--lijst)); display: grid; place-content: center; justify-items: center; border-left: 1px solid var(--kleur-lijn); color: var(--kleur-tekst-zacht); font-size: var(--tekst-base); }
   html.groot .vkies svg { width: 56px; height: 56px; color: var(--kleur-rand); } html.groot .vkies p { margin: 14px 0 0; }
   html.naast .vkies { visibility: hidden; }
 }

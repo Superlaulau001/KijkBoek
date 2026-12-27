@@ -28,10 +28,10 @@ export const programma = (huizen, vandaag) => huizen.map((h, plek) => ({ plek, .
   .sort((a, b) => (a.datum + a.tijd < b.datum + b.tijd ? -1 : 1));
 
 /* ---- het titelbeeld op een breed scherm: naam en citaat passen altijd ---- */
-// hoe breed een letter is in de letter van de naam (Jost 600), in em, zonder accenten. Alles wat hier niet staat is ongeveer .56
-const LETTERS = [[/[\s'’.,\-fijltIJıł]/u, .3], [/[rs]/u, .42], [/[ACDKUV]/u, .7], [/[mwGHMNOQØ]/u, .8], [/W/u, 1.04]];
-/** Hoe breed een naam op één regel wordt, in em. De letters staan .04 em dichter op elkaar. */
-export const naamBreed = naam => +[...naam.normalize('NFD').replace(/\p{M}/gu, '')].reduce((som, l) => som + (LETTERS.find(([soort]) => soort.test(l))?.[1] ?? .56) - .04, 0).toFixed(2);
+// hoe breed een letter is in de letter van de naam (Bronserif, groot), in em, zonder accenten. Alles wat hier niet staat is ongeveer .55
+const LETTERS = [[/[\s'’]/u, .2], [/[.,\-fijltIJıł]/u, .31], [/[crsz]/u, .42], [/[aegovxyFSZø]/u, .49], [/[ADGKOQRVXYØ]/u, .63], [/[wHNU]/u, .69], [/[mMW]/u, .87]];
+/** Hoe breed een naam op één regel wordt, in em. De letters staan .02 em dichter op elkaar (--spatie-groot). */
+export const naamBreed = naam => +[...naam.normalize('NFD').replace(/\p{M}/gu, '')].reduce((som, l) => som + (LETTERS.find(([soort]) => soort.test(l))?.[1] ?? .55) - .02, 0).toFixed(2);
 /** Steekt er iets onder de regel uit, een letter of een teken eronder (ç, ş, ą, ị)? Dan staat de naam iets hoger. */
 export const heeftStaart = naam => /[gjpqyJ,\u0323\u0326-\u0328]/u.test(naam.normalize('NFD'));
 /** Het citaat op het titelbeeld is hooguit `max` tekens: tot het eind van een zin als dat kan, anders tot een heel woord. Het hele citaat staat op de makerpagina. */

@@ -12,7 +12,7 @@
 .lrow:active{opacity:.7}
 .lrow .lcov{width:58px;height:58px}
 .lrow .t{flex:1;min-width:0}
-.lrow b{display:block;font-weight:600;font-size:var(--tekst-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow b{display:block;font-weight:600;font-size:var(--tekst-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrow small{display:block;color:var(--mist);font-size:var(--tekst-xs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrow .tg{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--kleur-rand);display:grid;place-items:center;color:var(--doek);transition:background-color .15s,border-color .15s}
 .lrow .tg svg{width:17px;height:17px}

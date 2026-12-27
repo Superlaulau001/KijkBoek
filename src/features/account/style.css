@@ -6,8 +6,8 @@
 }
 .poort[hidden] { display: none; }
 .poort-kaart { max-width: 26rem; margin: 0 auto; }
-.poort-kaart h1 { font-size: var(--tekst-2xl); margin: 0 0 var(--ruimte-5); }
-.poort-kaart h2 { font: 600 var(--tekst-xl) var(--font-kop); margin: 0 0 var(--ruimte-2); }
+.poort-kaart h1 { font-size: var(--tekst-2xl); letter-spacing: var(--spatie-2xl); font-family: var(--font-kop); margin: 0 0 var(--ruimte-5); }
+.poort-kaart h2 { font: var(--gewicht-xl) var(--tekst-xl) var(--font-kop); letter-spacing: var(--spatie-xl); margin: 0 0 var(--ruimte-2); }
 .poort-uitleg { color: var(--kleur-tekst-zacht); margin: 0 0 var(--ruimte-2); line-height: var(--regelhoogte); }
 .poort-kaart .btn { margin-top: var(--ruimte-5); }
 .poort-kaart .btn.bezig, .btn[aria-disabled="true"] { opacity: .6; }

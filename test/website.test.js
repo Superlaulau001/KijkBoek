@@ -47,7 +47,7 @@ test("'Fillem komt eraan' laadt niets van een ander, en alles wat hij laadt best
 
 test("'Fillem komt eraan' gebruikt het icoon, het lettertype en de kleuren van de app", () => {
   assert.ok(lees(PAGINA + 'icoon.png', null).equals(lees('public/icons/icon-192.png', null)), 'kopieer public/icons/icon-192.png');
-  assert.ok(lees(PAGINA + 'jost.woff2', null).equals(lees('public/fonts/jost.woff2', null)), 'kopieer public/fonts/jost.woff2');
+  for (const f of ['bronserif.woff2', 'hanken.woff2']) assert.ok(lees(PAGINA + f, null).equals(lees('public/fonts/' + f, null)), 'kopieer public/fonts/' + f);
   const tokens = lees('src/styles/tokens.css');
   for (const [, naam, kleur] of lees(PAGINA + 'stijl.css').matchAll(/(--kleur-[a-z-]+): (#[0-9A-F]{6})/g)) assert.match(tokens, new RegExp(`${naam}: ${kleur};`, 'i'), naam);
 });

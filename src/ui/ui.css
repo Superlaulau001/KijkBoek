@@ -18,11 +18,11 @@
 .kopbalk .kmid { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; min-height: 48px; text-align: left; }
 .kopbalk .kt { flex: 1; min-width: 0; display: block; }
 .kopbalk .ktitel { display: flex; align-items: center; gap: 3px; }
-.kopbalk .ktitel > :first-child { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+.kopbalk .ktitel > :first-child { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: var(--tekst-base); line-height: 1.2; }
 .kopbalk .ktitel svg { flex: none; width: 18px; height: 18px; color: var(--kleur-rand); }
 .kopbalk .ph { flex: none; width: 44px; height: 44px; }
 .kopbalk .plike.on { color: var(--kleur-jij); }
-.kopbalk .konder { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--kleur-tekst-zacht); font-size: .9375rem; line-height: 1.25; }
+.kopbalk .konder { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); line-height: 1.25; }
 
 /* Een venster met lange inhoud (ui/scherm.js) */
 .lang { padding-top: 14px; }
@@ -30,8 +30,8 @@
 
 /* Kop boven een deel van een scherm (ui/balk.js, sectieKop), met rechts een rustige tekst of een link */
 .skop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-3); margin: 28px 0 11px; }
-.skop h2 { margin: 0; min-width: 0; font-weight: 600; font-size: var(--tekst-xl); line-height: 1.2; letter-spacing: -.01em; }
-.skop > :not(h2) { flex: none; color: var(--kleur-tekst-zacht); font-size: 1rem; }
+.skop h2 { margin: 0; min-width: 0; font-weight: var(--gewicht-xl); font-size: var(--tekst-xl); letter-spacing: var(--spatie-xl); font-family: var(--font-kop); line-height: 1.2; }
+.skop > :not(h2) { flex: none; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
 .skop > button { position: relative; color: var(--kleur-accent); }
 .skop > button::after { content: ""; position: absolute; inset: -11px -10px; }   /* raakvlak minstens 44 */
 
@@ -41,16 +41,16 @@
   padding: max(3px, calc(var(--ruimte-3) - var(--top))) var(--zij) 11px;
   background: var(--kleur-achtergrond); color: var(--kleur-tekst);
 }
-/* De naam van de app bovenaan Start (ui/balk.js, naamBalk): 36 hoog. Het pauzeteken: twee blokjes van 6 breed, 4 uit elkaar. Samen
+/* De naam van de app bovenaan Start (ui/balk.js, naamBalk): 36 hoog. De maat hoort bij de letter Bronserif. Het pauzeteken: twee blokjes van 6 breed, 4 uit elkaar. Samen
    is dat 10, een heel getal; anders rondt een scherm het ene blokje smaller af dan het andere. */
 .naambalk {
   position: sticky; top: var(--top); z-index: 4; margin: 0 calc(-1 * var(--zij)) 18px; padding: 4px 0 5px;
   background: var(--kleur-achtergrond); border-bottom: 1px solid var(--kleur-lijn);
-  font-weight: 600; font-size: 1.625rem; line-height: 1; text-align: center; white-space: nowrap; -webkit-user-select: none; user-select: none;
+  font-family: var(--font-kop); font-weight: var(--gewicht-kop); font-size: 1.6875rem; letter-spacing: var(--spatie-kop); line-height: 1; text-align: center; white-space: nowrap; -webkit-user-select: none; user-select: none;
 }
-.naambalk i { display: inline-block; width: .375rem; height: 1.25rem; margin-left: .125rem; overflow: hidden; border-radius: 1px; background: var(--kleur-accent); color: transparent; }
-.naambalk i + i { margin: 0 .175rem 0 .25rem; }
-.naambalk button { position: absolute; inset: -4px calc(var(--zij) - 10px) -4px auto; padding: 0 10px; font-weight: 600; font-size: 1rem; }   /* 'Inloggen', als je rondkijkt zonder account */
+.naambalk i { display: inline-block; width: .375rem; height: 1.24rem; margin-left: .13rem; overflow: hidden; border-radius: 1px; background: var(--kleur-accent); color: transparent; }
+.naambalk i + i { margin: 0 .16rem 0 .25rem; }
+.naambalk button { position: absolute; inset: -4px calc(var(--zij) - 10px) -4px auto; padding: 0 10px; font-weight: 600; font-size: var(--tekst-sm); letter-spacing: 0; font-family: var(--font-tekst); }   /* 'Inloggen', als je rondkijkt zonder account */
 .rond {
   flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop);
   border-radius: 50%; background: var(--kleur-vlak-2); color: var(--kleur-tekst);
@@ -112,10 +112,10 @@
 .gteken i.jij { background: var(--kleur-jij); }
 
 /* Cijfer naast een naam of titel (ui/stars.js, cijferTekst): geel van jou, wit van een ander */
-.ct { flex: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 1.0625rem; line-height: 1; color: var(--kleur-ander); font-variant-numeric: tabular-nums; }
+.ct { flex: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: var(--tekst-base); letter-spacing: 0; font-family: var(--font-tekst); line-height: 1; color: var(--kleur-ander); font-variant-numeric: tabular-nums; }
 .ct.jij { color: var(--kleur-jij); }
 .ct svg { width: 16px; height: 16px; margin: 0; fill: currentColor; color: inherit; }
-.ct.groot { font-size: 1.5rem; } .ct.groot svg { width: 20px; height: 20px; }
+.ct.groot { font-size: var(--tekst-kop); letter-spacing: var(--spatie-kop); font-family: var(--font-kop); } .ct.groot svg { width: 20px; height: 20px; }
 
 /* Affiche (ui/affiche.js) met linksboven een cijfer: klein en doorzichtig, zodat de poster zichtbaar blijft.
    De ster is gekleurd bij jouw cijfer en wit bij dat van iemand anders. */
@@ -123,11 +123,11 @@
 .aff > .vo { bottom: 0; }   /* binnen het affiche, anders wordt een schuifrij te hoog */
 .cijfer {
   position: absolute; top: 5px; left: 5px; z-index: 1; pointer-events: none; display: flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 4px;
-  background: var(--kleur-cijfer-vlak); color: var(--kleur-cijfer); font: 600 .8125rem/1.2 var(--font-cijfer); white-space: nowrap;
+  background: var(--kleur-cijfer-vlak); color: var(--kleur-cijfer); font: 600 var(--tekst-xs)/1.2 var(--font-cijfer); white-space: nowrap;
 }
 .cijfer .si { flex: none; width: 10px; height: 10px; margin: 0; }
 .ander .si { color: inherit; }
-.row .cijfer { top: 3px; left: 3px; padding: 1px 4px; font-size: .75rem; }
+.row .cijfer { top: 3px; left: 3px; padding: 1px 4px; font-size: var(--tekst-xs); }
 
 /* Rij van vijf sterren (ui/stars.js). --b = breedte, --p = tot waar gevuld (0–1). Eerst de lege sterren, daarover de gekleurde. */
 .sterren { --b: 210px; --p: 0; position: relative; flex: none; width: var(--b); height: 56px; cursor: pointer; }
@@ -143,5 +143,5 @@
 /* wit vlakje met tekst op een affiche: een datum */
 .bericht {
   position: absolute; left: 5px; bottom: 5px; z-index: 1; max-width: calc(100% - 10px); padding: 3px 7px; border-radius: 4px;
-  background: var(--kleur-papier); color: var(--kleur-op-papier); font-size: .8125rem; font-weight: 600; line-height: 1.2; text-align: left;
+  background: var(--kleur-papier); color: var(--kleur-op-papier); font-size: var(--tekst-xs); font-weight: 600; line-height: 1.2; text-align: left;
 }

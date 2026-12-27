@@ -2,18 +2,18 @@
 import { cssVar } from '../../../core/dom.js';
 
 const canvas = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
-const letter = (gewicht, maat) => `${gewicht} ${maat}px ${cssVar('--font-tekst')}`;
+const letter = (gewicht, maat) => `${gewicht} ${maat}px ${cssVar('--font-tekst')}`, titel = maat => `500 ${maat}px ${cssVar('--font-kop')}`;   // een filmtitel staat overal in de titelletter
 /** Eerst de letters laden: een canvas wacht daar niet zelf op. */
-export const laadLetters = () => Promise.all([600, 500].map(g => document.fonts.load(letter(g, 40)).catch(() => {})));
+export const laadLetters = () => Promise.all([letter(500, 40), titel(40)].map(f => document.fonts.load(f).catch(() => {})));
 
 /** Twee regels als licht op het gordijn: wit op zwart. Een lange titel wordt kleiner, zodat hij altijd past. → (boven, onder) => canvas */
 export function maakTekst() {
   const c = canvas(1120, 480), x = c.getContext('2d');
   return (boven, onder) => {
     x.fillStyle = 'black'; x.fillRect(0, 0, c.width, c.height); Object.assign(x, { fillStyle: 'white', textAlign: 'center', filter: 'blur(.8px)' });
-    for (const [tekst, gewicht, groot, y] of [[boven, 600, 158, 216], [onder, 500, 92, 352]]) {
-      x.font = letter(gewicht, groot); const past = Math.min(1, 1060 / x.measureText(tekst).width);
-      if (past < 1) x.font = letter(gewicht, Math.floor(groot * past));
+    for (const [tekst, zet, groot, y] of [[boven, titel, 167, 216], [onder, maat => letter(500, maat), 92, 352]]) {
+      x.font = zet(groot); const past = Math.min(1, 1060 / x.measureText(tekst).width);
+      if (past < 1) x.font = zet(Math.floor(groot * past));
       x.fillText(tekst, c.width / 2, y);
     }
     x.filter = 'none';

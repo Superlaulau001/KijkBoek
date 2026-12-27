@@ -4,14 +4,14 @@
   display: flex; flex-direction: column; align-items: center; gap: var(--ruimte-1);
   padding: var(--ruimte-3) var(--ruimte-2) var(--ruimte-2); border-radius: var(--radius-lg);
   background: var(--kleur-vlak); border: 2px solid transparent; color: var(--kleur-tekst-zacht);
-  font: 600 var(--tekst-md) var(--font-tekst); transition: border-color var(--duur-normaal) var(--ease);
+  font: 600 var(--tekst-sm) var(--font-tekst); transition: border-color var(--duur-normaal) var(--ease);
 }
 .maatje .mascotte { width: var(--mascotte-keuze); height: var(--mascotte-keuze); }
 .maatje.on { border-color: var(--kleur-accent); color: var(--kleur-tekst); }
 
 /* keuzescherm bij de eerste start */
 .maatje-kies { text-align: center; padding: 0 var(--ruimte-2) var(--ruimte-5); }
-.maatje-kies h2 { font: 600 var(--tekst-xl) var(--font-kop); margin: 0 0 var(--ruimte-2); }
+.maatje-kies h2 { font: var(--gewicht-xl) var(--tekst-xl) var(--font-kop); margin: 0 0 var(--ruimte-2); }
 .maatje-kies p { color: var(--kleur-tekst-zacht); margin: 0 0 var(--ruimte-4); }
 .maatjes.groot .mascotte { width: var(--mascotte-kies); height: var(--mascotte-kies); }
 .maatje-kies .btn { width: 100%; margin-top: var(--ruimte-4); }
@@ -21,9 +21,9 @@
 .maatje-tik { flex: none; padding: 0; background: none; border: 0; }
 .maatje-groet .ballon {
   position: relative; margin: 0; padding: var(--ruimte-2) var(--ruimte-3); border-radius: var(--radius-lg);
-  background: var(--kleur-vlak); color: var(--kleur-tekst-zacht); font-size: var(--tekst-md);
+  background: var(--kleur-vlak); color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm);
 }
-.maatje-groet .ballon b { display: block; color: var(--kleur-tekst); font-size: var(--tekst-lg); }
+.maatje-groet .ballon b { display: block; color: var(--kleur-tekst); font-size: var(--tekst-base); }
 .maatje-groet.klein { margin-top: 0; }
 
 /* laden: denkend maatje vóór de tekst */
@@ -37,7 +37,7 @@
 }
 .maatje-dag .ballon {
   margin: 0; padding: var(--ruimte-2) var(--ruimte-3); border-radius: var(--radius-lg); white-space: nowrap;
-  background: var(--kleur-papier); color: var(--kleur-op-papier); font: 600 var(--tekst-lg) var(--font-tekst);
+  background: var(--kleur-papier); color: var(--kleur-op-papier); font: 600 var(--tekst-base) var(--font-tekst);
 }
 .maatje-dag.weg, #scroller[inert] ~ .maatje-dag { opacity: 0; }   /* er ligt iets over de app (een film, een losse zegel): niet over de knoppen heen */
 .maatje-dag.stil, .maatje-dag.stil.weg { animation: none; transition: none; }

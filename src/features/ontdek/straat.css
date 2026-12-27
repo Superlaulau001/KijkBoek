@@ -22,16 +22,16 @@ button.foto:focus-visible { outline-offset: -3px; }
 /* op een echte foto weten we de kleur bovenaan niet: witte letters op een schaduw */
 .fotokop.wit { isolation: isolate; color: var(--foto-naam); }
 .fotokop.wit::before { content: ""; position: absolute; z-index: -1; inset: -24px calc(-1 * var(--ruimte-6)) -64px -64px; background: linear-gradient(var(--foto-schaduw), transparent); }
-.fotokop > :first-child { display: flex; align-items: center; gap: 3px; min-width: 0; margin: 0; font-weight: 600; font-size: min(var(--tekst-xl), 5.9cqw); line-height: 1.2; letter-spacing: -.01em; }
+.fotokop > :first-child { display: flex; align-items: center; gap: 3px; min-width: 0; margin: 0; font-weight: var(--gewicht-xl); font-size: min(var(--tekst-xl), 5.9cqw); letter-spacing: var(--spatie-xl); font-family: var(--font-kop); line-height: 1.2; }
 .fotokop svg { flex: none; width: 21px; height: 21px; }
-.fotokop > span { font-weight: 500; font-size: min(1rem, 4.4cqw); }
+.fotokop > span { font-weight: 500; font-size: min(var(--tekst-sm), 4.4cqw); letter-spacing: 0; font-family: var(--font-tekst); }
 /* --n = het aantal letters van het langste deel van de naam. bottom: genoeg ruimte voor de staart van een g of j, ook op een grote telefoon */
-.fotonaam { position: absolute; z-index: 1; left: 17px; bottom: max(12px, .18em); font-weight: 600; font-size: min(22cqw, 157cqw / var(--n)); line-height: .86; letter-spacing: -.04em; color: var(--foto-naam); }
+.fotonaam { position: absolute; z-index: 1; left: 17px; bottom: max(12px, .18em); font-weight: var(--gewicht-groot); font-size: min(22cqw, 157cqw / var(--n)); letter-spacing: var(--spatie-groot); font-family: var(--font-kop); line-height: .86; color: var(--foto-naam); }
 
 /* de straat: één lange tekening met het licht uit, en per huis een tekening met het licht aan */
 .straatvak { position: relative; margin: 0 calc(-1 * var(--zij)); }
 .straatkop { position: absolute; z-index: 2; left: var(--zij); right: var(--zij); top: 14px; pointer-events: none; }
-.straatkop h2 { margin: 0; font-weight: 600; font-size: var(--tekst-2xl); line-height: 1.1; letter-spacing: -.02em; }
+.straatkop h2 { margin: 0; font-weight: var(--gewicht-2xl); font-size: var(--tekst-2xl); letter-spacing: var(--spatie-2xl); font-family: var(--font-kop); line-height: 1.1; }
 .straatkop p { margin: 4px 0 0; color: var(--lucht-tekst); }
 .straat { overflow: auto hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .straat::-webkit-scrollbar { display: none; }
@@ -55,15 +55,15 @@ button.foto:focus-visible { outline-offset: -3px; }
 .pijlen .rond { transition: opacity var(--duur-normaal); } .pijlen [aria-disabled="true"] { opacity: .35; }
 .huis .mkgroot { padding-right: 104px; }
 .huis p { margin: 0; } .huis .zacht { margin-top: 4px; }
-.mkgroot { margin: 0; font-weight: 600; font-size: 2.125rem; line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.huis .mkzin, .makerpagina .mkzin { margin-top: var(--ruimte-3); font-size: var(--tekst-lg); }
+.mkgroot { margin: 0; font-weight: var(--gewicht-3xl); font-size: var(--tekst-3xl); letter-spacing: var(--spatie-3xl); font-family: var(--font-kop); line-height: 1.05; overflow-wrap: anywhere; }
+.huis .mkzin, .makerpagina .mkzin { margin-top: var(--ruimte-3); font-size: var(--tekst-base); }
 .zacht { color: var(--kleur-tekst-zacht); }
 .mkbeeld { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-md); background: var(--kleur-vlak-2); }
 .mkfilm { position: relative; margin-top: 20px; }
 .mkfilm img + img { position: absolute; right: 14px; bottom: -30px; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; box-shadow: 0 0 0 4px var(--kleur-achtergrond); }
-.huis h3 { margin: 14px 100px 0 0; font-weight: 600; font-size: 1.5rem; line-height: 1.15; letter-spacing: -.01em; }
+.huis h3 { margin: 14px 100px 0 0; font-weight: var(--gewicht-kop); font-size: var(--tekst-kop); letter-spacing: var(--spatie-kop); font-family: var(--font-kop); line-height: 1.15; }
 .huis .mkvan { margin: 3px 100px 0 0; }
-.huis .citaat { margin-top: var(--ruimte-3); font-size: 1.1875rem; line-height: 1.42; }
+.huis .citaat { margin-top: var(--ruimte-3); font-size: var(--tekst-base); line-height: 1.42; }
 .huis .mkwanneer { margin-top: var(--ruimte-3); } .mkwanneer .zacht { display: block; margin: 0; }
 .mkknop { display: flex; gap: var(--ruimte-2); margin-top: var(--ruimte-4); }
 a:is(.btn, .mklink) { text-decoration: none; }
@@ -81,16 +81,16 @@ a:is(.btn, .mklink) { text-decoration: none; }
 .mkagenda button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 72px; padding: 10px 0; text-align: left; }
 .mkagenda img { flex: none; width: 80px; height: 50px; object-fit: cover; border-radius: var(--radius-sm); }
 .mkdatum { flex: none; min-width: 4.25rem; text-align: center; line-height: 1; }
-.mkdatum b { display: block; font-size: 1.625rem; letter-spacing: -.02em; }
+.mkdatum b { display: block; font-size: var(--tekst-kop); letter-spacing: var(--spatie-kop); font-family: var(--font-kop); }
 .mkdatum span { display: block; margin-top: 3px; font-size: var(--tekst-sm); color: var(--kleur-tekst-zacht); }
 .mkwat { flex: 1; min-width: 0; }
-.mkwat b { display: block; font-weight: 500; font-size: 1.1875rem; line-height: 1.2; }
-.mkwat span { display: block; margin-top: 2px; font-size: 1rem; color: var(--kleur-tekst-zacht); }
+.mkwat b { display: block; font-weight: 500; font-size: var(--tekst-base); line-height: 1.2; }
+.mkwat span { display: block; margin-top: 2px; font-size: var(--tekst-sm); color: var(--kleur-tekst-zacht); }
 
 /* wie maakten dit */
 .mkmakers { gap: 10px; }
 .mkmakers figure { flex: none; width: 132px; margin: 0; }
 .mkmakers img { display: block; width: 132px; height: 166px; object-fit: cover; object-position: 50% 0; border-radius: var(--radius-md); }
 .mkmakers figcaption { margin-top: var(--ruimte-2); }
-.mkmakers b { display: block; font-weight: 500; font-size: var(--tekst-lg); line-height: 1.15; }
-.mkmakers span { display: block; margin-top: 2px; font-size: 1rem; color: var(--kleur-tekst-zacht); }
+.mkmakers b { display: block; font-weight: 500; font-size: var(--tekst-base); line-height: 1.15; }
+.mkmakers span { display: block; margin-top: 2px; font-size: var(--tekst-sm); color: var(--kleur-tekst-zacht); }

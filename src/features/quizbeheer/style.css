@@ -1,7 +1,7 @@
 /* De filmquiz beheren (features/quizbeheer). Alleen variabelen uit tokens.css. */
 /* Het belangrijkste, bovenaan elk scherm */
 .qbkop { padding-bottom: var(--ruimte-2); }
-.qbkop h2 { margin: 0; font-weight: 600; font-size: var(--tekst-2xl); line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.qbkop h2 { margin: 0; font-weight: var(--gewicht-2xl); font-size: var(--tekst-2xl); letter-spacing: var(--spatie-2xl); font-family: var(--font-kop); line-height: 1.15; overflow-wrap: anywhere; }
 .qbkop p { margin: var(--ruimte-1) 0 0; color: var(--kleur-tekst-zacht); }
 .qbkop > .btn { margin-top: var(--ruimte-4); } .qbkop > .btn + .btn { margin-top: 10px; }
 .qbuitleg { margin-top: var(--ruimte-2); } .acts > :is(.qbuitleg, .poort-fout) + .btn { margin-top: var(--ruimte-5); }
@@ -80,7 +80,7 @@ small:is(.qbmis, .qblet) { display: block; margin-top: 2px; }
 .qbdeel span { min-width: 7em; text-align: right; font-variant-numeric: tabular-nums; }
 .qbdeel i { flex: 1; height: 5px; overflow: hidden; border-radius: var(--radius-rond); background: var(--kleur-vlak-2); }
 .qbdeel i::after { content: ''; display: block; width: var(--deel); height: 100%; border-radius: inherit; background: var(--kleur-helder); }
-.qbzin { margin: var(--ruimte-2) 0 0; font-size: var(--tekst-lg); line-height: 1.35; }
+.qbzin { margin: var(--ruimte-2) 0 0; font-size: var(--tekst-base); line-height: 1.35; }
 .qbantw { margin: var(--ruimte-3) 0 0; padding: 0; list-style: none; }
 .qbantw li {
   display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); padding: var(--ruimte-1) 0;
@@ -137,7 +137,7 @@ textarea.field.qbplak { margin-top: var(--ruimte-3); min-height: 14em; } textare
 @media (pointer: coarse) { #qb-keuze { min-height: 100vh; } }
 
 /* De prijs */
-.qbgroot { min-height: 64px; } .qbgroot small { margin: 0; } .qbgroot b { font-size: var(--tekst-xl); line-height: 1.2; }
+.qbgroot { min-height: 64px; } .qbgroot small { margin: 0; } .qbgroot b { font-size: var(--tekst-xl); letter-spacing: var(--spatie-xl); font-family: var(--font-kop); line-height: 1.2; }
 .qbbeelden {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--ruimte-3); margin: var(--ruimte-3) 0 0; padding: 0;
   list-style: none;

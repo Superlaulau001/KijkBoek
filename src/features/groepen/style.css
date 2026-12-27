@@ -7,12 +7,12 @@
 .gzaaltje > .po { display: block; width: 100%; height: 130px; border-radius: 0; }
 .gstoelen { position: absolute; inset: auto 0 0; display: flex; justify-content: center; gap: 3px; }
 .gstoel { position: relative; flex: 0 1 47px; min-width: 0; height: 54px; }
-.gstoel .av { position: absolute; left: 50%; top: 0; margin-left: -16px; padding-bottom: 6px; font-size: .8125rem; }
+.gstoel .av { position: absolute; left: 50%; top: 0; margin-left: -16px; padding-bottom: 6px; font-size: var(--tekst-xs); letter-spacing: 0; font-family: var(--font-tekst); }
 .gstoel i { position: absolute; inset: auto 0 0; height: 31px; border-radius: 11px 11px 0 0; background: var(--zaaltje-stoel); }
 .gstoel.goud i { background: var(--goud-glans), var(--goud-plooi) var(--zaal-goud); box-shadow: inset 0 1px var(--goud-rand), inset 1px 0 var(--goud-rand-zacht), inset -1px 0 var(--goud-rand-zacht); }
 .gonder { display: flex; align-items: center; gap: 12px; min-height: 62px; padding-top: 4px; }
-.gonder > span:first-child { flex: 1; min-width: 0; } .gonder b { display: block; overflow-wrap: anywhere; font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
-.gonder small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 1rem; line-height: 1.35; color: var(--kleur-tekst-zacht); }
-.gnieuw { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 40px); min-height: 50px; margin: 16px 20px 0; border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 600; font-size: 1.0625rem; }
+.gonder > span:first-child { flex: 1; min-width: 0; } .gonder b { display: block; overflow-wrap: anywhere; font-weight: 600; font-size: var(--tekst-base); line-height: 1.2; }
+.gonder small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--tekst-sm); line-height: 1.35; color: var(--kleur-tekst-zacht); }
+.gnieuw { display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 40px); min-height: 50px; margin: 16px 20px 0; border-radius: 8px; background: var(--kleur-vlak-2); font-weight: 600; font-size: var(--tekst-base); }
 .gnieuw svg { width: 25px; height: 25px; }
-.gleeg { padding: 12px 20px 0; text-align: center; } .gleeg p { margin: 18px 0 0; font-size: 1.375rem; } .gleeg b { font-weight: 600; }
+.gleeg { padding: 12px 20px 0; text-align: center; } .gleeg p { margin: 18px 0 0; font-size: var(--tekst-xl); letter-spacing: var(--spatie-xl); font-family: var(--font-kop); } .gleeg b { font-weight: 600; }

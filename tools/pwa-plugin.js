@@ -14,10 +14,10 @@ const read = p => readFileSync(new URL(p, root), 'utf8');
 
 // bestanden uit public/ die offline beschikbaar moeten zijn (zelfde keuze als de oude sw.js)
 const PUBLIEK = [
-  'fonts/jost.woff2',
-  'fonts/jost-ext.woff2',
-  'fonts/literata-cursief.woff2',
-  'fonts/literata-cursief-ext.woff2',
+  'fonts/bronserif.woff2',
+  'fonts/bronserif-ext.woff2',
+  'fonts/hanken.woff2',
+  'fonts/hanken-ext.woff2',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
