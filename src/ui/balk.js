@@ -7,7 +7,7 @@ import { svg } from './icon.js';
 export const balk = (html = '') => (html ? `<div class="balk">${html}</div>` : '');
 
 /** Smalle balk met de naam van de app, bovenaan Start; deze blijft wel staan. De twee l'en zijn een pauzeteken: echte letters, getekend
- *  als blokjes. Alleen beeld: VoiceOver leest de naam al uit de kop #title (core/shell.js). knop = HTML van een knop rechts (Inloggen). */
+ *  als blokjes. Alleen beeld: VoiceOver leest de naam al uit de kop #title (core/shell.js). knop = HTML van een knop rechts (Instellingen, of Inloggen als je rondkijkt). */
 export function naamBalk(naam, knop = '') {
   const beeld = naam.replace('ll', '<i>l</i><i>l</i>');
   return knop ? `<div class="naambalk"><span aria-hidden="true">${beeld}</span>${knop}</div>` : `<div class="naambalk" aria-hidden="true">${beeld}</div>`;

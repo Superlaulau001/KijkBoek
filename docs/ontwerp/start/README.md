@@ -25,7 +25,7 @@ Gekozen door Laurens op 22 december 2026, uit [tien voorstellen](https://claude.
 
 - 36 hoog, meteen onder de statusbalk, met een dunne lijn eronder. De balk blijft staan als je rolt.
 - De naam staat in het midden, in Jost 600 van 26 punten (sinds 13.39: vette SF Pro van 26). De twee l'en zijn een pauzeteken: blokjes van 6 bij 20 in de accentkleur, 4 uit elkaar.
-- Er staat verder niets in, en een tik erop doet niets.
+- Een tik op de naam doet niets. Rechts staat sinds 13.40 het tandwiel van Instellingen (voor nu, van Laurens: het stond op Profiel). Verder staat er niets in.
 - De naam komt uit `APP_NAME`. Een naam zonder dubbele l staat er als gewone tekst.
 - VoiceOver slaat de balk over, want die leest de naam al als kop van de pagina.
 - Code: `naamBalk` in `src/ui/balk.js`, `.naambalk` in `src/ui/ui.css`, getest in `test/balk.test.js`.

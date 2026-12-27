@@ -21,7 +21,7 @@ export const EERST = 60, MEER = 120;
 export function titelBij(f) { if (f.custom) return maskeer(f.titel || ''); want(f.id, false); return META.get(f.id)?.t || docOf(f.id)?.t || f.titel || t('ui.onbekendeFilm') }
 
 /** Een film in het raster. Een eigen film van een ander kun je niet openen: die bestaat alleen daar. */
-const kaart = f => { const titel = titelBij(f); return f.custom ? `<div class="g4">${affiche(phHtml(titel, false), f.r, true)}<b>${esc(titel)}</b></div>` : card4(f.id, titel, f.r, false, '', true) };
+const kaart = f => { const titel = titelBij(f); return f.custom ? `<div class="g4">${affiche(phHtml(titel, false), f.r, true)}</div>` : card4(f.id, titel, f.r, false, '', true) };
 
 function filmsHtml(d, films) {
   const sort = d.sort === 'datum' ? 'datum' : 'cijfer', n = d.n || EERST;

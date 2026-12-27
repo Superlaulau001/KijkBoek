@@ -3,7 +3,6 @@ import { openScherm } from '../../ui/scherm.js';
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { S } from '../../core/shell.js';
-import { META } from '../../core/tmdb/meta.js';
 import { isTmdb } from '../../core/tmdb/client.js';
 import { keyOf, filmOf } from '../../core/films.js';
 import { openSheet } from '../../core/sheets.js';
@@ -31,9 +30,12 @@ function strookCel(it) {
   const c = coverOf(it), p = c.b || c.p;
   return p ? pimg(p, 'w780') : c.laden ? '<span></span>' : `<i class="pt">${esc(c.titel)}</i>`;
 }
-const lijstKaart = L => `<button class="lkaart" data-list="${esc(L.id)}"><span class="lstrook">${[0, 1, 2].map(i => strookCel(L.items[i])).join('')}</span><b>${esc(L.name)}</b><small>${count(L)}</small></button>`;
-/** Je lijsten, twee naast elkaar (Profiel). max = hooguit zoveel. */
-export const listsGrid = (max = Infinity) => (lists().length ? `<div class="lgrid">${lists().slice(0, max).map(lijstKaart).join('')}</div>` : `<p class="puitleg">${t('lijsten.geen')}</p>`);
+const lijstKaart = L => `<button class="lkaart" ${L.attr || `data-list="${esc(L.id)}"`}><span class="lstrook">${[0, 1, 2].map(i => strookCel(L.items[i])).join('')}</span><b>${esc(L.name)}</b><small>${count(L)}</small></button>`;
+/** Je lijsten, twee naast elkaar (Profiel). max = hooguit zoveel; eerst = een kaart vooraan die geen eigen lijst is: {name, items, attr} (je kijklijst). */
+export function listsGrid(max = Infinity, eerst = null) {
+  const eigen = lists().slice(0, max), kaarten = eerst ? [eerst, ...eigen] : eigen;
+  return (kaarten.length ? `<div class="lgrid">${kaarten.map(lijstKaart).join('')}</div>` : '') + (eigen.length ? '' : `<p class="puitleg">${t('lijsten.geen')}</p>`);
+}
 /** preventScroll: het venster staat dan nog onder het scherm, en WebKit schoof er de hele app voor omhoog. */
 export function focusLn() { const el = $('#ln'); if (el) { el.focus({ preventScroll: true }); const n = el.value.length; try { el.setSelectionRange(n, n) } catch (e) {} } }
 const lnewHtml = (val, btn) => `<div class="lnew"><input class="field" id="ln" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="${t('lijsten.naamLabel')}" value="${esc(val || '')}" aria-label="${t('lijsten.naamLabel')}"><button class="btn pri" data-act="lsave">${btn}</button></div>`;
@@ -57,8 +59,8 @@ export function drawList(desc) {
   const L = listOf(desc.lid);
   if (!L) { openScherm({ titel: '' }, `<div class="empty"><b>${t('lijsten.bestaatNiet')}</b></div>`); return }
   const kaart = it => {
-    const d = S.docs.get(keyOf(it.id)), m = META.get(it.id);
-    let c = card4(it.id, itemTitle(it), d && d.logs.length ? d.rating : null, !!(d && d.custom) || (!isTmdb(it.id)), m && m.y ? String(m.y) : '');
+    const d = S.docs.get(keyOf(it.id));
+    let c = card4(it.id, itemTitle(it), d && d.logs.length ? d.rating : null, !!(d && d.custom) || (!isTmdb(it.id)));
     if (desc.edit) c = c.replace('data-open=', () => `aria-label="${esc(itemTitle(it))}, ${t('lijsten.uitLijst')}" data-lrm=`).replace('</button>', `<span class="lx">${svg('x', 3)}</span></button>`);
     return c;
   };

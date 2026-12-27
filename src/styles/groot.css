@@ -49,6 +49,9 @@
   html.groot .vsluit svg { width: 24px; height: 24px; }
 
   html.groot .naambalk { display: none; }   /* de naam staat al boven het menu */
+  /* maar het tandwiel van Start staat ook hier rechtsboven */
+  html.groot .naambalk:has(.binst) { display: flex; justify-content: flex-end; position: static; margin: -22px 0 2px; padding: 0; border: 0; } html.groot .naambalk:has(.binst) > span { display: none; }
+  html.groot .naambalk .binst { position: static; height: var(--knop); margin-right: -11px; }
 
   /* meldingen: linksonder naast het menu */
   /* hij komt van net onder zijn plek: verstopt hij zich onder het scherm, dan is de pagina hoger dan het scherm, en kan de browser hem wegrollen */

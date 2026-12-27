@@ -10,7 +10,7 @@ import { ververs } from '../vrienden/kijkt.js';
 import { statsVan, gesorteerd, jarenVan, verdeling } from './reken.js';
 import { likes } from '../persoon/logic.js';
 
-export const DELEN = ['profiel', 'dagboek', 'films', 'lijsten', 'kijk'];
+export const DELEN = ['profiel', 'dagboek', 'films', 'lijsten'];
 /** Begin-stand van de tab (ook na 2 minuten weg, zie core/tabstand.js). */
 export function beginStand() {
   S.sort = 'datum';    // sortering van je films: datum | cijfer | titel

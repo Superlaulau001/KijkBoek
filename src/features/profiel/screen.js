@@ -1,4 +1,4 @@
-// Profiel-tab: kop met je beeld (kop.js), een balk met de onderdelen en Instellingen die blijft staan, en het gekozen onderdeel (S.cv).
+// Profiel-tab: bovenaan een balk met de onderdelen die blijft staan, daaronder je beeld (kop.js), en het gekozen onderdeel (S.cv). Instellingen staat op Start.
 import { esc, fmtR } from '../../core/format.js';
 import { $, zetHtml } from '../../core/dom.js';
 import { IMG } from '../../core/tmdb/images.js';
@@ -16,7 +16,6 @@ import { listsGrid } from '../lijsten/screen.js';
 import { lists } from '../lijsten/logic.js';
 import { laatstGezien } from '../dagboek/logic.js';
 import { dagboekDeel } from '../dagboek/screen.js';
-import { kijklijstDeel } from '../kijklijst/screen.js';
 import { heleKijklijst } from '../kijklijst/logic.js';
 import { DELEN, favFilms, profileStats, makers, myFilms, years } from './logic.js';
 import { kopHtml } from './kop.js';
@@ -29,21 +28,22 @@ const nogNiets = () => `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${
 function favorieten() {
   const f = favFilms(), uitleg = `<p class="puitleg">${t('profiel.favUitleg')}</p>`;
   const vak = `<button class="pleeg" data-cv="films" aria-label="${t('profiel.favKies')}">${svg('plus', 2)}</button>`;
-  return sectieKop(t('profiel.vierFavorieten')) + (f.length ? `<div class="pfav">${f.map(d => `<button class="affk" data-open="${d.id}">${d.custom ? phHtml(d.t, false) : bigPoster(d.id, titelVan(d))}<span class="vo">${esc(titelVan(d))}</span></button>`).join('')}${vak.repeat(Math.max(0, 4 - f.length))}</div>` : '') + (f.length < 4 ? uitleg : '');
+  return sectieKop(t('profiel.favorieten')) + (f.length ? `<div class="pfav">${f.map(d => `<button class="affk" data-open="${d.id}">${d.custom ? phHtml(d.t, false) : bigPoster(d.id, titelVan(d))}<span class="vo">${esc(titelVan(d))}</span></button>`).join('')}${vak.repeat(Math.max(0, 4 - f.length))}</div>` : '') + (f.length < 4 ? uitleg : '');
 }
 const cijfer = r => (r ? `<span class="psc">${leesSterren(r)}<span class="vo">, ${t('ui.sterren', { c: fmtR(r) })}. </span><span aria-hidden="true">${fmtR(r)}</span></span>` : '');
+/** De foto van een film met je cijfer erin. De titel is er alleen voor VoiceOver; zonder foto staat hij in het lege vak. */
+const metCijfer = ({ d, l }) => `<span class="pfoto">${breedBeeld(d.id, titelVan(d), { custom: d.custom, heel: true })}<span class="vo">${esc(titelVan(d))}</span>${cijfer(l.r)}</span>`;
 function laatst() {
   const [eerste, ...rest] = laatstGezien(5); if (!eerste) return '';
-  const { d, l } = eerste;
   return sectieKop(t('profiel.laatstGezien'), link('data-cv="dagboek"', t('profiel.heleDagboek')))
-    + `<button class="pgroot1" data-open="${d.id}">${breedBeeld(d.id, titelVan(d), { custom: d.custom })}<span class="pt1"><b>${esc(titelVan(d))}</b>${cijfer(l.r)}</span>${l.rev ? `<span class="citaat">${esc(l.rev)}</span>` : ''}</button>`
-    + (rest.length ? `<div class="ptwee">${rest.map(x => `<button data-open="${x.d.id}">${breedBeeld(x.d.id, titelVan(x.d), { custom: x.d.custom })}<b>${esc(titelVan(x.d))}</b>${cijfer(x.l.r)}</button>`).join('')}</div>` : '');
+    + `<button class="pgroot1" data-open="${eerste.d.id}">${metCijfer(eerste)}${eerste.l.rev ? `<span class="citaat">${esc(eerste.l.rev)}</span>` : ''}</button>`
+    + (rest.length ? `<div class="ptwee">${rest.map(x => `<button data-open="${x.d.id}">${metCijfer(x)}</button>`).join('')}</div>` : '');
 }
 function kijkStrook() {
   const L = heleKijklijst(), n = L.length; if (!n) return '';
   const tekst = t('profiel.films', { n }), eerste = L.slice(0, 4);
-  return sectieKop(t('profiel.kijklijst'), link('data-cv="kijk"', tekst))
-    + `<button class="pstrook" data-cv="kijk" aria-label="${t('profiel.kijklijstOpen', { films: tekst })}">${eerste.map(d => breedBeeld(d.id, titelVan(d), { custom: d.custom })).join('')}${n > 4 ? `<span class="meer">+${n - 4}</span>` : ''}</button>`;
+  return sectieKop(t('profiel.kijklijst'), link('data-act="kijklijst"', tekst))
+    + `<button class="pstrook" data-act="kijklijst" aria-label="${t('profiel.kijklijstOpen', { films: tekst })}">${eerste.map(d => breedBeeld(d.id, titelVan(d), { custom: d.custom })).join('')}${n > 4 ? `<span class="meer">+${n - 4}</span>` : ''}</button>`;
 }
 const LIJSTEN = 4;   // zoveel lijsten op het eerste onderdeel; de rest staat bij Lijsten
 function lijstenBlok() {
@@ -64,22 +64,22 @@ function filmsDeel() {
   return [`<div class="pregel"><span>${t('profiel.films', { n: s.seen })}${s.avg ? t('profiel.metGemiddeld', { c: fmtR(s.avg) }) : ''}</span>${sorteer}</div>`,
     vensterHtml('profiel-films', films, d => afficheKnop(d.id, titelVan(d), { custom: d.custom }), { cls: 'drie wand' })];
 }
+/** Je kijklijst staat altijd vooraan, daarna je eigen lijsten. */
 function lijstenDeel() {
-  const mk = makers();
-  return sectieKop(t('lijsten.mijnLijsten'), link('data-act="lmake"', t('lijsten.nieuweLijst'))) + listsGrid()
+  const mk = makers(), kijklijst = { name: t('ui.kijklijst'), items: heleKijklijst(), attr: 'data-act="kijklijst"' };
+  return sectieKop(t('lijsten.mijnLijsten'), link('data-act="lmake"', t('lijsten.nieuweLijst'))) + listsGrid(Infinity, kijklijst)
     + (mk.length ? sectieKop(t('profiel.makers')) + `<div class="hscroll">${mk.map(p => `<button class="mk" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${p.foto ? `<img src="${IMG}w185${p.foto}" alt="" loading="lazy">` : `<i>${esc(p.init)}</i>`}</span><b>${esc(p.name)}</b></button>`).join('')}</div>` : '');
 }
 
 const DEEL = {
-  profiel: profielDeel, films: filmsDeel, lijsten: lijstenDeel, kijk: kijklijstDeel,
+  profiel: profielDeel, films: filmsDeel, lijsten: lijstenDeel,
   dagboek: () => (profileStats().seen ? dagboekDeel(years()) : nogNiets())
 };
 export function viewProfiel(m) {
   if (!DEEL[S.cv]) S.cv = 'profiel';
-  if (!$('.pdeel', m)) m.innerHTML = `<div class="phouder"></div><div class="pbalk"></div><div class="pdeel" role="tabpanel"></div>`;
+  if (!$('.pdeel', m)) m.innerHTML = `<div class="pbalk"></div><div class="phouder"></div><div class="pdeel" role="tabpanel"></div>`;
+  zetHtml($('.pbalk', m), `<div class="ptabs" role="tablist">${DELEN.map(k => `<button role="tab" data-cv="${k}" aria-selected="${S.cv === k}">${t('profiel.deel.' + k)}</button>`).join('')}</div>`);
   zetHtml($('.phouder', m), kopHtml());
-  zetHtml($('.pbalk', m), `<div class="ptabs" role="tablist">${DELEN.map(k => `<button role="tab" data-cv="${k}" aria-selected="${S.cv === k}">${t('profiel.deel.' + k)}</button>`).join('')}</div>
-  <button class="pinst" id="tset" data-act="settings" aria-label="${t('profiel.instellingen')}">${svg('gear', 1.9)}</button>`);
   const deel = (!profileStats().seen && onderwegHtml()) || DEEL[S.cv](), vak = $('.pdeel', m);
   if (typeof deel === 'string') { zetHtml(vak, deel); return }
   zetHtml(vak, '<div></div><div></div>');   // twee stukken: het keuzemenu 'Sorteren' blijft open als er intussen affiches binnenkomen

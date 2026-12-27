@@ -1,14 +1,15 @@
-// Feature kijklijst: het onderdeel Kijklijst op Profiel (features/profiel) en 'Kies er een voor mij'.
-import { onRender } from '../../core/shell.js';
-import { addTexts } from '../../core/i18n/index.js';
+// Feature kijklijst: het venster 'kijklijst' (de eerste lijst bij Lijsten op Profiel) en 'Kies er een voor mij'.
+import { registerSheet } from '../../core/router.js';
+import { registerSheetRefresh, keepTop } from '../../core/sheets.js';
+import { addTexts, t } from '../../core/i18n/index.js';
 import { registerPickHeader } from '../film/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import './style.css';
-import { watchPickHeader } from './screen.js';
-import { haalOp } from './logic.js';
+import { drawKijklijst, watchPickHeader } from './screen.js';
 import './actions.js';
 
 addTexts('nl', nl, 'kijklijst'); addTexts('en', en, 'kijklijst');
 registerPickHeader('watch', watchPickHeader);
-onRender(haalOp);
+registerSheet('kijklijst', drawKijklijst, { account: 'kijklijst', pad: 'kijklijst', onder: ['profiel', 'lijsten'], titel: () => t('ui.kijklijst') });
+registerSheetRefresh('kijklijst', keepTop);

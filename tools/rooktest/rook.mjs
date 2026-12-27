@@ -82,9 +82,9 @@ await stap('ontdek-maker', `if(!$('.mkbanen')){__kb.navigate('tab',{id:'profiel'
 await stap('ontdek-straat', `const zet=async aan=>{(await import('/src/flags.js')).flags.filmhuizen=aan;(await import('/src/core/shell.js')).markStale('ontdek')};await zet(true);__kb.navigate('tab',{id:'ontdek'});await w(500);if(!$('.straat')){await zet(false);return'(geen inhoud)'}const huis=()=>txt($('.huis:not([hidden]) h2')),uit=[huis()];click('[data-straat-stap="1"]');await w(1300);uit.push(huis());
   $('#scroller').scrollTop=1500;click('[data-agenda-huis="5"]');await w(1500);uit.push(huis());const r=$('.straat').getBoundingClientRect();if(r.top<-5||r.top>5)throw new Error('niet bij de straat: '+r.top);
   click('.huis:not([hidden]) [data-mk-kijk]');await w(300);uit.push(txt($('.huis:not([hidden]) [data-mk-kijk]')),txt($('#toast')));if(__kb.store.exportAll().films.some(f=>/caravan/.test(f.id+f.t)))throw new Error('voorbeeldfilm in je eigen gegevens');await zet(false);__kb.navigate('tab',{id:'profiel'});await w(600);return uit`);
-for (const d of ['dagboek', 'films', 'lijsten', 'kijk'])
+for (const d of ['dagboek', 'films', 'lijsten'])
   await stap('profiel-' + d, `click('.ptabs [data-cv="${d}"]');await w(600);if($('.ptabs [aria-selected="true"]').dataset.cv!=='${d}')throw new Error('onderdeel ${d} niet open');return txt($('#v-profiel .pdeel')).slice(0,1500)`);
-await stap('kijk-route', `__kb.navigate('tab',{id:'zoek'});await w(300);__kb.navigate('tab',{id:'kijk'});await w(500);if(__kb.S.tab!=='profiel'||__kb.S.cv!=='kijk')throw new Error('tab/kijk gaat niet naar de kijklijst');return $('#title').textContent`);
+await stap('kijk-route', `__kb.navigate('tab',{id:'zoek'});await w(300);__kb.navigate('tab',{id:'kijk'});await w(500);if(__kb.S.tab!=='profiel'||__kb.S.cv!=='lijsten'||$('#sheet').hidden||!$('#panel .kpick'))throw new Error('tab/kijk gaat niet naar de kijklijst');const t=txt($('#panel .kopbalk'));click('#panel [data-act="back"]');await w(500);return t`);
 await stap('profiel-titel', `click('.ptabs [data-cv="films"]');await w(300);const ps=$('#psort');ps.value='titel';ps.dispatchEvent(new Event('change',{bubbles:true}));await w(600);return txt($('#v-profiel .pdeel')).slice(0,600)`);
 await stap('kop-kiezen', `click('.ptabs [data-cv="profiel"]');await w(300);const gek=()=>[...__kb.S.docs.values()].filter(d=>d.kop).map(d=>d.id);click('#tset');await w(800);click('[data-act="kopkeuze"]');await w(900);const k=[...document.querySelectorAll('.kkies [data-kop]')];if(k.length<2)return '(te weinig beelden)';
   const id=+k[1].dataset.kop;k[1].click();await w(900);if(gek().join()!==String(id))throw new Error('beeld niet bewaard: '+gek());click('[data-act="kopkeuze"]');await w(700);click('.kauto');await w(800);if(gek().length)throw new Error('automatisch wist de keuze niet');click('.scrim');await w(600);return {keuzes:k.length,dicht:$('#sheet').hidden}`);
@@ -113,7 +113,7 @@ await stap('kijkbeurt-weg', `const n=()=>__kb.store.films.get('m603').logs.lengt
 await stap('kijklijst-aan', `__kb.navigate('film',{id:680});await w(2500);const stond=()=>!!(__kb.store.films.get('m680')||{}).watch,was=stond();click('#panel #fknop button');await w(600);click('#panel [data-act="watch"]');await w(800);if(stond()===was)throw new Error('kijklijst verandert niet');
   if(was){click('#panel [data-act="watch"]');await w(800)}const uit={watch:stond(),knop:$('#panel [data-act="watch"]').getAttribute('aria-pressed')};click('#panel .fmklaar');await w(600);return uit`);
 await stap('sluit2', `click('.scrim');await w(600);return $('#sheet').hidden`);
-await stap('instellingen', `click('#tset');await w(800);return txt($('#panel'))`);
+await stap('instellingen', `click('#v-zoek #tset');await w(800);return txt($('#panel'))`);
 await stap('diensten', `click('[data-act="services"]');await w(2500);return txt($('#panel')).slice(0,300)`);
 await stap('sluit3', `click('.scrim');await w(600);return $('#sheet').hidden`);
 await stap('zoeken', `__kb.navigate('tab',{id:'browse'});await w(500);const q=$('#q');q.value='matrix';q.dispatchEvent(new Event('input',{bubbles:true}));await w(600);await rustig();return txt($('#res')).slice(0,800)`);

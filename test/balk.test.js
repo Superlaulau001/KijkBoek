@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { naamBalk } from '../src/ui/balk.js';
+import { posterCard } from '../src/ui/card.js';
 import { tabbarHtml } from '../src/ui/tabbar.js';
 import { APP_NAME } from '../src/app.config.js';
 
@@ -21,6 +22,10 @@ test('kijk je rond zonder account, dan staat Inloggen in de balk: die knop hoor 
   assert.equal(tekst(html), APP_NAME + 'Inloggen');
   assert.ok(!/^<div[^>]*aria-hidden/.test(html), 'de balk zelf mag niet verborgen zijn, anders is de knop dat ook');
   assert.match(html, /<span aria-hidden="true">Fi<i>l<\/i><i>l<\/i>em<\/span><button/);
+});
+test('onder een poster staat nooit een titel, maar VoiceOver leest hem wel', () => {
+  const html = posterCard({ id: 1, posterHtml: '<img>', title: 'Testfilm', rating: 80, sub: '3 mei' }), zichtbaar = tekst(html.replace(/<(\w+)[^>]*class="vo"[^>]*>.*?<\/\1>/g, ''));
+  assert.ok(html.includes('Testfilm')); assert.ok(!zichtbaar.includes('Testfilm'), zichtbaar); assert.ok(zichtbaar.includes('3 mei'));
 });
 test('het menu: een andere pagina van de website is een echte link. Ben je daar al, dan begint een klik hem niet opnieuw', () => {
   const tabs = [{ id: 'zoek' }, { id: 'bioscoop', href: '/bioscoopavond' }], app = tabbarHtml(tabs, 'zoek'), zaal = tabbarHtml(tabs.map(x => ({ href: '/', ...x })), 'bioscoop');

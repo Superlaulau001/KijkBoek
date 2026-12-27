@@ -59,11 +59,11 @@ export const SCHERMEN = [
   ['persoon', `__kb.navigate('film',{id:${FILM}});await w(800);click('#panel [data-person]');await w(1200)`],
   ['profiel', tab('profiel', 1300)],
   ['profiel-onder', `${tab('profiel', 300)};$('#scroller').scrollTop=820;await w(900)`],
-  ['profiel-films', deel('films')], ['profiel-dagboek', deel('dagboek')], ['profiel-lijsten', deel('lijsten')], ['profiel-kijk', deel('kijk')],
+  ['profiel-films', deel('films')], ['profiel-dagboek', deel('dagboek')], ['profiel-lijsten', deel('lijsten')], ['profiel-kijk', `${deel('lijsten')};click('#v-profiel [data-act="kijklijst"]');await w(900)`],
   ['-profiel-terug', deel('profiel')],
   ['lijst', `${deel('lijsten')};click('#v-profiel [data-list]');await w(900)`],
   ['jaaroverzicht', `${deel('profiel')};click('#v-profiel [data-wrapped]');await w(900)`],
-  ['instellingen', `${tab('profiel', 300)};click('#tset');await w(900)`],
+  ['instellingen', `${tab('zoek', 300)};click('#tset');await w(900)`],
   // importeren: het begin zoals vanaf de quizpagina, en het eind met een gouden stoel (de zin over de stoel vooraf staat er met --vlaggen=goud)
   ['import-begin', toon(`{k:'lbStart',over:true}`)], ['import-klaar', toon(`{k:'lb',st:{res:{films:214,herkend:209,logs:231,from:'2019',to:'2026',revs:12,watch:48,own:5,goud:'gelukt'}}}`)],
   ['vrienden', `${soc('act')};await w(700)`], ['vrienden-chat', soc('chat')], ['vrienden-groepen', soc('groepen')],

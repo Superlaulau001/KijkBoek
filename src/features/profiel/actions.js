@@ -8,10 +8,10 @@ import { beginStand, zetKop } from './logic.js';
 let plekken = {};   // per onderdeel: hoe ver je was, zolang je op deze tab bent
 const teken = () => { markStale('profiel'); render(false) };
 
-/** Vanaf deze scrollplek staat de rij met onderdelen vast onder de statusbalk. */
+/** Vanaf deze scrollplek is de foto weg, achter de rij met onderdelen die onder de statusbalk vaststaat. */
 function grens(sc) {
   const kop = $('#v-profiel .pkop'); if (!kop) return 0;
-  return Math.max(0, Math.round(kop.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop - $('header.top').offsetHeight));
+  return Math.max(0, Math.round(kop.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop - $('header.top').offsetHeight - $('#v-profiel .pbalk').offsetHeight));
 }
 /** Naar een onderdeel. Staat de kop nog in beeld, dan blijft hij staan; anders kom je terug waar je in dat onderdeel was. */
 export function kiesDeel(v) {

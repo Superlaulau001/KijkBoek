@@ -20,7 +20,10 @@ Blauw, maar bijna zwart, gekozen op 24 december 2026 (versie 13.28) omdat het fe
 - **Het rode gordijn is de klok** (`features/quiz/gordijn.js`): open als een vraag begint, na tien seconden dicht, en open op de film. Alleen in de filmquiz, en nooit als versiering. Rood zegt daar niets over goed of fout: goed is wit met een vinkje, fout is donker met een kruisje.
 - **Rijen** (`.hscroll`) rollen vrij uit: geen `scroll-snap`. Een veeg opent nooit een film (`core/tik.js`).
 - **Balk bovenaan** (`ui/balk.js`) en **tabbalk** (`ui/tabbar.js`): geen maatje, geen tekst in de tabbalk; de namen zijn er voor VoiceOver.
-- **Naam van de app** (`naamBalk` in `ui/balk.js`): een smalle balk, alleen bovenaan Start. Hij blijft staan en er staat verder niets in, behalve 'Inloggen' als je op de website rondkijkt zonder account. De twee l'en zijn een pauzeteken in `accent`.
+- **Naam van de app** (`naamBalk` in `ui/balk.js`): een smalle balk, alleen bovenaan Start. Hij blijft staan. Rechts staat het tandwiel van Instellingen, of 'Inloggen' als je op de website rondkijkt zonder account; verder staat er niets in. De twee l'en zijn een pauzeteken in `accent`.
+- **Balk op Profiel** (`.pbalk` in `features/profiel`): bovenaan, dicht, ook het stukje achter de klok. De onderdelen zijn vakken van 30 hoog; het raakvlak is 44. De foto begint eronder en vervaagt onderaan in de achtergrond.
+- **Koppen op Profiel** zijn klein: zo groot als gewone tekst, zodat de posters opvallen.
+- **Geen titel onder een poster**, nergens. Naast een poster mag wel, zoals in het dagboek en bij Zoeken. De titel staat er altijd voor VoiceOver (`.vo`), en een poster zonder plaatje toont hem in het vak zelf. Een datum of een aantal eronder mag.
 - **App-icoon** (`tools/icoon/icoon.svg`): een filmspoel die ook een tekstballon is, gebroken wit (#FFF1D8, alleen hier) op `achtergrond`. De achtergrond is altijd die van de app. Verandert `achtergrond`, draai dan `node tools/icoon/maak.mjs` en daarna `node tools/ios-native.mjs`.
 - **Melding** onderin: een wit vlak met donkere letters. Een vaste mededeling in een scherm (`.notice`) is een rustig vlak.
 - **Account nodig**: zeg het van tevoren, op de plek zelf, en maak de knop niet grijs. Tik je toch, dan komt de vraag van `features/bezoek`, met altijd 'Niet nu' erbij.

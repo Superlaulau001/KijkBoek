@@ -14,7 +14,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Review**: wat je bij een kijkbeurt over de film schrijft. Straks (fase 2) een **openbare review** (onder de film, voor iedereen) of **alleen voor mij** (een dagboeknotitie die niemand anders ziet); alleen sterren zonder tekst is geen review.
 - **Kijklijst**: films die je nog wilt zien. Er is er één per persoon.
 - **Lijst**: een eigen verzameling films met een naam die je zelf maakt (bijv. "Beste horror"). De kijklijst is
-  geen lijst.
+  geen eigen lijst: hij staat bij Lijsten wel altijd vooraan, maar je kunt hem niet hernoemen of verwijderen.
 - **Favoriete maker**: een regisseur of acteur die je als favoriet markeert, zodat je zijn of haar films makkelijk
   terugvindt. Dit is geen vriend en geen "volgen" van iemand in de app.
 - **Snel raten**: vegen door bekende films om er snel veel een cijfer te geven (of "Niet gezien"). Er is een knop op de quizpagina, voor wie nog geen 50 films heeft.

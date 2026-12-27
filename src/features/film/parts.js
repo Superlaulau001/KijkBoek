@@ -6,7 +6,6 @@ import { T, isTmdb } from '../../core/tmdb/client.js';
 import { IMG } from '../../core/tmdb/images.js';
 import { META, want, hasFailed } from '../../core/tmdb/meta.js';
 import { docOf, lastDate, titelVan } from '../../core/films.js';
-import { onMyServices } from '../../core/diensten.js';
 import { isGroot } from '../../core/groot.js';
 import { saveBar, hideSaveBar } from '../../core/savebar.js';
 import { toast } from '../../core/toast.js';
@@ -38,35 +37,29 @@ export function bigPoster(id, title, size = 'w185') {
   return phHtml(title, false);
 }
 
-/** Breed beeld uit een film; anders het affiche (bijgesneden) of een vlak met de eerste letter. doek = op een groot scherm staat het heel breed in beeld. */
-export function breedBeeld(id, title, { custom = false, maat = 'w780', doek = false } = {}) {
-  if (custom || !T.key) return phHtml(title, true);
+/** Breed beeld uit een film; anders het affiche (bijgesneden) of een vlak met de eerste letter (heel: met de hele titel). doek = op een groot scherm staat het heel breed in beeld. */
+export function breedBeeld(id, title, { custom = false, maat = 'w780', doek = false, heel = false } = {}) {
+  if (custom || !T.key) return phHtml(title, !heel);
   const m = META.get(id); want(id, false);
   if (m?.b || m?.p) return `<span class="po">${pimg(m.b || m.p, doek && m.b && isGroot() ? 'w1280' : maat)}</span>`;
-  return laadtNog(id, m) ? '<span class="po"></span>' : phHtml(title, true);
-}
-
-/** Logo's van jouw diensten waarop de film staat (max. 3). */
-export function myLogos(id) {
-  const l = onMyServices(META.get(id)).slice(0, 3);
-  return l.length ? `<span class="minilogos">${l.map(p => `<img src="${IMG}w92${p[2]}" alt="${esc(p[1])}" loading="lazy">`).join('')}</span>` : '';
+  return laadtNog(id, m) ? '<span class="po"></span>' : phHtml(title, !heel);
 }
 
 const gezien = dag => (dag ? t('film.gezienOp', { datum: fmtDate(dag) }) : t('film.gezien'));   // een kijkbeurt kan zonder datum zijn (import)
 /**
  * Filmrij in een lijst. f = {id, t, custom}. sub = onderregel (standaard: jaar + 'Gezien op').
- * opts: {logos: diensten rechts tonen, rank: nummer, naam: sub begint met een naam (een rol), dus met een hoofdletter}
+ * opts: {rank: nummer, naam: sub begint met een naam (een rol), dus met een hoofdletter}
  */
 export function filmRow(f, sub, opts = {}) {
   const d = docOf(f.id); const r = d && d.rating; const m = META.get(f.id);
   const title = d ? titelVan(d) : m && m.t ? m.t : f.t;
   let s = sub ?? (f.custom ? t('film.zelfToegevoegd') : d && d.logs.length ? gezien(lastDate(d)) : '');
   if (m && m.y && !f.custom) s = m.y + (s ? ', ' + (opts.naam ? s : s[0].toLowerCase() + s.slice(1)) : '');
-  const right = opts.logos ? myLogos(f.id) : (d && d.watch && !r ? chip(t('ui.kijklijst')) : '');
+  const right = d && d.watch && !r ? chip(t('ui.kijklijst')) : '';
   return filmRowHtml({ id: f.id, posterHtml: f.custom ? (T.key ? phHtml(title, true) : '') : poster(f.id, 'w154', title), title, sub: s, rightHtml: right, rating: r, rank: opts.rank });
 }
 
-/** Posterkaart in een raster: poster met cijfer, titel en een onderregel. ander = het cijfer is van iemand anders. */
+/** Posterkaart in een raster: poster met cijfer, en eventueel een onderregel (een datum). De titel is er alleen voor VoiceOver. ander = het cijfer is van iemand anders. */
 export function card4(id, title, r, custom, sub, ander = false) {
   const m = META.get(id); if (!custom && isTmdb(id)) want(id, false);
   const po = T.key && !custom && m && m.p ? `<span class="po">${pimg(m.p, 'w185')}</span>` : (T.key && !custom && laadtNog(id, m) ? '<span class="po"></span>' : phHtml(title, false));

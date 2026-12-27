@@ -41,11 +41,11 @@ const alle = [
   ['profiel-dagboek', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="dagboek"]');$('#scroller').scrollTop=0;await w(2000);return 1`],
   ['profiel-films', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="films"]');$('#scroller').scrollTop=0;await w(2000);return 1`],
   ['profiel-lijsten', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="lijsten"]');$('#scroller').scrollTop=0;await w(2000);return 1`],
-  ['profiel-kijk', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="kijk"]');$('#scroller').scrollTop=0;await w(2000);return 1`],
+  ['profiel-kijk', `__kb.navigate('tab',{id:'profiel'});await w(300);click('.ptabs [data-cv="lijsten"]');await w(300);click('#v-profiel [data-act="kijklijst"]');await w(2000);return 1`],
   ['film', `__kb.navigate('film',{id:550});await w(4000);return !$('#sheet').hidden`],
   ['film-menu', `click('#panel #fknop button');await w(900);return !!$('#panel .fmenu')`],
   ['film-invoer', `click('#panel [data-act=menuReview]');await w(900);return !!$('#panel #rev')`],
-  ['instellingen', `click('#sheet .scrim');await w(600);__kb.navigate('tab',{id:'profiel'});await w(600);click('#v-profiel [data-act=settings]');await w(1500);return !$('#sheet').hidden`],
+  ['instellingen', `click('#sheet .scrim');await w(600);__kb.navigate('tab',{id:'zoek'});await w(600);click('#tset');await w(1500);return !$('#sheet').hidden`],
   ['snelraten', `click('#sheet .scrim');await w(600);__kb.navigate('tab',{id:'zoek'});await w(800);const b=document.createElement('button');b.dataset.act='swipe';document.body.append(b);b.click();b.remove();await w(4000);return !$('#swipe').hidden`],
   // De schermen zonder tekening (stap 12 van het plan). Elk begint zelf op zijn eigen tab.
   ['talent', `${dicht}__kb.navigate('tab',{id:'ontdek'});await w(800);click('[data-act="talent"]');await w(900);return txt($('#panel')).slice(0,200)`],

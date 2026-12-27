@@ -3,7 +3,6 @@ import { S } from '../../core/shell.js';
 import { META, want, hasFailed } from '../../core/tmdb/meta.js';
 import { T } from '../../core/tmdb/client.js';
 import { SERV, onMyServices } from '../../core/diensten.js';
-import { iso } from '../../core/format.js';
 import { isOnline } from '../../core/levensloop.js';
 
 S.onMine = false;   // schakelaar 'Op mijn diensten' (niet bewaard)
@@ -19,10 +18,9 @@ const nieuwsteEerst = (a, b) => (b.watchAt || b.upd || 0) - (a.watchAt || a.upd 
 export const heleKijklijst = () => [...S.docs.values()].filter(d => d.watch).sort(nieuwsteEerst);
 /** Wat er nu op de pagina staat (met de schakelaar aan: alleen op je diensten). */
 export const watchSorted = () => watchPool().sort(nieuwsteEerst);
-export const addedOn = d => iso(new Date(d.watchAt || d.upd));
-/** Streaminggegevens van alle films op de kijklijst ophalen (voor de logo's en 'Mijn diensten'). Op de achtergrond: de affiches in
+/** Streaminggegevens van alle films op de kijklijst ophalen, zodat 'Mijn diensten' meteen klopt. Op de achtergrond: de affiches in
  *  beeld gaan voor. Met 'Mijn diensten' aan zijn ze allemaal nodig om te weten wat er op de pagina hoort. */
-export function haalOp() { if (S.tab !== 'profiel' || S.cv !== 'kijk') return; S.docs.forEach(d => { if (d.watch && !d.custom) want(d.id, true, false, false, !S.onMine) }) }
+export function haalOp() { S.docs.forEach(d => { if (d.watch && !d.custom) want(d.id, true, false, false, !S.onMine) }) }
 /** Met 'Mijn diensten' aan: zijn er nog films waarvan we niet weten waar ze staan? Dan is een lege pagina nog geen antwoord. → de sleutel van
  *  de tekst die er dan hoort, of '' */
 export function dienstenOnbekend() {

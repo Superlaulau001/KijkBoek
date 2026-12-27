@@ -52,9 +52,10 @@ proef('Meteen na sluiten iets anders openen: het nieuwe venster blijft staan', {
 });
 
 proef('Tabs en onderdelen: elk een adres, terug loopt ze langs, en wat uit staat bestaat niet', {}, async ({ A }) => {
-  await naarTab(A, 'profiel'); await op(A, '/profiel'); await A.ev(`click('.ptabs [data-cv="lijsten"]')`); await op(A, '/profiel/lijsten'); await A.ev(`click('.ptabs [data-cv="kijk"]')`); await op(A, '/profiel/kijklijst');
-  await A.ev(`click('[data-act="settings"]')`); await op(A, '/instellingen', 'settings'); await terug(A); await op(A, '/profiel/kijklijst'); await terug(A); await op(A, '/profiel/lijsten');
+  await naarTab(A, 'profiel'); await op(A, '/profiel'); await A.ev(`click('.ptabs [data-cv="lijsten"]')`); await op(A, '/profiel/lijsten'); await A.ev(`click('#v-profiel [data-act="kijklijst"]')`); await op(A, '/kijklijst', 'kijklijst');
+  await terug(A); await op(A, '/profiel/lijsten'); await vooruit(A); await op(A, '/kijklijst', 'kijklijst'); await terug(A); await op(A, '/profiel/lijsten');
   gelijk('onderdeel in beeld', await A.ev(`return $('.ptabs [aria-selected="true"]').dataset.cv`), 'lijsten'); await terug(A); await terug(A); await op(A, '/');
+  await A.ev(`click('#v-zoek #tset')`); await op(A, '/instellingen', 'settings'); await terug(A); await op(A, '/');
 });
 
 proef('Zoeken: de terugknop haalt je zoekwoord weg, en het staat nooit in het adres', {}, async ({ A }) => {
@@ -68,7 +69,7 @@ proef('Zoeken: de terugknop haalt je zoekwoord weg, en het staat nooit in het ad
 
 proef('Een link: het juiste scherm meteen, en sluiten brengt je op de tab die erbij hoort', { account: true, pad: 'film/603' }, async ({ A }) => {
   gelijk('tab eronder', await op(A, '/film/603', 'film:603', 'Film 603 – Fillem'), 'v-zoek'); await dicht(A); await op(A, '/', '', 'Fillem'); await terug(A); await op(A, '/film/603', 'film:603');
-  for (const [pad, vensters, titel, tab] of [['persoon/6384', 'person:6384', 'Maker 6384', 'zoek'], ['logboek/2025', 'ylog:2025', 'Diary 2025', 'profiel'], ['jaar/2025', 'wrapped:2025', 'Your 2025', 'profiel'], ['vellen', 'vellen', 'Previous sheets', 'zoek'], ['instellingen', 'settings', 'Settings', 'profiel'],
+  for (const [pad, vensters, titel, tab] of [['persoon/6384', 'person:6384', 'Maker 6384', 'zoek'], ['logboek/2025', 'ylog:2025', 'Diary 2025', 'profiel'], ['jaar/2025', 'wrapped:2025', 'Your 2025', 'profiel'], ['vellen', 'vellen', 'Previous sheets', 'zoek'], ['instellingen', 'settings', 'Settings', 'zoek'], ['kijklijst', 'kijklijst', 'Watchlist', 'profiel'],
     ['maker-van-de-week', 'makerWeek', undefined, 'ontdek'], ['gesprek/c1', 'gesprek:c1', 'Chat', 'sociaal'], ['groep/g1', 'groep:g1', 'Group', 'sociaal'], ['vrienden/chat', '', 'Chat', 'sociaal']]) {
     await A.laad(pad); const nu = await op(A, '/' + pad, vensters); gelijk(pad, [nu, titel && (await A.ev(`return document.title`))], ['v-' + tab, titel && titel + ' – Fillem']);
   }
