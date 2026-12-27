@@ -15,7 +15,7 @@
 /* gezien, favoriet en kijklijst: drie beeldjes op een filmstrook */
 .fmenu .strook { margin: var(--ruimte-4) 0 0; }
 .fmvakken { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 0 5px; }
-.fmvak { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 84px; border-radius: 2px; background: var(--kleur-achtergrond); font-weight: 500; transition: background-color var(--duur-normaal), color var(--duur-normaal); }
+.fmvak { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 84px; border-radius: 2px; background: var(--kleur-achtergrond); font-weight: 500; font-size: min(var(--tekst-base), 8vw); transition: background-color var(--duur-normaal), color var(--duur-normaal); }
 .fmvak svg { width: 27px; height: 27px; }
 .fmvak[aria-pressed="true"] { background: var(--kleur-accent); color: var(--kleur-op-accent); } .fmvak[aria-pressed="true"]:not([data-act="gezien"]) svg { fill: currentColor; }
 

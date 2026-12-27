@@ -56,7 +56,7 @@ button.zg:active { opacity: .75; }
 /* gezien: gestempeld. Op je kijklijst: van het vel af, met de titel in het gat */
 .zg.gezien .po { opacity: .5; }
 .zg.weg { background: var(--kleur-achtergrond); } .zg.weg > .po, .zg.weg .zo { visibility: hidden; }
-.zgat { position: absolute; inset: calc(7 * var(--u)) 0 0; display: grid; place-content: center; justify-items: center; gap: 7px; padding: 0 calc(12 * var(--u)); color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); line-height: 1.25; text-align: center; }
+.zgat { position: absolute; inset: calc(7 * var(--u)) 0 0; display: grid; place-content: center; justify-items: center; gap: 7px; padding: 0 calc(12 * var(--u)); color: var(--kleur-tekst-zacht); font-size: min(var(--tekst-sm), max(13px, 15.5 * var(--u))); line-height: 1.25; text-align: center; }
 .zgat svg { width: 24px; height: 24px; color: var(--kleur-accent); }
 .zgat span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .stempel { position: absolute; left: calc(12 * var(--u)); top: calc(48 * var(--u)); display: block; width: calc(58 * var(--u)); height: calc(58 * var(--u)); transform: rotate(-14deg); }

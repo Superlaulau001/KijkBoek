@@ -12,6 +12,7 @@ import { foutTekst, tk } from './woorden.js';
 import { alsnog } from './vragen.js';
 import { filmsNog } from './films.js';
 import { afSoort, tijdUit, verzetVraag } from './week-screen.js';
+import { laatZien } from './plek.js';
 import { doe, herteken, isTop, teken, vergeetVraag, weetZeker, wek } from './doen.js';
 
 /** Een venster over één week openen, en die week (opnieuw) ophalen. Zijn er kaartjes onderweg, of kwamen ze niet aan, dan is het hetzelfde venster als
@@ -26,7 +27,7 @@ const spelerRijen = () => [...paneel.querySelectorAll('[data-qb-speler]')];
  *  nu op die plek staat. (Met je vinger is er geen focus om terug te zetten.) */
 function verderOpPlek(d) {
   const onder = topS() === d && belowTop(); if (!onder?.focus) return;
-  onder.focus = () => { const l = spelerRijen(); l[Math.min(d.plek, l.length - 1)]?.focus({ preventScroll: true }) };
+  onder.focus = () => { const l = spelerRijen(), e = l[Math.min(d.plek, l.length - 1)]; if (e) { e.focus({ preventScroll: true }); laatZien(e) } };   // de lijst kan korter zijn: dan stond die regel half achter de kop
 }
 
 registerActions({

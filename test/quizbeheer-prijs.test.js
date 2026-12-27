@@ -226,19 +226,20 @@ test('de winnaar uitgesloten: dan alleen doorgeven, en geen kaartjes meer sturen
 
 test('sluit je iemand uit met het toetsenbord, dan sta je daarna bij wie er nu op die plek staat', async () => {
   const paneel = el('#panel'), echt = paneel.querySelectorAll, knoppen = new Map(), kreeg = [];
-  // de rijen zoals ze er op dat moment staan. Wie de focus krijgt, komt in kreeg
-  const rij = v => ({ dataset: { qbSpeler: v }, getAttribute: () => null, focus() { kreeg.push(v.split('/')[1]) } });
+  // de rijen zoals ze er op dat moment staan. Wie de focus krijgt, komt in kreeg. Hij staat 9 px onder de rand van het venster, en moet dan in beeld schuiven
+  const rij = v => ({ dataset: { qbSpeler: v }, getAttribute: () => null, focus() { kreeg.push(v.split('/')[1]) }, getBoundingClientRect: () => ({ top: -9, bottom: 47, height: 56 }) });
   const rijen = () => [...beeld().matchAll(/data-qb-speler="([^"]+)"/g)].map(([, v]) => knoppen.get(v) || knoppen.set(v, rij(v)).get(v));
-  paneel.querySelectorAll = zoek => (zoek === '[data-qb-speler]' ? rijen() : []);
+  const rol = paneel.scrollTo, hoog = paneel.getBoundingClientRect; let geschoven = 0;
+  paneel.querySelectorAll = zoek => (zoek === '[data-qb-speler]' ? rijen() : []); paneel.getBoundingClientRect = () => ({ top: 0, bottom: 700, height: 700 }); paneel.scrollTo = () => { geschoven++ };
   const naUitsluiten = async (nr, { vinger = false, intussen = () => {} } = {}) => {
     schoon(); knoppen.clear(); const { s, w } = await begin('2027-01-20', '21:15', { speel: true }); await openWeek(w); await tikOp('qbSpelers', w.id);
     handle(rijen().at(nr)); await rust(); if (!vinger) stapel().at(-2).focus = () => kreeg.push('de oude rij');   // met je vinger is er geen focus
     await druk('qbUitsluiten'); await typ('input', { id: 'qb-reden', value: 'Twee accounts.' }); intussen(s, w); await druk('qbUitsluiten');
-    kreeg.length = 0; back(); await rust(); return kreeg.join();
+    kreeg.length = 0; geschoven = 0; back(); await rust(); assert.equal(geschoven, vinger ? 0 : 1, 'in beeld geschoven'); return kreeg.join();
   };
   assert.equal(await naUitsluiten(0), 'kim', 'Sanne stond bovenaan'); assert.equal(await naUitsluiten(2), 'tim', 'Bo was de derde');
   assert.equal(await naUitsluiten(-1, { intussen: (s, w) => s.accountWeg(w, 'bo') }), 'lot', 'de lijst werd korter: dan de laatste');
-  assert.equal(await naUitsluiten(2, { vinger: true }), ''); paneel.querySelectorAll = echt;
+  assert.equal(await naUitsluiten(2, { vinger: true }), ''); Object.assign(paneel, { querySelectorAll: echt, scrollTo: rol, getBoundingClientRect: hoog });
 });
 
 test('een kaartje houdt zijn volle maat, zodat de code te scannen blijft', () => {

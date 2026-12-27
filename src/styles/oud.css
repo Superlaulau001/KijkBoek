@@ -83,8 +83,7 @@ h2.sec{font-family:var(--font-kop);font-weight:var(--gewicht-xl);font-size:var(-
 .row:active{opacity:.7}
 .row .t{flex:1;min-width:0}
 .row .t b{font-weight:600;font-size:var(--tekst-base);line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.row .t span{display:block;color:var(--mist);font-size:var(--tekst-sm);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .t .rev{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.row .t span{color:var(--mist);font-size:var(--tekst-sm);line-height:1.3;text-wrap:balance;margin-top:2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .sc{font-family:var(--font-cijfer);font-weight:600;font-size:var(--tekst-base);line-height:1;min-width:44px;text-align:right;color:var(--kleur-jij)}
 .sc.ander{color:var(--kleur-ander)}.sc .si{color:inherit}
 .po{flex:none;display:block;width:58px;height:87px;overflow:hidden;border-radius:var(--radius-sm);background:var(--zaal2) center/cover no-repeat}
@@ -191,7 +190,7 @@ div.kv{flex-wrap:wrap;row-gap:0}div.kv b{flex:1 1 auto;width:min-content;min-wid
 .back::after{content:'';position:absolute;inset:-8px -10px -8px -6px}
 .revs{margin-top:10px}
 .rev{padding:14px 0;contain:layout paint}
-.rev .rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rev .rh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px}   /* past de datum er niet naast, dan staat hij eronder */
 .rev .rh b{font-weight:600;font-size:var(--tekst-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rev .rh small{flex:none;color:var(--mist);font-size:var(--tekst-xs)}
 .rev .rt{margin:6px 0 0;font-size:var(--tekst-base);line-height:1.5;color:var(--doek);white-space:pre-line;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}

@@ -21,9 +21,11 @@
 }
 .zaal.rol::-webkit-scrollbar { display: none; }
 .zaalrij { position: relative; display: flex; justify-content: center; gap: 4px; padding: 0 2px; } .zaalrij + .zaalrij { margin-top: -42px; }
+/* de naam op een stoel groeit niet verder mee dan de stoel breed is: liever een hele naam dan een halve grote */
+.zst, .nst { --naamplaat: min(var(--tekst-sm), max(14px, 4.6vw)); }
 .zst { position: relative; flex: 0 1 74px; min-width: 0; height: 114px; }
 .zst .av { position: absolute; left: 50%; top: 0; margin-left: -23px; padding-bottom: 9px; font-size: var(--tekst-base); letter-spacing: 0; font-family: var(--font-tekst); }
-.zst i { position: absolute; inset: 34px 0 0; overflow: hidden; padding: 14px 3px 0; border-radius: 18px 18px 0 0; background: var(--zaal-stoel); color: var(--kleur-ander); font-style: normal; font-weight: 500; font-size: var(--tekst-sm); line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; transition: background-color var(--duur-normaal), box-shadow var(--duur-normaal); }
+.zst i { position: absolute; inset: 34px 0 0; overflow: hidden; padding: 14px 3px 0; border-radius: 18px 18px 0 0; background: var(--zaal-stoel); color: var(--kleur-ander); font-style: normal; font-weight: 500; font-size: var(--naamplaat); line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; transition: background-color var(--duur-normaal), box-shadow var(--duur-normaal); }
 .zst.dicht i { background: var(--zaal-stoel-dicht); } .zst[aria-pressed="true"] i { background: var(--zaal-stoel-aan); }
 /* Goud: dezelfde stoel, andere stof. Profiel dicht: er valt geen licht op. Gekozen: het licht loopt de hele rand rond. De stof wordt dan niet
    lichter: achter in de zaal is het al lichter (naarvoren, hieronder), en dan lees je de naam niet goed meer. De rand is steeds boven, links en rechts. Onder
@@ -54,7 +56,7 @@
 .gnaamvak { padding: 14px 20px 0; } .gnaam { display: block; width: 100%; height: 50px; padding: 0 15px; border: 0; border-radius: 10px; background: var(--kleur-vlak-2); color: var(--kleur-tekst); font: inherit; font-size: var(--tekst-base); } .gnaam::placeholder { color: var(--kleur-tekst-zacht); opacity: 1; }
 .gnieuwzaal { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 0 4px; min-height: 136px; margin-top: 14px; padding: 18px 12px 0; overflow: hidden; background: linear-gradient(var(--zaal-wand) 0, var(--kleur-vlak) 118px); }
 .nst { position: relative; flex: none; width: 66px; height: 92px; } .nst .av { position: absolute; left: 50%; top: 0; margin-left: -21px; padding-bottom: 8px; font-size: var(--tekst-base); letter-spacing: 0; font-family: var(--font-tekst); }
-.nst i { position: absolute; inset: 31px 0 0; overflow: hidden; padding: 12px 3px 0; border-radius: 16px 16px 0 0; background: var(--zaal-stoel); font-style: normal; font-weight: 500; font-size: var(--tekst-sm); line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; } .nst.leeg i { background: var(--kleur-vlak); box-shadow: inset 0 0 0 1.5px var(--kleur-lijn); }
+.nst i { position: absolute; inset: 31px 0 0; overflow: hidden; padding: 12px 3px 0; border-radius: 16px 16px 0 0; background: var(--zaal-stoel); font-style: normal; font-weight: 500; font-size: var(--naamplaat); line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; } .nst.leeg i { background: var(--kleur-vlak); box-shadow: inset 0 0 0 1.5px var(--kleur-lijn); }
 .gkies { padding: 0 20px; } .gkies > .nlijst:first-child { margin-top: 12px; } .gkies .skop { margin: 22px 0 2px; }
 .gvink { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--kleur-rand); border-radius: 50%; color: var(--kleur-achtergrond); } .gvink svg { width: 17px; height: 17px; opacity: 0; } [aria-checked="true"] > .gvink { border-color: var(--kleur-accent); background: var(--kleur-accent); } [aria-checked="true"] > .gvink svg { opacity: 1; }
 :is(.nlijst, .ndoen) .nrij > svg { flex: none; width: 20px; height: 20px; color: var(--kleur-rand); }

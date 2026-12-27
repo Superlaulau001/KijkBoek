@@ -104,7 +104,7 @@
   html.groot .foto { --hoog: clamp(430px, 100dvh - 410px, 640px); --nacht: calc(.52 * var(--hoog)); --lijn: 68px; }
   html.groot .foto img { left: 52%; top: -5%; height: 119%; }
   html.groot .foto .fotowaas + img { left: 56%; top: -16%; height: 132%; }
-  html.groot .fotozegt { top: 82px; width: min(330px, 28cqw); font-size: min(var(--tekst-xl), 2.05cqw, .046 * var(--hoog)); }
+  html.groot .fotozegt { top: 82px; width: min(330px, 28cqw); font-size: min(var(--tekst-xl), 2.05cqw, .042 * var(--hoog)); }
 
   /* drie kolommen: het huis, het beeld en de film. De pijlen staan onder de tekst van het huis. Alle huizen liggen in hetzelfde vak, ook de verborgen:
      dan is het altijd even hoog, en blijven de pijlen en de rest van de pagina op hun plek als je langs de deuren loopt */

@@ -4,7 +4,7 @@
 .welkom { display: flex; flex-direction: column; min-height: 100%; margin: 0 calc(-1 * var(--zij)); padding: 0 var(--zij); overflow-x: clip; }
 .welkom .naambalk { align-self: stretch; margin-bottom: 0; padding: 10px 0 11px; border-bottom: 0; background: none; }
 .wtekst { position: relative; z-index: 1; }
-.wtekst h1 { margin: 0; font-weight: var(--gewicht-3xl); font-size: clamp(var(--tekst-3xl), 9.4vw, var(--tekst-3xl)); letter-spacing: var(--spatie-3xl); font-family: var(--font-kop); line-height: 1.04; text-wrap: balance; }
+.wtekst h1 { margin: 0; font-weight: var(--gewicht-3xl); font-size: var(--tekst-3xl); letter-spacing: var(--spatie-3xl); font-family: var(--font-kop); line-height: 1.04; text-wrap: balance; }
 .wtekst > p { margin: var(--ruimte-3) 0 0; color: var(--kleur-tekst-zacht); font-size: var(--tekst-base); line-height: 1.45; text-wrap: pretty; }
 .wknoppen { display: grid; gap: 10px; margin-top: var(--ruimte-5); }
 .wknoppen .btn { margin: 0; }
@@ -14,7 +14,7 @@
 
 .wvel { --u: calc(112vw / 324); order: -1; align-self: center; max-height: min(42vh, 23rem); margin-top: -6px; padding: 13px; overflow: hidden; -webkit-mask-image: linear-gradient(black 62%, transparent); mask-image: linear-gradient(black 62%, transparent); }
 /* op een laag scherm (een iPhone in Safari) een lager vel: dan staan alle drie de keuzes meteen in beeld */
-.welkom:has(.wrond) .wvel { max-height: min(42vh, 23rem, max(7rem, 100svh - 26.25rem)); }
+.welkom:has(.wrond) .wvel { max-height: min(42vh, 23rem, max(5.5rem, 100svh - 28.5rem)); }
 .welkom .naambalk { order: -2; }
 .wvak { position: relative; padding: 13px; background: var(--zegel-papier); color: var(--zegel-inkt); transform: rotate(-2.5deg); outline: 2px solid transparent; will-change: transform; }
 .wrij { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: calc(324 * var(--u)); }
