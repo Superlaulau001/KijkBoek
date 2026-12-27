@@ -24,7 +24,7 @@ Gekozen door Laurens op 22 december 2026, uit zes schetsen. De opdracht om te pl
 Gekozen door Laurens op 22 december 2026, uit [tien voorstellen](https://claude.ai/artifact/XkzNYxAWXe6Ub8u4R4yU3u): nummer 4, "Pauzeteken". De rest van Start blijft precies hetzelfde en begint 36 punten lager.
 
 - 36 hoog, meteen onder de statusbalk, met een dunne lijn eronder. De balk blijft staan als je rolt.
-- De naam staat in het midden, in Jost 600 van 26 punten. De twee l'en zijn een pauzeteken: blokjes van 6 bij 20 in de accentkleur, 4 uit elkaar.
+- De naam staat in het midden, in Jost 600 van 26 punten (sinds 13.38: Bronserif van 27). De twee l'en zijn een pauzeteken: blokjes van 6 bij 20 in de accentkleur, 4 uit elkaar.
 - Er staat verder niets in, en een tik erop doet niets.
 - De naam komt uit `APP_NAME`. Een naam zonder dubbele l staat er als gewone tekst.
 - VoiceOver slaat de balk over, want die leest de naam al als kop van de pagina.

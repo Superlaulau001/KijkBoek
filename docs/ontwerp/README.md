@@ -24,7 +24,7 @@ Het gekozen uiterlijk van de app, als bestanden om na te bouwen. Het plan staat 
 2. Maten staan als inline stijl. Neem ze over in CSS-klassen, met variabelen uit `tokens.css`. Schrijf in de app geen inline stijlen en geen losse kleuren.
 3. Alles rekent met `box-sizing: border-box`, net als de app.
 4. Iconen zijn `<use href="#naam">`; de tekeningen staan onderaan elk bestand als `<symbol>`. De meeste namen bestaan al in `src/ui/icon.js`. Nieuw zijn: `punten`, `pen`, `filmplus`, `stuur`, `groepplus`, `ikplus`, `schuiven`.
-5. In een browser bekijken: open het bestand gewoon (`open docs/ontwerp/schermen/start.html`). Vóór stap 1 staan er nog andere letters in, omdat Jost en Literata dan nog niet in het project zitten. De foto's hebben de goede letters.
+5. In een browser bekijken: open het bestand gewoon (`open docs/ontwerp/schermen/start.html`). Vóór stap 1 staan er nog andere letters in, omdat Jost en Literata dan nog niet in het project zitten. (Ze staan nu in `letters/`: de app gebruikt ze niet meer.) De foto's hebben de goede letters.
 
 ## Welk bestand hoort waarbij
 
@@ -54,7 +54,7 @@ Van Ontdek, Instellingen, inloggen en snel raten is geen tekening. Die krijgen i
 
 ## Kleuren en letters
 
-**Let op:** deze schetsen en foto's hebben nog het donkerblauw van 22 december 2026. De app is sinds 24 december Nachtblauw; de goede kleuren staan in [stijl.md](../stijl.md).
+**Let op:** deze schetsen en foto's hebben nog het donkerblauw van 22 december 2026. De app is sinds 24 december Nachtblauw, en heeft sinds 27 december andere letters (Bronserif en Hanken); de goede kleuren, letters en maten staan in [stijl.md](../stijl.md).
 
 De waarden staan in `schermen/stijl.css`. Zo gebruik je ze:
 
@@ -68,7 +68,7 @@ De waarden staan in `schermen/stijl.css`. Zo gebruik je ze:
 | `rang-1` tot `rang-3` | Alleen de grote cijfers van de Top 10. |
 | `zaal-…`, `zaaltje-…` | Alleen de zaal van een groep en het kleine zaaltje op een kaart. |
 
-**Jost** (400, 500, 600) is de letter van de app. **Literata cursief** is er alleen voor wat mensen over een film schrijven: reviews en citaten. Nooit voor knoppen, uitleg of berichten in een gesprek.
+In deze schetsen is **Jost** (400, 500, 600) de letter van de app. **Literata cursief** is er alleen voor wat mensen over een film schrijven: reviews en citaten. Nooit voor knoppen, uitleg of berichten in een gesprek.
 
 ## Regels voor uiterlijk en tekst
 
