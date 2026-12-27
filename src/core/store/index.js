@@ -16,11 +16,11 @@ import { getUser } from '../auth/index.js';
 import { opVoorgrond, opWakker } from '../levensloop.js';
 import { startSync, naWijziging, syncNow, isVers } from './sync.js';
 import { binnenTijd } from '../netwerk.js';
-import { adopteer, tel } from './adopt.js';
+import { adopteer, telMetWeg } from './adopt.js';
 import { syncCursors, wisCursors, verwijderVan } from './accountopslag.js';
 import { nogOphalen, nieuwePoging, naRonde } from './binnen.js';
-import { bewaarKopie, leesKopie, wisKopie, wisKopieVan } from './kopie.js';
-import { ruimAndereAccountsOp, ruimKopieOp, gooiGeweigerdWeg } from './onderhoud.js';
+import { bewaarKopie, leesKopie, wisKopie } from './kopie.js';
+import { ruimAndereAccountsOp, ruimKopieOp, wisOudeVan, gooiGeweigerdWeg } from './onderhoud.js';
 import { naOpenen } from './naopenen.js';
 import { maakTmdbCache } from './tmdbcache.js';
 import { LOKAAL } from '../auth/local.js';
@@ -74,7 +74,7 @@ const elders = () => emit({ type: 'sync', tabblad: true });
 /** Bewaren mislukte: het geheugen staat weer gelijk aan het toestel (bewaren.js). De schermen pas straks: wie bewaarde, zet eerst zijn eigen kopie terug. */
 const mislukt = e => { setTimeout(elders); throw e };
 const { bijNieuws, bijwerken, voorSync } = maakOvernemen({
-  wie: () => (user && (toestand === 'toestel' || toestand === 'reserve') ? user.id : null), inRij, laden, elders,
+  wie: () => (user && (toestand === 'toestel' || toestand === 'reserve') ? user.id : null), inRij, laden, elders, oudWeg: (id, op) => wisOudeVan(local, id, op),
   versturen: () => { if (store.status().nietVerstuurd) naWijziging() }
 });
 
@@ -95,7 +95,7 @@ export const store = {
     if (filmRecs.size) local.askPersist();   // Firefox laat hier een vraag voor zien: dus niet bij een nieuwe bezoeker. Bij je eerste film komt hij alsnog (core/films.js).
     // v2-archief: 30 dagen na het omzetten opruimen (alleen als alles goed geladen is; op de achtergrond)
     if (filmsOk) local.onderhoudArchief().catch(e => console.warn('Archief-onderhoud mislukt:', e));
-    if (filmsOk) ruimKopieOp(user.id, telNu()).catch(e => console.warn('Kopie opruimen mislukt:', e));
+    if (filmsOk) ruimKopieOp(local, user.id, telNu()).catch(e => console.warn('Kopie opruimen mislukt:', e));
     emit({ type: 'init' });   // de sync start pas na het inloggen (core/sessie.js → koppelSync)
     return { filmsOk };
   },
@@ -199,7 +199,7 @@ export const store = {
   async zetOverNaar(account, server) {
     klaar();
     const uit = await omDeBeurt(() => adopteer({
-      lokaal: { alle: s => local.recordsVan(s, LOKAAL.id), wissel: local.wissel, rij: inRij },
+      lokaal: { alle: s => local.recordsVan(s, LOKAAL.id), mijn: s => local.recordsVan(s, account), wissel: local.wissel, rij: inRij },
       server,
       kopie: { bewaar: bewaarKopie, lees: leesKopie }
     }, account));
@@ -219,26 +219,26 @@ export const store = {
   /**
    * Uitloggen of account verwijderd: de sync stopt en alles van dit account gaat van het toestel (gedeelde telefoon).
    * Bij uitloggen blijft alles op de server. De kopie van vóór het overzetten gaat mee als alles verstuurd is en het
-   * account genoeg heeft (onderhoud.js); met ookKopie (account verwijderd) altijd.
+   * account genoeg heeft (onderhoud.js); met ookKopie (account verwijderd) altijd, met wat er nog niet was overgezet.
    */
   async wisAccount({ ookKopie = false } = {}) {
     klaar();
     await stopSync(); stopSync = () => {};   // eerst een lopende sync-ronde laten eindigen: die zou anders records terugschrijven
     const id = user.id; if (id === LOKAAL.id) return;
-    if (!ookKopie) await ruimKopieOp(id, telNu(), { uitloggen: true, nietVerstuurd: store.status().nietVerstuurd }).catch(e => console.warn('Kopie opruimen mislukt:', e));
-    try { await haalWeg(() => verwijderVan(local, id), LOKAAL); }
-    finally { laatsteSync = null; geweigerd = []; wisCursors(id, { helemaal: ookKopie }); meld(); emit({ type: 'wis', account: id }); if (ookKopie) await wisKopieVan(id); }
+    if (!ookKopie) await ruimKopieOp(local, id, telNu(), { uitloggen: true, nietVerstuurd: store.status().nietVerstuurd }).catch(e => console.warn('Kopie opruimen mislukt:', e));
+    try { await haalWeg(async () => { await verwijderVan(local, id); if (ookKopie) await wisOudeVan(local, id) }, LOKAAL); }
+    finally { laatsteSync = null; geweigerd = []; wisCursors(id, { helemaal: ookKopie }); meld(); emit({ type: 'wis', account: id }); }
   },
 
   /**
    * 'Alles wissen' met een account, nadat de server alles gewist heeft (gewistOp = dat moment, servertijd): hier ook
-   * alles van dit account weg, inclusief de kopie van vóór het overzetten. Je blijft ingelogd; daarna opnieuw koppelSync.
+   * alles van dit account weg, ook wat nog niet was overgezet en de kopie daarvan. Je blijft ingelogd; daarna opnieuw koppelSync.
    */
   async leegAccount(gewistOp) {
     klaar();
     await stopSync(); stopSync = () => {};
     const id = user.id; if (id === LOKAAL.id) return;
-    await haalWeg(() => verwijderVan(local, id)); wisCursors(id, { gewist: gewistOp }); meld(); await wisKopieVan(id);
+    await haalWeg(async () => { await verwijderVan(local, id); await wisOudeVan(local, id) }); wisCursors(id, { gewist: gewistOp }); meld();
     geweigerd = []; emit({ type: 'wis', account: id });
   },
 
@@ -287,8 +287,8 @@ export const store = {
   askPersist: local.askPersist
 };
 
-/** Levende films, kijkbeurten en lijsten van de gebruiker op dit toestel (voor de kopie-regels, adopt.js). */
-const telNu = () => tel({ films_v3: [...filmRecs.values()], logs: [...logRecs.values()].flatMap(m => [...m.values()]), lists: [...lijstRecs.values()] });
+/** Films, kijkbeurten en lijsten van de gebruiker op dit toestel, ook wat hij weghaalde (voor de kopie-regels, adopt.js). */
+const telNu = () => telMetWeg({ films_v3: [...filmRecs.values()], logs: [...logRecs.values()].flatMap(m => [...m.values()]), lists: [...lijstRecs.values()] });
 
 /** Alles echt van het toestel én uit het geheugen, in één stap van de rij: anders vond een titel van TMDB die net binnenkwam, de films nog in het
  *  geheugen en zette hij ze terug. daarna = wie dan de gebruiker is. Mislukt het en blijf je dezelfde, dan blijft het geheugen gelijk aan het toestel. */

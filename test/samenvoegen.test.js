@@ -65,3 +65,13 @@ test('overzetten: lijsten de nieuwste, voorkeuren samengevoegd', () => {
   assert.deepEqual(m.value, [{ id: 1, name: 'A', at: 2 }, { id: 2, at: 3 }]);
   assert.equal(voorkeurSamen({ name: 'mascotte', value: 'spoel', updated_at: '2026-12-10' }, { name: 'mascotte', value: 'klapper', updated_at: '2026-12-01' }).value, 'spoel');
 });
+
+test('dezelfde kijkbeurt op allebei, maar de review alleen op het toestel: die blijft, en niet vanzelf openbaar', () => {
+  const l = (id, o = {}) => ({ id, film_key: 'm1', d: '2026-12-01', r: 80, rev: '', at: 1, deleted_at: null, dirty: 0, ...o });
+  const [een, ...rest] = logsSamen([l('x1', { rev: 'mijn review' })], [l('s1', { openbaar: true })]);
+  assert.deepEqual([een.id, een.rev, een.openbaar, een.dirty, rest.length], ['s1', 'mijn review', false, 1, 0]);
+  assert.deepEqual(logsSamen([l('s1', { rev: 'zelfde id' })], [l('s1')]).map(x => [x.id, x.rev, x.dirty]), [['s1', 'zelfde id', 1]]);
+  assert.deepEqual(logsSamen([l('x1', { rev: 'a' })], [l('s1', { rev: 'a' })]).map(x => [x.id, x.dirty]), [['s1', 0]], 'gelijk: niets te doen');
+  assert.deepEqual(logsSamen([l('x1', { rev: 'a' })], [l('s1', { rev: 'b' })]).map(x => x.rev).sort(), ['a', 'b'], 'twee verschillende reviews: allebei houden');
+  assert.deepEqual(logsSamen([l('x1')], [l('s1', { rev: 'b' })]).map(x => [x.id, x.rev, x.dirty]), [['s1', 'b', 0]]);
+});

@@ -6,6 +6,7 @@
 //             wissel({schrijf: {store: [records]}, weg: {store: [ids]}}) → eerst weg, dan schrijven, in één transactie,
 //             verwijder({store: [ids]}), rij(fn) → voert fn uit in de schrijfrij van core/store (nooit tegelijk met een
 //             gebruikerswijziging; kan fn opnieuw doen als een ander tabblad er net tussen schreef),
+//             gewist(op) (optioneel) → elders is alles gewist: ook weg wat hier van vóór het account nog staat (overnemen.js),
 //             begin() (optioneel) → vóór elke ronde: het geheugen bijwerken, of gooien als dit account weg is }
 //   server: { stuur(tabel, rijen, {gewist}) → rijen zoals ze op de server staan (met id en updated_at van de server); gewist: zie wasGewist,
 //             haal(tabel, {vanaf, naId, limiet}) → rijen met (updated_at, id) > (vanaf, naId), op die volgorde }
@@ -200,6 +201,7 @@ async function wasGewist({ lokaal, server, cursors }) {
     if (gewist ||= VOLGORDE.some(s => uit.weg[s].length)) await lokaal.wissel(uit);
   });
   if (gewist) for (const s of VOLGORDE) cursors.set(TABELLEN[s], null);
+  if (bekend) await lokaal.gewist?.(op);
   cursors.set('gewist', { at: op });
   return gewist;
 }

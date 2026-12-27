@@ -12,9 +12,9 @@ const samen = (a, b) => Object.fromEntries([...new Set([...Object.keys(a), ...Ob
 
 /**
  * wie() → id van de gebruiker, of null als de opslag (nog) niet open is. inRij, laden: zie index.js. elders() = het geheugen veranderde
- * door iets van buiten dit tabblad. versturen() = er staat misschien nog iets klaar voor de server.
+ * door iets van buiten dit tabblad. versturen() = er staat misschien nog iets klaar voor de server. oudWeg(id, op): zie wisOudeVan (onderhoud.js).
  */
-export function maakOvernemen({ wie, inRij, laden, elders, versturen }) {
+export function maakOvernemen({ wie, inRij, laden, elders, versturen, oudWeg }) {
   let nieuws = null, vangnet = 0;
 
   /** Seintje van een ander tabblad: alleen dat opnieuw lezen. In de schrijfrij, dus nooit midden in een eigen wijziging. */
@@ -60,6 +60,8 @@ export function maakOvernemen({ wie, inRij, laden, elders, versturen }) {
             try { return await fn() } catch (e) { if (!(e instanceof Verouderd) || keer >= 6) throw e; elders() }
           }
         }),
+        // op een ander toestel is alles gewist: ook wat hier van vóór het account nog stond
+        gewist: op => inRij(() => { let_op(); return oudWeg(uid, op) }),
         // vóór elke ronde: heeft een ander tabblad iets bewaard of al verstuurd?
         begin: () => inRij(async () => {
           let_op();

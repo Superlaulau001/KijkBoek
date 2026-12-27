@@ -2,15 +2,17 @@
 // - Records van andere accounts op dit toestel (sessie kwijt, daarna logde een ander in): weg als alles verstuurd is. Hun kopie dan ook.
 //   Logt er niemand in, dan pas na 30 dagen: wie zijn account op een ander toestel verwijderde, komt hier niet meer terug.
 //   Was je hier je account aan het verwijderen en weten we niet of dat lukte (het spoor in auth/poortstand.js), dan na 30 dagen ook wat niet verstuurd is.
-// - De kopie van vóór het overzetten (kopie.js): na 30 dagen, of bij uitloggen meteen, als het account genoeg heeft.
+// - De kopie van vóór het overzetten (kopie.js): na 30 dagen, of bij uitloggen meteen, als het account genoeg heeft. Nooit zolang er nog films van vóór de
+//   accounts staan: de kopie is het enige wat zegt van wie die zijn. Zonder kopie gingen ze mee met wie hier daarna inlogt.
+// - Alles gewist of account verwijderd: die films van hem ook, en dan pas de kopie.
 // - Wijzigingen die de server blijvend weigert: op verzoek weggooien, daarna haalt de sync de serverversie op.
 import { VOLGORDE, TABELLEN } from './servervorm.js';
 import { LOKAAL } from '../auth/local.js';
 import { onthoudenAccount } from '../auth/index.js';
 import { verwijderSpoor, wisSpoor } from '../auth/poortstand.js';
-import { wisCursors, syncCursors } from './accountopslag.js';
+import { wisCursors, syncCursors, verwijderVan } from './accountopslag.js';
 import { leesKopie, wisKopie } from './kopie.js';
-import { kopieBesluit, kopieBijUitloggen, tel } from './adopt.js';
+import { kopieBesluit, kopieBijUitloggen, telMetWeg } from './adopt.js';
 import { nogOpen, inGat } from './teruggezet.js';
 
 export const VERLATEN_DAGEN = 30;
@@ -45,7 +47,7 @@ export async function ruimAndereAccountsOp(local, huidig, merk = null, nu = Date
   for (const s of VOLGORDE) per[s] = await local.alleRecords(s);
   const { weg, accounts, blijft } = andereAccounts(per, huidig, r => r.user_id === elders || van1(r.user_id).recent || inGat(r, van1(r.user_id).g), id => van1(id).opgegeven);
   const van = id => Object.fromEntries(VOLGORDE.map(s => [s, per[s].filter(r => r.user_id === id)]));
-  for (const id of accounts) await ruimKopieOp(id, tel(van(id)), { uitloggen: true });
+  for (const id of accounts) await (van1(id).opgegeven ? wisOudeVan(local, id) : ruimKopieOp(local, id, telMetWeg(van(id)), { uitloggen: true }));
   if (accounts.length) await local.verwijder(weg);
   accounts.forEach(id => wisCursors(id)); if (accounts.includes(verwijderSpoor())) wisSpoor();
   if (blijft.length && !niemand) console.warn('Records van een ander account blijven staan: nog niet (allemaal) verstuurd.', blijft.length);
@@ -54,14 +56,27 @@ export async function ruimAndereAccountsOp(local, huidig, merk = null, nu = Date
 
 /**
  * De kopie van vóór het overzetten opruimen als hij van `account` is. Gewoon: na 30 dagen (kopieBesluit); bij
- * uitloggen meteen als alles verstuurd is (kopieBijUitloggen). aantalNu = tel(...) van het account op dit toestel.
+ * uitloggen meteen als alles verstuurd is (kopieBijUitloggen). aantalNu = telMetWeg(...) van het account op dit toestel.
  */
-export async function ruimKopieOp(account, aantalNu, { uitloggen = false, nietVerstuurd = 0 } = {}) {
+export async function ruimKopieOp(local, account, aantalNu, { uitloggen = false, nietVerstuurd = 0 } = {}) {
   const k = await leesKopie(); if (!k || k.account !== account) return 'geen';
+  if (await heeftOude(local)) return 'blijft';
   const b = uitloggen ? kopieBijUitloggen(k, aantalNu, nietVerstuurd) : kopieBesluit(k, aantalNu);
   if (b === 'opruimen') await wisKopie();
   if (b === 'te-weinig') console.warn('Kopie van vóór het overzetten blijft staan: het account heeft minder records dan toen.');
   return b;
+}
+
+/** Staan er nog films (of lijsten, voorkeuren) van vóór de accounts, die nog niet zijn overgezet? */
+async function heeftOude(local) { for (const s of VOLGORDE) if ((await local.recordsVan(s, LOKAAL.id)).length) return true; return false }
+
+/**
+ * Wat er van vóór het account van `id` nog op dit toestel staat, echt weg: zijn films die nog niet waren overgezet, en daarna de kopie. Zegt de kopie dat ze van
+ * een ander zijn, of is er geen kopie, dan blijven ze staan. op = alleen als ze van vóór dit moment zijn ('Alles wissen' op een ander toestel, servertijd).
+ */
+export async function wisOudeVan(local, id, op = null) {
+  const k = await leesKopie(); if (!k || k.account !== id || (op && (k.sinds || k.at) > Date.parse(op))) return;
+  await verwijderVan(local, LOKAAL.id); await wisKopie();
 }
 
 /**

@@ -3,17 +3,19 @@
 // Net als sync.js zonder IndexedDB en Supabase: de motor krijgt adapters mee (test/adopt.test.js).
 //
 //   lokaal: { alle(store) → records met user_id 'lokaal', wissel({schrijf: {store: [..]}, weg: {store: [ids]}}) in één
-//             transactie, rij(fn) }
+//             transactie, rij(fn), mijn(store) (optioneel) → wat er van het account zelf al op dit toestel staat }
 //   server: { haal(tabel, {vanaf, naId, limiet}) }   (zelfde als bij sync.js)
 //   kopie:  { bewaar(obj), lees() } → (async) bewaar gooit als het niet lukt (bijv. opslag vol): dan wordt er niets overgezet
 import { TABELLEN, VOLGORDE, vanServer } from './servervorm.js';
-import { filmSamen, logsSamen, lijstSamen, voorkeurSamen } from './samenvoegen.js';
+import { filmSamen, logsSamen, lijstSamen, voorkeurSamen, metHier } from './samenvoegen.js';
 import { alleRijen } from './ophalen.js';
 
 export const KOPIE_DAGEN = 30;
 
 /** Aantal levende (niet verwijderde) records per store. */
 export const tel = per => Object.fromEntries(VOLGORDE.map(s => [s, (per[s] || []).filter(r => !r.deleted_at).length]));
+/** Alles, ook wat zacht verwijderd is. Zo telt 'het account nu': wat je er zelf uit haalde, was wel aangekomen. */
+export const telMetWeg = per => Object.fromEntries(VOLGORDE.map(s => [s, (per[s] || []).length]));
 
 /**
  * Lokaal + server → wat er voor het account op het toestel moet komen. Puur.
@@ -31,7 +33,8 @@ export function samenVoorAccount(lokaal, server, account) {
     const srv = opSleutel(server[s] || [], k), gehad = new Set();
     for (const r of levend(lokaal[s])) {
       const t = srv.get(r[k]);
-      if (t && !t.deleted_at) { uit[s].push(vanMij(samen(r, t))); gehad.add(r[k]) } else uit[s].push(vanMij(r));
+      if (t && !t.deleted_at) { uit[s].push(vanMij(samen(r, t))); gehad.add(r[k]) }
+      else uit[s].push(vanMij(t ? { ...r, id: t.id, created_at: t.created_at || r.created_at } : r));   // daar verwijderd, hier niet: hetzelfde record leeft weer
     }
     for (const t of server[s] || []) if (!gehad.has(t[k]) && !(t.deleted_at && (lokaal[s] || []).some(r => r[k] === t[k]))) uit[s].push(t);
   }
@@ -48,25 +51,28 @@ export function samenVoorAccount(lokaal, server, account) {
  *   'van-ander': deze films zijn van iemand anders. Bij die lukte overzetten nog niet (zijn kopie ligt er nog), en daarna logde jij hier in.
  * Server-gegevens worden nooit gewist. Lokale records met user_id 'lokaal' verdwijnen pas in dezelfde transactie
  * waarin hun opvolgers (met het account) worden geschreven.
+ * Mislukt het (even geen internet), dan werkt de app door met het account, en probeert de volgende start het nog eens. De kopie zegt intussen van wie de lokale
+ * films zijn. sinds: wanneer dat begon. Wat je tussendoor in het account veranderde, gaat voor op wat er dan van de server komt.
  */
 export async function adopteer({ lokaal, server, kopie }, account, nu = Date.now()) {
   const lees = async () => { const per = {}; for (const s of VOLGORDE) per[s] = await lokaal.alle(s); return per };
   const eerst = await lokaal.rij(lees), niets = { overgezet: 0, samengevoegd: false };
   if (!VOLGORDE.some(s => eerst[s].length)) return niets;
   const k = await kopie.lees?.(); if (k && k.account !== account) return { ...niets, fout: 'van-ander' };
-  try { await kopie.bewaar({ at: nu, account, aantal: tel(eerst), records: eerst }) } catch (e) { return { ...niets, fout: 'kopie' } }
+  try { await kopie.bewaar({ at: nu, sinds: k ? k.sinds || k.at : nu, account, aantal: tel(eerst), records: eerst }) } catch (e) { return { ...niets, fout: 'kopie' } }
   // ophalen buiten de rij: anders wacht alles wat je intussen bewaart op het internet, en is het weg als je de app dan sluit
   const srv = {}; for (const s of VOLGORDE) srv[s] = (await alleRijen(server, TABELLEN[s])).map(r => vanServer(s, r));
   return lokaal.rij(async () => {
     const mijn = await lees(), weg = Object.fromEntries(VOLGORDE.map(s => [s, mijn[s].map(r => r.id)]));
-    await lokaal.wissel({ schrijf: samenVoorAccount(mijn, srv, account), weg });
+    const daar = {}; for (const s of VOLGORDE) { const m = metHier(s, srv[s], lokaal.mijn ? await lokaal.mijn(s) : []); daar[s] = m.rijen; weg[s].push(...m.weg) }
+    await lokaal.wissel({ schrijf: samenVoorAccount(mijn, daar, account), weg });
     return { overgezet: VOLGORDE.reduce((a, s) => a + mijn[s].length, 0), samengevoegd: VOLGORDE.some(s => srv[s].length) };
   });
 }
 
 /**
- * Mag de kopie van vóór het overzetten weg? Na 30 dagen, en alleen als het account nu minstens zoveel levende
- * films, kijkbeurten en lijsten heeft als er toen lokaal waren (anders blijft hij staan, met een waarschuwing).
+ * Mag de kopie van vóór het overzetten weg? Na 30 dagen, en alleen als het account nu minstens zoveel
+ * films, kijkbeurten en lijsten heeft (telMetWeg) als er toen lokaal waren (anders blijft hij staan, met een waarschuwing).
  * → 'geen' | 'wachten' | 'opruimen' | 'te-weinig'
  */
 export function kopieBesluit(kopie, aantalNu, nu = Date.now()) {
@@ -75,7 +81,7 @@ export function kopieBesluit(kopie, aantalNu, nu = Date.now()) {
   return genoeg(kopie, aantalNu) ? 'opruimen' : 'te-weinig';
 }
 
-/** Heeft het account nu minstens zoveel levende films, kijkbeurten en lijsten als de kopie? */
+/** Heeft het account nu minstens zoveel films, kijkbeurten en lijsten als de kopie? */
 const genoeg = (kopie, aantalNu) => ['films_v3', 'logs', 'lists'].every(s => (aantalNu[s] || 0) >= ((kopie.aantal || {})[s] || 0));
 
 /**

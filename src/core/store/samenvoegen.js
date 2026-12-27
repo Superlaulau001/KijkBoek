@@ -38,6 +38,18 @@ export function bijOphalen(store, lokaal, binnen) {
   return { record: vulTmdbAan(store, binnen, lokaal), weg: ander };
 }
 
+/** Overzetten terwijl er van dit account hier al iets staat (het lukte eerder niet): de rijen van de server, met wat hier nieuwer is of nog niet verstuurd.
+ *  → {rijen, weg}   (weg: id's die hier verdwijnen, zie bijOphalen) */
+export function metHier(store, server, hier) {
+  const sl = SLEUTEL[store], opId = kaart(server, r => r.id), opSleutel = sl ? kaart(server, r => r[sl]) : null, uit = new Map(opId), weg = [];
+  for (const h of hier) {
+    const s = zoekLokaal(store, h, opId, opSleutel);
+    if (!s || (s.id === h.id && !h.dirty && h.updated_at > s.updated_at)) { uit.set(h.id, h); continue }
+    const { record, weg: w } = bijOphalen(store, h, s); uit.set(s.id, record || h); if (w) weg.push(w);
+  }
+  return { rijen: [...uit.values()], weg };
+}
+
 /** Zoekt het lokale record dat bij een binnenkomend record hoort: eerst op id, dan op de natuurlijke sleutel. */
 export function zoekLokaal(store, binnen, opId, opSleutel) {
   return opId.get(binnen.id) || (SLEUTEL[store] && opSleutel ? opSleutel.get(binnen[SLEUTEL[store]]) : undefined);
@@ -52,13 +64,19 @@ export function filmSamen(lokaal, server) {
 }
 
 const logSleutel = l => [l.film_key, l.d || '', l.r ?? '', l.at ?? ''].join('|');
-/** Kijkbeurten: allemaal houden, behalve echte dubbelen (zelfde film, datum, cijfer en moment), dan de eerste. */
+/** Kijkbeurten: allemaal houden, behalve echte dubbelen (zelfde film, datum, cijfer en moment), dan de eerste. Een review gaat nooit verloren: staat hij alleen
+ *  op het toestel, dan komt hij bij de kijkbeurt van de server (en is niet vanzelf openbaar). Zijn het twee verschillende reviews, dan blijven ze allebei. */
 export function logsSamen(lokaal, server) {
-  const uit = new Map(), ids = new Set();
-  for (const l of [...server, ...lokaal]) {
-    if (l.deleted_at || ids.has(l.id)) continue;
-    const k = logSleutel(l); if (uit.has(k)) continue;
-    uit.set(k, l); ids.add(l.id);
+  const uit = new Map(), opSleutel = new Map();   // op id
+  const erbij = l => { uit.set(l.id, l); if (!opSleutel.has(logSleutel(l))) opSleutel.set(logSleutel(l), l.id) };
+  for (const l of server) if (!l.deleted_at && !uit.has(l.id) && !opSleutel.has(logSleutel(l))) erbij(l);
+  for (const l of lokaal) {
+    if (l.deleted_at) continue;
+    const s = uit.get(l.id) || uit.get(opSleutel.get(logSleutel(l)));
+    if (!s) erbij(l);
+    else if (!l.rev || l.rev === s.rev) continue;
+    else if (!s.rev) uit.set(s.id, { ...s, rev: l.rev, openbaar: !!l.openbaar, dirty: 1 });
+    else if (s.id !== l.id) erbij(l);
   }
   return [...uit.values()];
 }
