@@ -40,14 +40,15 @@ select is((select aanroepen || '/' || verzoeken || '/' || uit_cache || '/' || na
   '5/10/5/5', 'teller telt op per dag (zonder p_aanroepen telt een aanroep als 1)');
 
 -- ---------- als gebruiker ----------
+-- alleen deze twee tellen: op het testproject staan er ook vlaggen op afstand aan (de quiz)
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-4000-8000-000000000001","role":"authenticated"}';
-select is((select count(*)::int from public.app_vlaggen), 2, 'ingelogd: vlaggen lezen');
+select is((select count(*)::int from public.app_vlaggen where naam in ('tmdbUit', 'min_versie')), 2, 'ingelogd: vlaggen lezen');
 select throws_ok($$ select count(*) from public.tmdb_cache $$, '42501', null, 'ingelogd: cache lezen geeft geen toegang');
 reset role;
 set local role anon;
 set local request.jwt.claims = '';
-select is((select count(*)::int from public.app_vlaggen), 2, 'niet ingelogd: vlaggen lezen (voor min_versie vóór de poort)');
+select is((select count(*)::int from public.app_vlaggen where naam in ('tmdbUit', 'min_versie')), 2, 'niet ingelogd: vlaggen lezen (voor min_versie vóór de poort)');
 
 -- ---------- noodknop ----------
 reset role;
