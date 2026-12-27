@@ -133,7 +133,7 @@ html.kbd .sheet::after{content:'';position:absolute;left:0;right:0;bottom:0;heig
 /* filmscherm: meteen op volle hoogte, zodat het niet eerst half en dan pas helemaal omhoog komt als de details binnen zijn */
 .panel.full{height:calc(100% - var(--top) - 24px)}
 /* een hoog venster (zoeken en kiezen) blijft staan; de lijst kan verder rollen, tot boven het toetsenbord */
-html.kbd .panel.tall{padding-bottom:calc(var(--kbd) + 18px)}
+html.kbd .panel.tall{padding-bottom:calc(var(--kbd) + 18px);scroll-padding-bottom:calc(var(--kbd) + 12px)}   /* rolt de browser zelf, dan ook tot boven het toetsenbord */
 html.kbd .panel.full{height:calc(100% - var(--kbd) - var(--top) - 24px)}
 html.kbd .panel:not(.tall){bottom:var(--kbd);max-height:calc(100% - var(--kbd) - var(--top) - 12px);padding-bottom:18px}
 html.kbd .savebar.insheet{bottom:calc(var(--kbd) + var(--ruimte-2))}

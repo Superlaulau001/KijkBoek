@@ -5,6 +5,7 @@
 // Een ander tabblad kan op hetzelfde toestel schrijven: dan loopt het geheugen even achter, tot index.js het bijwerkt (tabbladen.js).
 // Alleen core/store gebruikt dit bestand.
 import { levendDoc, lijstVan, kopie } from './records.js';
+import { wachtOpServer } from './servervorm.js';
 
 export const films = new Map();      // key ('m'+filmId) → filmdocument (niet verwijderd)
 export const filmRecs = new Map();   // key → film-record (ook zacht verwijderde)
@@ -34,6 +35,12 @@ export function lijstZet(r) {
 export function voorkeurZet(r) {
   prefRecs.set(r.name, r); if (r.deleted_at) { prefs.delete(r.name); prefWas.delete(r.name); return }
   prefs.set(r.name, kopie(r.value)); prefWas.set(r.name, kopie(r.value));
+}
+
+/** Hoeveel wijzigingen de server nog niet heeft. alleenHier: die kent hij nog niet, dus ze blijven op dit toestel (servervorm.wachtOpServer). */
+export function nogHier() {
+  const vuil = m => [...m.values()].filter(r => r.dirty), pr = vuil(prefRecs), alleenHier = pr.filter(r => wachtOpServer('prefs', r)).length;
+  return { nietVerstuurd: [filmRecs, ...logRecs.values(), lijstRecs].reduce((n, m) => n + vuil(m).length, pr.length - alleenHier), alleenHier };
 }
 
 /** Alles opnieuw vullen met de records van het toestel (per store, alleen die van de gebruiker). */

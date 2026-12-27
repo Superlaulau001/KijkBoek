@@ -1,4 +1,4 @@
-// Profiel-tab: bovenaan een balk met de onderdelen die blijft staan, daaronder je beeld (kop.js), en het gekozen onderdeel (S.cv). Instellingen staat op Start.
+// Profiel-tab: bovenaan een kop die blijft staan (Instellingen, je naam, de onderdelen), daaronder de foto (kop.js) en het gekozen onderdeel (S.cv).
 import { esc, fmtR } from '../../core/format.js';
 import { $, zetHtml } from '../../core/dom.js';
 import { IMG } from '../../core/tmdb/images.js';
@@ -18,7 +18,8 @@ import { laatstGezien } from '../dagboek/logic.js';
 import { dagboekDeel } from '../dagboek/screen.js';
 import { heleKijklijst } from '../kijklijst/logic.js';
 import { DELEN, favFilms, profileStats, makers, myFilms, years } from './logic.js';
-import { kopHtml } from './kop.js';
+import { kopHtml, naamRij } from './kop.js';
+import { mijBlok } from './mij.js';
 import { cijfersBlok, jarenBlok, mijlpalenBlok } from './cijfers.js';
 
 const link = (attr, tekst) => `<button ${attr}>${tekst}</button>`;
@@ -53,7 +54,7 @@ function lijstenBlok() {
 }
 /** Elk stuk in een eigen vak: op een telefoon staan ze onder elkaar, op een laptop naast elkaar (groot.css). */
 const blok = (naam, html) => (html ? `<section class="pblok ${naam}">${html}</section>` : '');
-const profielDeel = () => (profileStats().seen ? blok('pvier', favorieten()) + blok('plaatst', laatst()) + blok('pcijfers', cijfersBlok()) + blok('pjaren', jarenBlok()) + blok('pmijl', mijlpalenBlok()) : nogNiets())
+const profielDeel = () => blok('pmij', mijBlok()) + (profileStats().seen ? blok('pvier', favorieten()) + blok('plaatst', laatst()) + blok('pcijfers', cijfersBlok()) + blok('pjaren', jarenBlok()) + blok('pmijl', mijlpalenBlok()) : nogNiets())
   + blok('pkijk', kijkStrook()) + blok('plijst', lijstenBlok());
 
 /* --- onderdelen Films en Lijsten --- */
@@ -78,7 +79,7 @@ const DEEL = {
 export function viewProfiel(m) {
   if (!DEEL[S.cv]) S.cv = 'profiel';
   if (!$('.pdeel', m)) m.innerHTML = `<div class="pbalk"></div><div class="phouder"></div><div class="pdeel" role="tabpanel"></div>`;
-  zetHtml($('.pbalk', m), `<div class="ptabs" role="tablist">${DELEN.map(k => `<button role="tab" data-cv="${k}" aria-selected="${S.cv === k}">${t('profiel.deel.' + k)}</button>`).join('')}</div>`);
+  zetHtml($('.pbalk', m), `${naamRij()}<div class="ptabs" role="tablist">${DELEN.map(k => `<button role="tab" data-cv="${k}" aria-selected="${S.cv === k}">${t('profiel.deel.' + k)}</button>`).join('')}</div>`);
   zetHtml($('.phouder', m), kopHtml());
   const deel = (!profileStats().seen && onderwegHtml()) || DEEL[S.cv](), vak = $('.pdeel', m);
   if (typeof deel === 'string') { zetHtml(vak, deel); return }

@@ -27,7 +27,7 @@ import { LOKAAL } from '../auth/local.js';
 import { exportVan } from './export.js';
 import { punt } from '../meting/index.js';
 import { nu, isLeeg, opAangemaakt, aangemaaktLijst } from './records.js';
-import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, legen, vul } from './geheugen.js';   // van de ingelogde gebruiker: filmdocumenten, lijsten, voorkeuren en hun records
+import { films, filmRecs, logRecs, lijsten, lijstRecs, prefs, prefRecs, legen, vul, nogHier } from './geheugen.js';   // van de ingelogde gebruiker: filmdocumenten, lijsten, voorkeuren en hun records
 import { meldAan, meldAf, kopieVan, isAnders, bewaarFilms, verwijderFilm, bewaarLijsten, verwijderLijst, lijstId, voorkeurAlvast, bewaarVoorkeur, teHerstellen } from './bewaren.js';
 import { volg, meld, gemist, standNu, bijgewerkt, omDeBeurt } from './tabbladen.js';
 import { maakOvernemen } from './overnemen.js';
@@ -38,7 +38,7 @@ let laatsteSync = null, stopSync = () => {}, geweigerd = [];   // geweigerd: wat
 export const STOP_WACHT = { ms: 5000 };   // stoppen wacht hooguit zo lang op een lopende ronde (die schrijft daarna niets meer)
 export { REVIEW_MAX } from './servervorm.js';   // langste review (import en backup houden die aan)
 
-const PREFS = ['mensen', 'diensten', 'swipeNee', 'mascotte', 'import'];   // mascotte: gekozen maatje (features/mascotte); import: je grootste import (features/import/goud.js)
+const PREFS = ['mensen', 'diensten', 'swipeNee', 'mascotte', 'import', 'profielfoto', 'profielnaam', 'profielzin'];   // wat ze zijn: features/mascotte, features/import/goud.js en features/profiel/mij-logic.js
 const checkPref = name => { if (!PREFS.includes(name)) throw new Error('Onbekende voorkeur: ' + name); };
 function emit(e) { for (const f of listeners) { try { f(e) } catch (err) { console.error(err) } } }
 const alleFilms = () => [...films.values()];
@@ -185,10 +185,9 @@ export const store = {
   /** Al je gegevens in één object (Mijn gegevens downloaden, backup): zie export.js. */
   exportAll: () => exportVan(store),
 
-  /** Stand van zaken: waar staat het ('toestel' | 'reserve' | 'niet-klaar'), online, sync, wie. */
+  /** Stand van zaken: waar staat het ('toestel' | 'reserve' | 'niet-klaar'), online, sync, wie, en wat er nog niet op de server staat (geheugen.nogHier). */
   status() {
-    const vuil = [...filmRecs.values(), ...[...logRecs.values()].flatMap(m => [...m.values()]), ...lijstRecs.values(), ...prefRecs.values()].filter(r => r.dirty).length;
-    return { opslag: toestand, online: navigator.onLine, sync: laatsteSync ? 'aan' : 'uit', gebruiker: user && user.id, nietVerstuurd: vuil, geweigerd: geweigerd.length, laatsteSync };
+    return { opslag: toestand, online: navigator.onLine, sync: laatsteSync ? 'aan' : 'uit', gebruiker: user && user.id, ...nogHier(), geweigerd: geweigerd.length, laatsteSync };
   },
 
   /**

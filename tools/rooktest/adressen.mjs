@@ -55,7 +55,7 @@ proef('Tabs en onderdelen: elk een adres, terug loopt ze langs, en wat uit staat
   await naarTab(A, 'profiel'); await op(A, '/profiel'); await A.ev(`click('.ptabs [data-cv="lijsten"]')`); await op(A, '/profiel/lijsten'); await A.ev(`click('#v-profiel [data-act="kijklijst"]')`); await op(A, '/kijklijst', 'kijklijst');
   await terug(A); await op(A, '/profiel/lijsten'); await vooruit(A); await op(A, '/kijklijst', 'kijklijst'); await terug(A); await op(A, '/profiel/lijsten');
   gelijk('onderdeel in beeld', await A.ev(`return $('.ptabs [aria-selected="true"]').dataset.cv`), 'lijsten'); await terug(A); await terug(A); await op(A, '/');
-  await A.ev(`click('#v-zoek #tset')`); await op(A, '/instellingen', 'settings'); await terug(A); await op(A, '/');
+  await naarTab(A, 'profiel'); await op(A, '/profiel'); await A.ev(`click('#v-profiel #tset')`); await op(A, '/instellingen', 'settings'); await terug(A); await op(A, '/profiel');
 });
 
 proef('Zoeken: de terugknop haalt je zoekwoord weg, en het staat nooit in het adres', {}, async ({ A }) => {

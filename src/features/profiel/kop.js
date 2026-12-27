@@ -1,4 +1,4 @@
-// Profiel: het brede beeld (met je naam, zodra vrienden echt aanstaan), en het venster om een ander beeld te kiezen (via Instellingen).
+// Profiel: de rij bovenaan (Instellingen, je naam, drie puntjes), de brede foto eronder, en het venster om een andere foto te kiezen.
 import { esc } from '../../core/format.js';
 import { titelVan } from '../../core/films.js';
 import { openSheet } from '../../core/sheets.js';
@@ -8,19 +8,23 @@ import { svg } from '../../ui/icon.js';
 import { pimg, phHtml } from '../film/parts.js';
 import { wieBenIk, kopBeeld, kopKeuzes, gekozenKop, profileStats, favFilms } from './logic.js';
 
-const LANG = 14;   // langere naam: kleinere letters
-
 const ikBinnen = () => { markStale('profiel'); if (S.tab === 'profiel') render(false) };
-/** De foto wordt zo hoog dat je laatst gekeken film er nog net onder past (style.css). Hoeveel er tussen staat hangt af van je favorieten. */
-const ruimte = () => { const n = favFilms().length; return n >= 4 ? '' : n ? ' favdeels' : ' favgeen' };
-export function kopHtml() {
-  const ik = wieBenIk(ikBinnen);
-  const beeld = kopBeeld(), naam = ik.naam;
-  return `<header class="pkop${beeld ? ' met' + ruimte() : ''}">${beeld ? `<div class="pbeeld">${beeld.b ? pimg(beeld.b, 'w1280') : ''}</div>` : ''}
-  ${naam ? `<div class="pwie"><h1${naam.length > LANG ? ' class="klein"' : ''}>${esc(naam)}</h1>${ik.bio ? `<p>${esc(ik.bio)}</p>` : ''}</div>` : ''}</header>`;
+/** Bovenaan, boven de onderdelen. Heb je nog geen naam ingevuld, dan vraagt de app erom. */
+export function naamRij() {
+  const naam = wieBenIk(ikBinnen);
+  return `<div class="pnaam"><button id="tset" data-act="settings" aria-label="${t('profiel.instellingen')}">${svg('gear', 1.4)}</button>
+  ${naam ? `<b>${esc(naam)}</b>` : `<button class="leeg" data-act="mijNaam">${t('profiel.mij.naamLeeg')}</button>`}
+  <button data-act="mij" aria-label="${t('profiel.mij.titel')}">${svg('puntjes', 1.3)}</button></div>`;
 }
 
-/** De regel in Instellingen waarmee je een ander beeld kiest. */
+/** De foto wordt zo hoog dat je favorieten er nog net onder passen (style.css). Hoeveel plek die nodig hebben hangt af van hoeveel je er hebt. */
+const ruimte = () => { const n = favFilms().length; return n >= 4 ? '' : n ? ' favdeels' : ' favgeen' };
+export function kopHtml() {
+  const beeld = kopBeeld();
+  return `<header class="pkop${beeld ? ' met' + ruimte() : ''}">${beeld ? `<div class="pbeeld">${beeld.b ? pimg(beeld.b, 'w1280') : ''}</div>` : ''}</header>`;
+}
+
+/** De regel waarmee je een ander beeld kiest: in Instellingen, en bij 'Profiel aanpassen' (mij.js). */
 export function beeldRij() {
   if (!profileStats().seen) return '';
   const nu = gekozenKop();

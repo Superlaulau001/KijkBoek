@@ -1,6 +1,6 @@
 // iOS-schermfixes: niet inzoomen, schermhoogte, toetsenbord, alleen staand, en herstel na het toetsenbord.
 // Op de website mag je wel inzoomen en draait de pagina gewoon mee met je telefoon of tablet.
-import { $ } from './dom.js';
+import { $, rolNodig } from './dom.js';
 import { opVoorgrond } from './levensloop.js';
 import { werk } from './meting/index.js';
 import { topS } from './sheets.js';
@@ -43,9 +43,16 @@ const kbFit=gemeten('toetsenbord',function(){
   html.style.setProperty('--kbtop',(open?Math.max(0,Math.round(vv.offsetTop)):0)+'px');
   if(volg)p.scrollTop=p.scrollHeight;
   if(open){if(window.scrollY||vv.offsetTop>0)window.scrollTo(0,0);
-    clearTimeout(kbFitT);kbFitT=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest('#panel'))a.scrollIntoView({block:'nearest'})},60)}
+    clearTimeout(kbFitT);kbFitT=setTimeout(toonVak,60)}
 });
 let kbFitT=0;
+/** Het vak waarin je typt boven het toetsenbord. We rollen alleen het venster zelf: scrollIntoView kent het toetsenbord niet, en schoof daarom de hele app
+ *  omhoog. Dat zetten wij terug, en zo sprong het venster op en neer zolang het toetsenbord open was (27 dec 2026 gezien in de simulator). */
+function toonVak(){
+  const a=document.activeElement,p=a?.closest?.('#panel'),vv=window.visualViewport;if(!p)return;
+  const r=a.getBoundingClientRect(),v=p.getBoundingClientRect(),nog=v.top-p.parentElement.getBoundingClientRect().top-p.offsetTop;   // nog: het venster schuift misschien nog open
+  p.scrollTop+=rolNodig({top:r.top-nog,bottom:r.bottom-nog},v.top-nog,Math.min(v.bottom-nog,vv.offsetTop+vv.height));
+}
 if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visualViewport.addEventListener('scroll',kbFit)}
 document.addEventListener('focusin',()=>setTimeout(kbFit,50));
 document.addEventListener('focusout',()=>setTimeout(kbFit,80));

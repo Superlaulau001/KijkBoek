@@ -272,22 +272,23 @@ proef('Ontdek: van een laptop naar een telefoon en terug krijg je steeds het goe
   await toets(A, 'Escape'); await tot(A, 'en Ontdek erachter ook', `return $('#sheet').hidden`, true); await tot(A, 'tablet: breed beeld', beeld('#v-ontdek'), [true, true, false, false]);
 });
 
-/** Profiel: [welk onderdeel, waar de balk begint, waar hij ophoudt, waar de foto ophoudt, hoe ver het scherm gerold is] */
+/** Profiel: [welk onderdeel, waar de kop begint, waar hij ophoudt, waar de foto ophoudt, hoe ver het scherm gerold is] */
 const KOP = `const r=s=>$(s).getBoundingClientRect(),b=r('.pbalk');return [$('.ptabs [aria-selected="true"]').dataset.cv,...[b.top,b.bottom,r('.pbeeld').bottom,$('#scroller').scrollTop].map(Math.round)]`;
-/** Een foto van alleen de balk: schuift er iets achter langs en je ziet dat, dan is de foto anders. */
-async function balkFoto(t) { const [x, y, width, height] = await t.ev(`const b=$('.pbalk').getBoundingClientRect();return [b.left,b.top,b.width,b.height]`); return (await t.doe('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })).data }
-proef('Profiel: de balk staat bovenaan en is dicht, de foto begint eronder', 'laptop', async ({ A }) => {
+/** Een foto van alleen het dichte deel van de kop (in de onderste 24 punten loopt de foto van je film door): schuift er iets achter langs en je ziet dat, dan is hij anders. */
+async function kopFoto(t) { const [x, y, width, height] = await t.ev(`const b=$('.pbalk').getBoundingClientRect();return [b.left,b.top,b.width,b.height-24]`); return (await t.doe('Page.captureScreenshot', { format: 'png', clip: { x, y, width, height, scale: 1 } })).data }
+proef('Profiel: de kop staat bovenaan en is dicht, de foto loopt er net een stukje onder door', 'laptop', async ({ A }) => {
   const rol = y => A.ev(`$('#scroller').scrollTop=${y};await w(200)`);
-  await klik(A, '#tabs [data-tab="profiel"]:not(.merk)'); await tot(A, 'balk en foto', KOP, ['profiel', 0, 47, 367, 0]); gelijk('de foto begint onder de balk', await A.ev(`return Math.round($('.pbeeld').getBoundingClientRect().top)`), 47);
-  await klik(A, '.ptabs [data-cv="films"]'); await tot(A, 'een klik op een knop: niets verspringt', KOP, ['films', 0, 47, 367, 0]); await A.ev(`document.activeElement.blur();await w(100)`); const leeg = await balkFoto(A);
-  await rol(700); await tot(A, 'gerold: de balk blijft staan', KOP, ['films', 0, 47, -333, 700]); klopt('er schijnt geen film door de balk heen', await balkFoto(A) === leeg);
-  await klik(A, '.ptabs [data-cv="dagboek"]'); await tot(A, 'een ander onderdeel begint onder de balk', KOP, ['dagboek', 0, 47, 47, 320]); await klik(A, '.ptabs [data-cv="films"]'); await tot(A, 'en terug sta je waar je was', KOP, ['films', 0, 47, -333, 700]);
+  await klik(A, '#tabs [data-tab="profiel"]:not(.merk)'); await tot(A, 'kop en foto', KOP, ['profiel', 0, 88, 408, 0]); gelijk('de foto begint 24 punten hoger dan de kop ophoudt', await A.ev(`return Math.round($('.pbeeld').getBoundingClientRect().top)`), 64);
+  await klik(A, '.ptabs [data-cv="films"]'); await tot(A, 'een klik op een knop: niets verspringt', KOP, ['films', 0, 88, 408, 0]); await A.ev(`document.activeElement.blur();await w(100)`); const leeg = await kopFoto(A);
+  await rol(700); await tot(A, 'gerold: de kop blijft staan', KOP, ['films', 0, 88, -292, 700]); klopt('er schijnt geen film door de kop heen', await kopFoto(A) === leeg);
+  await klik(A, '.ptabs [data-cv="dagboek"]'); await tot(A, 'een ander onderdeel begint onder de kop', KOP, ['dagboek', 0, 88, 88, 320]); await klik(A, '.ptabs [data-cv="films"]'); await tot(A, 'en terug sta je waar je was', KOP, ['films', 0, 88, -292, 700]);
 });
-proef('Profiel op een telefoon: je laatst gekeken film staat er meteen helemaal op', 'telefoon', async ({ A }) => {
-  await A.ev(`click('#tabs [data-tab="profiel"]:not(.merk)');await tot(()=>$('.pgroot1'))`);
-  for (const [width, height] of [[390, 844], [375, 667], [402, 874], [430, 932]]) {
-    await A.doe('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true }); await sleep(250);
-    const over = await A.ev(`return Math.round($('#tabs').getBoundingClientRect().top-$('.pgroot1 .pfoto').getBoundingClientRect().bottom)`); klopt(`${width} bij ${height}: hij past boven de tabbalk`, over >= 0 && over < 80, over);
+proef('Profiel op een telefoon: je foto, je zin en je favorieten staan er meteen helemaal op', 'telefoon', async ({ A }) => {
+  await A.ev(`click('#tabs [data-tab="profiel"]:not(.merk)');await tot(()=>$('.pfav'))`);
+  for (const [width, height, top, bottom] of [[390, 844, 47, 34], [320, 568, 20, 0], [375, 667, 20, 0], [402, 874, 62, 34], [430, 932, 59, 34], [440, 956, 62, 34]]) {   // echte iPhones, met hun statusbalk en de streep onderin
+    await A.doe('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true }); await A.doe('Emulation.setSafeAreaInsetsOverride', { insets: { top, bottom, left: 0, right: 0 } }); await sleep(250);
+    const [over, foto, volgorde] = await A.ev(`const r=s=>$(s).getBoundingClientRect(),l=['.pbalk','.mijfoto','.mijzin','.pvier h2','.pfav','#tabs'].map(r);return [Math.round(r('#tabs').top-r('.pfav').bottom),Math.round(r('.pbeeld').bottom-r('.pbalk').bottom),l.every((x,i)=>!i||x.top>=l[i-1].bottom-1)]`);
+    klopt(`${width} bij ${height}: je favorieten staan net boven de tabbalk`, over >= 0 && over < 40, over); klopt(`${width} bij ${height}: er is genoeg te zien van de foto`, foto >= 120, foto); klopt(`${width} bij ${height}: alles onder elkaar`, volgorde);
   }
 });
 

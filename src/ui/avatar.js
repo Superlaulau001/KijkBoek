@@ -25,6 +25,11 @@ export const eersteLetter = naam => (Array.from(String(naam ?? '').trim())[0] ||
 export const avatar = (naam, id, { maat = 40, jij = false } = {}) =>
   `<span class="av${maat === 40 ? '' : ' m' + maat}${jij ? ' jij' : ''}"${jij ? '' : ` style="--c:var(--avatar-${avatarKleur(id ?? naam)})"`} aria-hidden="true">${esc(eersteLetter(naam))}</span>`;
 
+/** Je profielfoto in een rondje. foto = een plaatje als data-URL; zonder foto een grijs poppetje. De maat is --rondfoto (ui.css). decoding="sync": dan is er
+ *  geen leeg rondje te zien als het scherm opnieuw getekend wordt. */
+export const rondeFoto = foto => `<span class="rondfoto">${foto ? `<img src="${foto}" alt="" decoding="sync">`
+  : '<svg viewBox="0 0 75 75" aria-hidden="true"><path d="M37.5 10.8c7.7 0 12.9 5.3 12.9 12.8 0 9.5-5.5 19.6-12.9 19.6s-12.9-10.1-12.9-19.6c0-7.5 5.2-12.8 12.9-12.8z"/><path d="M31 47.8q.8-.1 1.3.4l5.2 5.1 5.2-5.1q.5-.5 1.3-.4C55 49 65 52.8 65 60v16H10V60c0-7.2 10-11 21-12.2z"/></svg>'}</span>`;
+
 /** Het gezicht van een persoon: zijn letter, of bij Fillem zelf het icoon van de app. maat = 28, 44 of 54 bij Fillem, anders zie avatar(). */
 export const gezicht = (p, maat) => (p.fillem ? `<span class="av m${maat} fillem" aria-hidden="true"><img src="/icons/icon-192.png" alt=""></span>` : avatar(p.naam, p.id, { maat, jij: p.jij }));
 

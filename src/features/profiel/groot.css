@@ -1,8 +1,8 @@
-/* Profiel op een groot scherm (styles/groot.css): dezelfde kop als op een telefoon, maar met de knoppen links bij elkaar en een foto die met het venster
+/* Profiel op een groot scherm (styles/groot.css): dezelfde kop als op een telefoon, maar met de vakken in het midden en een foto die met het venster
    meegaat. Op een laptop staan de stukken van het eerste onderdeel in twee kolommen. */
 @media (min-width: 700px) {
-  html.groot #v-profiel { --balkzij: var(--zij); }
-  html.groot .ptabs { max-width: 520px; }
+  html.groot .pbalk { padding-inline: var(--zij); }
+  html.groot .ptabs { max-width: 520px; margin-inline: auto; }
   html.groot .pkop { --foto: clamp(250px, 37vh, max(320px, 18.75vw)); }
   html.groot .pbeeld img { object-position: 50% 28%; }
   html.groot .ctegels:not(.drie3) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -11,9 +11,8 @@
   html.groot .kpick { width: auto; padding: 0 var(--ruimte-5); }
 }
 @media (min-width: 1100px) {
-  html.groot .pwie h1 { font-size: 4.5rem; letter-spacing: var(--spatie-groot); } html.groot .pwie h1.klein { font-size: var(--tekst-4xl); letter-spacing: var(--spatie-4xl); } html.groot .pwie p { max-width: 40em; }
   html.groot .pdeel:has(> .pblok) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; column-gap: 56px; }
-  html.groot .pdeel > .empty { grid-column: 1 / -1; }
+  html.groot .pdeel > :is(.empty, .pmij) { grid-column: 1 / -1; }
   /* zo gaan de vakken twee aan twee; is er een leeg (geen kijklijst), dan schuift de rest op */
   html.groot .plaatst { grid-column: 1 / -1; order: 1; } html.groot .pkijk { order: 2; } html.groot .plijst { order: 3; } html.groot .pjaren { order: 4; } html.groot .pmijl { order: 5; }
   html.groot #v-profiel .pvier ~ .pcijfers > .skop { margin-top: 14px; }

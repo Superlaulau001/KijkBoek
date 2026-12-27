@@ -1,38 +1,46 @@
-/* Profiel. Bovenaan, meteen onder de statusbalk, de balk met de onderdelen: die blijft staan. Daaronder begint de foto, die onderaan vervaagt. */
+/* Profiel. Bovenaan, meteen onder de statusbalk, een kop die blijft staan: Instellingen, je naam en drie puntjes, en daaronder de onderdelen in vier vakken.
+   Dan de foto, die boven en onder vervaagt. */
 .drie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
-#v-profiel { --boven: max(2px, 10px - var(--top)); --rij: calc(var(--boven) + 37px); --balkzij: calc(var(--zij) - 8px); }   /* --rij = zo hoog is de balk, met de streep */
-/* vier vakken naast elkaar. Alles past, dus de balk schuift niet opzij; op een smal scherm of met grote letters worden de woorden daarom niet
-   groter dan er plek is (vw) */
-.pbalk { position: sticky; top: var(--top); z-index: 4; height: var(--rij); margin: 0 calc(-1 * var(--zij)); padding: var(--boven) var(--balkzij) 6px; border-bottom: 1px solid var(--kleur-lijn); background: var(--kleur-achtergrond); }
-.ptabs { display: flex; height: 100%; border: 1px solid var(--kleur-rand); border-radius: var(--radius-lg); background: var(--kleur-vlak); }
-.ptabs button { position: relative; flex: 1 1 auto; min-width: 0; color: var(--kleur-tekst); font-weight: 500; font-size: min(var(--tekst-sm), 4.4vw); line-height: 1; white-space: nowrap; }
-.ptabs button + button { border-left: 1px solid var(--kleur-rand); }
-.ptabs button:first-child { border-radius: 9px 0 0 9px; } .ptabs button:last-child { border-radius: 0 9px 9px 0; }
-.ptabs button::after { content: ""; position: absolute; inset: -7px 0 -9px; }   /* het vak is laag, het raakvlak is 44 hoog */
-.ptabs [aria-selected="true"] { background: var(--kleur-helder); font-weight: 600; }
+/* --rij = zo hoog is de kop: een rij van 32, 6 ertussen, vakken van 29 en 11 eronder. --in = zo ver loopt de foto onder de kop door */
+#v-profiel { --boven: max(0px, 10px - var(--top)); --rij: calc(var(--boven) + 78px); --in: 24px; }
+/* De kop is dicht. Alleen de foto loopt er onderaan nog een stukje in door: daar is de kop zelf doorzichtig, met deze strook erachter. De foto ligt boven de
+   strook, de rest van de pagina eronder. */
+#v-profiel::before { content: ""; position: sticky; top: var(--top); z-index: 1; display: block; height: var(--rij); margin: 0 calc(-1 * var(--zij)) calc(-1 * var(--rij)); background: var(--kleur-achtergrond); }
+.pbalk { position: sticky; top: var(--top); z-index: 4; height: var(--rij); margin: 0 calc(-1 * var(--zij)); padding: var(--boven) var(--ruimte-4) 0; background: linear-gradient(var(--kleur-achtergrond), var(--kleur-achtergrond)) top / 100% calc(100% - var(--in)) no-repeat; }
+.phouder { position: relative; z-index: 2; } .pdeel { position: relative; z-index: 0; }
+/* de rij is 32 hoog en de tekens zijn 24, maar elk raakvlak is 44: vandaar de 10 opzij en de 6 erboven en eronder */
+.pnaam { display: grid; grid-template-columns: var(--knop) minmax(0, 1fr) var(--knop); align-items: center; height: 32px; margin: 0 -10px; text-align: center; }
+.pnaam > button { height: var(--knop); margin: -6px 0; color: var(--kleur-tekst-zacht); } .pnaam > button:not(.leeg) { display: grid; place-items: center; } .pnaam svg { width: 24px; height: 24px; }
+.pnaam :is(b, .leeg) { overflow: hidden; font-weight: 700; font-size: min(var(--tekst-base), 24px); line-height: 32px; text-overflow: ellipsis; white-space: nowrap; } .pnaam .leeg { font-weight: 600; line-height: var(--knop); }
+/* vier even brede vakken. Alles past, dus de balk schuift niet opzij; op een smal scherm of met grote letters worden de woorden daarom niet groter dan er
+   plek is (vw) */
+.ptabs { display: flex; height: 29px; margin-top: 6px; padding: 2px; border-radius: 9px; background: var(--kleur-vlak-2); }
+.ptabs button { position: relative; flex: 1 1 0; min-width: 0; border-radius: 7px; color: var(--kleur-tekst-zacht); font-weight: 600; font-size: min(var(--tekst-sm), 4.2vw); line-height: 1; white-space: nowrap; }
+.ptabs button::after { content: ""; position: absolute; inset: -2px 0 -17px; }   /* het vak is laag, het raakvlak is 44 hoog */
+.ptabs [aria-selected="true"] { background: var(--kleur-helder); color: var(--kleur-tekst); }
+/* een streepje tussen twee vakken, maar niet naast het gekozen vak */
+.ptabs button + button::before { content: ""; position: absolute; left: -.5px; top: 5px; width: 1px; height: 15px; background: var(--kleur-rand); opacity: .4; }
+.ptabs [aria-selected="true"]::before, .ptabs [aria-selected="true"] + button::before { opacity: 0; }
 
-/* de foto. Hij wordt zo hoog dat je laatst gekeken film er precies nog onder past: --inhoud is wat daar staat (je favorieten, die film en de twee koppen) */
-.pkop { --kop: calc(22px + 1.2 * var(--tekst-sm)); --fav: calc((100vw - 2 * var(--zij) - 18px) * .375 + var(--kop));
-  --inhoud: calc(var(--fav) + (100vw - 2 * var(--zij)) * .5625 + var(--kop) + 10px); --foto: clamp(120px, calc(100vh - var(--top) - var(--rij) - var(--tabbalk-hoog) - var(--inhoud)), 420px);
-  position: relative; margin: 0 calc(-1 * var(--zij)); padding: 12px var(--zij) 0; }
-.pkop.favdeels { --inhoud: calc(var(--fav) + (100vw - 2 * var(--zij)) * .5625 + var(--kop) + 20px + 1.35 * var(--tekst-base)); }   /* met de uitleg over het hart */
-.pkop.favgeen { --fav: calc(var(--kop) + 1.35 * var(--tekst-base)); }
-.pkop.met { display: flex; flex-direction: column; justify-content: flex-end; min-height: var(--foto); padding: 16px var(--zij) 8px; }
-.pbeeld { position: absolute; inset: 0; overflow: hidden; background: var(--kleur-vlak); }
+/* De foto. Hij wordt zo hoog dat je favorieten onderin beeld staan, net boven de tabbalk: --inhoud is wat er onder de foto staat (je profielfoto met je zin,
+   de kop en de rij posters). */
+.pkop { --mij: calc(99px + 1.6 * var(--tekst-sm)); --kop: calc(22px + 1.2 * var(--tekst-sm)); --fav: calc((100vw - 2 * var(--zij) - 18px) * .375); --uitleg: 0px;
+  --inhoud: calc(var(--mij) + var(--kop) + var(--fav) + var(--uitleg) + 12px); --foto: clamp(120px, calc(100vh - var(--top) - var(--rij) - var(--tabbalk-hoog) - var(--inhoud)), 420px);
+  position: relative; margin: 0 calc(-1 * var(--zij)); }
+.pkop:is(.favdeels, .favgeen) { --uitleg: calc(10px + 1.35 * var(--tekst-base)); } .pkop.favgeen { --fav: 0px; }   /* met de uitleg over het hart */
+.pkop.met { height: calc(var(--foto) + var(--in)); margin-top: calc(-1 * var(--in)); }
+/* clip en niet hidden: met hidden blijft het verloop bovenaan niet staan */
+.pbeeld { position: absolute; inset: 0; overflow: clip; background: var(--kleur-vlak); }
 .pbeeld img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* onderaan vervaagt de foto tot de kleur van het scherm; staat je naam erop, dan begint dat eerder, zodat je die ook op een lichte foto leest */
-.pbeeld::after { content: ""; position: absolute; inset: 50% 0 -1px; background: linear-gradient(var(--waas-0), var(--kleur-achtergrond)); }
-.pbeeld:has(~ .pwie)::after { top: 10%; }
-.pwie { position: relative; }
-.pwie h1 { margin: 0; font-weight: var(--gewicht-4xl); font-size: min(var(--tekst-4xl), 64px); letter-spacing: var(--spatie-4xl); font-family: var(--font-kop); line-height: .98; overflow-wrap: anywhere; }
-.pwie h1.klein { font-size: min(var(--tekst-3xl), 46px); letter-spacing: var(--spatie-3xl); font-family: var(--font-kop); }
-.pwie p { margin: 10px 0 0; font-size: var(--tekst-base); }
+/* Boven en onder vervaagt de foto tot de kleur van het scherm. Het bovenste verloop blijft bij de kop staan als je scrolt, dus er is nooit een harde rand. */
+.pbeeld::before { content: ""; position: sticky; top: calc(var(--top) + var(--rij) - var(--in)); z-index: 1; display: block; height: 130px; margin-bottom: -130px; background: linear-gradient(var(--kleur-achtergrond), var(--waas-3) 20%, var(--waas-1) 48%, var(--waas-0)); }
+.pbeeld::after { content: ""; position: absolute; inset: 55% 0 -1px; background: linear-gradient(var(--waas-0), var(--waas-1) 52%, var(--waas-3) 80%, var(--kleur-achtergrond)); }
 
-.pdeel { min-height: calc(100vh - var(--top) - var(--rij) - var(--tabbalk-hoog)); }   /* zo hoog dat de rij onderdelen boven kan blijven staan */
+.pdeel { min-height: calc(100vh - var(--top) - var(--rij) - var(--tabbalk-hoog)); }   /* zo hoog dat de kop boven kan blijven staan */
 /* de koppen zijn klein: de foto's en posters doen het werk */
 #v-profiel .skop { margin: 32px 0 10px; } #v-profiel .skop h2 { font-weight: 600; font-size: var(--tekst-sm); line-height: 1.2; letter-spacing: 0; font-family: var(--font-tekst); }
 #v-profiel .skop > button { font-weight: 500; font-size: var(--tekst-xs); line-height: 1.2; }
-#v-profiel :is(.pvier, .plaatst, .pdeel) > .skop:first-child { margin: 14px 0 8px; }
+#v-profiel :is(.pvier, .pdeel) > .skop:first-child { margin: 14px 0 8px; }
 #v-profiel .empty .btn { margin-top: 20px; }
 .puitleg { margin: 10px 0 0; color: var(--kleur-tekst-zacht); }
 

@@ -72,6 +72,8 @@ export const flags = {
                       // iOS-app), uit vóór de App Store (RELEASE=1 bewaakt dat)
   goud: false,        // de gouden stoel: onthouden dat je minstens 50 films importeerde (voorkeur 'import'). Aan zodra migratie 37 op het project staat: eerder weigert de
                       // server die voorkeur. In het voorbeeld van Vrienden zie je de gouden stoelen altijd
+  profielSync: false, // je profielfoto, je naam en je zin bovenaan je profiel (features/profiel/mij-logic.js) ook op je account bewaren. Aan zodra migratie 44 op het
+                      // project staat: eerder kent de server ze niet. Zolang hij uit staat, staan ze alleen op dit toestel; daarna gaan ze vanzelf mee
   regioUS: false,     // regio-keuze US (later)
   gesponsord: false,  // gesponsorde plank op Ontdek: commercieel, eerst TMDB-licentie nodig
   donaties: false     // commercieel, eerst TMDB-licentie nodig

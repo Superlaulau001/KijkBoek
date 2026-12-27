@@ -29,6 +29,10 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Balk**: de knoppen bovenaan een scherm. **Kop**: de balk met een terugknop en de naam van het scherm; die blijft staan als je rolt.
 - **Naambalk**: de smalle balk bovenaan Start met alleen de naam van de app; die blijft ook staan. De twee l'en daarin zijn het **pauzeteken**.
 - **Getallen**: de statistieken op je Profiel (aantal films, gemiddeld cijfer, enz.).
+- **Filmfoto**: de brede foto uit een van je films, bovenaan je Profiel.
+- **Profielfoto**: je eigen foto, in het rondje onder de filmfoto. Alleen jij ziet hem. Bij anderen sta je met een letter in een kleur: je **avatar**.
+- **Zin**: wat je over jezelf schrijft onder je profielfoto, hooguit 40 tekens. Alleen jij ziet hem. Niet je **bio**: die hoort bij je profiel voor vrienden (fase 2).
+- **Favoriete Fillems**: je vier favoriete films, op je Profiel.
 
 ## Ontdekken
 

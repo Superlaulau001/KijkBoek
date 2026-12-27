@@ -17,7 +17,7 @@
 //
 // Volgorde: eerst omhoog (wat dirty is), dan omlaag (alles na de cursor). Laatste aankomst bij de server wint. Iets nog eens versturen omdat het antwoord
 // wegviel, is geen nieuwe aankomst: zie onderweg.js.
-import { TABELLEN, VOLGORDE, naarServer, vanServer, controleer, SLEUTEL, EIGEN_ID_VANAF } from './servervorm.js';
+import { TABELLEN, VOLGORDE, naarServer, vanServer, controleer, wachtOpServer, SLEUTEL, EIGEN_ID_VANAF } from './servervorm.js';
 import { bijOphalen, zoekLokaal } from './samenvoegen.js';
 import { naWissen } from './records.js';
 import { gat, inGat, hierLater, opnieuwVersturen } from './teruggezet.js';
@@ -82,7 +82,7 @@ async function omhoog(ctx) {
   for (const [store, laatst] of [...VOLGORDE.map(s => [s, false]), ['films_v3', true]]) {
     const mis = new Set(fouten.map(f => f.store + f.id + f.updated_at));   // een kijkbeurt die de server niet wil, houdt zijn film niet tegen
     const wacht = new Set(laatst ? (await lokaal.alle('logs')).filter(l => l.dirty && !mis.has('logs' + l.id + l.updated_at)).map(l => l.film_key) : []);
-    const vuil = (await lokaal.alle(store)).filter(r => r.dirty && (store !== 'films_v3' || !!r.deleted_at === laatst) && !(laatst && wacht.has(r.key)));
+    const vuil = (await lokaal.alle(store)).filter(r => r.dirty && !wachtOpServer(store, r) && (store !== 'films_v3' || !!r.deleted_at === laatst) && !(laatst && wacht.has(r.key)));
     const goed = [];
     for (const r of vuil) {
       const rij = naarServer(store, r, { eigenIds }), f = controleer(store, rij);

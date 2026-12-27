@@ -90,6 +90,15 @@ proef('Namen en knoppen op het filmscherm: je opent wat je aanraakt', async ({ A
   }
 });
 
+proef('De knoppen bovenaan je profiel zijn goed te raken', async ({ A }) => {
+  for (const m of TELEFOONS) {
+    await maat(A, m); await naar(A, 'profiel'); await goedTeRaken(A, `Instellingen, je naam en de drie puntjes op ${m[0]} breed`, '.pnaam button'); await goedTeRaken(A, `de onderdelen op ${m[0]} breed`, '.ptabs button', 40);
+    const [[, hoog]] = await raak(A, '.mijfoto'); if (hoog < 75) throw new Error(`je foto op ${m[0]} breed: ${hoog} hoog`);   // rond, dus de hoeken horen er niet bij
+    await goedTeRaken(A, `je zin op ${m[0]} breed`, '.mijzin', 40);
+    await naar(A, 'profiel-aanpassen'); await goedTeRaken(A, `Profiel aanpassen op ${m[0]} breed`, '#panel .mijtop > div button'); await goedTeRaken(A, `een andere filmfoto op ${m[0]} breed`, '#panel .mijrij .kv');
+  }
+});
+
 proef('Kleine knoppen in Instellingen, op de Kijklijst en in een venster zijn goed te raken', async ({ A }) => {
   for (const m of [TELEFOONS[0], TELEFOONS[2]]) {
     await maat(A, m); await naar(A, 'instellingen'); await goedTeRaken(A, `taal op ${m[0]} breed`, '#panel .seg button'); await goedTeRaken(A, `een rij op ${m[0]} breed`, '#panel button.kv'); await goedTeRaken(A, `privacybeleid op ${m[0]} breed`, '#panel .bzlinks [data-act="poortPrivacy"]');

@@ -9,6 +9,8 @@
 // - TMDB-gegevens gaan niet naar de server (6-maandenregel): geen titel bij TMDB-films en in lijsten alleen bij eigen
 //   films, bij favoriete makers alleen het id. Na het ophalen vult samenvoegen.js ze aan uit de lokale versie.
 
+import { flags } from '../../flags.js';
+
 /** Lokale store → tabel op de server. */
 export const TABELLEN = { films_v3: 'films', logs: 'kijkbeurten', lists: 'lijsten', prefs: 'voorkeuren' };
 /** Volgorde bij versturen: films eerst (kijkbeurten verwijzen ernaar via film_key). */
@@ -23,8 +25,15 @@ const KOLOMMEN = {
   lists: { name: 'name', items: 'items', at: 'at', upd: 'upd' },
   prefs: { name: 'name', value: 'value' }
 };
+/** Je foto, je naam en je zin bovenaan je profiel (features/profiel/mij-logic.js). Elk een eigen voorkeur: zo raakt een nieuwe zin je foto niet. */
+const PROFIEL = ['profielfoto', 'profielnaam', 'profielzin'];
 /** Voorkeuren die naar de server mogen (zelfde lijst als de check in de database). */
-export const SERVER_VOORKEUREN = ['diensten', 'mensen', 'swipeNee', 'mascotte', 'import'];
+export const SERVER_VOORKEUREN = ['diensten', 'mensen', 'swipeNee', 'mascotte', 'import', ...PROFIEL];
+/** Zoveel tekens mogen je naam en je zin hooguit zijn, en je foto als tekst (voorkeuren_profiel, migratie 44). */
+export const PROFIEL_MAX = 40, FOTO_MAX = 200000;
+/** Kent de server dit nog niet (migratie 44, flags.profielSync)? Dan blijft het nog even alleen op dit toestel. Het blijft wel als gewijzigd staan, dus het
+ *  gaat vanzelf mee zodra het kan. */
+export const wachtOpServer = (store, rec) => store === 'prefs' && !flags.profielSync && PROFIEL.includes(rec.name);
 /** Eigen films hebben als id een tijdstempel in ms (film/add.js, import); TMDB-id's zijn veel kleiner. */
 export const EIGEN_ID_VANAF = 1e11;
 
@@ -118,6 +127,7 @@ export function controleer(store, rij) {
     if (!SERVER_VOORKEUREN.includes(rij.name)) f.push('name');
     if (rij.name === 'mensen' && rij.value != null && !Array.isArray(rij.value)) f.push('value');
     if (rij.name === 'import' && rij.value != null && !(Number.isSafeInteger(rij.value.films) && rij.value.films >= 0)) f.push('value');   // {films, op}: de server telt ermee
+    if (PROFIEL.includes(rij.name) && rij.value != null && !(typeof rij.value === 'string' && rij.value.length <= (rij.name === 'profielfoto' ? FOTO_MAX : PROFIEL_MAX))) f.push('value');
     if (lengte(rij.value) > 1e6) f.push('value');
   }
   for (const k of HELE_GETALLEN[store] || []) if (rij[k] != null && !Number.isSafeInteger(rij[k])) f.push(k);

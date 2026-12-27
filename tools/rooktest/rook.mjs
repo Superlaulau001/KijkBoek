@@ -113,7 +113,7 @@ await stap('kijkbeurt-weg', `const n=()=>__kb.store.films.get('m603').logs.lengt
 await stap('kijklijst-aan', `__kb.navigate('film',{id:680});await w(2500);const stond=()=>!!(__kb.store.films.get('m680')||{}).watch,was=stond();click('#panel #fknop button');await w(600);click('#panel [data-act="watch"]');await w(800);if(stond()===was)throw new Error('kijklijst verandert niet');
   if(was){click('#panel [data-act="watch"]');await w(800)}const uit={watch:stond(),knop:$('#panel [data-act="watch"]').getAttribute('aria-pressed')};click('#panel .fmklaar');await w(600);return uit`);
 await stap('sluit2', `click('.scrim');await w(600);return $('#sheet').hidden`);
-await stap('instellingen', `click('#v-zoek #tset');await w(800);return txt($('#panel'))`);
+await stap('instellingen', `__kb.navigate('tab',{id:'profiel'});await w(400);click('#tset');await w(800);return txt($('#panel'))`);
 await stap('diensten', `click('[data-act="services"]');await w(2500);return txt($('#panel')).slice(0,300)`);
 await stap('sluit3', `click('.scrim');await w(600);return $('#sheet').hidden`);
 await stap('zoeken', `__kb.navigate('tab',{id:'browse'});await w(500);const q=$('#q');q.value='matrix';q.dispatchEvent(new Event('input',{bubbles:true}));await w(600);await rustig();return txt($('#res')).slice(0,800)`);

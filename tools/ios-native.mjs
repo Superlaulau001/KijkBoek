@@ -49,7 +49,7 @@ export const FOTOS = {
   nl: naam => `${naam} bewaart een afbeelding alleen in Foto's als jij dat kiest.`,
   en: naam => `${naam} only saves an image to Photos when you choose to.`,
 };
-/** Waarom de app bij je camera wil: alleen als je zelf 'Maak foto' kiest, bij een maker op Ontdek (features/makers). */
+/** Waarom de app bij je camera wil: alleen als je zelf 'Maak foto' kiest, bij je profielfoto (features/profiel) of een maker op Ontdek (features/makers). */
 export const CAMERA = {
   nl: naam => `${naam} gebruikt de camera alleen als jij een foto maakt.`,
   en: naam => `${naam} only uses the camera when you take a photo.`,

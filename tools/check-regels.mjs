@@ -182,6 +182,7 @@ if (process.env.RELEASE) {
   if (flags.quizDemo) fout('src/flags.js', 0, 'release: quizDemo moet uit (een verzonnen quiz; Apple keurt voorbeeldinhoud af)');
   if (flags.quiz && !(flags.vrienden && flags.chat && flags.groepen && flags.melden && flags.goud)) fout('src/flags.js', 0, 'release: de quiz werkt alleen samen met vrienden, chat, groepen, melden en goud');
   if (flags.meten) fout('src/flags.js', 0, 'release: meten moet uit (de opstartmeting is alleen om te testen)');
+  if (!flags.profielSync) fout('src/flags.js', 0, 'release: profielSync moet aan (na migratie 44 op het echte project), anders is iemand met een nieuwe telefoon zijn profielfoto, naam en zin kwijt');
   if ((flags.vrienden || flags.reviews || flags.chat) && !flags.melden) fout('src/flags.js', 0, 'release: met vrienden, reviews of chat moet melden aan (Apple-richtlijn 1.2: inhoud van gebruikers kunnen melden)');
   for (const p of ['public/privacy.html', 'public/voorwaarden.html', 'public/spelregels.html']) if (/class="vul"/.test(readFileSync(join(ROOT, p), 'utf8'))) fout(p, 0, 'release: er staan nog in te vullen plekken in (class="vul", bijv. de datum van publicatie)');
   // alleen voor de app op fillem.nl (npm run website:live)

@@ -1,0 +1,23 @@
+/* Over jou. Op het profiel: je foto in een rondje, met je zin eronder. De hoogte staat vast (--mij in style.css rekent ermee). */
+.pmij { display: flex; flex-direction: column; align-items: center; padding-top: 16px; }
+.mijfoto, .mijgroot { display: block; border-radius: 50%; }
+.mijzin { position: relative; max-width: 100%; min-height: calc(1.6 * var(--tekst-sm)); margin-top: 8px; font-size: min(var(--tekst-sm), 4.1vw); line-height: 1.6; text-align: center; overflow-wrap: anywhere; }
+.mijzin::after { content: ""; position: absolute; inset: -4px -12px -16px; }   /* raakvlak 44 hoog */
+.mijzin.leeg { color: var(--kleur-tekst-zacht); }
+
+/* het venster Profiel aanpassen */
+.mijtop { display: flex; flex-direction: column; align-items: center; margin-top: 18px; }
+.mijgroot { --rondfoto: 112px; }
+.mijtop > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--ruimte-5); margin-top: 4px; }
+.mijtop > div button { min-height: var(--knop); padding: 0 6px; color: var(--kleur-accent); font-weight: 500; } .mijtop > div .weg { color: var(--kleur-fout); }
+.mijlab { display: flex; justify-content: space-between; } .mijlab span { color: var(--kleur-tekst-zacht); font-weight: 400; font-variant-numeric: tabular-nums; }
+.mijrij { margin-top: var(--ruimte-4); }
+
+/* je foto op zijn plek schuiven: het rondje staat stil, de foto beweegt. Wat buiten het rondje valt is gedimd */
+.mijsnij { position: relative; width: min(100%, max(220px, 100vh - 330px)); margin: 16px auto 0; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-lg); background: var(--film-zwart); cursor: move; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.mijsnij:focus-visible { outline: 2px solid var(--kleur-accent); outline-offset: 3px; }
+.mijrond { position: absolute; inset: 0; }
+.mijrond img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none; }
+.mijrond::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--kleur-tekst); border-radius: 50%; box-shadow: 0 0 0 200vmax var(--waas-1); }
+.mijschuif { display: flex; align-items: center; gap: var(--ruimte-4); min-height: var(--knop); margin-top: var(--ruimte-3); font-weight: 600; font-size: var(--tekst-sm); }
+.mijschuif input { flex: 1; min-width: 0; height: var(--knop); margin: 0; accent-color: var(--kleur-accent); }

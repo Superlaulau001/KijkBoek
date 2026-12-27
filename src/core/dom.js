@@ -103,6 +103,14 @@ export function stopScroll(el, y = 0) {
   el.style.overflowY = 'hidden'; el.scrollTop = y;
   requestAnimationFrame(() => { el.style.overflowY = ''; if (Math.abs(el.scrollTop - y) > 1) el.scrollTop = y });
 }
+/** Zo ver moet je rollen om r ({top, bottom}) tussen boven en onder te krijgen, met wat ruimte eromheen: zo min mogelijk, en 0 als het er al staat.
+ *  Past het niet, dan staat het begin bovenaan; vult het de hele plek al, dan blijft het zo. */
+export function rolNodig(r, boven, onder, ruimte = 12) {
+  const erboven = r.top - boven, eronder = onder - r.bottom;   // minder dan 0: daar valt het buiten beeld
+  if (eronder < 0 && erboven > 0) return Math.max(0, Math.min(ruimte - eronder, erboven - ruimte));
+  if (erboven < 0 && eronder > 0) return -Math.max(0, Math.min(ruimte - erboven, eronder - ruimte));
+  return 0;
+}
 /** Rustig naar boven rollen; staat 'Verminder beweging' aan, dan in één keer. */
 export const rolNaarBoven = el => el.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 /** Waarde van een CSS-variabele uit tokens.css (voor canvas en kleurberekeningen). */

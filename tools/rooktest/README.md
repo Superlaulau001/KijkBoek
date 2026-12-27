@@ -168,6 +168,15 @@ node tools/rooktest/makers.mjs http://localhost:5173/                 # ongeveer
 node tools/rooktest/makers.mjs http://localhost:5173/ --foto=<map>    # zet elk scherm op de foto
 ```
 
+### Je foto, je naam en je zin op Profiel
+
+`mij.mjs` kiest een echt fotobestand (ook een die gedraaid is opgeslagen, zoals een iPhone dat doet), knijpt en schuift met twee vingers, bewaart, en kijkt of het gezicht in het midden van het rondje staat. Ook: je naam en zin typen, je foto weghalen, een bestand dat geen foto is, de waarschuwing bij uitloggen, en het toetsenbord van een iPhone (nagebootst): het vak waarin je typt moet erboven staan. Doe dit na een wijziging in `features/profiel`, `core/beeld.js`, `core/viewport.js` of `core/store/servervorm.js`.
+
+```sh
+node tools/rooktest/mij.mjs http://localhost:5173/                    # ongeveer 30 seconden
+node tools/rooktest/mij.mjs http://localhost:5173/ --foto=<map>       # zet elk scherm op de foto
+```
+
 ### Het titelbeeld van Ontdek
 
 Op een groot scherm staat de naam van de maker over een foto heen. `titelbeeld.mjs` meet op tien maten of de letters genoeg afsteken en of alles past: met het voorbeeld, en met het moeilijkste geval, een spierwitte foto met korte, lange en staartige namen en een te lang citaat. `toegankelijk.mjs` slaat zulke tekst over, want er ligt een plaatje onder. (Voor de knoppen in de foto bovenaan Profiel meet `breed-proef.mjs` het: `--alleen=profiel:`.) Doe dit na een wijziging in `foto.js` of `groot.css` van Ontdek, of in de kleuren van de foto (`--avond-…` en `--foto-…` in `tokens.css`).

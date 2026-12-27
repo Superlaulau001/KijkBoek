@@ -9,6 +9,7 @@ import { echtAan, laadAlsNodig } from '../vrienden/echt-logic.js';
 import { ververs } from '../vrienden/kijkt.js';
 import { statsVan, gesorteerd, jarenVan, verdeling } from './reken.js';
 import { likes } from '../persoon/logic.js';
+import { mijnNaam } from './mij-logic.js';
 
 export const DELEN = ['profiel', 'dagboek', 'films', 'lijsten'];
 /** Begin-stand van de tab (ook na 2 minuten weg, zie core/tabstand.js). */
@@ -34,12 +35,12 @@ export const myFilms = (docs = eigen(), sort = S.sort) => gesorteerd(docs, sort)
 export const years = (docs = eigen()) => jarenVan(docs);
 export const recentMilestones = () => milestones().slice(0, 5);
 
-/** Wie je bent: {naam, bio}. Alleen met een echt profiel; zonder profiel is naam ''. klaar() als er later iets binnenkomt. */
+/** Heb je een profiel dat vrienden zien, dan komt je naam daarvandaan. Anders vul je hem hier zelf in (mij-logic.js). */
+export const vriendenNaam = () => (echtAan() && bekendProfiel()?.weergavenaam) || '';
+/** Hoe je heet, of ''. klaar() als er later iets binnenkomt. */
 export function wieBenIk(klaar) {
-  if (!echtAan()) return { naam: '', bio: '' };
-  laadAlsNodig(klaar, ververs());
-  const p = bekendProfiel();
-  return { naam: p?.weergavenaam || '', bio: p?.bio || '' };
+  if (echtAan()) laadAlsNodig(klaar, ververs());
+  return vriendenNaam() || mijnNaam();
 }
 
 /* --- het beeld bovenaan --- */
