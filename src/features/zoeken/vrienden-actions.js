@@ -11,10 +11,10 @@ import { bron, opWijziging } from '../vrienden/bron.js';
 import { resetQuery } from './logic.js';
 import { renderResults } from './screen.js';
 import { verlaatVeld } from './veld.js';
-import { inVrienden } from './waar.js';
+import { inVrienden, metVrienden } from './waar.js';
 
-/** De bron van Vrienden laten zoeken op wat er staat. Bij films wist dit de vorige uitkomst. */
-export const zoekWie = () => bron().zoekMensen(inVrienden() ? S.q : '');
+/** De bron van Vrienden laten zoeken op wat er staat. Bij films wist dit de vorige uitkomst. Kun je hier geen vrienden zoeken, dan blijft de bron met rust. */
+export const zoekWie = () => { if (metVrienden()) bron().zoekMensen(inVrienden() ? S.q : '') };
 /** Kies waar je in zoekt, met dit zoekwoord in het veld. */
 export function zetWaar(waar, q = S.q) {
   S.zoekIn = waar; resetQuery(); S.q = q; const veld = $('#q'); if (veld) veld.value = q;

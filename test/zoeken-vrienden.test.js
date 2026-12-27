@@ -8,7 +8,7 @@ Object.assign(flags, { accounts: false, vrienden: false, vriendenDemo: true });
 const { S } = await import('../src/core/shell.js'), { setSetting } = await import('../src/core/settings.js'), { addTexts } = await import('../src/core/i18n/index.js');
 for (const naam of ['vrienden', 'chat', 'zoeken']) for (const taal of ['nl', 'en']) addTexts(taal, (await import(`../src/features/${naam}/${taal}.json`, { with: { type: 'json' } })).default, naam);
 const W = await import('../src/features/zoeken/waar.js'), B = await import('../src/features/vrienden/demo/bron.js');
-const { vriendenUit } = await import('../src/features/zoeken/vrienden-screen.js'), { mensRij, metKnop } = await import('../src/features/vrienden/mensrij.js');
+const { zoekWie } = await import('../src/features/zoeken/vrienden-actions.js'), { vriendenUit } = await import('../src/features/zoeken/vrienden-screen.js'), { mensRij, metKnop } = await import('../src/features/vrienden/mensrij.js');
 
 beforeEach(() => { Object.assign(flags, { zoekVrienden: true, vrienden: false, vriendenDemo: true }); Object.assign(S, { q: '', zoekIn: 'films' }); W.zetOpen(false); setSetting('taal', 'nl'); B.vergeet() });
 /** Alleen de woorden. Een vakje dat niet is ingevuld ('{n}') of een sleutel zonder tekst hoort nooit in beeld. */
@@ -26,8 +26,10 @@ test('zonder de tab Vrienden, of met de vlag uit, is het gewoon het zoekveld voo
   for (const uit of [{ vriendenDemo: false }, { zoekVrienden: false }]) {
     Object.assign(flags, { zoekVrienden: true, vrienden: false, vriendenDemo: true }, uit); W.zetOpen(true); Object.assign(S, { q: 'e', zoekIn: 'vrienden' });
     assert.deepEqual([W.metVrienden(), W.knoppenTeZien(), W.inVrienden(), W.toevoegActie()], [false, false, false, 'nieuwGesprek'], JSON.stringify(uit));
+    B.zoekMensen('oma'); zoekWie(); assert.equal(B.anderen().stand, 'ok', 'het zoekveld laat de bron van Vrienden met rust');
   }
   Object.assign(flags, { zoekVrienden: true, vrienden: true }); assert.equal(W.metVrienden(), true, 'met echte vrienden en zonder voorbeeld');
+  Object.assign(flags, { vrienden: false, vriendenDemo: true }); S.zoekIn = 'films'; zoekWie(); assert.equal(B.anderen().stand, 'leeg', 'kan het wel, dan wist zoeken naar films de vorige uitkomst');
 });
 
 test('het voorbeeld zoekt zoals de server: het begin van de gebruikersnaam, vanaf drie letters, zonder je vrienden', () => {
