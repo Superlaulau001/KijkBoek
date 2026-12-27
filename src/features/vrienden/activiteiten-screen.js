@@ -11,6 +11,7 @@ import { cijferTekst } from '../../ui/stars.js';
 import { bigPoster, breedBeeld } from '../film/parts.js';
 import { bron } from './bron.js';
 import { leegHtml, standHtml, laadFout } from './stand.js';
+import { toevoegActie } from '../zoeken/waar.js';
 
 const tk = (k, v) => t('vrienden.doen.' + k, v);
 
@@ -46,5 +47,5 @@ export function activiteitenHtml() {
   const s = bron().activiteiten();
   return standHtml(s, laadFout, 'vriendenOpnieuw')
     || (s.items.length ? s.items.map(itemHtml).join('') + (s.fout ? `<p class="vstand" role="status">${laadFout(s.fout)}</p>` : '') + (s.meer ? `<div class="vmeer">${button({ label: t(s.laadtMeer ? 'ui.laden' : 'vrienden.meer'), act: 'vrMeer', attrs: s.laadtMeer ? { disabled: 'disabled' } : {} })}</div>` : '')
-      : leegHtml({ kop: tk('leeg'), tekst: tk('leegUitleg'), knop: button({ label: t(bron().vrienden().lijst.length ? 'chat.nieuwGesprek' : 'vrienden.echt.toevoegen'), act: 'nieuwGesprek', variant: 'pri' }) }));
+      : leegHtml({ kop: tk('leeg'), tekst: tk('leegUitleg'), knop: button({ ...(bron().vrienden().lijst.length ? { label: t('chat.nieuwGesprek'), act: 'nieuwGesprek' } : { label: t('vrienden.echt.toevoegen'), act: toevoegActie() }), variant: 'pri' }) }));
 }

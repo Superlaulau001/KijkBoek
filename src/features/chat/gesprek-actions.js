@@ -14,7 +14,7 @@ import { bron, opWijziging } from '../vrienden/bron.js';
 import { laadFout } from '../vrienden/stand.js';
 import { zetConcept, voegConceptToe } from './concept.js';
 import { drawGesprek, zetBerichten, zetVoet, naarOnder, foutTekst, toonEerder } from './gesprek-screen.js';
-import { drawNieuw, drawChatKies, zetNieuw } from './nieuw-screen.js';
+import { drawNieuw, drawChatKies, metAnderen, zetNieuw } from './nieuw-screen.js';
 import { drawFilmKies, zetFilmKies } from './filmkies-screen.js';
 
 const open = k => { const d = topS(); return d && d.k === k ? d : null };
@@ -107,7 +107,7 @@ registerActions({
 document.addEventListener('input', e => {
   const id = e.target?.id, d = topS(); if (!d) return;
   if (id === 'ch-tekst' && d.k === 'gesprek') { zetConcept(d.id, e.target.value); zetVoet(d) }
-  if (id === 'n-zoek') { d.q = e.target.value; if (d.k === 'nieuwGesprek') bron().zoekMensen?.(d.q); zetNieuw(d) }
+  if (id === 'n-zoek') { d.q = e.target.value; if (metAnderen(d)) bron().zoekMensen(d.q); zetNieuw(d) }
   if (id === 'fk-zoek') { d.q = e.target.value; zoekTitel(d.q, () => { if (topS() === d) zetFilmKies(d) }); zetFilmKies(d) }
 });
 // Een kaart van Fillem aantikken, naast de knoppen erin: de tijd.
