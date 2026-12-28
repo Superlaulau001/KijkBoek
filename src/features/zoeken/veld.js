@@ -40,26 +40,34 @@ export function zetKop() {
 /** Passen de knoppen niet naast elkaar (grote letters), dan rolt de rij opzij. De knop die je koos staat er altijd helemaal in. */
 function inBeeld(b, rij) { const r = b.getBoundingClientRect(), v = rij.getBoundingClientRect(), x = rolNodig({ top: r.left, bottom: r.right }, v.left, v.right, 20); if (x) rij.scrollLeft += x }
 
-// Een iPhone staat stil terwijl het toetsenbord komt of gaat, de eerste keer wel een kwart seconde. Begint het veld precies dan te schuiven, dan mis je het begin en zie
-// je een sprong. Is het eenmaal op gang, dan loopt het gewoon door (style.css). Daarom zitten er altijd vier beeldjes tussen het toetsenbord en het schuiven: met twee of
-// drie haalde het een het ander soms nog in (28 december 2026 gemeten in de simulator). In de app begint het schuiven bij je tik, en komt daarna pas het toetsenbord. Een
-// browser geeft alleen een toetsenbord op het moment van de tik zelf, en met het vinkje boven het toetsenbord sluit iOS het zelf: dan wacht het schuiven.
-// Alleen het laatste telt: tik je intussen al ergens anders op, dan gaat het vorige niet meer door.
+// Het veld en het toetsenbord bewegen samen. Een iPhone heeft na je tik zo'n 0,14 seconde nodig voor zijn toetsenbord (de eerste keer langer), en staat dan even stil. Begint
+// het veld al bij je tik, dan is het er lang voor het toetsenbord; begint het tijdens dat stilstaan, dan mis je het begin en zie je een sprong. Daarom vertrekt het op het
+// seintje dat het toetsenbord beweegt: dan wordt visualViewport kleiner of groter. Komt dat niet, dan vertrekt het vanzelf: in de app na 0,3 seconde (een los toetsenbord), in een browser na een paar beeldjes. Gemeten in
+// de simulator op 28 december 2026. Alleen het laatste telt: tik je intussen al ergens anders op, dan gaat het vorige niet meer door.
 let beurt = 0;
-function naVierBeeldjes(fn) { const mijn = ++beurt; let n = 4; const tel = () => { if (mijn !== beurt) return; if (n--) requestAnimationFrame(tel); else fn() }; tel() }
+function naBeeldjes(n, fn, ookBijSeintje) {
+  const mijn = ++beurt, doe = () => { visualViewport?.removeEventListener('resize', doe); if (mijn === beurt) { beurt++; fn() } };
+  const tel = () => { if (mijn === beurt && n--) requestAnimationFrame(tel); else doe() };
+  if (ookBijSeintje) visualViewport?.addEventListener('resize', doe);
+  tel();
+}
+// Na het seintje nog één beeldje: iOS past dan de maat van de pagina aan, en wie meteen vertrok miste vier van de vijf keer het begin.
+const metToetsenbord = fn => naBeeldjes(isNative() ? 18 : 3, () => naBeeldjes(2, fn), true);
 /** Klaar met zoeken, of naar een andere tab: het veld terug op zijn plek (als er niets meer in staat: waar.js), en het toetsenbord weg. */
 export function verlaatVeld() {
-  const a = document.activeElement; beurt++; zetBezig(false); zetRand(false); zetKop();
-  if (inKop(a) && !a.matches('.filterknop, .zterug')) naVierBeeldjes(() => a.blur());   // die twee blijven staan: daar kun je met het toetsenbord verder
+  const a = document.activeElement; beurt++; zetBezig(false); zetRand(false);
+  if (isNative() && a?.id === 'q') return naBeeldjes(2, () => a.blur());   // het veld gaat mee met het toetsenbord (focusout)
+  zetKop(); if (inKop(a) && !a.matches('.filterknop, .zterug')) a.blur();   // die twee blijven staan: daar kun je met het toetsenbord verder
 }
 document.addEventListener('mousedown', e => {
   const q = e.target; if (q.closest?.('.zwaar, .zstop')) return e.preventDefault();   // de knoppen pakken de aandacht niet van het veld af: je kunt meteen verder typen
   if (q.id !== 'q' || !isNative() || kopOpen()) return;
-  zetBezig(true); if (kopOpen()) { e.preventDefault(); zetRand(true); zetKop(); naVierBeeldjes(() => q.focus()) }   // valt er niets te kiezen, dan schuift er ook niets
+  // In de app eerst de rand, en twee beeldjes later pas het toetsenbord: zo zie je meteen dat je tik aankwam. Een browser geeft alleen een toetsenbord bij de tik zelf.
+  zetBezig(true); if (kopOpen()) { e.preventDefault(); zetRand(true); zetTekst(kop()); naBeeldjes(2, () => document.activeElement === q ? metToetsenbord(zetKop) : q.focus()) }   // valt er niets te kiezen, dan schuift er ook niets. Net op Annuleren getikt? Dan heeft het veld de aandacht nog, en komt er geen focusin
 });
 document.addEventListener('focusin', e => {
   const veld = e.target.id === 'q'; if (!inKop(e.target) || (!veld && !kopOpen())) return;
-  zetBezig(true); zetRand(veld); zetTekst(kop()); naVierBeeldjes(zetKop);
+  zetBezig(true); zetRand(veld); zetTekst(kop()); metToetsenbord(zetKop);
 });
 // Tik je op het kruisje, dan sta je meteen weer in het veld. En ga je naar een ander venster van je computer, dan ben je hier nog niet weg. Dus na het wachten nog eens kijken.
-document.addEventListener('focusout', e => { if (inKop(e.target)) { zetRand(false); naVierBeeldjes(() => { if (!inKop(document.activeElement)) { zetBezig(false); zetKop() } }) } });
+document.addEventListener('focusout', e => { if (inKop(e.target)) { zetRand(false); metToetsenbord(() => { if (!inKop(document.activeElement)) { zetBezig(false); zetKop() } }) } });

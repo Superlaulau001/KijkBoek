@@ -70,15 +70,20 @@ for (const waar of ['telefoon', 'laptop']) proef(`Het veld schuift omhoog en wee
   gelijk('en bij het sluiten', [stil(p), p.at(-1)[2], p.at(-1)[3]], [1, rust[2], rust[3]]); gelijk('ook dan alleen wat soepel kan', await A.ev(LOOPT), SOEPEL);
 });
 
-proef('In de app begint het schuiven vóór het toetsenbord komt of gaat, in een browser andersom', 'telefoon', async ({ A }) => {
-  // een iPhone staat stil terwijl het toetsenbord komt: dan moet het veld al op gang zijn (veld.js). In een browser komt het toetsenbord alleen bij de tik zelf. De blauwe rand hoort bij het schuiven
+proef('Het veld schuift samen met het toetsenbord, en je ziet meteen dat je tik aankwam', 'telefoon', async ({ A }) => {
+  // het veld wacht op het seintje dat het toetsenbord beweegt (visualViewport); komt dat niet, dan vertrekt het vanzelf (veld.js). In de app staat de blauwe rand er al voor het toetsenbord
   const orde = `const o=__o.splice(0);return o`, app = aan => A.ev(aan ? `window.Capacitor={isNativePlatform:()=>true}` : `delete window.Capacitor`);
   await naarTab(A, 'browse'); await tot(A, 'open pagina', VELD, LEEG);
   await A.ev(`window.__o=[];document.addEventListener('transitionstart',e=>{if(e.target.matches('.zveld')&&e.propertyName==='transform')__o.push('schuift'+(getComputedStyle(document.querySelector('.zvlak')).boxShadow==='none'?'':' met rand'))});for(const n of ['focusin','focusout'])document.addEventListener(n,e=>{if(e.target.id==='q')__o.push(n==='focusin'?'komt':'gaat')})`);
-  await app(true); await tik(A, '#q'); await tot(A, 'in de app: open', VELD, BEZIG); await A.ev(STIL); gelijk('eerst schuiven, dan het toetsenbord', await A.ev(orde), ['schuift met rand', 'komt']); await typ(A, 'e'); await tot(A, 'je kunt typen', VELD, films('e')); await tik(A, '#q'); gelijk('nog een tik in het veld', await A.ev(VELD), films('e'));
-  await tik(A, '.zstop'); await tot(A, 'in de app: dicht', VELD, LEEG); await A.ev(STIL); gelijk('ook bij het sluiten eerst schuiven', await A.ev(orde), ['schuift', 'gaat']);
+  await app(true); await tik(A, '#q'); await tot(A, 'in de app, zonder seintje: open', VELD, BEZIG); await A.ev(STIL); gelijk('eerst het toetsenbord vragen, dan schuiven', await A.ev(orde), ['komt', 'schuift met rand']); await typ(A, 'e'); await tot(A, 'je kunt typen', VELD, films('e')); await tik(A, '#q'); gelijk('nog een tik in het veld', await A.ev(VELD), films('e'));
+  await tik(A, '.zstop'); await tot(A, 'in de app: dicht', VELD, LEEG); await A.ev(STIL); gelijk('ook bij het sluiten', await A.ev(orde), ['gaat', 'schuift']);
+  const NU = `const q=$('#q'),k=$('.zkop'),nu=()=>[k.classList.contains('typt'),document.activeElement===q,k.classList.contains('open')],vlot=async open=>{visualViewport.dispatchEvent(new Event('resize'));let n=0;while(nu()[2]!==open&&n<30){n++;await new Promise(requestAnimationFrame)}return n<=3||n}`;
+  gelijk('meteen de rand, dan het toetsenbord, en bij het seintje het veld', await A.ev(`${NU};q.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));const uit=[nu()];await tot(()=>nu()[1]);return [...uit,nu(),await vlot(true)]`), [[true, false, false], [true, true, false], true]); await A.ev(STIL);
+  gelijk('sluiten: de rand meteen weg, en het veld bij het seintje', await A.ev(`${NU};$('.zstop').click();const uit=[nu()];await tot(()=>!nu()[1]);return [...uit,nu(),await vlot(false)]`), [[false, true, true], [false, false, true], true]); await A.ev(STIL); await A.ev(orde);
   await A.ev(`$('#q').dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));$('.zstop').click();await w(300)`);
   gelijk('tik en meteen Annuleren: het toetsenbord komt niet alsnog', [await A.ev(VELD), await A.ev(orde)], [LEEG, []]);
+  await A.ev(`const q=$('#q'),neer=()=>q.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));neer();await tot(()=>document.activeElement===q);$('.zstop').click();neer();await w(500)`);
+  gelijk('tik, Annuleren en meteen weer tik: het veld gaat toch open', await A.ev(VELD), BEZIG); await tik(A, '.zstop'); await tot(A, 'weer dicht', VELD, LEEG); await A.ev(STIL); await A.ev(orde);
   await app(false); await tik(A, '#q'); await tot(A, 'in een browser: open', VELD, BEZIG); await A.ev(STIL); gelijk('het toetsenbord meteen bij de tik', await A.ev(orde), ['komt', 'schuift met rand']);
 });
 
