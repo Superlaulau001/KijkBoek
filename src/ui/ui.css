@@ -123,7 +123,8 @@
 
 /* Elke poster heeft een heel dun, dicht randje. Het is een echte rand met het plaatje erbinnen: zo schemert de poster er nergens doorheen, ook niet in de
    ronde hoeken. De buitenmaat blijft gelijk. Een brede foto uit een film en een leeg vak zijn geen poster en krijgen er geen. */
-.po, .kvak i, .lcov:has(img), :is(.pgroot, .swc, .mkvragen) img, :is([data-fpick^="like"], [data-fpick^="coll"]) .ph:has(img) { border: 1px solid var(--poster-rand); }
+.po, .kvak i, .lcov:has(img), :is(.pgroot, .swc, .mkvragen) img, :is([data-fpick^="like"], [data-fpick^="coll"]) .ph:has(img) { border: .7px solid var(--poster-rand); }   /* .7px = twee beeldpunten op een iPhone */
+.kvak i { border-color: var(--poster-rand-tegel); }
 :is(.gdoek, .gzaaltje, .vabeeld, .gbeeld, .pstrook, .kkies, .mkwacht) .po, .po.qpleeg { border: 0; }
 
 /* Affiche (ui/affiche.js) met linksboven een cijfer: klein en doorzichtig, zodat de poster zichtbaar blijft.
