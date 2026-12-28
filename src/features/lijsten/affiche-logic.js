@@ -63,6 +63,8 @@ export const SOORT = {
   affiche: { vanaf: [5, 6.6, 8.1, 9.8, 10.3, 11.4, 12.8, 14.4, 16.2], tekst: breed => breed * 6 / 7, maten: breed => [['4xl', 1], ['3xl', 2], ['2xl', breed < 12 ? 2 : 3], ['kop', 3], ['xl', 4], ['base', 5], ['sm', 6]] },
   kop: { vanaf: [12, 16.5, 20, 23.5, 38], tekst: breed => breed - 3, maten: () => [['4xl', 2], ['3xl', 4], ['2xl', 5], ['kop', 6]] }
 };
+/** Tussen de films in Activiteiten is een lijst net zo breed als de kop, maar iets rustiger: alleen een naam op één regel wordt zo groot als kan. */
+SOORT.breed = { ...SOORT.kop, maten: () => [['4xl', 1], ['3xl', 2], ['2xl', 3], ['kop', 6]] };
 const DUBBEL = /[\u2E80-\u9FFF\uAC00-\uD7AF\uFF00-\uFF60]|\p{Extended_Pictographic}/gu;   // Chinees, Japans, Koreaans en emoji: zo breed als ze hoog zijn
 const woordBreed = w => naamBreed(w) + .6 * (w.match(DUBBEL)?.length || 0);
 /** Op hoeveel regels de woorden komen als er `ruimte` em op een regel past. Infinity = een woord is te lang. */

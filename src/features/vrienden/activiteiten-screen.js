@@ -9,6 +9,9 @@ import { button } from '../../ui/button.js';
 import { svg } from '../../ui/icon.js';
 import { cijferTekst } from '../../ui/stars.js';
 import { bigPoster, breedBeeld } from '../film/parts.js';
+import { afficheBreed } from '../lijsten/affiche.js';
+import { afficheVanAnder } from '../lijsten/logic.js';
+import { naarLijst } from './alles-screen.js';
 import { bron } from './bron.js';
 import { leegHtml, standHtml, laadFout } from './stand.js';
 import { toevoegActie } from '../zoeken/waar.js';
@@ -28,11 +31,8 @@ function mijn(a, titel) {
   return { voor: '', na: `<button class="${aan ? 'on' : ''}" data-wadd="${a.filmId}" aria-label="${esc(titel)}: ${t(aan ? 'ui.opKijklijst' : 'ui.zetOpKijklijst')}">${svg(aan ? 'check' : 'plus', 2.4)}</button>` };
 }
 
-function lijstHtml(a) {
-  const L = a.lijst, naam = esc(maskeer(L.naam));
-  return `<button class="vastrook" data-vlijst="${esc(L.id)}" data-van="${esc(a.wie.id)}" aria-label="${naam}">${L.films.slice(0, 4).map(id => bigPoster(id, '', 'w342')).join('')}</button>
-    <div class="vaonder"><button class="vatekst" data-vlijst="${esc(L.id)}" data-van="${esc(a.wie.id)}"><b>${naam}</b><small>${tk('lijstMet', { n: L.aantal })}</small></button><span class="vaknop">${schrijf(a)}</span></div>`;
-}
+/** Een nieuwe lijst: zijn affiche over de hele breedte. */
+const lijstHtml = a => `<div class="valijst">${afficheBreed(afficheVanAnder(a.lijst), naarLijst(a.lijst, a.wie))}<span class="vaknop">${schrijf(a)}</span></div>`;
 /** zelfde = net als het item erboven over deze film: dan een smalle rij met poster in plaats van het grote beeld. Op een groot scherm staan ze
  *  naast elkaar in plaats van onder elkaar, dus daar heeft elk item zijn eigen beeld. */
 function filmHtml(a, zelfde) {

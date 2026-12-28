@@ -47,8 +47,7 @@
 .gawie { flex: none; width: 46px; height: 46px; } .gakop { display: flex; align-items: baseline; gap: 8px; line-height: 1.25; } .gakop b { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; font-size: var(--tekst-base); } .gakop span { flex: none; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
 .gact .gawat { margin-top: 2px; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); line-height: 1.35; } .gawat b { color: var(--kleur-tekst); font-weight: 500; overflow-wrap: anywhere; } .gawat .ct { margin-left: 4px; vertical-align: -1px; } .gawat .ct svg { width: 14px; height: 14px; } .galijst { display: block; }
 .gact .citaat { margin-top: 3px; font-size: var(--tekst-base); line-height: 1.35; overflow-wrap: anywhere; }
-.gaposter { flex: none; align-self: flex-start; } .gaposter .po, .gastapel .po { width: 46px; height: 69px; border-radius: 4px; }
-.gastapel { position: relative; flex: none; width: 66px; height: 69px; align-self: flex-start; } .gastapel .po { position: absolute; right: 0; top: 0; box-shadow: 0 0 0 1.5px var(--kleur-achtergrond); } .gastapel .po:nth-last-child(2) { right: 10px; top: 3px; height: 63px; } .gastapel .po:nth-last-child(3) { right: 20px; top: 6px; height: 57px; }
+.gaposter { flex: none; align-self: flex-start; } .gaposter > .po { width: 46px; height: 69px; border-radius: 4px; }
 .gameer { padding: 14px 20px 0; }
 
 /* Een nieuwe groep */

@@ -17,10 +17,6 @@
     "gezien": "Watched this film {w}",
     "wilZien": "Wants to watch this film",
     "lijst": "Made a list {w}",
-    "lijstMet": {
-      "one": "List with 1 film",
-      "other": "List with {n} films"
-    },
     "schrijf": "Send {naam} a message",
     "jij": "you",
     "leeg": "Nothing to see yet",

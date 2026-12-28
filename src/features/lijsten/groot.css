@@ -25,7 +25,7 @@
 @media (min-width: 1100px) { html.groot .sheet.naast .lafgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } html.groot .sheet.naast .lwand { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 1400px) { html.groot .sheet.naast .lafgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (hover: hover) and (pointer: fine) {
-  html.web .laf { transition: filter var(--duur-snel); } html.web .lafk:hover .laf { filter: brightness(1.12); }
+  html.web :is(.laf, .lafbreed) { transition: filter var(--duur-snel); } html.web .lafk:hover > span, html.web .gaposter:hover > .laf { filter: brightness(1.12); }
   html.web :is(.lpillen, .lvolg) button:hover, html.web .lmander:hover { filter: brightness(1.2); }
   html.web .lplus:hover span { text-decoration: underline; text-underline-offset: 3px; }
 }

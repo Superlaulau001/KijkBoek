@@ -20,7 +20,7 @@
 .vakop { display: flex; align-items: center; gap: 11px; width: 100%; min-height: var(--knop); padding: 0 20px 11px; text-align: left; }
 .vawie { flex: 1; min-width: 0; line-height: 1.25; } .vawie b { display: block; font-weight: 600; font-size: var(--tekst-base); } .vawie span { color: var(--kleur-tekst-zacht); }
 .vabeeld { display: block; width: 100%; } .vabeeld .po { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; } .vabeeld.laag .po { aspect-ratio: 16 / 9; }
-.vastrook { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; width: 100%; } .vastrook .po { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 0; }
+.valijst { position: relative; } .valijst .vaknop { position: absolute; right: 12px; bottom: 6px; margin: 0; } .valijst .vaknop button { color: var(--kleur-tekst-op-helder); }   /* het affiche met de knop erop */
 .vaonder { display: flex; align-items: flex-start; gap: 2px; padding: 12px 12px 0 20px; }
 .vatekst { flex: 1; min-width: 0; text-align: left; } .vatekst b { display: block; font-weight: var(--gewicht-xl); font-size: var(--tekst-xl); letter-spacing: var(--spatie-xl); font-family: var(--font-kop); line-height: 1.15; overflow-wrap: anywhere; }
 .vatekst .citaat { margin: 5px 0 0; font-size: var(--tekst-base); line-height: 1.35; overflow-wrap: anywhere; } .vatekst small { display: block; margin-top: 4px; font-size: var(--tekst-sm); color: var(--kleur-tekst-zacht); }

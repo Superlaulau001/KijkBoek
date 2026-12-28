@@ -10,7 +10,10 @@ import { kopBalk, sectieKop } from '../../ui/balk.js';
 import { svg } from '../../ui/icon.js';
 import { cijferTekst } from '../../ui/stars.js';
 import { phHtml, bigPoster } from '../film/parts.js';
+import { afficheMini } from '../lijsten/affiche.js';
+import { afficheVanAnder } from '../lijsten/logic.js';
 import { teller, voorproef } from '../chat/lijst-screen.js';
+import { naarLijst } from '../vrienden/alles-screen.js';
 import { bron } from '../vrienden/bron.js';
 import { ledenTekst } from './leden.js';
 import { drawZonderGroep } from './weg-screen.js';
@@ -19,7 +22,7 @@ import { zaalHtml, naamBij, titelBij, teOpenen } from './zaal.js';
 const tk = (k, v) => t('groepen.' + k, v), PER = 20;
 
 function posters(a) {
-  if (a.lijst) return `<button class="gastapel" data-vlijst="${esc(a.lijst.id)}" data-van="${esc(a.wie.id)}" aria-label="${esc(maskeer(a.lijst.naam))}">${a.lijst.films.slice(0, 3).map(id => bigPoster(id, '', 'w92')).reverse().join('')}</button>`;
+  if (a.lijst) { const x = afficheVanAnder(a.lijst); return `<button class="gaposter" ${naarLijst(a.lijst, a.wie)} aria-label="${esc(x.naam)}">${afficheMini(x)}</button>` }
   const titel = titelBij(a);
   return a.custom ? `<span class="gaposter">${phHtml(titel, true)}</span>` : `<button class="gaposter" data-open="${a.filmId}" aria-label="${esc(titel)}">${bigPoster(a.filmId, titel, 'w92')}</button>`;
 }

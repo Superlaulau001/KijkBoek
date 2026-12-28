@@ -24,6 +24,16 @@
 .afwaaier .po:first-child:not(:only-child) { transform: rotate(-7deg); } .afwaaier .po:last-child:not(:only-child) { transform: rotate(7deg); }
 .afwaaier .po:nth-child(2):nth-last-child(2) { z-index: 1; } .afwaaier .po:nth-child(odd):not(:only-child) { margin-top: 3cqw; }
 
+/* liggend, over de hele breedte (Activiteiten): het beeld met de kleur eronder, zoals de kop van een geopende lijst. De stappen voor de naam staan daar ook (style.css) */
+.lafbreed { container: kop / inline-size; display: block; background: var(--laf); text-align: center; }
+.lafbreed > .afbeeld { display: block; aspect-ratio: 16 / 9; }
+.lafbreed .afwaaier { align-items: flex-start; padding: 20px 0 4px; } .lafbreed .afwaaier .po { width: 112px; height: 168px; margin: 0 -12px; border-radius: var(--radius-sm); box-shadow: 0 6px 18px var(--kleur-schaduw); } .lafbreed .afwaaier .po:nth-child(odd):not(:only-child) { margin-top: 5px; }
+.lafbreed .aftekst { display: block; padding: 16px min(24px, 1.5rem) 20px; } .lafbreed.kaal .aftekst { padding-block: 44px 48px; }
+.lafbreed .aftekst b { line-height: 1.1; } .lafbreed .aftekst small { font-size: var(--tekst-sm); }
+
+/* heel klein, tussen de posters van een groep: alleen beeld en kleur */
+.laf.mini { width: 46px; height: 69px; aspect-ratio: auto; border-radius: 4px; } .laf.mini::after { content: ""; flex: none; height: 30%; }
+
 /* al je lijsten naast elkaar, met hoeveel het er zijn en de knop voor een nieuwe erboven */
 .lkoprij { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); min-height: 52px; }
 .lkoprij h2 { margin: 0; color: var(--kleur-tekst-zacht); font-weight: 400; font-size: var(--tekst-sm); }

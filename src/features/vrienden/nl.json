@@ -17,10 +17,6 @@
     "gezien": "Zag deze film {w}",
     "wilZien": "Wil deze film zien",
     "lijst": "Maakte {w} een lijst",
-    "lijstMet": {
-      "one": "Lijst met 1 film",
-      "other": "Lijst met {n} films"
-    },
     "schrijf": "Stuur {naam} een bericht",
     "jij": "jij",
     "leeg": "Nog niets te zien",
