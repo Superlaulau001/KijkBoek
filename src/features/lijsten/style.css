@@ -11,11 +11,11 @@
 #panel .lkop #fknop:empty { width: 1px; height: 0; margin: 0; } #panel .lkop #fknop:empty + #ltekst { padding-top: 20px; } #fdok:empty::before { content: none; }
 #panel .lkop:has(> #fknop:empty) > #lbeeld:has(.afwaaier) { height: auto; }
 #ltekst { padding: 14px min(24px, 1.5rem) 22px; }   /* samen hooguit 3rem: daar rekent SOORT.kop mee */
-#ltekst h1 { margin: 0; font: var(--gewicht-groot) var(--naam-0)/1.1 var(--font-kop); letter-spacing: var(--spatie-groot); text-wrap: balance; overflow-wrap: anywhere; hyphens: var(--streep-0); -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 4; hyphenate-limit-chars: 10 5 4; }
-@container kop (min-width: 16.5rem) { :is(#ltekst h1, .lafbreed .aftekst b) { font-size: var(--naam-1); hyphens: var(--streep-1); } }
-@container kop (min-width: 20rem) { :is(#ltekst h1, .lafbreed .aftekst b) { font-size: var(--naam-2); hyphens: var(--streep-2); } }
-@container kop (min-width: 23.5rem) { :is(#ltekst h1, .lafbreed .aftekst b) { font-size: var(--naam-3); hyphens: var(--streep-3); } }
-@container kop (min-width: 38rem) { :is(#ltekst h1, .lafbreed .aftekst b) { font-size: var(--naam-4); hyphens: var(--streep-4); } }
+#ltekst h1 { --maat: var(--naam-0); --streep: var(--streep-0); margin: 0; font: var(--gewicht-groot) var(--maat)/1.1 var(--font-kop); letter-spacing: var(--spatie-groot); text-wrap: balance; overflow-wrap: anywhere; -webkit-hyphens: var(--streep); hyphens: var(--streep); -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 4; hyphenate-limit-chars: 10 5 4; }
+@container kop (min-width: 16.5rem) { :is(#ltekst h1, .lafbreed .aftekst b) { --maat: var(--naam-1); --streep: var(--streep-1); } }
+@container kop (min-width: 20rem) { :is(#ltekst h1, .lafbreed .aftekst b) { --maat: var(--naam-2); --streep: var(--streep-2); } }
+@container kop (min-width: 23.5rem) { :is(#ltekst h1, .lafbreed .aftekst b) { --maat: var(--naam-3); --streep: var(--streep-3); } }
+@container kop (min-width: 38rem) { :is(#ltekst h1, .lafbreed .aftekst b) { --maat: var(--naam-4); --streep: var(--streep-4); } }
 #ltekst p { margin: 8px 0 0; color: var(--kleur-tekst-op-helder); line-height: 1.35; text-wrap: balance; }
 .lpillen { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
 .lpillen button { display: flex; align-items: center; gap: 8px; min-height: var(--knop); padding: 0 16px; border-radius: 22px; background: var(--waas-1); font-weight: 600; font-size: var(--tekst-sm); }

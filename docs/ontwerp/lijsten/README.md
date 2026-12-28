@@ -23,7 +23,7 @@ Gekozen door Laurens op 28 december 2026, uit [drie ontwerpen](https://claude.ai
 | --- | --- | --- |
 | ![Het plaatje dat je deelt](foto/7-delen.webp) | ![Een lijst op een laptop](foto/8-laptop.webp) | ![Een nieuwe lijst op een laptop](foto/9-laptop-nieuw.webp) |
 
-| Een nieuwe lijst van een vriend | Al haar lijsten | De lijst van een vriend |
+| Een nieuwe lijst van een vriend | Alle lijsten van een vriend | Een lijst van een vriend |
 | --- | --- | --- |
 | ![Een nieuwe lijst in Activiteiten](foto/10-vrienden-activiteiten.webp) | ![De lijsten van een vriend](foto/11-vrienden-lijsten.webp) | ![De geopende lijst van een vriend](foto/12-vrienden-lijst.webp) |
 
@@ -66,8 +66,8 @@ De kijklijst heeft hetzelfde menu, zonder wat daar niet kan. Op de plek van 'Aff
 | --- | --- |
 | Activiteiten | Een nieuwe lijst staat er over de hele breedte, zoals bovenaan een geopende lijst. Rechtsonder zit de knop voor een bericht |
 | In een groep | Een heel klein affiche, alleen beeld en kleur, zo groot als de posters ernaast |
-| Bij een vriend, 'Lijsten' | Al zijn lijsten naast elkaar, de nieuwste eerst |
-| Geopend | Dezelfde pagina als die van jouw lijst, maar zonder de ronde knop. Onder de naam staat van wie hij is ('Fenna, 4 films'), en op de posters staan de cijfers van je vriend |
+| Bij een vriend, 'Lijsten' | Alle lijsten van die vriend naast elkaar, de nieuwste eerst |
+| Geopend | Dezelfde pagina als die van jouw lijst, maar zonder de ronde knop. Onder de naam staat van wie de lijst is ('Fenna, 4 films'), en op de posters staan de cijfers van je vriend |
 
 De app kiest hun kleur en beeld zelf, want de server stuurt niet mee wat je vriend koos. De kleur volgt uit het nummer van de lijst en het beeld komt uit de eerste vier films. Daardoor ziet een lijst er op elk scherm hetzelfde uit. Twee lijsten naast elkaar kunnen wel dezelfde kleur hebben. Tik je op een affiche, dan staat het er meteen; de rest van de films en de cijfers komen er even later bij, zonder dat er iets verspringt.
 

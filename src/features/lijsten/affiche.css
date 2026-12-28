@@ -7,16 +7,16 @@
 .afbeeld img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .aftekst { flex: none; padding: 7.7cqw 7.1cqw 8.3cqw; }
 .laf.kaal .aftekst { margin: auto 0; }   /* geen enkel beeld: de naam in het midden */
-.aftekst b { display: block; font: var(--gewicht-groot) var(--naam-0)/1.08 var(--font-kop); letter-spacing: var(--spatie-groot); text-wrap: balance; overflow-wrap: anywhere; hyphens: var(--streep-0); -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 4; hyphenate-limit-chars: 10 5 4; }
+.aftekst b { --maat: var(--naam-0); --streep: var(--streep-0); display: block; font: var(--gewicht-groot) var(--maat)/1.08 var(--font-kop); letter-spacing: var(--spatie-groot); text-wrap: balance; overflow-wrap: anywhere; -webkit-hyphens: var(--streep); hyphens: var(--streep); -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 4; hyphenate-limit-chars: 10 5 4; }
 .aftekst small { display: block; margin-top: 6px; color: var(--kleur-tekst-op-helder); font-size: var(--tekst-xs); line-height: 1.25; }
-@container affiche (min-width: 6.6rem) { .aftekst b { font-size: var(--naam-1); hyphens: var(--streep-1); } }
-@container affiche (min-width: 8.1rem) { .aftekst b { font-size: var(--naam-2); hyphens: var(--streep-2); } }
-@container affiche (min-width: 9.8rem) { .aftekst b { font-size: var(--naam-3); hyphens: var(--streep-3); } }
-@container affiche (min-width: 10.3rem) { .aftekst b { font-size: var(--naam-4); hyphens: var(--streep-4); } }
-@container affiche (min-width: 11.4rem) { .aftekst b { font-size: var(--naam-5); hyphens: var(--streep-5); } }
-@container affiche (min-width: 12.8rem) { .aftekst b { font-size: var(--naam-6); hyphens: var(--streep-6); } .aftekst small { font-size: var(--tekst-sm); } }
-@container affiche (min-width: 14.4rem) { .aftekst b { font-size: var(--naam-7); hyphens: var(--streep-7); } }
-@container affiche (min-width: 16.2rem) { .aftekst b { font-size: var(--naam-8); hyphens: var(--streep-8); } }
+@container affiche (min-width: 6.6rem) { .aftekst b { --maat: var(--naam-1); --streep: var(--streep-1); } }
+@container affiche (min-width: 8.1rem) { .aftekst b { --maat: var(--naam-2); --streep: var(--streep-2); } }
+@container affiche (min-width: 9.8rem) { .aftekst b { --maat: var(--naam-3); --streep: var(--streep-3); } }
+@container affiche (min-width: 10.3rem) { .aftekst b { --maat: var(--naam-4); --streep: var(--streep-4); } }
+@container affiche (min-width: 11.4rem) { .aftekst b { --maat: var(--naam-5); --streep: var(--streep-5); } }
+@container affiche (min-width: 12.8rem) { .aftekst b { --maat: var(--naam-6); --streep: var(--streep-6); } .aftekst small { font-size: var(--tekst-sm); } }
+@container affiche (min-width: 14.4rem) { .aftekst b { --maat: var(--naam-7); --streep: var(--streep-7); } }
+@container affiche (min-width: 16.2rem) { .aftekst b { --maat: var(--naam-8); --streep: var(--streep-8); } }
 
 /* geen enkele film heeft een breed beeld: hooguit drie affiches als een waaier, kleiner als de naam veel plek nodig heeft */
 .afwaaier { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding-top: 5cqw; }
