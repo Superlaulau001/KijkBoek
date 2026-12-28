@@ -71,7 +71,7 @@ return {mis,beeld}`;
 /** Met Tab langs alles: kom je overal, en zie je waar je bent? (In een datumveld kleurt de browser zelf de dag, de maand of het jaar.) */
 const TE_BEREIKEN = `${WIE}const inert=e=>!!e.closest('[inert]');window.__tab=[...document.querySelectorAll('button,a[href],input,select,textarea,[tabindex]')].filter(e=>!inert(e)&&!e.disabled&&e.tabIndex>=0&&ziet(e));window.__tab[0]?.focus();return window.__tab.length`;
 const STAP = `const e=document.activeElement;if(!e||e===document.body)return null;const s=getComputedStyle(e),v=e.type==='range'||e.type==='checkbox'||e.type==='radio'?getComputedStyle(e.nextElementSibling||e):s,r=e.getBoundingClientRect(),i=window.__tab.indexOf(e);
-const ring=x=>x.outlineStyle!=='none'&&parseFloat(x.outlineWidth)>0;return {i,ring:ring(s)||ring(v)||[...e.children].some(k=>[k,...k.children].some(x=>ring(getComputedStyle(x))))||e.matches('iframe,#panel,#scroller,[type=date]'),beeld:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}`;
+const ring=x=>x.outlineStyle!=='none'&&parseFloat(x.outlineWidth)>0;return {i,ring:ring(s)||ring(v)||(e.matches('label input')&&ring(getComputedStyle(e.closest('label'))))||[...e.children].some(k=>[k,...k.children].some(x=>ring(getComputedStyle(x))))||e.matches('iframe,#panel,#scroller,[type=date]'),beeld:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}`;
 async function toetsen({ A }, nog = 2) {
   const n = await A.ev(TE_BEREIKEN), mis = [], geweest = new Set([0]), zonder = new Set(), buiten = new Set();
   const tab = async () => { for (const type of ['rawKeyDown', 'keyUp']) await A.doe('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }) };

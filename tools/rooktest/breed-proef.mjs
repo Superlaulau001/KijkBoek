@@ -141,7 +141,7 @@ proef('Een schakelaar en de vink bij een lijst zijn ook op een groot scherm te z
   // een schakelaar staat nu alleen in het quizbeheer; hier gaat het om de opmaak
   await naar('profiel-lijsten'); klopt('de schakelaar heeft een vlak', await A.ev(`$('#v-profiel').insertAdjacentHTML('beforeend','<label class="switch" id="proef"><input type="checkbox"><span class="sw"></span></label>');const k=getComputedStyle($('#proef .sw')).backgroundColor;$('#proef').remove();return k`) !== 'rgba(0, 0, 0, 0)');
   await naar('lijst-kiezen'); await klik(A, '#panel [data-ltog]'); await sleep(400);
-  klopt('de vink staat er, in de accentkleur', await A.ev(`const v=$('#panel [data-ltog][aria-pressed="true"] svg'),k=e=>getComputedStyle(e).color;return v.getBoundingClientRect().width>20&&k(v)!==k($('#panel [data-ltog] b'))`));
+  klopt('de vink staat er, in de accentkleur', await A.ev(`const v=$('#panel [data-ltog][aria-pressed="true"] svg'),k=e=>getComputedStyle(e).color;return v.getBoundingClientRect().width>20&&k(v)!==k($('#panel .lkkop h2'))`));
 });
 
 /** [welke schermen open zijn, ligt er een pagina achter, hoe ver is die gerold, is het bovenste scherm een hele pagina] */

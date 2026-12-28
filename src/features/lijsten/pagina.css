@@ -15,7 +15,7 @@
 /* onderin: een veld dat blijft staan, en erboven wat er te kiezen is. Dat ligt over de films heen, dus er verspringt niets terwijl je typt */
 .lvoet { position: sticky; bottom: 0; z-index: 4; flex: none; margin: 0 calc(-1 * var(--zij)); padding: 8px var(--zij); border-top: 1px solid var(--kleur-lijn); background: var(--kleur-vlak); }
 .lveld { display: flex; align-items: center; gap: 10px; min-height: var(--knop); padding: 0 14px; border-radius: var(--radius-lg); background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); } .lveld svg { flex: none; width: 20px; height: 20px; }
-.lveld input { flex: 1; min-width: 0; height: var(--knop); padding: 0; border: 0; background: none; color: var(--kleur-tekst); font-size: var(--tekst-base); text-overflow: ellipsis; } .lveld input:focus { outline: none; }
+.lveld input { flex: 1; min-width: 0; height: var(--knop); padding: 0; border: 0; background: none; color: var(--kleur-tekst); font-size: var(--tekst-base); text-overflow: ellipsis; } .lveld input:focus { outline: none; } .lveld:focus-within { outline: 2px solid var(--kleur-accent); outline-offset: -1px; }
 #lvond { position: absolute; inset: auto 0 100%; max-height: min(256px, 100dvh - var(--veilig-boven) - var(--kbd, 0px) - 130px); overflow-y: auto; overscroll-behavior: contain; padding: 6px var(--zij); border-top: 1px solid var(--kleur-lijn); background: var(--kleur-vlak); } #lvond:empty { display: none; }
 
 /* een film om te kiezen: wat je typte is helder, de rest van de titel zacht (erbij-screen.js) */
