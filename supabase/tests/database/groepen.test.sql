@@ -8,7 +8,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> groepen; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(128);
+select plan(135);
 
 create function pg_temp.nr(n int) returns uuid language sql immutable as $$ select ('a0000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.als(n int) returns void language sql as $$
@@ -46,11 +46,11 @@ create function pg_temp.mag(rol text, schema_ text) returns text language sql as
   select coalesce(string_agg(p.proname, ',' order by p.proname) filter (where has_function_privilege(rol, p.oid, 'execute')), 'geen')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = schema_ and p.proname in ('maak_groep', 'voeg_toe', 'haal_weg', 'hernoem_groep', 'maak_beheerder', 'verlaat_groep',
-    'demp', 'groep_leden', 'groep_zaal', 'groep_activiteit', 'mijn_groepen', 'gesprekken') $$;
+    'demp', 'groep_leden', 'groep_zaal', 'groep_activiteit', 'mijn_groepen', 'gesprekken', 'groepen_laatste') $$;
 select is(pg_temp.mag('anon', 'public'), 'geen', 'anon mag geen enkele groepsfunctie');
 select is(pg_temp.mag('anon', 'intern'), 'geen', 'anon ook niet in intern');
 select is(pg_temp.mag('authenticated', 'public'),
-  'demp,gesprekken,groep_activiteit,groep_leden,groep_zaal,haal_weg,hernoem_groep,maak_beheerder,maak_groep,mijn_groepen,verlaat_groep,voeg_toe',
+  'demp,gesprekken,groep_activiteit,groep_leden,groep_zaal,groepen_laatste,haal_weg,hernoem_groep,maak_beheerder,maak_groep,mijn_groepen,verlaat_groep,voeg_toe',
   'ingelogd mag ze allemaal');
 select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'intern' and p.proname in ('groep_max', 'eigen_groepen_max', 'lid_max', 'groep_naam', 'is_geschorst', 'moet_groepslid_zijn',
@@ -116,6 +116,7 @@ select throws_ok($$ select * from public.berichten(pg_temp.film()) $$, 'P0001', 
 select throws_ok($$ select * from public.groep_leden(pg_temp.film()) $$, 'P0001', 'niet-gevonden', 'niet-lid: geen ledenlijst');
 select throws_ok($$ select * from public.groep_zaal(pg_temp.film()) $$, 'P0001', 'niet-gevonden', 'niet-lid: geen zaal');
 select throws_ok($$ select * from public.groep_activiteit(pg_temp.film()) $$, 'P0001', 'niet-gevonden', 'niet-lid: geen activiteit');
+select is((select count(*)::int from public.groepen_laatste(array[pg_temp.film()])), 0, 'niet-lid: ook geen laatste film');
 select throws_ok($$ select public.stuur('c0000000-0000-4000-8000-000000000009', pg_temp.film(), 'x') $$, 'P0001', 'niet-gevonden', 'niet-lid: niet sturen');
 select throws_ok($$ select public.voeg_toe(pg_temp.film(), array['bob_groep']) $$, 'P0001', 'niet-gevonden', 'niet-lid: niemand toevoegen');
 select throws_ok($$ select public.verlaat_groep(pg_temp.film()) $$, 'P0001', 'niet-gevonden', 'niet-lid: niet verlaten');
@@ -155,6 +156,11 @@ select is((select string_agg(gebruikersnaam || ':' || coalesce(relatie, 'geen') 
 select is((select string_agg(gebruikersnaam || ':' || film_id || ':' || d, ',' order by gebruikersnaam) from public.groep_zaal(pg_temp.film())),
   'anna_groep:101:2026-12-02,bob_groep:102:2026-12-02,carla_groep:103:2026-12-02,dirk_groep:104:2026-12-02', 'zaal: van elk de laatste kijkbeurt; privé doet niet mee');
 select is((select count(rev)::int from public.groep_zaal(pg_temp.film())), 0, 'zaal: privé tekst nooit');
+select is((select jsonb_agg(to_jsonb(x) - 'gesprek') from public.groepen_laatste(array[pg_temp.film()]) x),
+  (select jsonb_agg(to_jsonb(y)) from (select * from public.groep_zaal(pg_temp.film()) limit 1) y), 'de laatste film van een groep is de eerste van de zaal');
+select is((select string_agg(gesprek::text, ',') from public.groepen_laatste(array[pg_temp.film(), pg_temp.film(), gen_random_uuid(), null])), pg_temp.film()::text,
+  'elke groep één keer, en een onbekende groep geeft niets');
+select is((select count(*)::int from public.groepen_laatste('{}')) + (select count(*)::int from public.groepen_laatste(null)), 0, 'zonder groepen: niets');
 select is((select string_agg(gebruikersnaam || ':' || soort || ':' || n, ',' order by gebruikersnaam, soort) from
   (select gebruikersnaam, soort, count(*) as n from public.groep_activiteit(pg_temp.film(), aantal => 50) group by 1, 2) x),
   'anna_groep:kijkbeurt:2,anna_groep:kijklijst:1,bob_groep:kijkbeurt:2,bob_groep:kijklijst:1,bob_groep:lijst:1,carla_groep:kijkbeurt:2,carla_groep:kijklijst:1,carla_groep:lijst:1,dirk_groep:kijkbeurt:2,dirk_groep:lijst:1',
@@ -211,6 +217,7 @@ select is((select string_agg(gebruikersnaam, ',' order by gebruikersnaam) from p
 select is((select leden from public.gesprekken() where soort = 'groep'), 3, 'het aantal klopt met die lijst');
 select ok(not exists (select 1 from public.groep_zaal(pg_temp.film()) where gebruikersnaam = 'bob_groep')
   and not exists (select 1 from public.groep_activiteit(pg_temp.film(), aantal => 50) where gebruikersnaam = 'bob_groep'), 'en niet in de zaal of de activiteit');
+select ok(not exists (select 1 from public.groepen_laatste(array[pg_temp.film()]) where gebruikersnaam = 'bob_groep'), 'en nooit als laatste film');
 select pg_temp.als(2);
 select ok(not exists (select 1 from public.groep_leden(pg_temp.film()) where gebruikersnaam = 'carla_groep'), 'andersom ook niet');
 select is((select count(*)::int from public.berichten(pg_temp.film()) where not verborgen), 3, 'zijn eigen berichten ziet hij gewoon');
@@ -304,6 +311,17 @@ delete from intern.gesprek_leden where gesprek_id = 'b0000000-0000-4000-8000-000
 set local role authenticated;
 select throws_ok($$ select public.voeg_toe(pg_temp.nr(5001), pg_temp.namen(100, 100)) $$, 'P0001', 'niet-samen', 'wie al in 500 groepen zit, kan er niet bij');
 select is(public.voeg_toe(pg_temp.nr(5001), pg_temp.namen(101, 101)), 1, 'een ander wel');
+
+-- ---------- ongelezen: tellen tot 100 ----------
+reset role;
+insert into intern.gesprekken (id, soort, naam) values (pg_temp.nr(7001), 'groep', 'Druk');
+insert into intern.gesprek_leden (gesprek_id, user_id, rol) values (pg_temp.nr(7001), pg_temp.nr(101), 'beheerder'), (pg_temp.nr(7001), pg_temp.nr(102), 'lid');
+insert into intern.berichten (id, gesprek_id, afzender, tekst) select gen_random_uuid(), pg_temp.nr(7001), pg_temp.nr(102), 'bericht ' || n from generate_series(1, 130) n;
+set local role authenticated;
+select pg_temp.als(101);
+select is((select ongelezen from public.gesprekken() where id = pg_temp.nr(7001)), 100, 'van 130 nieuwe berichten tellen we er 100');
+do $$ begin perform public.gelezen(pg_temp.nr(7001), (select max(volgnr) - 99 from public.berichten(pg_temp.nr(7001)))); end $$;
+select is((select ongelezen from public.gesprekken() where id = pg_temp.nr(7001)), 99, 'zijn het er minder, dan klopt het precies');
 
 -- ---------- niet ingelogd ----------
 set local role anon;

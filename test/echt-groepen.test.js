@@ -45,6 +45,7 @@ const antwoord = {
   mijn_groepen: () => (kent ? [] : { code: 'PGRST202', fout: 'onbekend' }),
   groep_leden: a => (a.gesprek === G ? [lid('anna', 'jezelf', true, 'beheerder'), lid('milan', 'vrienden'), lid('wout', null, false), lid('vera', null)].filter(p => !weg.has(p.gebruikersnaam)).map(p => (baas.has(p.gebruikersnaam) ? { ...p, rol: 'beheerder' } : p)) : [lid('anna', 'jezelf'), lid('milan', 'vrienden', true, 'beheerder')]),
   groep_zaal: a => (a.gesprek === G ? [kijk('k1', 'anna', 10), kijk('k2', 'milan', 12, 2, { rev: 'Mooi' })].filter(x => !weg.has(x.gebruikersnaam)) : []),
+  groepen_laatste: a => a.wil.flatMap(id => [...antwoord.groep_zaal({ gesprek: id })].sort((x, y) => (x.moment < y.moment ? 1 : -1)).slice(0, 1).map(k => ({ gesprek: id, ...k }))),
   groep_activiteit: a => { if (a.gesprek !== G) return []; const l = gedaan.filter(x => !weg.has(x.gebruikersnaam)), na = a.voor_id ? l.findIndex(x => x.id === a.voor_id) + 1 : 0; return l.slice(na, na + a.aantal) },   // alleen van wie er nu in zit
   berichten: () => [{ id: 'b1', volgnr: 7, van_mij: true, ...m('anna'), tekst: 'ik', film_id: null, created_at: dag(19), verwijderd: false, verborgen: false }, { id: 'b2', volgnr: 8, van_mij: false, gebruikersnaam: null, weergavenaam: null, tekst: null, film_id: null, created_at: dag(19), verwijderd: false, verborgen: true },
     { id: 'b3', volgnr: 9, van_mij: false, ...m('vera'), tekst: 'Hoi', film_id: null, created_at: dag(20), verwijderd: false, verborgen: false }],
@@ -68,6 +69,21 @@ test('groepen: naam, aantal, gezichten en de laatste film; een groep zonder beri
   assert.deepEqual([club.laatste.titel, club.laatste.wie.naam, club.laatste.citaat], ['Flow', 'Milan', 'Mooi'], 'de nieuwste kijkbeurt');
   assert.equal(nieuw.laatste, null); assert.equal(ledenTekst(nieuw.leden, nieuw.aantal), 'Milan en jij');
   assert.deepEqual(club.leden.map(p => p.goud), [false, true, false, false], 'de gouden stoel staat al bij de gezichten, voordat je de groep opent');
+});
+
+test('de kaarten: één vraag voor alle groepen, en niet elke keer dat je kijkt', async () => {
+  assert.deepEqual(vragen.filter(([n]) => n === 'groepen_laatste').map(([, a]) => a.wil), [[G, LEEG]]);
+  assert.equal(vragen.some(([n]) => n === 'groep_zaal'), false, 'de hele zaal pas als je een groep opent');
+});
+
+test('de kaarten: kent de server die ene vraag nog niet, dan per groep; en een fout mag na het internet opnieuw', async t => {
+  t.after(async () => { stuk = null; vergeetGroepen(); B.groepen(); await wacht() });
+  const kijkOp = async () => { vergeetGroepen(); vragen.length = 0; B.groepen(); await wacht(); B.groepen(); await wacht(); return vragen.filter(([n]) => /^groep(en_laatste|_zaal)$/.test(n)).map(([n]) => n) };
+  const echt = antwoord.groepen_laatste; antwoord.groepen_laatste = () => ({ code: 'PGRST202', fout: 'onbekend' });
+  assert.deepEqual(await kijkOp(), ['groepen_laatste', 'groep_zaal', 'groep_zaal']); assert.equal(B.groepen().lijst[0].laatste.titel, 'Flow');
+  antwoord.groepen_laatste = echt; stuk = { groepen_laatste: 'stuk' };
+  assert.deepEqual(await kijkOp(), ['groepen_laatste'], 'niet blijven vragen'); assert.equal(B.groepen().lijst[0].laatste, null);
+  stuk = null; naFout(); B.groepen(); await wacht(); assert.equal(B.groepen().lijst[0].laatste.titel, 'Flow');
 });
 
 test('de lijst met gesprekken: van wie het laatste bericht is, en een lege groep op het moment dat jij erbij kwam', () => {
@@ -113,7 +129,7 @@ test('doen: maken met een eigen id, dempen, een fout van de server, en verlaten'
 
 test('iemand eruit halen: weg uit de leden, de zaal, de activiteit en elk aantal, ook als verversen daarna niet lukt', async () => {
   const ids = l => l.map(p => p.id), vera = () => B.groep(G).items.filter(a => a.wie.id === 'vera').length; assert.ok(vera() > 0);
-  stuk = { groep_leden: 'stuk', groep_zaal: 'stuk', groep_activiteit: 'stuk', gesprekken: 'stuk' }; vragen.length = 0;
+  stuk = { groep_leden: 'stuk', groep_zaal: 'stuk', groepen_laatste: 'stuk', groep_activiteit: 'stuk', gesprekken: 'stuk' }; vragen.length = 0;
   assert.deepEqual(await B.haalWeg(G, 'vera'), { ok: true }); assert.deepEqual(vragen[0], ['haal_weg', { gesprek: G, naam: 'vera' }]);
   const klopt = wanneer => {
     const g = B.groep(G), kaart = B.groepen().lijst.find(x => x.id === G), rij = B.gesprekken().lijst.find(x => x.id === G);

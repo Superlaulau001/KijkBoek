@@ -113,6 +113,8 @@ Gaat er nu iets mis op een telefoon, dan weet alleen die persoon het. Nodig is e
 
 ### 5. Groepen en Activiteiten lichter
 
+✅ **Gebouwd op 28 december** (migratie 46). Gemeten met 17 groepen: één vraag van 29 ms in plaats van 17 vragen. Nog te doen: migratie 46 op de projecten. Tot die tijd haalt de app het op de oude manier op.
+
 Eén migratie. Ik heb alle drie de vragen al op de Mac nagemaakt en gemeten:
 
 | Wat | Nu | Straks |

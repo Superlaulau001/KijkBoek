@@ -16,7 +16,7 @@ const tk = (k, v) => t('chat.' + k, v);
 /** Wat een ander schreef gaat door het woordfilter; wat jij of Fillem zelf schreef niet. */
 export const tekstVan = b => (b.van.jij || b.van.fillem ? b.tekst : maskeer(b.tekst));
 /** Hoeveel je nog niet las. Boven de 99 doet het precieze aantal er niet meer toe: in een volle quizgroep zijn het er zo duizend. */
-export const teller = (n, stil = false) => (n ? `<span class="vteller${stil ? ' stil' : ''}"><span class="vo">${tk('ongelezen', { n })}</span><span aria-hidden="true">${n > 99 ? '99+' : n}</span></span>` : '');
+export const teller = (n, stil = false) => (n ? `<span class="vteller${stil ? ' stil' : ''}"><span class="vo">${tk('ongelezen', { n: n > 99 ? '99+' : n })}</span><span aria-hidden="true">${n > 99 ? '99+' : n}</span></span>` : '');
 
 /** Eén regel over het laatste bericht: 'Sara: Ik neem popcorn mee', 'Jij: …', 'Stuurde Flow' of de vraag van een stemming. In een groep staat er een naam voor,
  *  maar alleen het eerste woord: een lange naam zou het bericht zelf uit de regel duwen. */

@@ -25,6 +25,8 @@ export const demp = (gesprek, aan) => veilig(async c => { of(await c.rpc('demp',
 export const haalLeden = gesprek => veilig(async c => ({ ok: true, leden: of(await c.rpc('groep_leden', { gesprek })) || [] }));
 /** Van elk lid de laatste kijkbeurt die jij mag zien (velden als in activiteit.js, zonder lijst). → {ok, zaal} */
 export const haalZaal = gesprek => veilig(async c => ({ ok: true, zaal: (of(await c.rpc('groep_zaal', { gesprek })) || []).map(r => ({ ...r, soort: 'kijkbeurt' })) }));
+/** Van elke groep alleen de laatst geziene film (migratie 46), voor de kaarten: in één vraag. → {ok, films: Map(groep → kijkbeurt als in haalZaal)} */
+export const haalLaatste = ids => veilig(async c => ({ ok: true, films: new Map((of(await c.rpc('groepen_laatste', { wil: ids })) || []).map(({ gesprek, ...r }) => [gesprek, { ...r, soort: 'kijkbeurt' }])) }));
 /** Eén pagina activiteit van de leden, nieuwste eerst (items als in activiteit.js). na = {id, moment}. → {ok, items, meer} */
 export const haalGroepActiviteit = (gesprek, { na = null, aantal = PER_PAGINA } = {}) => veilig(async c => {
   const items = of(await c.rpc('groep_activiteit', { gesprek, voor_moment: na ? na.moment : null, voor_id: na ? na.id : null, aantal })) || [];

@@ -8,7 +8,7 @@ import { haalMetLimiet, LIMIET, binnenTijd, zekerOffline } from '../netwerk.js';
 import { opOnline, opVoorgrond } from '../levensloop.js';
 
 /** Serverfuncties die alleen iets lezen: ook ophalen, al is het een POST. En 'stuur': hetzelfde bericht nog eens versturen geeft nooit een dubbel. */
-const LEEST = /\/rpc\/(vrienden|geblokkeerden|zoek_profiel|gebruikersnaam_vrij|profiel_van|films_van|lijsten_van|reviews_van_film|activiteit|gesprekken|berichten|stuur|groep_leden|groep_zaal|groep_activiteit|mijn_groepen|ben_ik_geschorst|verborgen_tmdb_reviews|ontdek|quiz_prijs)$/;
+const LEEST = /\/rpc\/(vrienden|geblokkeerden|zoek_profiel|gebruikersnaam_vrij|profiel_van|films_van|lijsten_van|reviews_van_film|activiteit|gesprekken|berichten|stuur|groep_leden|groep_zaal|groepen_laatste|groep_activiteit|mijn_groepen|ben_ik_geschorst|verborgen_tmdb_reviews|ontdek|quiz_prijs)$/;
 /** De afbeelding van een bioscoopkaartje ophalen (core/gedeeld/quiz.js). */
 const KAARTJE = /\/storage\/v1\/object\/(authenticated\/)?kaartjes\//;
 const VERVERST = /grant_type=refresh_token/;
