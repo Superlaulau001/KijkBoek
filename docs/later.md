@@ -278,6 +278,7 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 - ~~Fout, ook al in 10.48: sommige gesynchroniseerde films hebben een lege titel.~~ Opgelost (22 december, 13.4): de server bewaart geen titels, en de app vulde ze alleen in als hij de film nog moest ophalen. Nu ook na elke sync en bij het openen (`vulTitels` in `core/tmdb/meta.js`), en schermen gebruiken `titelVan` uit `core/films.js`.
 - ~~Genres op de filmpagina en in het jaaroverzicht staan in het Engels, op Ontdek en Zoeken in het Nederlands.~~ Gedaan (`genreNaam` in `features/zoeken/filters.js`).
 - ~~Het app-icoon heeft nog de oude kleuren.~~ Gedaan (22 december, 13.4).
+- **Zoeken met heel grote letters op de kleinste telefoon** (320 breed, letters van 200%): de kop 'Waar heb je zin in?' breekt per letter af, omdat 'elke week anders' ernaast blijft staan. Beter: laat die regel eronder vallen als het niet past. Gezien op 28 december, was al zo.
 - Niet meer in gebruik, mag weg na akkoord van Laurens: de kleuren `--cijfer-*` in `tokens.css`. (`rating-color.js`, `filmcard.js`, `shelf.js` en de klassenfoto zijn weg sinds 24 december 2026.)
 
 ## Makers op Ontdek zetten: later
@@ -293,6 +294,7 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 ## Browserproeven die soms misgaan (24 december 2026)
 
 - `bezoek.mjs` ("Bij een film…", "Op andere plekken…") en één keer `breed-proef.mjs` (kleurbanen, en ook een keer de pijlen bij een rij): op een drukke Mac komt er soms één tik niet aan. Nog eens draaien is goed. Gaat ook mis zonder het makersscherm. Zoek uit of de proef te vroeg tikt, of dat de app een snelle tik negeert. Ook `tabbladen.mjs` ("Een review aanpassen en meteen verversen…") ging een keer mis toen er drie series tegelijk draaiden: hij meet of er binnen vier seconden typen al is opgeslagen.
+- `bekend.mjs` ("App Store zonder makers…", telefoon) ging op 28 december één keer mis (de app vroeg twee keer of er makers zijn, in plaats van één keer) toen er vier series tegelijk draaiden. Los daarna vijf keer goed.
 - ~~Bij `npm test` ging `store-onderweg` één keer mis, omdat het toestel de klok van de server schat.~~ Gedaan (27 december 2026): de server onthoudt het nummer van het laatste pakket (migratie 42). Zodra die op beide projecten staat, kan het schatten met de klok uit `core/store/onderweg.js`.
 - Bij `npm test` ging ook `film-typen` ("de pagina was weg voordat de aanpassing bij je films stond…") een keer mis op een drukke Mac, en daarna weer goed. De test wacht 30 milliseconden tot de opslag open is. Beter is wachten tot de aanpassing echt bij de film staat.
 - `smal.mjs` ("Kleine knoppen in Instellingen, op de Kijklijst…") ging op 25 december één van de drie keer mis: bij een willekeurige film van de Kijklijst was 'Andere kiezen' op een scherm van 320 breed 37 punten hoog te raken in plaats van 44. Waarschijnlijk hangt het af van welke film hij pakt (het raakvlak van de maker erboven). Laat de proef alle films van de Kijklijst nalopen, dan weet je bij welke.

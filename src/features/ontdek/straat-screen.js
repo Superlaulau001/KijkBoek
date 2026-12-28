@@ -6,7 +6,7 @@ import { appDay } from '../../core/tijd.js';
 import { zetHtml, kern } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
-import { sectieKop } from '../../ui/balk.js';
+import { sectieKop, titelBalk } from '../../ui/balk.js';
 import { bron } from './bron.js';
 import { STRAAT, straatBreed, programma } from './agenda.js';
 import { fotoHtml, nogTekst } from './foto.js';
@@ -55,7 +55,7 @@ const metStraat = d => `${straat(d)}${huizenInfo(d.huizen)}${agenda(d.agenda || 
 
 export function viewStraat(sec) {
   const d = bron().haal(), w = d.week, over = nogTekst(w), huizen = flags.filmhuizen && d.huizen.length;
-  const html = `<button class="foto" data-act="makerWeek" aria-label="${esc(over ? t('ontdek.weekLabel', { naam: w.maker.naam, over }) : t('ontdek.weekLabelVorige', { naam: w.maker.naam }))}">${fotoHtml(w)}</button>
+  const html = `${titelBalk(t('ontdek.titel'))}<button class="foto" data-act="makerWeek" aria-label="${esc(over ? t('ontdek.weekLabel', { naam: w.maker.naam, over }) : t('ontdek.weekLabelVorige', { naam: w.maker.naam }))}">${fotoHtml(w)}</button>
   ${huizen ? metStraat(d) : meerMakers(d)}
   <div class="mkdeel mkslotdeel">${sectieKop(t(huizen ? 'ontdek.zelfFilm' : 'ontdek.straksJij'))}<p class="mkslot">${t(huizen ? 'ontdek.zelfFilmHuis' : 'ontdek.zelfFilmSub')}</p>${stuurIn()}</div>`;
   zetHtml(sec, html, kern(html));   // een plaatje dat intussen geladen is, is geen reden om de pagina opnieuw te tekenen

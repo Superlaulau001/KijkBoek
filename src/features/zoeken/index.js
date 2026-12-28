@@ -10,20 +10,21 @@ import { registerPickHeader, registerReleaseDate } from '../film/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { viewSearch, renderResults, syncBack, brDone, kijkOnderaan } from './screen.js';
-import { zetWaar } from './vrienden-actions.js';
-import { inVrienden, metVrienden } from './waar.js';
+import { zetWaar } from './waar-actions.js';
+import { inFilms, waarNu } from './waar.js';
 import { drawFCats, drawFPick } from './sheets.js';
 import { soonDateOf, hasServices, voorlaadSuggesties } from './logic.js';
 import { activeChips } from './filters.js';
 import './actions.js';
+import './vrienden-actions.js';
 
 addTexts('nl', nl, 'zoeken'); addTexts('en', en, 'zoeken');
 // bij openen van Zoeken alle suggesties alvast ophalen, zodat elke tik direct is
 // reset: na 2 minuten weg begint Zoeken leeg (geen filter, geen zoekterm, en bij films), zie core/tabstand.js
-const zetStand = s => { S.flt = s?.flt || {}; zetWaar(s?.wie && metVrienden() ? 'vrienden' : 'films', s?.q || '') };
+const zetStand = s => { S.flt = s?.flt || {}; zetWaar(s?.waar || 'films', s?.q || '') };
 const beginStand = () => zetStand(null);
-// website: wat je typte of koos hoort bij de geschiedenis, maar staat nooit in het adres. De terugknop haalt het weg. wie = je zocht vrienden
-const neemStand = () => (S.q || inVrienden() || activeChips().length ? { q: S.q, flt: S.flt, ...(inVrienden() && { wie: true }) } : null);
+// website: wat je typte of koos hoort bij de geschiedenis, maar staat nooit in het adres. De terugknop haalt het weg. waar = zocht je films, vrienden of makers
+const neemStand = () => (S.q || !inFilms() || activeChips().length ? { q: S.q, flt: S.flt, waar: waarNu() } : null);
 registerTab({ id: 'browse', view: (...a) => { voorlaadSuggesties(brDone); return viewSearch(...a) }, refresh: renderResults, reset: beginStand, order: 30,
   adres: { pad: 'zoeken', titel: () => t('tab.browse'), stand: { neem: neemStand, zet: zetStand } } });
 // bijna onderaan de films bij een filter: de volgende komen er vanzelf bij

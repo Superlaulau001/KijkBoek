@@ -3,6 +3,7 @@
    Een groepje .mkdeel doet op een telefoon niets; hier wordt het een vak of een kolom. */
 @media (min-width: 700px) {
   html.groot #main > #v-ontdek, html.groot .panel:has(> .makerpagina) { padding-bottom: 80px; }
+  html.groot #v-ontdek > .pagtitel { padding-bottom: 14px; }   /* de titel, boven het titelbeeld */
   html.groot #v-ontdek { --over: 86px; }   /* zover schuift de straat over het titelbeeld */
 
   /* ---- het titelbeeld ----

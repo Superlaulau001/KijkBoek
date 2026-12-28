@@ -1,6 +1,6 @@
-// Balk bovenaan een scherm: alleen knoppen, zonder tekst erin (docs/stijl.md). Alleen Start heeft er een met de naam (naamBalk).
-// Hij hoort bij het scherm en schuift dus mee weg; de rand achter de statusbalk (header.top in index.html) blijft staan.
-// Een scherm zonder knoppen (Profiel) heeft geen balk, alleen die rand.
+// Balken bovenaan een scherm (docs/stijl.md). Op elke hoofdpagina staat wat het is: op Start de naam van de app (naamBalk), op de andere hun titel
+// (titelBalk; bij Zoeken zit hij in de kop met het veld, en op Profiel staat je eigen naam). Een balk met knoppen (balk) heeft geen tekst: die hoort bij
+// het scherm en schuift mee weg, terwijl de rand achter de statusbalk (header.top in index.html) blijft staan.
 import { t } from '../core/i18n/index.js';
 import { svg } from './icon.js';
 
@@ -12,6 +12,10 @@ export function naamBalk(naam, knop = '') {
   const beeld = naam.replace('ll', '<i>l</i><i>l</i>');
   return knop ? `<div class="naambalk"><span aria-hidden="true">${beeld}</span>${knop}</div>` : `<div class="naambalk" aria-hidden="true">${beeld}</div>`;
 }
+
+/** Wat voor pagina dit is, bovenaan een hoofdpagina: dezelfde smalle balk als op Start, en hij blijft ook staan. titel is al ge-escaped. VoiceOver leest de naam
+ *  van de tab al uit de kop #title, dus dit is alleen beeld. Zegt de titel iets anders (kop: true), dan is het een echte kop. knop = HTML van een knop rechts. */
+export const titelBalk = (titel, { kop = false, knop = '' } = {}) => (kop ? `<div class="naambalk pagtitel"><h1>${titel}</h1>${knop}</div>` : `<div class="naambalk pagtitel" aria-hidden="true">${titel}</div>`);
 
 /** Ronde knop. attr = kant-en-klare attributen, bijv. 'data-tab="kijk"'; label = voor VoiceOver (al ge-escaped). */
 export const balkRond = (icoon, attr, label) => `<button class="rond" ${attr} aria-label="${label}">${svg(icoon, 2.4)}</button>`;

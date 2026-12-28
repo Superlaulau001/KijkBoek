@@ -207,7 +207,6 @@
   "geenInternet": "No internet.",
   "alleenEigen": "Without internet you can only search your own films.",
   "meerResultaten": "More results",
-  "zoekEenFilm": "Search films or makers",
   "leegmaken": "Clear search",
   "waarZin": "What are you in the mood for?",
   "netUit": "Just out",
@@ -245,14 +244,32 @@
   "alleFilters": "All filters",
   "maker": {
     "regie": "made {films}",
-    "acteur": "was in {films}"
+    "acteur": "was in {films}",
+    "anders": "known for {films}"
   },
   "waar": {
-    "alles": "Search films or friends",
     "kies": "What are you looking for?",
     "films": "Films",
     "vrienden": "Friends",
-    "naam": "Search by username",
+    "makers": "Directors, actors or studios",
+    "stop": "Cancel",
+    "leeg": {
+      "films": "Search films or makers",
+      "films-vrienden": "Film or friend",
+      "films-makers": "Film or maker",
+      "films-vrienden-makers": "Film, friend or maker"
+    },
+    "typ": {
+      "films": "Film title",
+      "vrienden": "Username",
+      "makers": "Name or studio"
+    },
+    "naam": "Find a director, actor or studio.",
+    "bekend": "Well-known studios",
+    "studio": "Studio",
+    "mensen": "People",
+    "studios": "Studios",
+    "meerStudios": "More studios",
     "begin": "Type at least three letters of someone's username.",
     "meer": "Type at least three letters to find other people too.",
     "hoe": "Search for the start of someone's username."

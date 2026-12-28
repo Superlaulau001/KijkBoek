@@ -37,6 +37,8 @@ export const FILMS = [
   ['goudvis', 'De goudvis zwijgt', 2026, 100, 'Teun Vos', 'Er was één getuige, en die woont in een kom.']
 ];
 const N = FILMS.length, BASIS = 880000, NAMEN = [...new Set(FILMS.map(f => f[4]))], ROL = ['Loes', 'de buurman', 'opa', 'de agent', 'Mees', 'de portier', 'een passagier', 'tante Tornado'];
+/** Verzonnen studio's: [id, naam, land]. */
+const STUDIOS = [[995001, 'Vuurtoren Films', 'NL'], [995002, 'Studio Okapi', 'JP'], [995003, 'Yara & Zus', 'DK'], [995004, 'Winterlicht', '']];
 const GENRES = [[35, 'Comedy'], [18, 'Drama'], [16, 'Animation'], [9648, 'Mystery'], [12, 'Adventure'], [10751, 'Family']];
 const LANDEN = ['NL', 'DK', 'BE', 'FR', 'NO', 'JP', 'DE'];
 const FOTO = { 'Ravi Adan': 'ravi', 'Fleur Brink': 'fleur', 'Yara Winter': 'yara', 'Kofi Sluis': 'kofi', 'Ayla Demir': 'ayla', 'Teun Vos': 'teun', 'Bo Hendriks': 'bo' };
@@ -80,7 +82,8 @@ export function nepTmdb(pad, vraag = {}) {
     const q = String(vraag.query || '').toLowerCase(), raak = FILMS.map((f, i) => i).filter(i => FILMS[i][1].toLowerCase().includes(q));
     return [200, { page: 1, total_pages: 1, results: raak.map(i => film(idVan(i))) }];
   }
-  if (pad === '/search/person') { const q = String(vraag.query || '').toLowerCase(); return [200, { page: 1, total_pages: 1, results: NAMEN.filter(n => n.toLowerCase().includes(q)).map(n => ({ ...persoon(n), known_for: [] })) }] }
+  if (pad === '/search/person') { const q = String(vraag.query || '').toLowerCase(), van = n => FILMS.map((f, i) => i).filter(i => FILMS[i][4] === n).slice(0, 3).map(i => film(idVan(i))); return [200, { page: 1, total_pages: 1, results: NAMEN.filter(n => n.toLowerCase().includes(q)).map(n => ({ ...persoon(n), known_for: van(n) })) }] }
+  if (pad === '/search/company') { const q = String(vraag.query || '').toLowerCase(); return [200, { page: 1, total_pages: 1, results: STUDIOS.filter(([, n]) => n.toLowerCase().includes(q)).map(([id, name, origin_country]) => ({ id, name, origin_country, logo_path: null })) }] }
   if (deel[0] === 'person') {
     const naam = NAMEN[+deel[1] - 990000] || NAMEN[0], van = FILMS.map((f, i) => i).filter(i => FILMS[i][4] === naam), speelt = FILMS.map((f, i) => i).filter(i => FILMS[i][4] !== naam).slice(0, 9);
     const werk = { crew: van.map(i => ({ ...film(idVan(i)), job: 'Director' })), cast: speelt.map((i, n) => ({ ...film(idVan(i)), character: ROL[n % 8] })) };

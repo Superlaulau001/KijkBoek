@@ -48,7 +48,10 @@
   html.groot .vsluit { position: sticky; top: 0; z-index: 3; float: right; display: grid; place-items: center; width: var(--knop); height: var(--knop); margin: -10px -14px 0 0; border-radius: 50%; background: var(--nacht); color: var(--kleur-tekst-zacht); }
   html.groot .vsluit svg { width: 24px; height: 24px; }
 
-  html.groot .naambalk { display: none; }   /* de naam staat al boven het menu */
+  html.groot .naambalk:not(.pagtitel) { display: none; }   /* de naam staat al boven het menu */
+  html.groot .pagtitel { font-weight: var(--gewicht-2xl); font-size: var(--tekst-2xl); letter-spacing: var(--spatie-2xl); line-height: 2.125rem; text-align: left; }
+  html.groot .naambalk.pagtitel { position: relative; top: 0; padding: 22px var(--zij) 0; border: 0; }   /* de titel rolt mee: in het menu blijft staan waar je bent */
+  html.groot .pagtitel button { inset: 17px calc(var(--zij) - 10px) auto auto; height: var(--knop); }
 
   /* meldingen: linksonder naast het menu */
   /* hij komt van net onder zijn plek: verstopt hij zich onder het scherm, dan is de pagina hoger dan het scherm, en kan de browser hem wegrollen */

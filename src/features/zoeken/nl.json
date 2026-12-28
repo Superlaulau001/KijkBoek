@@ -207,7 +207,6 @@
   "geenInternet": "Geen internet.",
   "alleenEigen": "Zonder internet zoek je alleen in je eigen films.",
   "meerResultaten": "Meer resultaten",
-  "zoekEenFilm": "Zoek een film of maker",
   "leegmaken": "Zoekveld leegmaken",
   "waarZin": "Waar heb je zin in?",
   "netUit": "Net uit",
@@ -245,14 +244,32 @@
   "alleFilters": "Alle filters",
   "maker": {
     "regie": "maakte {films}",
-    "acteur": "speelde in {films}"
+    "acteur": "speelde in {films}",
+    "anders": "bekend van {films}"
   },
   "waar": {
-    "alles": "Zoek films of vrienden",
     "kies": "Wat zoek je?",
     "films": "Films",
     "vrienden": "Vrienden",
-    "naam": "Zoek op gebruikersnaam",
+    "makers": "Regisseurs, acteurs of studios",
+    "stop": "Annuleren",
+    "leeg": {
+      "films": "Zoek een film of maker",
+      "films-vrienden": "Film of vriend",
+      "films-makers": "Film of maker",
+      "films-vrienden-makers": "Film, vriend of maker"
+    },
+    "typ": {
+      "films": "Filmtitel",
+      "vrienden": "Gebruikersnaam",
+      "makers": "Naam of studio"
+    },
+    "naam": "Zoek een regisseur, acteur of studio.",
+    "bekend": "Bekende studio’s",
+    "studio": "Studio",
+    "mensen": "Mensen",
+    "studios": "Studio’s",
+    "meerStudios": "Meer studio’s",
     "begin": "Typ minstens drie letters van iemands gebruikersnaam.",
     "meer": "Typ minstens drie letters om ook andere mensen te vinden.",
     "hoe": "Zoek op het begin van iemands gebruikersnaam."

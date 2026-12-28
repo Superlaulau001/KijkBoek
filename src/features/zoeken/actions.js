@@ -10,20 +10,19 @@ import { toast } from '../../core/toast.js';
 import { werk } from '../../core/meting/index.js';
 import { t } from '../../core/i18n/index.js';
 import { openFilm } from '../film/actions.js';
-import { onlineSearch, meerZoeken, zoekOpnieuw, resetQuery, brErbij, fSearch, suggestFilm, toggleSugMine } from './logic.js';
+import { meerZoeken, resetQuery, brErbij, fSearch, suggestFilm, toggleSugMine } from './logic.js';
 import { setF, removeF, toggleF, pickF, toggleGenre } from './filters.js';
 import { renderResults, brDone, zoekBinnen } from './screen.js';
 import { kprof } from './open.js';
-import { sluitKnoppen } from './veld.js';
-import { zoekWie } from './vrienden-actions.js';
-import { inVrienden } from './waar.js';
+import { verlaatVeld } from './veld.js';
+import { zetWaar, zoekGetypt, zoekNogEens, zoekWie } from './waar-actions.js';
 import { fresHtml } from './sheets.js';
 import { zodraLos } from '../../core/vinger.js';
 
 /** Ander zoekwoord terwijl je naar beneden gerold was: de beste resultaten staan bovenaan. */
 const naarBoven = () => { const sc = $('#scroller'); if (sc.scrollTop) stopScroll(sc, 0) };
 /** Filter veranderd: naar Zoeken, opnieuw tekenen, naar boven. */
-function brChanged() { if (S.tab !== 'browse') { S.tab = 'browse'; render(false) } sluitKnoppen(); renderResults(); stopScroll($('#scroller'), 0); genavigeerd() }
+function brChanged() { if (S.tab !== 'browse') { S.tab = 'browse'; render(false) } verlaatVeld(); renderResults(); stopScroll($('#scroller'), 0); genavigeerd() }
 const zet = f => { S.flt = f; brChanged() };
 
 let sugBusy = false;
@@ -48,6 +47,8 @@ registerAttrs({
   fset(b, e, v) { const [k, val] = v.split('|'); pickF(k, val); closeSheet(); brChanged() },
   fgen(b, e, v) { toggleGenre(+v); const y = $('#panel').scrollTop; drawTop(); $('#panel').scrollTop = y; brChanged() },
   frm(b, e, v) { removeF(v); if (!$('#sheet').hidden) closeSheet(); brChanged() },
+  /** Een studio uit de lijst met makers: zijn films, als filter. uit = wat je typte: met de pijl kom je weer bij die lijst. */
+  studio(b, e, v) { const [id, ...naam] = v.split('|'), uit = S.q; zetWaar('films', ''); zet({ studio: { id: +id, name: naam.join('|'), uit } }) },
   fpick(b, e, v) { const [k, id, ...rest] = v.split('|'); setF(k, { id: +id, name: rest.join('|') }); closeSheet(); brChanged() },
   async fpre(b, e, v) {
     const [k, q, l] = v.split('|'), scherm = topS(); b.disabled = true;
@@ -68,13 +69,13 @@ registerActions({
     };
     meerZoeken(() => zodraLos(verder)); verder();
   },
-  zoekopnieuw() { if (inVrienden()) zoekWie(); else zoekOpnieuw(zoekBinnen) },
+  zoekopnieuw: () => zoekNogEens(zoekBinnen),
   fcats: () => show({ k: 'fcats' }),
   fclear: () => zet({}),
   zelftoe: () => show({ k: 'add', titel: S.q.trim() }),
-  fhome() { S.flt = {}; resetQuery(); const q = $('#q'); if (q) q.value = ''; brChanged() },
+  fhome() { const uit = S.flt.studio?.uit; S.flt = {}; if (uit == null) zetWaar('films', ''); else zetWaar('makers', uit); brChanged() },
   bretry: () => brErbij(brDone),
-  clearq() { resetQuery(); $('#q').value = ''; zoekWie(); renderResults(); naarBoven(); $('#q').focus(); genavigeerd() },
+  clearq() { $('#q').focus(); resetQuery(); $('#q').value = ''; zoekWie(); renderResults(); naarBoven(); genavigeerd() },   // eerst weer in het veld, anders gaat de kop dicht
   fopnieuw: () => zoekInFilter(topS()),
   suggest,
   sugmine(b) { if (sugBusy) return; toggleSugMine(); b.classList.toggle('on', S.sugMine); b.setAttribute('aria-pressed', S.sugMine); suggest() }
@@ -84,7 +85,7 @@ let qT = 0, fqT = 0;
 const zoekTekenen = () => { const klaar = werk('zoekresultaten'); try { renderResults() } finally { klaar() } };   // werk: opstartmeting
 document.addEventListener('input', e => {
   const el = e.target;
-  if (el.id === 'q') { S.q = el.value; cancelAnimationFrame(qT); qT = requestAnimationFrame(() => { zoekTekenen(); naarBoven() }); if (inVrienden()) zoekWie(); else onlineSearch(() => zodraLos(zoekTekenen)); genavigeerd(); return }
+  if (el.id === 'q') { S.q = el.value; cancelAnimationFrame(qT); qT = requestAnimationFrame(() => { zoekTekenen(); naarBoven() }); zoekGetypt(() => zodraLos(zoekTekenen)); genavigeerd(); return }
   if (el.id === 'fq') {
     const desc = topS(); if (!desc || desc.k !== 'fpick') return; desc.q = el.value; desc.res = null; const pre = $('#fpre'); if (pre) pre.hidden = !!desc.q;
     tekenF(desc); clearTimeout(fqT); fqT = setTimeout(() => zoekInFilter(desc), 350);

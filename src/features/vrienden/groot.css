@@ -4,7 +4,6 @@
   html.groot #main > #v-sociaal { --zij: var(--rand); }
   html.groot .vdelen.hscroll { gap: 8px; padding: 18px var(--zij) 6px; }
   html.groot :is(.vdelen, .zwaar) button { flex: none; } html.groot :is(.vdelen, .zwaar) button > span { padding-inline: 13px; }
-  html.groot .vkop { padding: 22px var(--zij) 0; }
   html.groot :is(.vmeld, #v-sociaal > .md-geschorst, #v-sociaal > .rv-vraag) { max-width: 680px; margin: 12px var(--zij) 0; }
 
   html.groot .vdeel:has(> .vact) { display: grid; grid-template-columns: repeat(auto-fill, minmax(312px, 1fr)); align-items: start; gap: 34px 26px; padding: 14px var(--zij) 0; }

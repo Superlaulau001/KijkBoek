@@ -1,4 +1,5 @@
-// Vrienden zoeken in de tab Zoeken: wanneer de knoppen Films en Vrienden er staan, wat er onder Vrienden staat, en het voorbeeld dat net zo zoekt als de server.
+// Vrienden zoeken in de tab Zoeken: wanneer het veld opengaat en welke knoppen eronder staan, wat er onder Vrienden staat, en het voorbeeld dat net zo zoekt als de server.
+// Makers en studio's zoeken: zoeken-makers.test.js.
 // Hoe het voelt (tikken, het toetsenbord, terug, een andere tab) staat in een echte Chrome: tools/rooktest/zoeken.mjs.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,24 +9,30 @@ Object.assign(flags, { accounts: false, vrienden: false, vriendenDemo: true });
 const { S } = await import('../src/core/shell.js'), { setSetting } = await import('../src/core/settings.js'), { addTexts } = await import('../src/core/i18n/index.js');
 for (const naam of ['vrienden', 'chat', 'zoeken']) for (const taal of ['nl', 'en']) addTexts(taal, (await import(`../src/features/${naam}/${taal}.json`, { with: { type: 'json' } })).default, naam);
 const W = await import('../src/features/zoeken/waar.js'), B = await import('../src/features/vrienden/demo/bron.js');
-const { zoekWie } = await import('../src/features/zoeken/vrienden-actions.js'), { vriendenUit } = await import('../src/features/zoeken/vrienden-screen.js'), { mensRij, metKnop } = await import('../src/features/vrienden/mensrij.js');
+const { zoekWie } = await import('../src/features/zoeken/waar-actions.js'), { vriendenUit } = await import('../src/features/zoeken/vrienden-screen.js'), { mensRij, metKnop } = await import('../src/features/vrienden/mensrij.js');
 
-beforeEach(() => { Object.assign(flags, { zoekVrienden: true, vrienden: false, vriendenDemo: true }); Object.assign(S, { q: '', zoekIn: 'films' }); W.zetOpen(false); setSetting('taal', 'nl'); B.vergeet() });
+beforeEach(() => { Object.assign(flags, { zoekVrienden: true, zoekMakers: true, vrienden: false, vriendenDemo: true }); Object.assign(S, { q: '', zoekIn: 'films' }); W.zetBezig(false); setSetting('taal', 'nl'); B.vergeet() });
 /** Alleen de woorden. Een vakje dat niet is ingevuld ('{n}') of een sleutel zonder tekst hoort nooit in beeld. */
 const tekst = html => { const t = html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<(span|div)[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); assert.doesNotMatch(t, /\{\w+\}|undefined|NaN|\[object|(zoeken|chat|vrienden)\.\w/); return t };
 /** Zoeken naar vrienden op dit woord. → wat er onder het veld staat */
 const zoek = q => { Object.assign(S, { q, zoekIn: 'vrienden' }); B.zoekMensen(q); return vriendenUit() };
 const namen = l => l.map(p => p.naam);
 
-test('de knoppen staan er vanaf je eerste tik, en blijven als je iets typte of Vrienden koos', () => {
-  assert.deepEqual([W.knoppenTeZien(), W.inVrienden()], [false, false]); W.zetOpen(true); assert.equal(W.knoppenTeZien(), true); W.zetOpen(false); assert.equal(W.knoppenTeZien(), false);
-  S.q = 'e'; assert.equal(W.knoppenTeZien(), true); S.q = ''; S.zoekIn = 'vrienden'; assert.deepEqual([W.knoppenTeZien(), W.inVrienden(), W.toevoegActie()], [true, true, 'zoekVrienden']);
+test('het veld gaat open bij je eerste tik, en blijft open als je iets typte of iets anders dan films koos', () => {
+  assert.deepEqual([W.kopOpen(), W.waarNu()], [false, 'films']); W.zetBezig(true); assert.equal(W.kopOpen(), true); W.zetBezig(false); assert.equal(W.kopOpen(), false);
+  S.q = 'e'; assert.equal(W.kopOpen(), true); S.q = ''; S.zoekIn = 'vrienden'; assert.deepEqual([W.kopOpen(), W.inVrienden(), W.inFilms(), W.toevoegActie()], [true, true, false, 'zoekVrienden']);
+  S.zoekIn = 'makers'; assert.deepEqual([W.kopOpen(), W.inMakers(), W.inVrienden()], [true, true, false]);
 });
 
-test('zonder de tab Vrienden, of met de vlag uit, is het gewoon het zoekveld voor films', () => {
+test('de knoppen, in de volgorde die Laurens koos. Wat uit staat, is er niet, en zoek je dan toch daar, dan zijn het films', () => {
+  assert.deepEqual(W.plekken(), ['films', 'vrienden', 'makers']); flags.zoekMakers = false; S.zoekIn = 'makers'; assert.deepEqual([W.plekken(), W.waarNu()], [['films', 'vrienden'], 'films']);
+  Object.assign(flags, { zoekVrienden: false }); W.zetBezig(true); S.q = 'e'; assert.deepEqual([W.plekken(), W.kopOpen()], [['films'], false], 'met één plek valt er niets te kiezen: het veld blijft staan waar het staat');
+});
+
+test('zonder de tab Vrienden, of met de vlag uit, zoek je alleen films en makers', () => {
   for (const uit of [{ vriendenDemo: false }, { zoekVrienden: false }]) {
-    Object.assign(flags, { zoekVrienden: true, vrienden: false, vriendenDemo: true }, uit); W.zetOpen(true); Object.assign(S, { q: 'e', zoekIn: 'vrienden' });
-    assert.deepEqual([W.metVrienden(), W.knoppenTeZien(), W.inVrienden(), W.toevoegActie()], [false, false, false, 'nieuwGesprek'], JSON.stringify(uit));
+    Object.assign(flags, { zoekVrienden: true, vrienden: false, vriendenDemo: true }, uit); W.zetBezig(true); Object.assign(S, { q: 'e', zoekIn: 'vrienden' });
+    assert.deepEqual([W.metVrienden(), W.plekken(), W.waarNu(), W.toevoegActie()], [false, ['films', 'makers'], 'films', 'nieuwGesprek'], JSON.stringify(uit));
     B.zoekMensen('oma'); zoekWie(); assert.equal(B.anderen().stand, 'ok', 'het zoekveld laat de bron van Vrienden met rust');
   }
   Object.assign(flags, { zoekVrienden: true, vrienden: true }); assert.equal(W.metVrienden(), true, 'met echte vrienden en zonder voorbeeld');

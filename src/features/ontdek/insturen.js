@@ -2,12 +2,12 @@
 import { zetHtml } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
 import { openScherm } from '../../ui/scherm.js';
-import { sectieKop } from '../../ui/balk.js';
+import { sectieKop, titelBalk } from '../../ui/balk.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { stuurIn } from './delen.js';
 
 /** Zonder bron (bron.js): een korte pagina met alleen de knop om je film in te sturen. */
-export const viewLeeg = m => zetHtml(m, `<div class="empty">${mascotte({ staat: 'rust' })}<b>${t('ontdek.leeg')}</b>${t('ontdek.leegUitleg')}</div>${stuurIn()}`);
+export const viewLeeg = m => zetHtml(m, `${titelBalk(t('ontdek.titel'))}<div class="empty">${mascotte({ staat: 'rust' })}<b>${t('ontdek.leeg')}</b>${t('ontdek.leegUitleg')}</div>${stuurIn()}`);
 
 export function drawTalent() {
   const li = k => `<ul class="tlist">${t('ontdek.talentSheet.' + k).split('|').map(x => `<li>${x}</li>`).join('')}</ul>`;

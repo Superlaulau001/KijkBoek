@@ -2,6 +2,7 @@
 // het ook zelf opnieuw (actions.js).
 import { zetHtml } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
+import { titelBalk } from '../../ui/balk.js';
 import { button } from '../../ui/button.js';
 import { lukteNiet } from './bron.js';
 import { plaats } from './banen.js';
@@ -11,4 +12,4 @@ const vakken = () => `<div class="mkwacht" role="status" aria-label="${t('ui.lad
   <div class="mkbanen" aria-hidden="true"><span class="skelet-regel"></span><ul>${Array.from({ length: BANEN }, (_, i) => `<li class="${plaats(i, BANEN)}"><div class="baan skelet">${VAK}</div></li>`).join('')}</ul></div></div>`;
 const melding = () => `<div class="empty"><b>${t('ontdek.mis')}</b>${t('ontdek.misUitleg')}${button({ label: t('ui.opnieuwProberen'), act: 'ontdekWeer', variant: 'pri' })}</div>`;
 
-export const viewWacht = sec => zetHtml(sec, lukteNiet() ? melding() : vakken());
+export const viewWacht = sec => zetHtml(sec, titelBalk(t('ontdek.titel')) + (lukteNiet() ? melding() : vakken()));

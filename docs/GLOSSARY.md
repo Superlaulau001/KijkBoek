@@ -27,7 +27,7 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Filmstrook**: de strook met gaatjes op een filmpagina, met het affiche en de trailer. Niet de **filmstraat** op Ontdek.
 - **Cijfer op een affiche**: linksboven, een ster en een wit getal: een gekleurde ster is van jou, een witte van een vriend. Een datum op een affiche is een klein wit vlakje linksonder. Zie [stijl.md](stijl.md).
 - **Balk**: de knoppen bovenaan een scherm. **Kop**: de balk met een terugknop en de naam van het scherm; die blijft staan als je rolt.
-- **Naambalk**: de smalle balk bovenaan Start met alleen de naam van de app; die blijft ook staan. De twee l'en daarin zijn het **pauzeteken**.
+- **Naambalk**: de smalle balk bovenaan Start met alleen de naam van de app; die blijft ook staan. De twee l'en daarin zijn het **pauzeteken**. Op de andere hoofdpagina's staat op die plek de **titel** van de pagina: Ontdekken, Zoeken, Activiteiten.
 - **Getallen**: de statistieken op je Profiel (aantal films, gemiddeld cijfer, enz.).
 - **Filmfoto**: de brede foto uit een van je films, bovenaan je Profiel.
 - **Profielfoto**: je eigen foto, in het rondje onder de filmfoto. Alleen jij ziet hem. Bij anderen sta je met een letter in een kleur: je **avatar**.

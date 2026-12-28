@@ -43,6 +43,7 @@ export const SCHERMEN = [
   ['zoeken-knoppen', `${tab('browse', 300)};$('#q').focus();await w(500)`],
   ['zoeken-vrienden', `${tab('browse', 300)};click('[data-zoek-in="vrienden"]');await w(600)`],
   ['zoeken-mensen', `${tab('browse', 300)};click('[data-zoek-in="vrienden"]');const q=$('#q');q.value='oma';q.dispatchEvent(new Event('input',{bubbles:true}));await w(700)`],
+  ['zoeken-makers', `${tab('browse', 300)};click('[data-zoek-in="makers"]');const q=$('#q');q.value='yara';q.dispatchEvent(new Event('input',{bubbles:true}));await w(1100)`],
   ['-zoeken-films', `const q=$('#q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));click('[data-zoek-in="films"]');q.blur();await w(400)`],
   ['zoeken-genre', `${tab('browse', 300)};click('[data-qg="35"]');await w(1300)`],
   ['filters', `click('[data-act="fcats"]');await w(700)`],

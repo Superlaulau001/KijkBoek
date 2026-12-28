@@ -21,6 +21,8 @@ Blauw, maar bijna zwart, gekozen op 24 december 2026 (versie 13.28) omdat het fe
 - **Rijen** (`.hscroll`) rollen vrij uit: geen `scroll-snap`. Een veeg opent nooit een film (`core/tik.js`).
 - **Balk bovenaan** (`ui/balk.js`) en **tabbalk** (`ui/tabbar.js`): geen maatje, geen tekst in de tabbalk; de namen zijn er voor VoiceOver.
 - **Naam van de app** (`naamBalk` in `ui/balk.js`): een smalle balk, alleen bovenaan Start. Hij blijft staan en er staat verder niets in, behalve 'Inloggen' als je op de website rondkijkt zonder account. De twee l'en zijn een pauzeteken in `accent`.
+- **Titel van een hoofdpagina** (`titelBalk` in `ui/balk.js`; keuze van Laurens, 28 december 2026): bovenaan elke hoofdpagina staat wat het is, in dezelfde smalle balk als op Start: 'Ontdekken', 'Zoeken', en in de tab Vrienden het deel dat open is (je begint bij 'Activiteiten'). In het midden, 22 punten, en hij blijft staan bij het rollen. Op Start staat de naam van de app, en op Profiel je eigen naam. Op een groot scherm staat hij links, in 28, en rolt hij mee.
+- **Het zoekveld schuift omhoog** (`features/zoeken/veld.js`; keuze van Laurens, 28 december 2026): tik je erin, dan schuift het in 0,3 seconde over de titel heen, komt 'Annuleren' er rechts naast, en verschijnen de knoppen op de plek waar het stond. De kop blijft precies even hoog, dus de pagina eronder verspringt nooit. Moeten er ergens anders keuzes bij een veld komen, doe het dan net zo.
 - **Kop van Profiel** (`.pbalk` in `features/profiel`): bovenaan en dicht, ook het stukje achter de klok. Eerst een rij met het tandwiel, je naam en drie puntjes, dan de onderdelen in vakken van 29 hoog; elk raakvlak is 44. De foto van je film begint er precies onder, en vervaagt boven en onder in de achtergrond.
 - **Je profielfoto** (`rondeFoto` in `ui/avatar.js`): een rondje van 75 met een dunne rand, en zonder foto een grijs poppetje. Alleen je eigen foto, op je eigen profiel. Een ander is altijd een letter in een kleur (`avatar`).
 - **Koppen op Profiel** zijn klein: zo groot als gewone tekst, zodat de posters opvallen.
@@ -81,6 +83,8 @@ Gebruik deze in plaats van zelf iets te maken. De foto laat zien hoe het eruit h
 | Kop met terugknop | `kopBalk` in `ui/balk.js`, meestal via `openScherm` | [gesprek](ontwerp/fotos/gesprek.webp) |
 | Knoppen of keuzes bovenaan | `balk`, `balkKeuze` in `ui/balk.js` | [vrienden-chat](ontwerp/fotos/vrienden-chat.webp) |
 | Naam van de app, alleen op Start | `naamBalk` in `ui/balk.js` | [0-balk](ontwerp/start/foto/0-balk.webp) |
+| Titel van een hoofdpagina | `titelBalk` in `ui/balk.js` | [1-rust](ontwerp/zoeken/foto/1-rust.webp) |
+| Zoekveld met knoppen, en 'Annuleren' | `kopHtml` in `features/zoeken/veld.js` | [2-open](ontwerp/zoeken/foto/2-open.webp), [3-makers](ontwerp/zoeken/foto/3-makers.webp) |
 | Tabbalk | `ui/tabbar.js` | [start-1](ontwerp/fotos/start-1.webp) |
 | Poster met cijfer | `affiche` in `ui/affiche.js` | [profiel-3](ontwerp/fotos/profiel-3.webp) |
 | Cijfer in een rij | `cijferTekst` in `ui/stars.js` | [vrienden-activiteiten-1](ontwerp/fotos/vrienden-activiteiten-1.webp) |

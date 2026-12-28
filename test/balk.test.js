@@ -1,7 +1,7 @@
-// De smalle balk bovenaan Start: de naam staat er letter voor letter in, en de twee l'en zijn het pauzeteken.
+// De smalle balk bovenaan: op Start de naam (letter voor letter, en de twee l'en zijn het pauzeteken), op de andere hoofdpagina's hoe die pagina heet.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { naamBalk } from '../src/ui/balk.js';
+import { naamBalk, titelBalk } from '../src/ui/balk.js';
 import { posterCard } from '../src/ui/card.js';
 import { tabbarHtml } from '../src/ui/tabbar.js';
 import { APP_NAME } from '../src/app.config.js';
@@ -22,6 +22,10 @@ test('kijk je rond zonder account, dan staat Inloggen in de balk: die knop hoor 
   assert.equal(tekst(html), APP_NAME + 'Inloggen');
   assert.ok(!/^<div[^>]*aria-hidden/.test(html), 'de balk zelf mag niet verborgen zijn, anders is de knop dat ook');
   assert.match(html, /<span aria-hidden="true">Fi<i>l<\/i><i>l<\/i>em<\/span><button/);
+});
+test('bovenaan een hoofdpagina staat hoe die heet. VoiceOver leest hem één keer: de naam van de tab staat al in #title', () => {
+  const html = titelBalk('Ontdekken'); assert.equal(tekst(html), 'Ontdekken'); assert.match(html, /^<div class="naambalk pagtitel" aria-hidden="true">/); assert.ok(!html.includes('<h1'));
+  const kop = titelBalk('Chat', { kop: true, knop: '<button>Vriend toevoegen</button>' }); assert.match(kop, /<h1>Chat<\/h1>\s*<button>/); assert.ok(!kop.includes('aria-hidden'), 'heet de pagina anders dan de tab, dan is het een echte kop, en de knop hoor je ook');
 });
 test('onder een poster staat nooit een titel, maar VoiceOver leest hem wel', () => {
   const html = posterCard({ id: 1, posterHtml: '<img>', title: 'Testfilm', rating: 80, sub: '3 mei' }), zichtbaar = tekst(html.replace(/<(\w+)[^>]*class="vo"[^>]*>.*?<\/\1>/g, ''));

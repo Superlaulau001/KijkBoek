@@ -41,6 +41,7 @@ export const ICON={
   verhaal:'<rect x="6" y="2.8" width="12" height="18.4" rx="3"/><path d="M12 9v6M9 12h6"/>',
   groepplus:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v7M15.5 11.5h7"/>',
   ikplus:'<circle cx="10" cy="8" r="4"/><path d="M2.5 20.5a7.5 7.5 0 0 1 13.5-4.5"/><path d="M19 15v7M15.5 18.5h7"/>',
+  klapper:'<path d="M4 10.5h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 10.5l-.7-3.2L18.9 3.9l.7 3.2z"/><path d="m8.2 6.3 2.2 2.8M13.1 5.2l2.2 2.8"/>',
   schuiven:'<path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/>'
 };
 export const svg=(k,w=1.9,fill='none')=>`<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;

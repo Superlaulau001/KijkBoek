@@ -50,7 +50,11 @@
 }
 .naambalk i { display: inline-block; width: .375rem; height: 1.15rem; margin-left: .15rem; overflow: hidden; border-radius: 1px; background: var(--kleur-accent); color: transparent; }
 .naambalk i + i { margin: 0 .19rem 0 .25rem; }
+/* De titel van een hoofdpagina (titelBalk, en in de kop van Zoeken): iets kleiner dan de naam op Start, en op dezelfde hoogte */
+.pagtitel { font-family: var(--font-kop); font-weight: var(--gewicht-kop); font-size: var(--tekst-kop); letter-spacing: var(--spatie-kop); line-height: 1.625rem; text-align: center; white-space: nowrap; }
+.naambalk.pagtitel { margin-bottom: 0; } .pagtitel h1 { margin: 0; font: inherit; letter-spacing: inherit; }
 .naambalk button { position: absolute; inset: -4px calc(var(--zij) - 10px) -4px auto; padding: 0 10px; font-weight: 600; font-size: var(--tekst-sm); letter-spacing: 0; font-family: var(--font-tekst); }   /* 'Inloggen', als je rondkijkt zonder account */
+.naambalk button:has(svg) { display: grid; place-items: center; width: var(--knop); padding: 0; color: var(--kleur-accent); } .naambalk svg { width: 26px; height: 26px; }
 .rond {
   flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop);
   border-radius: 50%; background: var(--kleur-vlak-2); color: var(--kleur-tekst);

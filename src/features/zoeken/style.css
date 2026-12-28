@@ -1,10 +1,27 @@
 /* Zoeken. Alleen tokens uit src/styles/tokens.css. */
 
-/* het veld blijft staan bij het rollen (ook in het filtervenster: .search) */
-.zkop { position: sticky; top: var(--top); z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 calc(-1 * var(--zij)); padding: max(3px, calc(12px - var(--top))) var(--zij) 10px; background: var(--kleur-achtergrond); }
-.zterug { flex: none; display: grid; place-items: center; width: 44px; height: 52px; margin-left: -12px; color: var(--kleur-accent); }
+/* De kop (veld.js): de titel, het zoekveld en de knoppen. Hij blijft staan bij het rollen, en is altijd even hoog. Tik je in het veld (.open), dan schuift het
+   --op omhoog, over de titel heen. De knoppen komen op de plek waar het stond, en 'Annuleren' schuift ernaast in beeld. */
+.zkop { --op: calc(1.625rem + 12px); --onder: 12px; position: sticky; top: var(--top); z-index: 4; margin: 0 calc(-1 * var(--zij)); padding: 4px var(--zij) var(--onder); background: var(--kleur-achtergrond); }
+.ztitel { height: var(--op); transition: opacity calc(var(--duur-schuif) * .6) linear calc(var(--duur-schuif) * .35); }
+.zkop.open .ztitel { opacity: 0; transition: opacity calc(var(--duur-schuif) * .25) linear; }
+.zkop .search input:focus-visible { outline-offset: -2px; }   /* de rand binnen het veld: eronder staan de knoppen, en ernaast 'Annuleren' */
+.zveld { position: relative; z-index: 1; display: flex; align-items: center; transition: transform var(--duur-schuif) var(--ease-schuif); }
+.zkop.open .zveld { transform: translateY(calc(-1 * var(--op))); }
+.zterug { flex: none; display: grid; place-items: center; width: 44px; height: 52px; margin: 0 4px 0 -12px; color: var(--kleur-accent); transition: margin var(--duur-schuif) var(--ease-schuif), opacity calc(var(--duur-schuif) * .5), visibility 0s; }
+.zkop.open .zterug { margin: 0 0 0 -44px; opacity: 0; visibility: hidden; transition-delay: 0s, 0s, var(--duur-schuif); }   /* 'Annuleren' doet nu het werk */
 .zterug[hidden] { display: none; }
 .zterug svg { width: 24px; height: 24px; }
+/* 0fr → 1fr: zo wordt de knop vanzelf zo breed als zijn woord, en het veld zoveel smaller. De eerste kolom is de lege rand naast de pagina: het woord schuift zo van de schermrand af binnen */
+.zstop { flex: none; display: grid; grid-template-columns: var(--zij) 0fr; height: 52px; margin-right: calc(-1 * var(--zij)); overflow: hidden; color: var(--kleur-accent); font-weight: 500; opacity: 0; visibility: hidden; transition: grid-template-columns var(--duur-schuif) var(--ease-schuif), opacity calc(var(--duur-schuif) * .5), visibility 0s var(--duur-schuif); }
+.zkop.open .zstop { grid-template-columns: var(--zij) 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
+.zstop > span { grid-column: 1 / -1; min-width: 0; align-self: center; } .zstop i { display: block; padding: 0 var(--zij) 0 14px; font-style: normal; font-size: min(var(--tekst-base), 5vw); white-space: nowrap; }   /* bij heel grote letters blijft er zo plek om te typen */
+/* de knoppen: hoe ze eruitzien staat bij de knoppen van de tab Vrienden (.vdelen in vrienden/style.css). Ze komen pas in beeld als het veld al bijna weg is */
+.zwaar.hscroll { position: absolute; inset: auto 0 0; display: flex; gap: 6px; height: calc(var(--op) + var(--onder)); margin: 0; padding: 0 var(--zij); overflow: auto hidden; scrollbar-width: none; opacity: 0; visibility: hidden; transform: translateY(7px); transition: opacity calc(var(--duur-schuif) * .35) linear, visibility 0s calc(var(--duur-schuif) * .35), transform 0s calc(var(--duur-schuif) * .35); }
+.zwaar::-webkit-scrollbar { display: none; }
+.zkop.open .zwaar { opacity: 1; visibility: visible; transform: none; transition: opacity calc(var(--duur-schuif) * .4) linear calc(var(--duur-schuif) * .55), visibility 0s calc(var(--duur-schuif) * .55), transform calc(var(--duur-schuif) * .45) ease-out calc(var(--duur-schuif) * .55); }
+.zwaar button { height: 100%; font-size: clamp(var(--tekst-xs), 3.5vw, var(--tekst-sm)); }
+@media (prefers-reduced-motion: reduce) { .zkop :is(.ztitel, .zveld, .zterug, .zstop, .zwaar), .zkop.open :is(.ztitel, .zveld, .zterug, .zstop, .zwaar) { transition: none; } .zkop .zwaar { transform: none; } }
 .search { position: relative; flex: 1; min-width: 0; }
 .search > svg { position: absolute; left: 14px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); color: var(--kleur-tekst-zacht); pointer-events: none; }
 .search input { display: block; width: 100%; height: 52px; padding: 0 52px 0 45px; border: 0; border-radius: 10px; background: var(--kleur-vlak-2); color: var(--kleur-tekst); font: inherit; font-size: var(--tekst-base); -webkit-appearance: none; appearance: none; }
@@ -28,17 +45,13 @@
 @keyframes zoek-balk { from { background-position: -60% 0; } to { background-position: 160% 0; } }
 @media (prefers-reduced-motion: reduce) { .search.bezig::after { animation: none; background-size: 100% 100%; } }
 
-/* De knoppen Films en Vrienden onder het veld (veld.js), elk de helft. Hoe ze eruitzien staat bij de knoppen van de tab Vrienden (.vdelen in vrienden/style.css). */
-.zwaar { flex: 0 0 100%; display: flex; gap: 8px; margin-top: 4px; animation: zwaar-in var(--duur-snel); }
-.zwaar[hidden] { display: none; }
-.zwaar button { flex-basis: 0; }
-@keyframes zwaar-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .zwaar { animation: none; } }
-
 /* onder Vrienden: rijen met mensen (.nrij en .vverzoek, uit de chat) */
 .zmensen > :first-child { margin-top: 0; }
 .zmensen > .skop { margin: 18px 0 2px; }
 .zmensen > .vrijen { margin-inline: calc(-1 * var(--zij)); padding: 6px 0 0; }
+
+/* onder Regisseurs, acteurs of studios */
+.zmakers > .skop { margin: 18px 0 2px; } .zmakers > .nleeg + .skop { margin: 28px 0 11px; }
 
 /* de open pagina */
 #res > .skop:first-child { margin-top: 12px; }
@@ -80,6 +93,7 @@
 .raak { color: var(--kleur-accent); }
 .zfoto { flex: none; width: 46px; height: 46px; overflow: hidden; border-radius: 50%; background: var(--kleur-vlak-2); }
 .zfoto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.zfoto.vak { display: grid; place-items: center; border-radius: 10px; color: var(--kleur-tekst-zacht); } .zfoto.vak svg { width: 24px; height: 24px; }   /* een studio */
 .zlaadt .row { padding: 6px 0; }
 .zlaadt .po { width: 46px; height: 69px; border-radius: 4px; }
 .zniets { display: flex; align-items: center; gap: 16px; padding: 22px 0; }

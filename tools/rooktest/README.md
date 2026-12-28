@@ -68,15 +68,16 @@ node tools/rooktest/webkit/bezoek.mjs http://localhost:5173/   # korter, in de m
 - In de gebouwde website blijft rondkijken dicht tot TMDB schriftelijk ja zegt. Dat bewaakt `website.mjs`.
 - Klikken, toetsen en 'waar ben ik' staan in `plek.mjs`; `adressen.mjs` gebruikt die ook.
 
-## Zoeken naar films of vrienden
+## Zoeken naar films, vrienden of makers
 
-`zoeken.mjs` tikt met een echte vinger, muis of toetsenbord door de tab Zoeken: komen de knoppen Films en Vrienden bij je eerste tik en gaan ze weer weg zonder dat er iets verspringt, blijft je zoekwoord staan als je wisselt, begin je na een andere tab weer bij films, en kun je iemand vinden, vragen en accepteren? Ook in het Engels, zonder account, zonder internet, zonder profiel, met de vlag `zoekVrienden` uit, en op een kleine telefoon met grote letters. Doe dit na een wijziging in `features/zoeken`, `features/vrienden/mensrij.js`, `features/vrienden/demo/bron.js` of `features/chat/nieuw-screen.js`.
+`zoeken.mjs` tikt met een echte vinger, muis of toetsenbord door de tab Zoeken: schuift het veld bij je eerste tik omhoog, met de knoppen eronder en zonder dat de pagina verspringt (beeldje voor beeldje gemeten), en gaat het met 'Annuleren' of Escape weer terug? Blijft je zoekwoord staan als je wisselt, begin je na een andere tab weer bij films, kun je iemand vinden, vragen en accepteren, en vind je mensen en studio's? Ook in het Engels, zonder account, zonder internet, zonder profiel, met de vlaggen `zoekVrienden` en `zoekMakers` uit, en op een kleine telefoon met grote letters. Doe dit na een wijziging in `features/zoeken`, `features/vrienden/mensrij.js`, `features/vrienden/demo/bron.js` of `features/chat/nieuw-screen.js`.
 
 ```sh
 node tools/rooktest/zoeken.mjs http://localhost:5173/
 ```
 
-- Er is geen backup of account nodig, en er gaat niets naar buiten. Het duurt ongeveer een halve minuut. `--alleen=` en `--samen=` werken hetzelfde.
+- Er is geen backup of account nodig, en er gaat niets naar buiten. Het duurt ongeveer een minuut. `--alleen=` en `--samen=` werken hetzelfde.
+- In Chrome komt er geen toetsenbord in beeld. Een iPhone staat daarbij even stil; of het schuiven er dan nog goed uitziet, zie je alleen in de iOS-simulator of op de iPhone zelf.
 
 ## De filmpagina en haar menu
 

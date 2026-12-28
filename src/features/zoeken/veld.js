@@ -1,41 +1,49 @@
-// Het zoekveld van Zoeken, en de knoppen Films en Vrienden eronder (waar.js). Die komen zodra je in het veld tikt, en gaan weer weg als je het leeg verlaat.
-import { $ } from '../../core/dom.js';
-import { S } from '../../core/shell.js';
-import { zodraLos } from '../../core/vinger.js';
+// De kop van Zoeken: de titel, het zoekveld en de knoppen waarmee je kiest wat je zoekt (waar.js). Tik je in het veld, dan schuift het omhoog naar de plek van
+// de titel, met 'Annuleren' ernaast en de knoppen eronder (klasse open; de beweging zelf staat in style.css). De kop is altijd even hoog, dus de pagina
+// eronder verspringt nooit. Verlaat je het veld terwijl er niets in staat, dan gaat alles weer terug.
+import { $, rolNodig, zetHtml } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
-import { inVrienden, knoppenTeZien, metVrienden, zetOpen } from './waar.js';
+import { svg } from '../../ui/icon.js';
+import { kopOpen, plekken, waarNu, zetBezig } from './waar.js';
 
+/** Wat er in een leeg veld staat: in rust alles wat je kunt zoeken, en daarna wat je moet typen. */
+const veldTekst = () => t(kopOpen() ? 'zoeken.waar.typ.' + waarNu() : 'zoeken.waar.leeg.' + plekken().join('-'));
+/** Met een hoofdletter beginnen terwijl je typt: elk woord van een naam, en bij een gebruikersnaam nooit. */
+const HOOFDLETTER = { films: 'sentences', vrienden: 'off', makers: 'words' };
 const knop = w => `<button role="tab" data-zoek-in="${w}"><span>${t('zoeken.waar.' + w)}</span></button>`;
-export const waarHtml = () => `<div class="zwaar" role="tablist" aria-label="${t('zoeken.waar.kies')}" hidden>${knop('films')}${knop('vrienden')}</div>`;
+export const kopHtml = () => `<div class="zkop${kopOpen() ? ' open' : ''}"><div class="ztitel pagtitel" aria-hidden="true">${t('tab.browse')}</div>
+  <div class="zveld"><button class="zterug" id="tback" data-act="fhome" aria-label="${t('ui.terugFilters')}" hidden>${svg('back', 2.2)}</button>
+  <div class="search">${svg('browse', 2)}<input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="filterknop" data-act="fcats" aria-label="${t('zoeken.alleFilters')}">${svg('schuiven', 2)}</button><button class="clear" data-act="clearq" aria-label="${t('zoeken.leegmaken')}" hidden>${svg('x', 2.2)}</button></div>
+  <button class="zstop" data-act="zoekStop"><span><i>${t('zoeken.waar.stop')}</i></span></button></div>
+  <div class="zwaar hscroll" role="tablist" aria-label="${t('zoeken.waar.kies')}"></div></div>`;
 
 const kop = () => $('#v-browse .zkop'), inKop = el => !!el && !!kop()?.contains(el);
 
-/** Wat er in het veld staat zolang je niets typte, of de knoppen er staan, en welke van de twee aan is. */
+/** De kop zoals hij nu hoort: open of niet, wat er in het lege veld staat, en welke knop aan is. */
 export function zetKop() {
   const k = kop(); if (!k) return;
-  const q = $('#q', k), rij = $('.zwaar', k), wie = inVrienden(), aan = knoppenTeZien(), tekst = t(wie ? 'zoeken.waar.naam' : aan || !metVrienden() ? 'zoeken.zoekEenFilm' : 'zoeken.waar.alles');
-  if (q.placeholder !== tekst) { q.placeholder = tekst; q.setAttribute('aria-label', tekst); q.setAttribute('autocapitalize', wie ? 'off' : 'sentences') }
-  for (const b of rij.children) b.setAttribute('aria-selected', b.dataset.zoekIn === S.zoekIn);
-  if (rij.hidden !== aan) return;
-  const sc = $('#scroller'), res = $('#res'), y = res.getBoundingClientRect().top;
-  rij.hidden = !aan;
-  const d = res.getBoundingClientRect().top - y; if (d && sc.scrollTop) sc.scrollTop += d;   // was je al gerold, dan blijft staan waar je naar keek
+  const q = $('#q', k), rij = $('.zwaar', k), nu = waarNu(), tekst = veldTekst();
+  k.classList.toggle('open', kopOpen());
+  if (q.placeholder !== tekst) { q.placeholder = tekst; q.setAttribute('aria-label', tekst); q.setAttribute('autocapitalize', HOOFDLETTER[nu]) }
+  zetHtml(rij, plekken().map(knop).join(''));
+  for (const b of rij.children) {
+    const aan = b.dataset.zoekIn === nu; if (b.getAttribute('aria-selected') === String(aan)) continue;
+    b.setAttribute('aria-selected', aan); if (aan) inBeeld(b, rij);
+  }
+}
+/** Passen de knoppen niet naast elkaar (grote letters), dan rolt de rij opzij. De knop die je koos staat er altijd helemaal in. */
+function inBeeld(b, rij) { const r = b.getBoundingClientRect(), v = rij.getBoundingClientRect(), x = rolNodig({ top: r.left, bottom: r.right }, v.left, v.right, 20); if (x) rij.scrollLeft += x }
+/** Klaar met zoeken, of naar een andere tab: het toetsenbord weg, en het veld terug op zijn plek (als er niets meer in staat: waar.js). */
+export function verlaatVeld() {
+  const a = document.activeElement; if (inKop(a) && !a.matches('.filterknop, .zterug')) a.blur();   // die twee blijven staan: daar kun je met het toetsenbord verder
+  zetBezig(false); zetKop();
 }
 
-/* Weg met de knoppen, maar pas als er niets meer rolt en je vinger los is. Anders verspringt de pagina onder je vinger, of stopt je veeg halverwege. */
-const RUST = 160;   // zo lang (ms) mag er niets gerold hebben
-let verlaten = false, raakt = false, klok = 0;
-function straks() { clearTimeout(klok); klok = setTimeout(() => { if (verlaten && !raakt) zodraLos(sluitKnoppen) }, RUST) }
-/** Ben je niet meer met het veld bezig, dan gaan de knoppen nu weg (waar.js zegt of dat mag). */
-export function sluitKnoppen() { clearTimeout(klok); verlaten = false; if (!inKop(document.activeElement)) { zetOpen(false); zetKop() } }
-/** Naar een andere tab: het toetsenbord weg, en de volgende keer begint het veld weer zoals eerst. */
-export function verlaatVeld() { if (inKop(document.activeElement)) document.activeElement.blur(); zetOpen(false) }
-
-document.addEventListener('focusin', e => { if (e.target.id === 'q') { verlaten = false; zetOpen(true); zetKop() } });
-document.addEventListener('focusout', e => { if (inKop(e.target) && !inKop(e.relatedTarget)) { verlaten = true; straks() } });
-document.addEventListener('scroll', e => { if (verlaten && e.target.id === 'scroller') straks() }, { capture: true, passive: true });
-// Luister op het element onder je vinger zelf: wordt dat intussen vervangen (er komen posters binnen), dan hoort alleen dat element nog dat je losliet.
-const los = e => { raakt = e.touches.length > 0; if (verlaten && !raakt) straks() };
-document.addEventListener('touchstart', e => { raakt = true; for (const s of ['touchend', 'touchcancel']) e.target.addEventListener(s, los, { passive: true }) }, { capture: true, passive: true });
+// Een iPhone staat even stil terwijl het toetsenbord komt, de eerste keer wel een kwart seconde. Begon het veld dan al te schuiven, dan zag je het springen.
+// Daarom pas na twee beeldjes: het tweede komt er pas als het scherm weer beweegt.
+const zodraHetBeweegt = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
+document.addEventListener('focusin', e => { if (e.target.id === 'q' || (kopOpen() && inKop(e.target))) { zetBezig(true); zodraHetBeweegt(zetKop) } });
+// Pas even later kijken: tik je op het kruisje, dan sta je meteen weer in het veld. En ga je naar een ander venster van je computer, dan ben je hier nog niet weg.
+document.addEventListener('focusout', e => { if (inKop(e.target)) setTimeout(() => { if (!inKop(document.activeElement)) { zetBezig(false); zetKop() } }) });
 // De knoppen pakken de aandacht niet van het veld af: het toetsenbord blijft staan, zodat je meteen verder kunt typen.
-document.addEventListener('mousedown', e => { if (e.target.closest?.('.zwaar')) e.preventDefault() });
+document.addEventListener('mousedown', e => { if (e.target.closest?.('.zwaar, .zstop')) e.preventDefault() });

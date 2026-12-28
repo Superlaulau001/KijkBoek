@@ -107,7 +107,7 @@ test('opstarten en inloggen: een bezoeker krijgt geen poort, en is na het inlogg
  *  registreren waar een account voor nodig is ({ account: … }, zie core/actions.js). Bewaart hij iets van jou, dan hoort hij hier niet. */
 const VRIJ = `tab close back naarStart open filmMenu share verhaal reviews posterGroot fklap ovmore rvMeerOnder revmore revnog revopen person popnieuw hertekenen opnieuwladen haalfilms fopnieuw
   zegel zegelFilm zegelTerug vorigeVellen makerWeek geenSite tipHuis straat straatStap agendaHuis gezicht baan talent ontdekWeer
-  fcat kp qg qt fset fgen frm fpick fpre more zoekopnieuw fcats fclear fhome bretry clearq zoekIn suggest settings taal regio
+  fcat kp qg qt fset fgen frm fpick fpre more zoekopnieuw fcats fclear fhome bretry clearq zoekIn zoekStop studio suggest settings taal regio
   poort poortOpnieuw poortPrivacy poortVoorwaarden poortPrivacyDicht rondkijken naarPoort meting metingDelen
   rsound rtap rfull rfullx maatje maatjeTik maatjeKlaar
   bioStart bioOpnieuw bioNogEens bioPauze bioGeluid bioVol bioTv bioBeeld zaalNeem zaalSta zaalOpnieuw proef`.split(/\s+/);

@@ -1,7 +1,7 @@
 /* Vrienden: de tab, Activiteiten en de meldingen. Alleen variabelen uit src/styles/tokens.css. */
-/* De tab: vier knoppen die mee wegrollen. Passen de woorden niet, dan rolt de rij opzij. Films en Vrienden in Zoeken (.zwaar) zien er net zo uit. */
-#main > #v-sociaal { padding: 0 0 var(--ruimte-5); }
-.vdelen.hscroll { display: flex; gap: 6px; margin: 0; overflow: auto hidden; scrollbar-width: none; padding: max(8px, calc(14px - var(--top))) 14px 4px; }
+/* De tab: onder de titel vier knoppen die mee wegrollen. Passen de woorden niet, dan rolt de rij opzij. De knoppen onder het zoekveld (.zwaar in zoeken/style.css) zien er net zo uit. */
+#main > #v-sociaal { padding: 0 0 var(--ruimte-5); } #v-sociaal > .naambalk { margin-inline: 0; }
+.vdelen.hscroll { display: flex; gap: 6px; margin: 0; overflow: auto hidden; scrollbar-width: none; padding: 8px 14px 4px; }
 .vdelen::-webkit-scrollbar { display: none; }
 :is(.vdelen, .zwaar) button { flex: 1 0 auto; display: grid; align-items: center; height: var(--knop); }
 :is(.vdelen, .zwaar) button > span { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 6px 8px; border-radius: 18px; background: var(--kleur-vlak-2); font-weight: 500; line-height: 1.3; white-space: nowrap; }
@@ -11,9 +11,6 @@
 .vdeel:has(.vpen) { padding-bottom: 68px; }   /* de laatste regel blijft vrij van de zwevende knop */
 .vvoorbeeld { margin: 26px var(--zij) 0; color: var(--kleur-tekst-zacht); text-align: center; }
 
-/* Alleen Activiteiten (geen chat): een gewone kop met een knop om iemand toe te voegen */
-.vkop { display: flex; align-items: center; justify-content: space-between; padding: max(8px, calc(14px - var(--top))) 14px 0 var(--zij); }
-.vkop h1 { margin: 0; font-weight: var(--gewicht-2xl); font-size: var(--tekst-2xl); letter-spacing: var(--spatie-2xl); font-family: var(--font-kop); line-height: 1.2; } .vkop button { display: grid; place-items: center; width: var(--knop); height: var(--knop); color: var(--kleur-accent); } .vkop svg { width: 27px; height: 27px; }
 /* Een melding over jou of over de verbinding */
 .vmeld, #v-sociaal > .md-geschorst, #v-sociaal > .rv-vraag { margin: 10px 14px 0; padding: 10px 14px; border: 0; border-radius: 10px; background: var(--kleur-vlak); font-size: var(--tekst-sm); line-height: 1.35; }
 .vmeld { display: flex; align-items: center; gap: 12px; } .vmeld span { flex: 1; min-width: 0; } .vmeld button { flex: none; min-height: var(--knop); margin: -6px 0; color: var(--kleur-accent); font-weight: 600; }

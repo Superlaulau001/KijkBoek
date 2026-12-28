@@ -1,9 +1,10 @@
-// De Vrienden-tab: de knoppen (Activiteiten, Chat, Groepen, Ongelezen), meldingen die over jou gaan, en het gekozen deel. Zonder chat
-// is er alleen Activiteiten, met een gewone kop. Zonder profiel vraagt de hele tab daar eerst om; alleen de kaart van de filmquiz staat er dan al.
+// De Vrienden-tab: bovenaan de titel (het deel dat open staat; je begint bij Activiteiten), dan de knoppen (Activiteiten, Chat, Groepen, Ongelezen),
+// meldingen die over jou gaan, en het deel zelf. Zonder chat is er alleen Activiteiten, met een knop om iemand toe te voegen naast de titel. Zonder profiel vraagt de hele tab daar eerst om; alleen de kaart van de filmquiz staat er dan al.
 import { zetHtml } from '../../core/dom.js';
 import { S, buildTab } from '../../core/shell.js';
 import { isLaptop } from '../../core/groot.js';
 import { t } from '../../core/i18n/index.js';
+import { titelBalk } from '../../ui/balk.js';
 import { svg } from '../../ui/icon.js';
 import { delen, EERSTE_DEEL, ietsNieuws } from './delen.js';
 import { bovenaan, markeer } from './naast.js';
@@ -22,8 +23,9 @@ const DEEL = { act: activiteitenHtml, chat: chatDeel, groepen: groepenDeel, nieu
 const tk = k => t('vrienden.echt.' + k);
 
 const knop = (d, open) => `<button role="tab" data-soc="${d}" aria-selected="${open === d}"><span>${t('vrienden.deel.' + d)}${d === 'nieuw' && ietsNieuws() ? `<i role="img" aria-label="${t('vrienden.ietsNieuws')}"></i>` : ''}</span></button>`;
-const knoppenRij = (lijst, open) => `<h1 class="vo">${t('tab.sociaal')}</h1><div class="vdelen hscroll" role="tablist" aria-label="${t('tab.sociaal')}">${lijst.map(d => knop(d, open)).join('')}</div>`;
-const gewoneKop = () => `<div class="vkop"><h1>${t('tab.sociaal')}</h1><button data-act="${toevoegActie()}" aria-label="${tk('toevoegen')}">${svg('ikplus', 2.1)}</button></div>`;
+const titel = (deel, knop) => titelBalk(t('vrienden.deel.' + deel), { kop: true, knop });
+const knoppenRij = (lijst, open) => `${titel(open)}<div class="vdelen hscroll" role="tablist" aria-label="${t('tab.sociaal')}">${lijst.map(d => knop(d, open)).join('')}</div>`;
+const metToevoegen = () => titel(EERSTE_DEEL, `<button data-act="${toevoegActie()}" aria-label="${tk('toevoegen')}">${svg('ikplus', 2.1)}</button>`);
 
 /** Smalle meldingen onder de knoppen, in elk deel: je account is geschorst, bijwerken lukte niet, de vraag over je oude reviews. */
 const meldingen = s => (isGeschorst(() => buildTab('sociaal')) ? geschorstMelding() : '')
@@ -35,9 +37,9 @@ const kiesHtml = deel => (!isLaptop() || !KIES[deel] ? '' : `<div class="vkies">
 
 export function viewVrienden(m) {
   const s = bron().toegang(), lijst = delen(), open = lijst.includes(S.soc) ? S.soc : EERSTE_DEEL, alleen = lijst.length === 1;
-  if (s.stand === 'geen-profiel') return zetHtml(m, `<h1 class="vo">${t('tab.sociaal')}</h1><div class="vdeel">${quizKaart()}${geenProfiel()}</div>`);
+  if (s.stand === 'geen-profiel') return zetHtml(m, `${titel(EERSTE_DEEL)}<div class="vdeel">${quizKaart()}${geenProfiel()}</div>`);
   const rij = m.querySelector('.vdelen'), opzij = rij ? rij.scrollLeft : 0;
-  const nieuw = zetHtml(m, `${alleen ? gewoneKop() : knoppenRij(lijst, open)}${meldingen(s.stand === 'ok' ? s : {})}
+  const nieuw = zetHtml(m, `${alleen ? metToevoegen() : knoppenRij(lijst, open)}${meldingen(s.stand === 'ok' ? s : {})}
     <div class="vdeel">${alleen ? verzoekenHtml() : ''}${DEEL[open]()}${bron().voorbeeld ? `<p class="vvoorbeeld">${t('vrienden.voorbeeld')}</p>` : ''}</div>${kiesHtml(open)}`);
   markeer();
   if (nieuw && opzij && !alleen) m.querySelector('.vdelen').scrollLeft = opzij;
