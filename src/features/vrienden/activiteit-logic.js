@@ -1,7 +1,8 @@
 // Activiteit van vrienden (fase 2, blok S5, flags.vrienden): wat je vrienden kijken, op hun kijklijst zetten en aan
-// lijsten maken. Bovenop core/gedeeld/activiteit.js. Alleen in het geheugen, per account; na VERS_MS opnieuw ophalen
-// (zo ver als je al was), 'Meer' haalt de volgende pagina erbij.
+// lijsten maken. Bovenop core/gedeeld/activiteit.js. In het geheugen, per account; na VERS_MS opnieuw ophalen
+// (zo ver als je al was), 'Meer' haalt de volgende pagina erbij. De eerste pagina blijft ook op het toestel, voor als er geen verbinding is (bewaard.js).
 import { onthoudenAccount } from '../../core/auth/index.js';
+import { bewaar, bewaard } from '../../core/gedeeld/bewaard.js';
 import { lijstFilms, metPoster } from './echt-vormen.js';
 import { haalActiviteit, PER_PAGINA } from '../../core/gedeeld/activiteit.js';
 
@@ -12,8 +13,12 @@ const VEEL = 50, KEREN = 10;
 const leeg = () => ({ van: null, items: [], meer: false, geladen: false, laadt: false, fout: null, op: 0 });
 let st = leeg();
 const wie = () => onthoudenAccount()?.id || null;
-/** De stand van dit account (een ander account begint leeg). */
-function stand() { if (st.van !== wie()) st = { ...leeg(), van: wie() }; return st }
+/** De stand van dit account. Een ander account begint opnieuw, met wat er van de vorige keer op het toestel staat (op = 0: dat is nooit vers). */
+function stand() {
+  if (st.van !== wie()) { const items = bewaard('activiteit'); st = { ...leeg(), van: wie(), ...(Array.isArray(items) && { items, geladen: true }) } }
+  return st;
+}
+const onthoud = s => bewaar('activiteit', s.items.slice(0, PER_PAGINA));
 
 /** Een rij van de server → een item voor het scherm (moment in ms, film-id als getal). */
 export function naarItem(r) {
@@ -72,7 +77,7 @@ export function laadActiviteit(klaar, { opnieuw = false, eerste = false } = {}) 
     if (stand() !== s) return;   // intussen een ander account
     s.laadt = false;
     if (r.fout) s.fout = r.fout === 'niet-beschikbaar' ? null : r.fout;
-    else Object.assign(s, metRest(r.items, r.meer, s), { fout: null });
+    else { Object.assign(s, metRest(r.items, r.meer, s), { fout: null }); onthoud(s) }
     if (!r.fout || r.fout === 'niet-beschikbaar') s.geladen = true;
     klaar();
   });
@@ -98,6 +103,6 @@ export function meerActiviteit(klaar) {
 }
 
 /** Na ontvrienden of blokkeren: zijn activiteit meteen weg, en de volgende keer opnieuw ophalen. */
-export function vergeetActiviteitVan(naam) { const s = stand(); s.items = s.items.filter(a => a.gebruikersnaam !== naam); s.op = 0 }
+export function vergeetActiviteitVan(naam) { const s = stand(); s.items = s.items.filter(a => a.gebruikersnaam !== naam); s.op = 0; onthoud(s) }
 /** Alleen voor tests. */
 export function vergeetActiviteit() { st = leeg() }

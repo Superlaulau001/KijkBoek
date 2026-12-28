@@ -1,9 +1,10 @@
-// Vriendschappen en blokkades (fase 2, blok S2): via de serverfuncties van migratie 9. Online-first: niets op het toestel
-// bewaard, alleen de laatst opgehaalde lijsten in het geheugen (per account). Anderen zijn er alleen als gebruikersnaam
+// Vriendschappen en blokkades (fase 2, blok S2): via de serverfuncties van migratie 9. Online-first: de laatst
+// opgehaalde lijsten staan in het geheugen (per account). Je vrienden blijven ook op het toestel, voor als er geen verbinding is (bewaard.js). Anderen zijn er alleen als gebruikersnaam
 // en weergavenaam; user_id's van anderen krijgt de app nooit.
 // Alle functies geven {ok:true, ...} of {fout:'<soort>'}. Soorten van de server: geen-profiel, niet-gevonden, jezelf,
 // geblokkeerd, te-veel-vandaag, te-veel-open, geen-verzoek, naam-of-code, geschorst. Verder: niet-beschikbaar, offline, server, onbekend.
 import { onthoudenAccount } from '../auth/index.js';
+import { bewaar, bewaard } from './bewaard.js';
 import { normaliseerNaam, leesCode } from './naam.js';
 import { of, veilig as veiligMet } from './rpc.js';
 
@@ -15,13 +16,13 @@ const STATUSSEN = ['binnen', 'verstuurd', 'vrienden'];
 
 const wie = () => onthoudenAccount()?.id || null;
 let geheugen = { van: null, vrienden: undefined, op: 0, geblokkeerd: undefined };
-const mijn = () => (geheugen.van && geheugen.van === wie() ? geheugen : (geheugen = { van: wie(), vrienden: undefined, op: 0, geblokkeerd: undefined }));
-const zet = (deel, waarde) => { const g = mijn(); g[deel] = waarde; if (deel === 'vrienden') g.op = Date.now(); return waarde };
+const mijn = () => (geheugen.van && geheugen.van === wie() ? geheugen : (geheugen = { van: wie(), vrienden: bewaard('vrienden'), op: 0, geblokkeerd: undefined }));
+const zet = (deel, waarde) => { const g = mijn(); g[deel] = waarde; if (deel === 'vrienden') { g.op = Date.now(); bewaar(deel, waarde) } return waarde };
 const zonder = (lijst, naam) => (lijst || []).filter(p => p.gebruikersnaam !== naam);
 const sorteer = lijst => lijst.slice().sort((a, b) => STATUSSEN.indexOf(a.status) - STATUSSEN.indexOf(b.status)
   || String(a.weergavenaam).localeCompare(String(b.weergavenaam)) || a.gebruikersnaam.localeCompare(b.gebruikersnaam));
 
-/** De laatst opgehaalde vriendenlijst van dít account (undefined = nog niet opgehaald). */
+/** De laatst bekende vriendenlijst van dít account (undefined = geen). Is vriendenOpgehaald() nog 0, dan is hij van een vorige keer. */
 export const bekendeVrienden = () => mijn().vrienden;
 /** Wanneer de lijst het laatst is opgehaald (ms), 0 = nooit. */
 export const vriendenOpgehaald = () => mijn().op;

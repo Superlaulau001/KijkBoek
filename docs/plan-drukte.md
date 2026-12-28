@@ -137,6 +137,8 @@ Valt de server even weg, dan proberen alle telefoons de live-verbinding na preci
 
 ### 7. Niets kwijt in de chat, nooit een leeg scherm
 
+✅ **Gebouwd op 28 december** (13.48, `core/gedeeld/bewaard.js`). Een bericht van meer dan een dag oud gaat niet vanzelf alsnog weg: 'ik ben er over tien minuten' moet niet dagen later aankomen. Dan staat er 'Niet verstuurd' en kies je zelf. Het privacybeleid is bijgewerkt.
+
 - **Berichten die nog niet weg zijn** op het toestel bewaren en later versturen. Dubbel kan niet: elk bericht heeft al een vast nummer, en de server herkent het.
 - **De laatst bekende vrienden, gesprekken en activiteiten** op het toestel bewaren, zoals Ontdek al doet (`core/gedeeld/ontdek.js`). Zonder verbinding zie je dan de lijst van de vorige keer, met erbij dat hij niet is bijgewerkt.
 - Bij uitloggen gaat alles van het toestel.

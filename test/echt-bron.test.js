@@ -1,5 +1,6 @@
 // De echte bron van Vrienden (features/vrienden/echt-bron.js en echt-vormen.js): rijen zoals de serverfuncties ze geven worden
 // dezelfde vormen als het voorbeeld (docs/ontwerp/stappen/vrienden-vormen.md). Geen netwerk: een nep-Supabase.
+import { leegToestel } from './hulp/toestel.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -141,7 +142,7 @@ test('gaat er één scherm mis bij het bijwerken, dan horen de andere het gewoon
 });
 
 test('een gesprek openen terwijl de lijst er niet is (storing): geen kapot scherm, en opnieuw proberen helpt', async () => {
-  const C = await import('../src/features/chat/logic.js'), was = antwoord.gesprekken; antwoord.gesprekken = () => ({ fout: 'stuk' }); C.vergeetChat();
+  const C = await import('../src/features/chat/logic.js'), was = antwoord.gesprekken; antwoord.gesprekken = () => ({ fout: 'stuk' }); C.vergeetChat(); leegToestel();
   B.laadGesprek(G); assert.equal(B.gesprek(G).stand, 'laden'); await wacht(); const s = B.gesprek(G); assert.deepEqual([s.stand, s.info, s.berichten], ['fout', null, []]); assert.ok(s.fout);
   antwoord.gesprekken = was; B.laadGesprek(G, true); assert.equal(B.gesprek(G).stand, 'laden', 'je ziet dat hij bezig is'); await wacht(); assert.equal(B.gesprek(G).stand, 'ok'); assert.equal(B.gesprek(G).info.met.naam, 'Milan');
   await B.laadGesprek('bestaat-niet-meer'); assert.equal(B.gesprek('bestaat-niet-meer').stand, 'weg', 'niet in de lijst en met niemand');

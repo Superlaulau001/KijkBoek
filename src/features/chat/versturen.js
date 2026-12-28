@@ -1,8 +1,9 @@
 // Berichten versturen en weghalen. Een bericht staat meteen in beeld ('wordt verstuurd'), met een id van de app: hetzelfde bericht nog eens
 // versturen geeft nooit een dubbel. Per gesprek gaat er één tegelijk de deur uit, in de volgorde waarin je ze typte. Lukt het niet door het
 // netwerk, dan staat er 'niet verstuurd', en gaat het vanzelf alsnog: als het internet of de app terugkomt, als live weer verbindt (logic.js),
-// of als je iets nieuws stuurt.
+// of als je iets nieuws stuurt. Tot het weg is, staat het ook op het toestel: sluit je de app, dan gaat het de volgende keer mee.
 import { stuurBericht, verwijderBericht, MAX_TEKENS } from '../../core/gedeeld/chat.js';
+import { bewaarPost, vergeetPost } from '../../core/gedeeld/bewaard.js';
 import { NETWERK, stand, gesprek, wijzig, opVolgorde, werkLijstBij } from './geheugen.js';
 
 /** Een bericht dat zo vaak strandde, houdt de berichten erna niet meer tegen. */
@@ -23,7 +24,7 @@ export function stuur(id, { tekst = null, filmId = null }) {
   const g = gesprek(id);
   const b = { id: crypto.randomUUID(), volgnr: null, vanMij: true, tekst: tekst || '', filmId: filmId ?? null, moment: Date.now(), verwijderd: false, status: 'bezig' };
   const eerst = wachtend(g);   // wat er nog lag, gaat vóór
-  g.berichten.push(b); eerst.forEach(x => inDeRij(g, x));
+  g.berichten.push(b); bewaarPost(id, b); eerst.forEach(x => inDeRij(g, x));
   const klaar = inDeRij(g, b); wijzig();
   return klaar;
 }
@@ -48,6 +49,7 @@ async function verstuurNu(g, b, s) {
   if (stand() !== s) return r;
   if (r.fout) {
     Object.assign(b, { status: 'mislukt', fout: r.fout, keer: (b.keer || 0) + 1 });
+    if (r.fout === 'niet-gevonden') vergeetPost(b.id); else if (!NETWERK.has(r.fout)) bewaarPost(g.id, b);   // de server wil het niet: dan ook niet steeds opnieuw na een herstart
     // geblokkeerd of geen vrienden meer (de lijst wist dat nog niet): het invoerveld gaat dicht. In een groep zegt de nieuwe lijst wat er is (echt-bron.js):
     // ben je geschorst, of is de quiz afgezegd en de groep weg?
     if (r.fout === 'kan-niet-sturen' && (g.info?.soort || 'twee') === 'twee') {
@@ -56,7 +58,7 @@ async function verstuurNu(g, b, s) {
     }
     wijzig(); return r;
   }
-  Object.assign(b, { volgnr: r.volgnr, moment: r.moment, status: null, fout: null });
+  vergeetPost(b.id); Object.assign(b, { volgnr: r.volgnr, moment: r.moment, status: null, fout: null });
   opVolgorde(g.berichten);
   werkLijstBij(g.id, b);
   wijzig();
@@ -73,13 +75,13 @@ export function opnieuw(id, berichtId) {
 /** Alles wat in dit gesprek door het netwerk bleef liggen alsnog. */
 export function stuurWachtende(g) {
   for (const [id, nog] of g.weg) if (nog) ookDaarWeg(g, id);
-  wachtend(g).forEach(b => inDeRij(g, b));
+  return Promise.all(wachtend(g).map(b => inDeRij(g, b)));
 }
 /** Een bericht dat niet verstuurd leek, kan toch zijn aangekomen. Haal je het weg, dan ook op de server; lukt dat nu niet, dan gaat het mee met wat er nog ligt. */
 async function ookDaarWeg(g, id) {
-  g.weg.set(id, true);
+  g.weg.set(id, true); bewaarPost(g.id, { id, moment: Date.now(), weg: true });
   const s = stand(), r = await verwijderBericht(id); if (stand() !== s) return;
-  g.weg.set(id, NETWERK.has(r.fout));
+  g.weg.set(id, NETWERK.has(r.fout)); if (!NETWERK.has(r.fout)) vergeetPost(id);
   if (r.weg) { s.op = 0; wijzig() }   // stond er toch: dan klopt de lijst met gesprekken ook niet meer
 }
 
@@ -89,7 +91,7 @@ export async function verwijder(id, berichtId) {
   if (!b || !b.vanMij) return { fout: 'ongeldig' };
   if (b.volgnr == null) {   // niet verstuurd
     if (b.status !== 'mislukt') return { fout: 'ongeldig' };   // is net onderweg
-    if (NETWERK.has(b.fout)) ookDaarWeg(g, berichtId);
+    if (NETWERK.has(b.fout) || b.fout === 'te-oud') ookDaarWeg(g, berichtId); else vergeetPost(berichtId);
     g.berichten = g.berichten.filter(x => x !== b); wijzig(); return { ok: true };
   }
   const r = await verwijderBericht(berichtId);

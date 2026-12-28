@@ -1,5 +1,6 @@
 // Wat je in een gesprek typte maar nog niet stuurde: per gesprek onthouden zolang de app draait, zodat het er nog staat als je even iets
-// anders bekijkt. Bewust niets op het toestel (net als de berichten zelf), en weg bij uitloggen.
+// anders bekijkt. Bewust niets op het toestel, en weg bij uitloggen. Wat je
+// wel verstuurde maar nog niet weg is, blijft wel bewaard (core/gedeeld/bewaard.js).
 const concepten = new Map();   // id van het gesprek → tekst
 
 export const conceptVan = id => concepten.get(id) || '';

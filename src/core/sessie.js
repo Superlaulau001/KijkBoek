@@ -23,6 +23,7 @@ import { laterNogEens } from './inlogcode.js';
 import { genavigeerd } from './router.js';
 import { mijnSocialeGegevens, vergeetProfiel } from './gedeeld/profiel.js';
 import { vergeetVrienden } from './gedeeld/vrienden.js';
+import { wisBewaard, wisBewaardVanAnderen } from './gedeeld/bewaard.js';
 import { wisVerborgen } from './moderatie/verborgen.js';
 import { punt } from './meting/index.js';
 
@@ -130,6 +131,7 @@ async function sessieKlopt(account) {
 /** Wat er van andere accounts nog op dit toestel staat, weg (store/onderhoud.js). Eerst vragen of de server is teruggezet naar een backup: dan is dit misschien
  *  de enige kopie. Lukt dat niet (geen internet), dan een volgende keer. */
 async function ruimAnderen() {
+  if (dit) wisBewaardVanAnderen(dit);
   try { await store.ruimAndereAccountsOp(await naarServer(sb.geefClient()).teruggezet?.()) } catch (e) { console.warn('Andere accounts opruimen mislukt:', e) }
 }
 
@@ -214,7 +216,7 @@ export async function uitloggen({ toch = false, wacht = toch ? TOCH_WACHT_MS : U
  *  de poort: je bent bij Supabase al uitgelogd. Wat bleef staan ziet een ander niet, en gaat weg bij de volgende login. */
 async function ruimToestel(opties, bericht = '') {
   try { await store.wisAccount(opties) } catch (e) { console.warn('Account van het toestel halen mislukt:', e) }
-  vergeetDit(); vergeetSociaal(); geladen = null;
+  wisBewaard(dit); vergeetDit(); vergeetSociaal(); geladen = null;
   onthoudBericht(bericht); await beginOpnieuw(true);
   neemBericht(); toonPoort({ bewust: true, bericht });
 }

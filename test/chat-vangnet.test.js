@@ -1,5 +1,6 @@
 // Het vangnet van de chat (features/chat/vangnet.js): een seintje kwam binnen maar het ophalen mislukte, of er bleef iets liggen, terwijl de live verbinding gewoon
 // staat. Geen netwerk: een nep-Supabase met een live kanaal dat altijd werkt.
+import { leegToestel } from './hulp/toestel.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -24,7 +25,7 @@ zetClientVoorTest({
 });
 L.SEIN.bundelMs = 1;
 const STORING = { code: '503', message: 'storing' }, nummers = () => L.berichtenStand(G).berichten.map(b => b.volgnr), aantal = naam => vragen.filter(v => v === naam).length;
-async function begin() { stuk = null; berichten = [van(1), van(2)]; L.vergeetChat(); await L.startLive({ open: () => G }); await wacht(); await L.laadBerichten(G); await L.laadGesprekken(); await wacht(); vangnet(G); await wacht(); vragen = [] }
+async function begin() { stuk = null; berichten = [van(1), van(2)]; L.vergeetChat(); leegToestel(); await L.startLive({ open: () => G }); await wacht(); await L.laadBerichten(G); await L.laadGesprekken(); await wacht(); vangnet(G); await wacht(); vragen = [] }
 
 test('live werkt en er mist niets: het vangnet vraagt niets', async () => {
   await begin(); assert.equal(liveStand(), 'verbonden'); vangnet(G); vangnet(undefined); await wacht(); assert.deepEqual(vragen, []);

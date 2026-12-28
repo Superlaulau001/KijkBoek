@@ -3,7 +3,7 @@
 // Alleen in het geheugen, per account. Een vraag start het ophalen als dat nodig is en geeft meteen wat er al is.
 import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
-import { bekendProfiel } from '../../core/gedeeld/profiel.js';
+import { isMijnNaam as jijBent } from '../../core/gedeeld/profiel.js';
 import * as G from '../../core/gedeeld/groepen.js';
 import * as C from '../chat/logic.js';
 import { naarItem, metRest, vanafBoven } from '../vrienden/activiteit-logic.js';
@@ -94,7 +94,6 @@ export async function meerGroep(id, n) {
 const ik = p => { const j = ikPersoon(); return { ...j, goud: j.goud || !!p.goud } };
 const lid = p => (p.relatie === 'jezelf' ? { ...ik(p), beheerder: p.rol === 'beheerder' }
   : { ...persoonVan({ ...p, status: p.relatie || null }), goud: !!p.goud, prive: !p.films_zichtbaar, beheerder: p.rol === 'beheerder' });
-const jijBent = naam => !!naam && bekendProfiel()?.gebruikersnaam === naam;
 /** Wie een item deed: het lid zoals het in de lijst staat (met jullie relatie), of alleen de naam. */
 const doener = (g, a) => { const l = g.leden?.find(p => p.gebruikersnaam === a.gebruikersnaam); return l ? lid(l) : jijBent(a.gebruikersnaam) ? ikPersoon() : persoonVan(a) };
 const item = (g, a) => ({ ...activiteitVan(a), wie: doener(g, a) });
@@ -123,7 +122,7 @@ export function groepen() {
 export function groep(id) {
   C.laadGesprekken(); laadGroep(id, { opnieuw: false });
   const s = C.gesprekkenStand(), x = rijen().find(r => r.id === id), g = van(id), niets = { groep: null, zaal: [], items: [], meer: false, was: null };
-  if (g.weg || (s.stand === 'ok' && !x && !g.laadt)) return { stand: 'weg', ...niets, was: was(id) };
+  if (g.weg || (s.stand === 'ok' && !s.oud && !x && !g.laadt)) return { stand: 'weg', ...niets, was: was(id) };
   if (!x || !g.leden) return { stand: !g.laadt && (g.fout || s.stand === 'fout') ? 'fout' : 'laden', fout: g.fout || s.fout, ...niets };
   const films = new Map(g.zaal?.map(a => item(g, a)).map(a => [a.wie.id, a])), zaal = zaalVan(g.leden.map(lid), p => films.get(p.id));   // één keer opzoeken: er kunnen 250 mensen in zitten
   return { stand: 'ok', groep: groepVan(x), zaal, items: itemsVan(g), meer: g.meer };

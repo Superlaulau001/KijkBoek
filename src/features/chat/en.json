@@ -29,6 +29,7 @@
     "te-snel": "Slow down a little: you sent a lot of messages in a row.",
     "te-veel-vandaag": "You already sent a lot of messages today. Try again tomorrow.",
     "offline": "Not sent: no internet.",
+    "te-oud": "Not sent: this is from a while ago.",
     "niet-beschikbaar": "Chat isn't available yet.",
     "anders": "Not sent."
   },

@@ -2,6 +2,7 @@
 // meteen in beeld, opnieuw versturen na een storing geeft geen dubbel bericht, fouten van de server worden niet
 // eindeloos herhaald, terugbladeren en bijwerken zonder dubbele, gelezen zonder lus, seintjes, per account.
 // Geen netwerk: een nep-Supabase die de serverfuncties van migratie 13 nadoet.
+import { leegToestel } from './hulp/toestel.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -64,7 +65,7 @@ const wacht = (ms = 5) => new Promise(r => setTimeout(r, ms));
 L.SEIN.bundelMs = 1;   // in de tests niet echt wachten
 let wijzigingen = 0;
 L.opWijziging(() => { wijzigingen += 1 });
-function opnieuw(opts) { const s = nepServer(opts); zetClientVoorTest(s.client); L.vergeetChat(); wijzigingen = 0; return s }
+function opnieuw(opts) { const s = nepServer(opts); zetClientVoorTest(s.client); L.vergeetChat(); leegToestel(); wijzigingen = 0; return s }
 /** Het eerstvolgende antwoord op `naam` blijft hangen tot los(); klaar = de server heeft geantwoord (met hoe het er toen uitzag). */
 function houdVast(s, naam) {
   const echt = s.client.rpc; let los, gevraagd;

@@ -92,7 +92,8 @@ function zetStreep(d, s) {
 }
 function berichtenHtml(d, s, knip) {
   const mis = s.stand === 'weg' ? `<p class="vstand" role="status">${s.dicht ? tk('groepDicht') : s.eruit ? t('groepen.eruit') : foutTekst('niet-gevonden')}</p>` : standHtml(s, laadFout, 'gesprekOpnieuw');
-  if (mis) return mis;
+  // nog niet geladen of geen verbinding: dan staat wat jij typte er wel al onder
+  if (mis) return mis + (s.stand !== 'weg' && s.berichten.length ? regelsHtml(regels(s.berichten, null), { groep: !!s.info?.groep, open: d.open, gelezen: null, foutTekst, gesprek: d.id }) : '');
   const regel = regelHtml(s.info);
   if (!s.berichten.length) return regel + leegGesprek(s.info);
   const i = begin(d, s.berichten, knip), meer = i || s.meer ? button({ label: s.laadtMeer ? tk('laden') : tk('ouder'), act: 'gesprekMeer', attrs: s.laadtMeer ? { disabled: 'disabled' } : {} }) : '';

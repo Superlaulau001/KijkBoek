@@ -22,12 +22,12 @@ const wacht = wachtend(), blokWacht = wachtend();
 
 /**
  * Wat de tab moet tonen. → {stand: 'laden' | 'fout' | 'geen-profiel' | 'ok', fout?, binnen?, verstuurd?, vrienden?}
- * Een fout met een lijst die al bekend is: gewoon de lijst (met fout erbij, voor een melding).
+ * Een fout met een lijst die al bekend is: gewoon de lijst (met fout erbij, voor een melding). Ook die van de vorige keer, van het toestel.
  */
 export function tabStand() {
   const p = bekendProfiel(), lijst = bekendeVrienden();
   if (p === null) return { stand: 'geen-profiel' };
-  if (p && lijst) return { stand: 'ok', fout: laadFout, ...groepen(lijst) };
+  if (lijst) return { stand: 'ok', fout: laadFout, ...groepen(lijst) };
   if (laadFout) return { stand: 'fout', fout: laadFout };
   return { stand: 'laden' };
 }
@@ -48,7 +48,7 @@ export function laadAlsNodig(klaar, { opnieuw = false, eerste = false } = {}) {
   if (!echtAan()) return;
   if (laadt) { wacht.erbij(klaar); return }
   const p = bekendProfiel();
-  const nodig = opnieuw || p === undefined || (p && !bekendeVrienden()) || (!eerste && Date.now() - Math.max(standOp, vriendenOpgehaald()) > VERS_MS);
+  const nodig = opnieuw || p === undefined || (p && !vriendenOpgehaald()) || (!eerste && Date.now() - Math.max(standOp, vriendenOpgehaald()) > VERS_MS);
   if (!nodig || (laadFout && !opnieuw && Date.now() - standOp < VERS_MS)) return;
   laadt = true; wacht.erbij(klaar);
   (async () => {

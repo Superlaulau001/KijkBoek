@@ -6,9 +6,10 @@ import { topS, stapel } from '../../core/sheets.js';
 import { addTexts } from '../../core/i18n/index.js';
 import { opAchtergrond, opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { bijUitloggen } from '../../core/sessie.js';
+import { bijWachten } from '../../core/wachten.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { meldGelezen, startLive, vergeetChat } from './logic.js';
+import { meldGelezen, nogTeVersturen, startLive, vergeetChat, verstuurWachtende } from './logic.js';
 import { bij, vangnet, VANGNET_MS } from './vangnet.js';
 import { vergeetConcepten } from './concept.js';
 import './gesprek-actions.js';
@@ -18,6 +19,7 @@ import './groot.css';
 
 addTexts('nl', nl, 'chat'); addTexts('en', en, 'chat');
 bijUitloggen(() => { vergeetChat(); vergeetConcepten() });
+bijWachten({ tel: nogTeVersturen, stuur: verstuurWachtende });   // log je uit met een bericht dat nog weg moet, dan zegt de app dat eerst
 
 const openId = () => { const d = topS(); return d?.k === 'gesprek' ? d.id : undefined };
 /** Blader je in dit gesprek terug, dan mag er onder je ogen niets verdwijnen (volgt: zie gesprek-screen.js). Ook niet als er een film overheen ligt: daarna ga je er

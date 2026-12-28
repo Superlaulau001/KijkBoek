@@ -6,6 +6,7 @@
 import { mijnGroepen } from './groepen.js';
 import { mijnQuiz } from './quiz.js';
 import { onthoudenAccount } from '../auth/index.js';
+import { bewaar, bewaard } from './bewaard.js';
 import { normaliseerNaam } from './naam.js';
 import { foutVan, of, veilig as veiligMet } from './rpc.js';
 import { laadVrienden, laadGeblokkeerden } from './vrienden.js';
@@ -21,10 +22,13 @@ const wie = () => onthoudenAccount()?.id || null;
 /** Fout van Supabase → soort. */
 export const profielFout = (e, foutSoort) => foutVan(e, VAN_SERVER, foutSoort);
 /** fn(c, onthoud): onthoud(p) bewaart het profiel in het geheugen, voor het account dat het vroeg. Is er intussen een ander ingelogd, dan niet. */
-const veilig = (fn, bron) => veiligMet(c => { const van = wie(); return fn(c, p => { if (van === wie()) geheugen = { van, profiel: p }; return p }) }, VAN_SERVER, bron);
+const veilig = (fn, bron) => veiligMet(c => { const van = wie(); return fn(c, p => { if (van === wie()) { geheugen = { van, profiel: p }; if (bewaard('naam') !== p?.gebruikersnaam) bewaar('naam', p?.gebruikersnaam) } return p }) }, VAN_SERVER, bron);
 
 /** Het laatst opgehaalde profiel van dít account: profiel, null (geen) of undefined (nog niet opgehaald). */
 export const bekendProfiel = () => (geheugen.van && geheugen.van === wie() ? geheugen.profiel : undefined);
+
+/** Is dit jouw gebruikersnaam? Ook zonder verbinding: die naam blijft op het toestel. */
+export const isMijnNaam = naam => !!naam && (bekendProfiel() === undefined ? bewaard('naam') : bekendProfiel()?.gebruikersnaam) === naam;
 
 /** Je profiel ophalen. → {ok, profiel (null = nog geen)} of {fout} */
 export const laadProfiel = bron => veilig(async (c, onthoud) =>

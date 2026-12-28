@@ -1,5 +1,6 @@
 // De leden van een echte groep: dezelfde schermen en knoppen als in groep-leden.test.js, met een nagebootste server die traag is, nee zegt, of niet te bereiken is,
 // en waar ook een ander iets kan veranderen terwijl jij kijkt.
+import { leegToestel } from './hulp/toestel.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { mem } from './hulp/browser.js';
@@ -34,7 +35,7 @@ zetClientVoorTest({
 });
 const TEL = wat => vragen.filter(v => v === wat).length, melding = () => document.querySelector('#toast').textContent, namen = html => rijen(html).filter(Array.isArray).map(r => r[0]);
 beforeEach(async () => {
-  closeSheet(); vergeetGroepen(); C.vergeetChat(); clubnaam = 'Filmclub'; leden = ['anna', 'milan', 'wout', 'vera']; rol = { anna: 'beheerder' }; stuk = {}; wachtOp = {}; vragen = []; document.querySelector('#toast').textContent = '';
+  closeSheet(); vergeetGroepen(); C.vergeetChat(); leegToestel(); clubnaam = 'Filmclub'; leden = ['anna', 'milan', 'wout', 'vera']; rol = { anna: 'beheerder' }; stuk = {}; wachtOp = {}; vragen = []; document.querySelector('#toast').textContent = '';
   await laadProfiel(); B.vrienden(); await rust();
 });
 async function naarLeden() { show({ k: 'groep', id: CLUB }, { fresh: true }); await rust(); show({ k: 'groepMenu', id: CLUB }); await druk('groepLeden'); await rust(); assert.deepEqual(namen(), ['Jij', ...leden.slice(1).map(n => NAAM[n]).sort()].map(n => n.replace(/</g, '&lt;').replace(/>/g, '&gt;'))) }
@@ -108,7 +109,7 @@ test('je hebt de groepschat open en wordt eruit gehaald: de naam blijft staan, z
 test('je staat op de groep, in het menu, bij de leden, of bij één lid en wordt eruit gehaald: overal dezelfde zin', async () => {
   const wegen = { groep: [], groepMenu: ['menu'], groepLeden: ['menu', 'leden'], groepLid: ['menu', 'leden', 'lid'], hernoem: ['menu', 'naam'], erbij: ['menu', 'erbij'] };
   for (const [waar, stappen] of Object.entries(wegen)) {
-    closeSheet(); vergeetGroepen(); C.vergeetChat(); leden = ['anna', 'milan', 'wout', 'vera']; show({ k: 'groep', id: CLUB }, { fresh: true }); await rust(200);
+    closeSheet(); vergeetGroepen(); C.vergeetChat(); leegToestel(); leden = ['anna', 'milan', 'wout', 'vera']; show({ k: 'groep', id: CLUB }, { fresh: true }); await rust(200);
     for (const s of stappen) { if (s === 'menu') show({ k: 'groepMenu', id: CLUB }); if (s === 'leden') await druk('groepLeden'); if (s === 'lid') await tikOp('groepLid', 'vera'); if (s === 'naam') await druk('groepNaam'); if (s === 'erbij') await druk('groepPlus') } await rust();
     assert.notEqual(tekst(), EERUIT, waar); await jijEruit(); assert.equal(tekst(), EERUIT, waar); assert.deepEqual(knoppen(), [], waar); while (stapel().length > 1) { back(); assert.equal(tekst(), EERUIT, waar + ', en terug') }
   }
@@ -122,7 +123,7 @@ test('je haalt iemand weg terwijl een andere beheerder jou net verwijderde: er s
 test('ook als je eruit bent, is de naam van de groep gewoon tekst, en gaat hij langs het woordfilter', async () => {
   clubnaam = EVIL + ' Kutfilm';
   for (const [waar, ga] of [['groep', () => show({ k: 'groep', id: CLUB }, { fresh: true })], ['gesprek', () => show({ k: 'gesprek', id: CLUB }, { fresh: true })], ['lid', async () => { show({ k: 'groep', id: CLUB }, { fresh: true }); await rust(); show({ k: 'groepLeden', id: CLUB }); await tikOp('groepLid', 'vera') }]]) {
-    leden = ['anna', 'milan', 'vera']; vergeetGroepen(); C.vergeetChat(); B.gesprekken(); await rust(200); await ga(); await rust(); await jijEruit(); if (waar === 'gesprek') { closeSheet(); await ga() }
+    leden = ['anna', 'milan', 'vera']; vergeetGroepen(); C.vergeetChat(); leegToestel(); B.gesprekken(); await rust(200); await ga(); await rust(); await jijEruit(); if (waar === 'gesprek') { closeSheet(); await ga() }
     assert.match(beeld(), /&lt;img src=x onerror=alert\(1\)&gt; K•+/, waar); assert.doesNotMatch(beeld(), /<img src=x/, waar); assert.match(tekst(), /Je zit niet meer in deze groep\.$/, waar); closeSheet();
   }
 });

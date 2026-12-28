@@ -9,7 +9,7 @@ import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { openGesprek, haalGesprekken, haalBerichten, isGroep, zetGelezen, MAX_PAGINA } from '../../core/gedeeld/chat.js';
 import { zetLiveAan } from '../../core/gedeeld/live.js';
-import { NETWERK, stand, wisStand, gesprek, wijzig, voegToe, vervang, vergeetGeladen, hoogste } from './geheugen.js';
+import { NETWERK, stand, wisStand, gesprek, wijzig, zetLijst, voegToe, vervang, vergeetGeladen, hoogste } from './geheugen.js';
 import { stuur as verstuur, stuurWachtende, wachtend } from './versturen.js';
 import { isDicht, isQuizgroep, geloofServer, wachtOpSlot, stopSlot } from './slot.js';
 import { DRUK, KIJK_MS, OPNIEUW_MS, isDruk, stopStraks, straks, toeval, zetInRij } from './drukte.js';
@@ -36,11 +36,11 @@ export const opQuizSein = fn => { bijQuiz = fn };
 let openId = () => null, bladert = () => false;
 
 // ---------- de lijst met gesprekken ----------
-/** Zonder een quizgroep die dicht is. → {stand: 'laden' | 'fout' | 'ok', lijst, fout, laadt (er komt nog een nieuwere)} */
+/** Zonder een quizgroep die dicht is. → {stand: 'laden' | 'fout' | 'ok', lijst, fout, laadt (er komt nog een nieuwere), oud (nog die van de vorige keer)} */
 export function gesprekkenStand() {
   const s = stand();
   if (s.lijst === undefined) return s.fout && !s.laadt ? { stand: 'fout', fout: s.fout, lijst: [] } : { stand: 'laden', lijst: [] };
-  return { stand: 'ok', lijst: s.lijst.filter(x => !isDicht(x)), fout: s.fout, laadt: s.laadt };
+  return { stand: 'ok', lijst: s.lijst.filter(x => !isDicht(x)), fout: s.fout, laadt: s.laadt, oud: s.oud };
 }
 /** Hoeveel berichten van anderen je nog niet las (alle gesprekken samen). */
 export const ongelezenTotaal = () => gesprekkenStand().lijst.reduce((n, g) => n + (g.ongelezen || 0), 0);
@@ -64,8 +64,7 @@ async function haalLijst(s) {
       const r = await haalGesprekken(); if (stand() !== s) return;
       s.op = Date.now(); s.fout = r.fout || null;
       if (!r.fout) {
-        geloofServer(r.lijst); s.lijst = r.lijst; wachtOpSlot(s.lijst, wijzig);
-        for (const x of r.lijst) gesprek(x.id).info = { gebruikersnaam: x.gebruikersnaam, weergavenaam: x.weergavenaam, kanSturen: x.kanSturen, anderGelezenTot: x.anderGelezenTot, soort: x.soort, naam: x.naam, leden: x.leden, gezichten: x.gezichten, quiz: x.quiz };
+        geloofServer(r.lijst); zetLijst(s, r.lijst); wachtOpSlot(s.lijst, wijzig);
         naLijst(s);
       }
       s.laadt = s.nogEens; wijzig();
@@ -95,10 +94,10 @@ const lijstRustig = () => { if (!lijstTimer) planLijst(Math.max(toeval(DRUK.beri
 // ---------- één gesprek ----------
 /** Met wie, en of je kunt sturen (null = nog onbekend). */
 export const infoVan = id => gesprek(id).info;
-/** → {stand: 'laden' | 'fout' | 'ok', berichten, meer, laadtMeer, laadt (er kan nog iets nieuws bij komen), fout} */
+/** → {stand: 'laden' | 'fout' | 'ok', berichten, meer, laadtMeer, laadt (er kan nog iets nieuws bij komen), fout}. Nog niet geladen: alleen wat jij typte. */
 export function berichtenStand(id) {
   const g = gesprek(id);
-  if (!g.geladen) return g.fout && !g.laadt ? { stand: 'fout', fout: g.fout, berichten: [] } : { stand: 'laden', berichten: [] };
+  if (!g.geladen) return g.fout && !g.laadt ? { stand: 'fout', fout: g.fout, berichten: g.berichten } : { stand: 'laden', berichten: g.berichten };
   return { stand: 'ok', berichten: g.berichten, meer: g.meer, laadtMeer: g.laadtMeer, laadt: g.laadt, fout: g.fout };
 }
 
@@ -195,8 +194,10 @@ export function kijkNog(open) {
 }
 /** Het internet is terug, of de app: alles wat door het netwerk bleef liggen alsnog (berichten, en een 'gelezen' die niet aankwam). */
 export function verstuurWachtende() {
-  for (const g of inGebruik()) { if (g.gelezenWacht) haalGelezenIn(g); stuurWachtende(g) }
+  return Promise.all(inGebruik().map(g => { if (g.gelezenWacht) haalGelezenIn(g); return stuurWachtende(g) }));
 }
+/** Zoveel berichten van jou moeten nog weg. Log je uit, dan zijn ze kwijt: dat zegt de app eerst (index.js). */
+export const nogTeVersturen = () => (chatAan() ? inGebruik().reduce((n, g) => n + g.berichten.filter(b => b.volgnr == null && (b.status === 'bezig' || NETWERK.has(b.fout))).length, 0) : 0);
 
 /** Alles in dit gesprek gelezen (het gesprek staat open): tot waar je alles echt hebt. */
 export async function markeerGelezen(id) {

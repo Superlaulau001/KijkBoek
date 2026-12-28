@@ -1,6 +1,7 @@
 // Een groep van 250 mensen waarin iedereen tegelijk schrijft (features/chat/drukte.js): alles komt binnen, niets staat er dubbel, en de server heeft het rustig.
 // Eén telefoon tegen een nagebootste server (hulp/nepchat.js), met verzoeken en seintjes die onderweg tijd kosten. De tijd is nagebootst, dus een avond duurt
 // hier een tel; het toeval loopt elke keer hetzelfde.
+import { leegToestel } from './hulp/toestel.js';
 import { test, mock, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { nepChat, NAMEN } from './hulp/nepchat.js';
@@ -41,7 +42,7 @@ const schrijf = (n = 1) => { for (let i = 0; i < n; i++) server.schrijf(NAMEN[Ma
 /** Zoals gesprek-actions.js: staat het gesprek open, dan is wat binnenkomt gelezen. */
 const opende = () => { open = ID; return C.laadBerichten(ID) };
 async function begin({ leden = MENSEN, soort = 'quiz', staat = true, sluit = 24 * UUR } = {}) {
-  await zetLiveUit(); C.vergeetChat(); Q.vergeet(); C.opWijziging(() => { getekend++; if (open) C.markeerGelezen(open) });   // Q.vergeet: ook de quizklok loopt nu met de nagebootste tijd mee
+  await zetLiveUit(); C.vergeetChat(); leegToestel(); Q.vergeet(); C.opWijziging(() => { getekend++; if (open) C.markeerGelezen(open) });   // Q.vergeet: ook de quizklok loopt nu met de nagebootste tijd mee
   server = nepChat({ id: ID, leden, soort, naam: 'Filmclub', quiz: soort === 'quiz' ? { id: 'q1', genre: 'horror', maandag: '2026-12-28', open_op: Date.now() - UUR, sluit_op: Date.now() + sluit } : null,
     sein: m => { if (Math.random() >= kwijt) setTimeout(() => luister?.(m), tussen(20, 400)) } });
   schrijf(5); open = null; C.startLive({ open: () => open, terug: id => terug && id === open }); C.laadGesprekken(); await verder(500);
@@ -213,7 +214,7 @@ test('het eerste bericht in de quizgroep die net openging: niet iedereen vraagt 
     for (let i = 0; i < 15; i++) {
       await begin({ staat: false }); const echt = server.rpc; let op = false; const stand = { nu: new Date().toISOString(), aan: true, mij: {}, quiz: { id: 'q1', genre: 'horror', maandag: '2026-12-28', bezet: 250, meedoen: true, gesprek: ID } };
       server.rpc = (n, a) => (n === 'quiz_stand' ? { data: stand, error: null } : n === 'gesprekken' && !op ? { data: [], error: null } : echt(n, a));
-      C.vergeetChat(); C.laadGesprekken(); if (quiz) Q.ververs(); await verder(500); assert.equal(rij(), undefined, 'hij is nog niet open');
+      C.vergeetChat(); leegToestel(); C.laadGesprekken(); if (quiz) Q.ververs(); await verder(500); assert.equal(rij(), undefined, 'hij is nog niet open');
       op = true; const van = Date.now(), had = server.vragen.gesprekken; schrijf(1); while (server.vragen.gesprekken === had) await verder(10); uit.push(Date.now() - van); await verder(200); assert.ok(rij());
     }
     return uit;

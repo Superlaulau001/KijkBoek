@@ -1,14 +1,34 @@
-// Het geheugen van de chat: de lijst met gesprekken en per gesprek de berichten. Alleen zolang de app draait, en per account: een ander
-// account begint leeg. Ophalen en bijwerken: logic.js. Versturen: versturen.js.
+// Het geheugen van de chat: de lijst met gesprekken en per gesprek de berichten. Per account. Van de vorige keer komen alleen de lijst
+// en wat je nog niet verstuurde van het toestel (core/gedeeld/bewaard.js); de berichten zelf blijven daar niet. Ophalen en bijwerken: logic.js. Versturen: versturen.js.
 import { onthoudenAccount } from '../../core/auth/index.js';
+import { bewaar, bewaard, post, vergeetPost } from '../../core/gedeeld/bewaard.js';
 
 /** Fouten waarbij opnieuw proberen zin heeft (netwerk); de rest zegt de server zelf (te-snel, kan-niet-sturen…). */
 export const NETWERK = new Set(['offline', 'server', 'onbekend']);
 
-const leeg = van => ({ van, lijst: undefined, laadt: false, loopt: null, nogEens: false, fout: null, op: 0, g: new Map() });
+/** oud: de lijst is nog die van de vorige keer, van het toestel. Om te laten zien, niet om iets uit af te leiden: wat er niet in staat, kan er best zijn. */
+const leeg = van => ({ van, lijst: undefined, oud: false, laadt: false, loopt: null, nogEens: false, fout: null, op: 0, g: new Map() });
 let st = leeg(null);
 const wie = () => onthoudenAccount()?.id || null;
-export function stand() { if (st.van !== wie()) st = leeg(wie()); return st }
+export function stand() { if (st.van !== wie()) { st = leeg(wie()); vanToestel() } return st }
+
+/** Zoveel gesprekken (nieuwste eerst) blijven er op het toestel. */
+const LIJST_HOOGUIT = 50;
+/** Zo lang gaat een bericht na een herstart nog vanzelf weg. 'Ik ben er over tien minuten' moet niet dagen later alsnog aankomen: daarna kies je zelf. */
+export const VANZELF_MS = 864e5;
+/** De app begint: de lijst van de vorige keer (op = 0, dus nooit vers), en wat er nog weg moet. */
+function vanToestel(nu = Date.now()) {
+  const lijst = bewaard('gesprekken'); if (Array.isArray(lijst)) zetLijst(st, lijst, false);
+  for (const { id, gesprek: g, weg, ...b } of post(nu)) {
+    if (weg) gesprek(g).weg.set(id, true);
+    else gesprek(g).berichten.push({ id, volgnr: null, vanMij: true, verwijderd: false, status: 'mislukt', ...b, fout: b.fout || (nu - b.moment < VANZELF_MS ? 'offline' : 'te-oud') });
+  }
+}
+/** Een nieuwe lijst met gesprekken. onthoud = van de server, dus ook op het toestel; anders komt hij daar juist vandaan. */
+export function zetLijst(s, lijst, onthoud = true) {
+  s.lijst = lijst; s.oud = !onthoud; if (onthoud) bewaar('gesprekken', lijst.slice(0, LIJST_HOOGUIT));
+  for (const x of lijst) gesprek(x.id).info = { gebruikersnaam: x.gebruikersnaam, weergavenaam: x.weergavenaam, kanSturen: x.kanSturen, anderGelezenTot: x.anderGelezenTot, soort: x.soort, naam: x.naam, leden: x.leden, gezichten: x.gezichten, quiz: x.quiz };
+}
 /** Alles vergeten (bij uitloggen en in de tests). */
 export function wisStand() { st = leeg(null) }
 
@@ -38,6 +58,7 @@ export const opVolgorde = lijst => lijst.sort((a, b) => (a.volgnr ?? Infinity) -
 /** Berichten van de server erbij: bestaande (zelfde id) vervangen, wachtende eigen berichten blijven onderaan. Wat jij al weghaalde komt niet terug met tekst en al. */
 export function voegToe(g, nieuw) {
   const opId = new Map(g.berichten.map(b => [b.id, b]));
+  for (const b of nieuw) if (opId.has(b.id) && opId.get(b.id).volgnr == null) vergeetPost(b.id);   // dat was dus toch aangekomen
   for (const b of nieuw) opId.set(b.id, g.weg.has(b.id) ? { ...b, tekst: '', filmId: null, verwijderd: true } : b);
   g.berichten = opVolgorde([...opId.values()]);
 }

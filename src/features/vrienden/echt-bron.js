@@ -3,7 +3,7 @@
 // start het ophalen als dat nodig is en geeft meteen wat er al is. Komt er iets binnen, dan hoort opWijziging dat.
 import { docOf } from '../../core/films.js';
 import { zodraLos } from '../../core/vinger.js';
-import { bekendProfiel } from '../../core/gedeeld/profiel.js';
+import { isMijnNaam } from '../../core/gedeeld/profiel.js';
 import { isGroep } from '../../core/gedeeld/chat.js';
 import * as L from './echt-logic.js';
 import * as A from './activiteit-logic.js';
@@ -36,7 +36,7 @@ export const persoon = id => (id === WEG ? persoonVan({}) : persoonVan({ ...L.pe
 const naamUitChat = id => { const weergavenaam = L.persoon(id).status ? null : C.naamUitGroep(id); return weergavenaam ? { weergavenaam } : {} };
 const naamUitProfiel = id => { const p = P.profielVanStand(id).profiel; return p ? { weergavenaam: p.weergavenaam, ...(L.persoon(id).status ? {} : { status: p.relatie === 'jezelf' ? null : p.relatie || null }) } : {} };
 /** Ben jij dit? */
-export const ben = id => !!id && bekendProfiel()?.gebruikersnaam === id;
+export const ben = isMijnNaam;
 
 export function vrienden() {
   const s = toegang();
@@ -73,23 +73,24 @@ function kijkVan(wie, filmId) {
   return d ? { r: d.rating, citaat: d.logs.find(l => l.rev)?.rev || '' } : null;
 }
 export function gesprek(id) {
-  const s = C.berichtenStand(id), i = C.infoVan(id), alle = C.gesprekkenStand(), g = alle.lijst.find(x => x.id === id), inGroep = isGroep(i?.soort);
+  const s = C.berichtenStand(id), i = C.infoVan(id), alle = C.gesprekkenStand(), weet = alle.stand === 'ok' && !alle.oud, g = alle.lijst.find(x => x.id === id), inGroep = isGroep(i?.soort);
   // een groep die dicht is of waar je uit bent gezet, staat niet meer in de lijst
-  if ((inGroep && !g && alle.stand === 'ok') || (s.stand === 'fout' && s.fout === 'niet-gevonden')) {
+  if ((inGroep && !g && weet) || (s.stand === 'fout' && s.fout === 'niet-gevonden')) {
     // de kop blijft staan, dan weet je welke groep het was. Die van de quiz brengt je ook als de quiz is afgezegd nog naar de quizpagina
     const info = inGroep ? rij({ ...i, id, ongelezen: 0, laatste: null }) : null, quiz = info?.soort === 'quiz';
     return { stand: 'weg', info, kanSturen: false, berichten: [], dicht: quiz ? info.groep.naam : null, eruit: !!info && !quiz };
   }
-  const ander = i && !inGroep && met(i), nieuw = alle.stand === 'ok' ? 0 : null;   // staat hij niet in de lijst, dan is er nog niets geschreven
-  const info = g ? rij(g) : ander ? { id, soort: i.soort || 'twee', met: ander, groep: null, moment: 0, ongelezen: nieuw, las: nieuw, gedempt: false, laatste: null, film: null, quiz: null } : null;
+  const ander = i && !inGroep && met(i), nieuw = weet ? 0 : null;   // staat hij niet in de lijst, dan is er nog niets geschreven
+  // een lijst van de vorige keer weet niet tot waar je intussen las
+  const info = g ? { ...rij(g), ...(!weet && { ongelezen: null, las: null }) } : ander ? { id, soort: i.soort || 'twee', met: ander, groep: null, moment: 0, ongelezen: nieuw, las: nieuw, gedempt: false, laatste: null, film: null, quiz: null } : null;
   // met wie dit is weten we nog niet (de lijst is er nog niet, ophalen mislukte, of deze groep ging net open): dan eerst dat. Typen kan alvast
-  if (!info && s.stand === 'ok') { const stand = alle.stand !== 'ok' ? alle.stand : alle.laadt ? 'laden' : 'weg'; return { stand, fout: alle.fout, info, kanSturen: stand !== 'weg', berichten: [] } }
+  if (!info && s.stand === 'ok') { const stand = alle.stand !== 'ok' ? alle.stand : alle.oud ? (alle.fout && !alle.laadt ? 'fout' : 'laden') : alle.laadt ? 'laden' : 'weg'; return { stand, fout: alle.fout, info, kanSturen: stand !== 'weg', berichten: [] } }
   return { ...s, info, kanSturen: i?.kanSturen !== false, gelezenTot: gelezenMoment(s.berichten, i?.anderGelezenTot || 0), berichten: s.berichten.map(b => berichtVan(b, inGroep ? zender(i, b) : ander || persoonVan({}), kijkVan)) };
 }
 /** Een gesprek ophalen of bijwerken (het scherm vraagt dit bij het openen). opnieuw: de lijst ook als die net mislukte. Staat dit gesprek er niet in, dan
  *  is hij te oud, ook als hij van net is: de quizgroep gaat open op het moment dat iedereen erheen wil. */
 export function laadGesprek(id, opnieuw = false) {
-  const nieuw = !C.infoVan(id) && C.gesprekkenStand().stand === 'ok';
+  const al = C.gesprekkenStand(), nieuw = !C.infoVan(id) && al.stand === 'ok' && !al.oud;
   return Promise.all([C.laadBerichten(id), C.laadGesprekken({ opnieuw: opnieuw || nieuw })]);
 }
 export const meerBerichten = id => C.meerBerichten(id);

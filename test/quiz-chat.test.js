@@ -1,5 +1,6 @@
 // De quizgroep en het gesprek met Fillem in de chat: rijen zoals migratie 39 ze geeft worden precies dezelfde vormen als het voorbeeld, en alles wat er in
 // een gesprek mis kan gaan (net open, dicht, geschorst, leeg). Geen netwerk: een nep-Supabase. Honderd berichten tegelijk: chat-drukte.test.js.
+import { leegToestel } from './hulp/toestel.js';
 import './hulp/browser.js';
 import { test, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -65,7 +66,7 @@ beforeEach(async () => {
     [WINST]: [gewonnen], [MILAN]: [bericht(7, { ...mens('milan'), tekst: 'Hoi' })]
   };
   rijen = [quizRij({ ...rijMet(uitslag), ongelezen: 3 }), fillemRij({ ...rijMet(gewonnen), ongelezen: 1 }), { ...leeg, id: MILAN, soort: 'twee', ...mens('milan'), ...rijMet(berichten[MILAN][0]), ongelezen: 1 }];
-  vragen = []; stuk = traag = null; closeSheet(); C.vergeetChat(); vergeetGroepen(); DQ.vergeet(); DV.vergeet();
+  vragen = []; stuk = traag = null; closeSheet(); C.vergeetChat(); leegToestel(); vergeetGroepen(); DQ.vergeet(); DV.vergeet();
   await laadProfiel(); B.vrienden(); await C.laadGesprekken(); B.groepen(); await wacht();
 });
 after(() => C.vergeetChat());   // de wekker op 23.59 uur houdt Node anders wakker
@@ -111,7 +112,7 @@ test('de quizgroep staat niet bij je groepen; zonder groepen is hij er ook niet 
 });
 
 test('de groep gaat net open en de lijst is van een paar tellen eerder: eerst laden, dan staat hij er', async () => {
-  const [quiz] = rijen.splice(0, 1); C.vergeetChat(); await C.laadGesprekken(); vragen = []; rijen.unshift(quiz);
+  const [quiz] = rijen.splice(0, 1); C.vergeetChat(); leegToestel(); await C.laadGesprekken(); vragen = []; rijen.unshift(quiz);
   const klaar = B.laadGesprek(QUIZ); assert.equal(B.gesprek(QUIZ).stand, 'laden'); await klaar;
   const s = B.gesprek(QUIZ); assert.equal(s.stand, 'ok'); assert.equal(s.info.groep.naam, 'Filmquiz: horror'); assert.equal(s.berichten.length, 5);
   assert.deepEqual([aantal('gesprekken'), aantal('berichten')], [1, 1]); await B.laadGesprek(QUIZ); assert.equal(aantal('gesprekken'), 1, 'daarna niet steeds opnieuw');
@@ -122,7 +123,7 @@ const staatEr = () => document.querySelector('#ch-berichten').innerHTML;
 test('wat er het eerst binnen is, de lijst of de berichten: zodra alles er is staat het gesprek er, of dat het niet bestaat', async () => {
   const [quiz] = rijen.splice(0, 1);
   for (const eerst of ['berichten', 'gesprekken']) for (const is of ['net open', 'weg']) {
-    rijen = rijen.filter(r => r.id !== QUIZ); C.vergeetChat(); await C.laadGesprekken(); if (is === 'net open') rijen.unshift(quiz);
+    rijen = rijen.filter(r => r.id !== QUIZ); C.vergeetChat(); leegToestel(); await C.laadGesprekken(); if (is === 'net open') rijen.unshift(quiz);
     traag = n => (n === eerst || !['berichten', 'gesprekken'].includes(n) ? 0 : 40); closeSheet(); show({ k: 'gesprek', id: QUIZ }); assert.match(document.querySelector('#panel').innerHTML, /Laden…/); await wacht(80);
     if (is === 'weg') assert.match(staatEr(), /Dit gesprek bestaat niet/, eerst + ' eerst'); else assert.match(staatEr(), /Ik had 11 goed/, eerst + ' eerst');
   }
@@ -317,9 +318,9 @@ test('de quiz wordt afgezegd terwijl je typt: het gesprek is er niet meer, en er
 });
 
 test('zolang we nog niet alles weten kun je al typen: het invoervak komt en gaat niet, en je cursor blijft waar hij was', async () => {
-  const [quiz] = rijen.splice(0, 1); C.vergeetChat(); await C.laadGesprekken(); rijen.unshift(quiz); traag = n => (n === 'gesprekken' ? 60 : 5); const kon = [], kijk = () => { const g = B.gesprek(QUIZ); kon.push([g.stand, g.kanSturen]) };
+  const [quiz] = rijen.splice(0, 1); C.vergeetChat(); leegToestel(); await C.laadGesprekken(); rijen.unshift(quiz); traag = n => (n === 'gesprekken' ? 60 : 5); const kon = [], kijk = () => { const g = B.gesprek(QUIZ); kon.push([g.stand, g.kanSturen]) };
   const klaar = B.laadGesprek(QUIZ); for (let i = 0; i < 10; i++) { kijk(); await wacht(8) } await klaar; kijk(); assert.deepEqual([...new Set(kon.map(k => k.join()))], ['laden,true', 'ok,true']); traag = null;
-  C.vergeetChat(); stuk = n => n === 'gesprekken' && { code: '503', fout: 'storing' }; await B.laadGesprek(QUIZ); assert.deepEqual([B.gesprek(QUIZ).stand, B.gesprek(QUIZ).kanSturen], ['fout', true], 'de lijst mislukt: het gesprek is er misschien gewoon');
+  C.vergeetChat(); leegToestel(); stuk = n => n === 'gesprekken' && { code: '503', fout: 'storing' }; await B.laadGesprek(QUIZ); assert.deepEqual([B.gesprek(QUIZ).stand, B.gesprek(QUIZ).kanSturen], ['fout', true], 'de lijst mislukt: het gesprek is er misschien gewoon');
 });
 
 test('in het voorbeeld gaat de groep op dezelfde manier dicht', async () => {
@@ -379,7 +380,7 @@ test('meer nieuw dan er in één keer laadt: geen streep op de verkeerde plek, m
 });
 
 test('uit een link of melding, voordat de lijst er is: eerst weten waar je was, dan pas doorgeven dat je het las', async () => {
-  rijen[0].gelezen_tot = 2; C.vergeetChat(); closeSheet(); traag = n => (n === 'gesprekken' ? 40 : 0); vragen = []; show({ k: 'gesprek', id: QUIZ }); await wacht(20); assert.equal(C.berichtenStand(QUIZ).stand, 'ok'); assert.equal(aantal('gelezen'), 0);
+  rijen[0].gelezen_tot = 2; C.vergeetChat(); leegToestel(); closeSheet(); traag = n => (n === 'gesprekken' ? 40 : 0); vragen = []; show({ k: 'gesprek', id: QUIZ }); await wacht(20); assert.equal(C.berichtenStand(QUIZ).stand, 'ok'); assert.equal(aantal('gelezen'), 0);
   await wacht(60); assert.equal(streepIn(staatEr()), 'b4: 2 nieuw'); assert.equal(aantal('gelezen'), 1); traag = null;
 });
 

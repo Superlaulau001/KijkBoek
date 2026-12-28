@@ -1,6 +1,7 @@
 // Fase 2, blok S2: vriendschappen en blokkades. De serverlaag (core/gedeeld/vrienden.js) met een nep-Supabase die zich
 // gedraagt als de functies van migratie 9, en de logica achter de Vrienden-tab (features/vrienden/echt-logic.js).
 // Geen netwerk.
+import { leegToestel } from './hulp/toestel.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -59,7 +60,7 @@ function nepClient({ profiel = true } = {}) {
   };
   return c;
 }
-const opnieuw = c => { zetClientVoorTest(c); V.vergeetVrienden(); P.vergeetProfiel(); L.wisZoek() };
+const opnieuw = c => { zetClientVoorTest(c); V.vergeetVrienden(); leegToestel(); P.vergeetProfiel(); L.wisZoek() };
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 
 test('lijst ophalen: verzoeken eerst, dan verstuurd, dan vrienden', async () => {
@@ -114,7 +115,7 @@ test('blokkeren haalt iemand uit de lijst en zet hem bij de geblokkeerden; deblo
 });
 
 test('fouten: offline en een server zonder migratie 9', async () => {
-  zetClientVoorTest({ rpc: async () => { throw new TypeError('Load failed') } }); V.vergeetVrienden();
+  zetClientVoorTest({ rpc: async () => { throw new TypeError('Load failed') } }); V.vergeetVrienden(); leegToestel();
   const offline = { client: { rpc: async () => { throw new TypeError('Load failed') } }, foutSoort: () => 'offline' };
   assert.deepEqual(await V.laadVrienden(offline), { fout: 'offline' });
   const oud = { client: { rpc: async () => ({ data: null, error: { code: 'PGRST202' } }) } };

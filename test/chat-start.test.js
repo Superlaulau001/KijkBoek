@@ -1,5 +1,6 @@
 // De chat zoals de app hem aanzet (features/chat/index.js): wat er gebeurt als je de app wegdoet en weer opent, en welk gesprek dan bijgewerkt wordt. In een grote
 // groep, want daar komt het erop aan. Geen netwerk: een nagebootste server (hulp/nepchat.js), en de tijd loopt in de test.
+import { leegToestel } from './hulp/toestel.js';
 import './hulp/browser.js';
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,7 +40,7 @@ test('de app gaat weg en komt terug: wat je las gaat mee, en het open gesprek is
 
   // en elke 15 seconden het vangnet, voor het open gesprek
   const [vangnet, ms] = herhaald.find(([, m]) => m === 15_000); assert.equal(ms, 15_000); await verder(65_000); schrijf(2); await verder(100); assert.notEqual(nummers().at(-1), laatste()); vangnet(); await verder(600); assert.equal(nummers().at(-1), laatste());
-  sein = echt; closeSheet(); await verder(400); await zetLiveUit(); C.vergeetChat();
+  sein = echt; closeSheet(); await verder(400); await zetLiveUit(); C.vergeetChat(); leegToestel();
 });
 
 test('je bladerde terug en opende daar een film: ga je weer naar het gesprek, dan sta je waar je was, ook als de app intussen even weg was', async () => {
@@ -48,6 +49,6 @@ test('je bladerde terug en opende daar een film: ga je weer naar het gesprek, da
     schrijf(120); C.laadGesprekken({ opnieuw: true }); await verder(300); show({ k: 'gesprek', id: ID }); await verder(300); C.meerBerichten(ID); await verder(200);
     const d = topS(), eerste = nummers()[0]; assert.equal(nummers().length, 100); d.volgt = false; show({ k: 'filmKies' });
     zien(false); zien(true); await verder(300); schrijf(1); await verder(4000); back(); await verder(300);
-    assert.deepEqual([topS() === d, nummers()[0], nummers().length, nummers().at(-1)], [true, eerste, 101, laatste()], `een groep van ${leden}`); closeSheet(); await verder(400); C.vergeetChat();
+    assert.deepEqual([topS() === d, nummers()[0], nummers().length, nummers().at(-1)], [true, eerste, 101, laatste()], `een groep van ${leden}`); closeSheet(); await verder(400); C.vergeetChat(); leegToestel();
   }
 });

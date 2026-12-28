@@ -1,6 +1,7 @@
 // Fase 2, blok S5: activiteit van vrienden (core/gedeeld/activiteit.js + features/vrienden/activiteit-logic.js):
 // eerste pagina, 'Meer' verder na het laatste item zonder dubbele, opnieuw na VERS_MS, fouten, wie weg is na
 // ontvrienden, per account. Geen netwerk: een nep-Supabase.
+import { leegToestel } from './hulp/toestel.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -39,7 +40,7 @@ function nepClient({ fout = null, overlap = 0, aantal = 70 } = {}) {
   };
 }
 const wacht = () => new Promise(r => setTimeout(r, 5));
-const opnieuw = opts => { const c = nepClient(opts); zetClientVoorTest(c); ACT.vergeetActiviteit(); return c };
+const opnieuw = opts => { const c = nepClient(opts); zetClientVoorTest(c); ACT.vergeetActiviteit(); leegToestel(); return c };
 
 test('naarItem: moment in ms, titel alleen bij eigen films, lijst met naam en aantal', () => {
   const a = ACT.naarItem(rij(1, { custom: true, t: 'Bobs film', rev: 'Mooi' }));

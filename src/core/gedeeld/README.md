@@ -11,7 +11,7 @@ is niet live, dus die naam klopte niet.)
 | Wat | Profielen, vriendschappen (verzoeken), activiteit, reviews van anderen, groepsleden | Alleen chatberichten en 'typt…' |
 | Hoe | Online-first: ophalen bij het openen van een scherm (Supabase-tabellen met RLS of `security definer`-functies), hooguit een kleine leescache | Supabase Realtime **Broadcast**: de serverfuncties zelf (`stuur`, `gelezen`, `verwijder_bericht`, verbergen) sturen met `realtime.send` (via `intern.sein`) een seintje zonder tekst naar het privé kanaal van elk lid, met RLS op `realtime.messages`; de app haalt het bericht daarna op (`live.js`) |
 | Verbinding | Geen vaste verbinding | **Eén kanaal per gebruiker** (niet per chat), alleen zolang de app voorop staat: aan/uit via `core/levensloop.js` (`opVoorgrond`/`opAchtergrond`). Op de achtergrond nemen pushmeldingen het over |
-| Offline | Laatst opgehaalde stand tonen (leescache), met 'geen internet' | Een bericht dat nog niet verstuurd is, blijft zichtbaar als 'wordt verstuurd' en gaat mee zodra het internet terugkomt (`opOnline`) |
+| Offline | Laatst opgehaalde stand tonen (leescache), met 'geen internet' | Een bericht dat nog niet verstuurd is, blijft zichtbaar als 'wordt verstuurd' en gaat mee zodra het internet terugkomt (`opOnline`), ook als je de app intussen sloot |
 
 Waarom zo zuinig met live: gelijktijdige verbindingen zijn de eerste limiet (Supabase Free 200, Pro 10.000; berichten
 per seconde 100 / 2.500). Zie `docs/plan-fase2.md` ('Ontwerp').
@@ -32,7 +32,7 @@ per seconde 100 / 2.500). Zie `docs/plan-fase2.md` ('Ontwerp').
 - `naam.js`: regels voor gebruikersnaam, weergavenaam, bio en code (puur, getest).
 - `rpc.js`: gedeelde hulp: een aanroep veilig doen en fouten omzetten in vaste soorten (`{ok}` of `{fout}`).
 - `vrienden.js`: vriendschappen en blokkades (blok S2): lijst, zoeken, verzoek op naam of code, accepteren,
-  verwijderen, blokkeren. Alleen in het geheugen, per account; anderen alleen als gebruikersnaam + weergavenaam.
+  verwijderen, blokkeren. Per account; je vrienden blijven ook op het toestel (`bewaard.js`); anderen alleen als gebruikersnaam + weergavenaam.
 - `anderen.js`: het profiel van een ander (blok S3): profiel, films (per pagina tot een lege pagina) en lijsten,
   precies zoals de server ze geeft (die beslist wat je mag zien).
 - `activiteit.js`: activiteit van vrienden (blok S5): kijkbeurten, kijklijst en nieuwe lijsten, per pagina.
@@ -45,7 +45,7 @@ per seconde 100 / 2.500). Zie `docs/plan-fase2.md` ('Ontwerp').
 - `groepen.js`: groepen (blok S8a, migratie 24; op beide projecten, vlag uit): maken, leden, zaal, activiteit, dempen, verlaten.
   Een groep is een gesprek van soort `groep`; berichten gaan via `chat.js`.
 - `ontdek.js`: makers, filmhuizen en programma voor Ontdek (migratie 25 en 26; op beide projecten, vlag uit), in één keer.
-  Voor iedereen hetzelfde, dus dit is de enige met een leescache op het toestel (`kb-ontdek`, hooguit 30 dagen).
+  Voor iedereen hetzelfde; met een leescache op het toestel (`kb-ontdek`, hooguit 30 dagen).
 - `moderatie.js`: melden (blok S6), je eigen meldingen voor de download, 'ben ik geschorst', door de beheerder verborgen
   TMDB-reviews, en voor beheerders de open meldingen, `handelAf` en `hefSchorsingOp`. `seinBeheerder` roept de Edge
   Function `meldingen-mail` aan (mail zonder inhoud).
@@ -54,5 +54,7 @@ per seconde 100 / 2.500). Zie `docs/plan-fase2.md` ('Ontwerp').
   beslist; een verzoek tijdens het spelen dat blijft hangen, wordt na een paar seconden afgebroken en opnieuw gedaan. De
   quizgroep zelf is een gesprek van soort `quiz` en het gesprek met Fillem een van soort `fillem`: die gaan via `chat.js`.
 - `quizbeheer.js`: hetzelfde voor de beheerder: de weken, films en vragen klaarzetten, nakijken, uitsluiten en de kaartjes sturen.
+- `bewaard.js`: wat er per account op het toestel blijft, hooguit 30 dagen: berichten die nog niet verstuurd zijn, en de laatst bekende
+  vrienden, gesprekken en activiteiten. Die lijsten gelden nooit als vers. Weg bij uitloggen.
 - `live.js`: het enige live kanaal: privé `gebruiker:<id>`, alleen zolang de app voorop staat. Er komen alleen
   seintjes binnen (`{soort, gesprek, volgnr}`, nooit tekst); de app haalt daarna zelf op wat nieuw is.

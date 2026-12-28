@@ -91,7 +91,7 @@ Die bestanden wijzig ik niet zelf.
 - Verander je hetzelfde op twee toestellen terwijl het internet wegviel, dan telt wat het laatst bij de server aankwam.
 - Per account zijn er grenzen, zoals 5 MB aan films en 2.000 berichten per dag. Een gewone gebruiker komt daar nooit aan.
 - Is de iPhone-app te oud, dan komt er een balk die je kunt wegklikken. Echt dichtzetten kan alleen jij, op afstand, voor noodgevallen (`appDicht`, zie [website/README.md](../website/README.md)).
-- Een bericht dat nog niet verstuurd is, is weg als je de app helemaal afsluit.
+- Een bericht dat nog niet verstuurd is, gaat na het afsluiten van de app nog een dag lang vanzelf weg. Is het ouder, dan staat het er met 'Niet verstuurd' en kies je zelf.
 - Lukte het verwijderen van je account misschien niet, en staat er nog iets dat niet verstuurd is, dan blijft dat 30 dagen op het toestel.
 - Kleinere punten staan in [later.md](later.md).
 
