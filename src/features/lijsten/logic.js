@@ -7,9 +7,10 @@ import { T, isTmdb } from '../../core/tmdb/client.js';
 import { META, want, hasFailed, onMetaVers, onBewaarRonde } from '../../core/tmdb/meta.js';
 import { heleKijklijst } from '../kijklijst/logic.js';
 import { lijstTitels } from './titels.js';
-import { beeldVan, kleurenVan, KIJKKLEUR, KLEUREN } from './affiche-logic.js';
+import { beeldVan, kleurenVan, kleurUitId, KIJKKLEUR, KLEUREN } from './affiche-logic.js';
 import { opVolgorde, volgVan, VOLGORDES } from './volgorde.js';
 import { keyOf, filmOf, titelVan, onFilmWeg } from '../../core/films.js';
+import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
@@ -50,6 +51,9 @@ export const beeldenElders = lid => new Set(affichesVan().filter(a => a.lid !== 
 /** Het affiche van een lijst waar je mee bezig bent (maak-screen.js). m = {naam, items, kleur, beeld} */
 export const afficheBij = (m, lid) => ({ naam: m.naam, aantal: m.items.length, kleur: m.kleur, beeld: beeldVan(m.items, m.beeld, weet, beeldenElders(lid)) });
 export const weetBeeld = weet;
+/** Het affiche van de lijst van een vriend. Welke kleur en welk beeld die zelf koos geeft de server niet, dus kiest de app: de kleur volgt uit het id, het beeld komt uit de films die
+ *  vooraan staan. Meer films kent Activiteiten niet, en zo ziet een lijst er overal hetzelfde uit. l = Lijst (features/vrienden/echt-vormen.js); zijn naam gaat door het woordfilter. */
+export const afficheVanAnder = l => ({ naam: maskeer(l.naam), aantal: l.aantal, kleur: kleurUitId(l.id), beeld: beeldVan(l.films.map(id => ({ id })), null, weet) });
 
 const mijn = id => S.docs.get(keyOf(id));
 /** Wat er van een film nodig is om hem op volgorde te zetten. */

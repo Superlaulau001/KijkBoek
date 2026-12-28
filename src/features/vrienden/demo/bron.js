@@ -11,6 +11,7 @@ import { META, want } from '../../../core/tmdb/meta.js';
 import { zaalVan } from '../../groepen/logic.js';
 import { quizNaam } from '../../quiz/genres.js';
 import { FILLEM, fillemPersoon, ikPersoon, JIJ } from '../ik.js';
+import { lijstVorm } from '../echt-vormen.js';
 import { filmsVan } from './samen.js';
 
 /** Het is een voorbeeld: er gaat niets naar iemand anders. */
@@ -67,7 +68,7 @@ export const persoon = id => {
 export function titelVan(id) { want(id, false); return META.get(id)?.t || docOf(id)?.t || TITELS.get(id) || '' }
 
 const activiteit = a => ({ id: a.id, soort: a.soort, wie: persoon(a.wie), moment: a.moment, filmId: a.filmId, custom: false, titel: a.filmId ? titelVan(a.filmId) : '', r: a.r,
-  citaat: zeg(a.citaat), lijst: a.lijst && { id: a.id, naam: zeg(a.lijst.naam), aantal: a.lijst.films.length, films: a.lijst.films } });
+  citaat: zeg(a.citaat), lijst: a.lijst && lijstVorm({ id: a.id, name: zeg(a.lijst.naam), items: a.lijst.films.map(id => ({ id })) }) });
 const nieuwsteEerst = (a, b) => b.moment - a.moment;
 
 /** Jouw laatste kijkbeurten (30 dagen, hooguit vijf; de allerlaatste altijd), in dezelfde vorm. */
@@ -158,7 +159,7 @@ export function samen(id) {
   const s = nu(), p = persoon(id); if (!p || !p.vriend) return { stand: 'weg', persoon: p || null };
   const doen = s.doen.filter(a => a.wie === id).map(activiteit);
   return { stand: 'ok', persoon: p, sinds: s.vrienden.get(id), ...filmsVan(id, store.films.all(), demo.samenFilms, doen, s.start),
-    lijsten: doen.filter(a => a.lijst).map(a => a.lijst), reviews: doen.filter(a => a.soort === 'gezien' && a.citaat).sort(nieuwsteEerst) };
+    lijsten: doen.filter(a => a.lijst).sort(nieuwsteEerst).map(a => a.lijst), reviews: doen.filter(a => a.soort === 'gezien' && a.citaat).sort(nieuwsteEerst) };
 }
 /** De laatste film die een vriend zag, om een gesprek over te beginnen. */
 export const laatsteFilm = id => doenVan(new Set([id])).find(a => a.soort === 'gezien') || null;

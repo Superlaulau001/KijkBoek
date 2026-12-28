@@ -100,6 +100,9 @@ const item = (g, a) => ({ ...activiteitVan(a), wie: doener(g, a) });
 /** Van jezelf alleen wat je zag, zoals in het voorbeeld: je kijklijst en lijsten ken je al. */
 const itemsVan = g => g.items.filter(kent).map(a => item(g, a)).filter(a => !a.wie.jij || a.soort === 'gezien');
 
+/** Wat er in al je groepen gebeurde, voor zover we dat al hebben. */
+export const alleItems = () => [...stand().g.values()].flatMap(g => g.items);
+
 /** De gezichten op een rij of kaart, zolang de ledenlijst er nog niet is. */
 const gezichten = x => (x.gezichten || []).map(p => (jijBent(p.gebruikersnaam) ? ik(p) : { ...persoonVan(p), goud: !!p.goud }));
 /** x = een rij uit de lijst met gesprekken. → Groep */

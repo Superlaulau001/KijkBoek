@@ -74,7 +74,7 @@ test('activiteit: soorten, citaat, lijst met de eerste films, en een eigen film 
   const [zag, wil, lijst, eigen] = B.activiteiten().items;
   assert.equal(zag.soort, 'gezien'); assert.equal(zag.titel, 'Paddington 2'); assert.equal(zag.citaat, 'Mooi hoor'); assert.equal(zag.moment, MS); assert.equal(zag.wie.naam, 'Milan'); assert.equal(zag.r, 88);
   assert.equal(wil.soort, 'wilZien'); assert.equal(wil.titel, 'Flow');
-  assert.deepEqual(lijst.lijst, { id: 'a3', naam: 'Zondag', aantal: 5, films: [1, 2] });
+  assert.deepEqual(lijst.lijst, { id: 'a3', naam: 'Zondag', aantal: 5, films: [1, 2], items: [{ id: 1, custom: false, titel: '' }, { id: 2, custom: false, titel: '' }] });
   assert.equal(eigen.custom, true); assert.equal(eigen.titel, 'Zijn film');
 });
 

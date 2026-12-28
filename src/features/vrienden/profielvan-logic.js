@@ -22,13 +22,13 @@ export function naarDoc(r) {
 /** Titel van een film van een ander: eigen film → zijn titel, anders uit de TMDB-cache (kan nog leeg zijn). */
 export const titelVan = d => (d.custom ? d.t : META.get(d.id)?.t || '');
 
-/** → {stand: 'laden' | 'fout' | 'weg' | 'ok', profiel?, fout?} ('weg' = bestaat voor jou niet) */
+/** → {stand: 'laden' | 'fout' | 'weg' | 'ok', profiel?, fout?, compleet?, laadt?} ('weg' = bestaat voor jou niet; laadt = er is al iets, en er komt een verse versie aan) */
 export function profielVanStand(naam) {
   const c = cache.get(sleutel(naam));
   if (!c || (!c.profiel && !c.fout && c.profiel !== null)) return { stand: 'laden' };
   if (c.fout && !c.profiel) return { stand: 'fout', fout: c.fout };
   if (c.profiel === null) return { stand: 'weg' };
-  return { stand: 'ok', profiel: c.profiel, fout: c.fout, compleet: !!c.docs };
+  return { stand: 'ok', profiel: c.profiel, fout: c.fout, compleet: !!c.docs, laadt: !!c.laadt };
 }
 
 /** Mag je nog precies hetzelfde van hem zien? */

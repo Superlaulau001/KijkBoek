@@ -3,7 +3,7 @@
 // (zo ver als je al was), 'Meer' haalt de volgende pagina erbij. De eerste pagina blijft ook op het toestel, voor als er geen verbinding is (bewaard.js).
 import { onthoudenAccount } from '../../core/auth/index.js';
 import { bewaar, bewaard } from '../../core/gedeeld/bewaard.js';
-import { lijstFilms, metPoster } from './echt-vormen.js';
+import { lijstFilms } from './echt-vormen.js';
 import { haalActiviteit, PER_PAGINA } from '../../core/gedeeld/activiteit.js';
 
 export const VERS_MS = 60_000;
@@ -26,7 +26,7 @@ export function naarItem(r) {
     soort: r.soort, id: r.id, gebruikersnaam: r.gebruikersnaam, weergavenaam: r.weergavenaam, moment: Date.parse(r.moment) || 0,
     filmId: r.film_id == null ? null : Number(r.film_id), custom: !!r.custom, t: r.custom ? r.t || '' : '', r: r.r ?? null, d: r.d || '',
     rev: r.rev || '', lijstNaam: r.lijst_naam || '', lijstAantal: r.lijst_aantal ?? 0,
-    lijstFilms: metPoster(lijstFilms(r.lijst_items)), _moment: r.moment   // de server geeft de eerste vier films van een lijst mee
+    lijstItems: lijstFilms(r.lijst_items).map(f => (f.custom ? f : { ...f, titel: '' })), _moment: r.moment   // de server geeft de eerste vier films van een lijst mee
   };
 }
 

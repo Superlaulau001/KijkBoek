@@ -17,6 +17,10 @@ test('kleur: wat je zelf koos blijft staan, en iets vreemds telt niet', () => {
   const ls = [L('a', { kleur: 3 }), L('b', { kleur: 3 }), L('c', { kleur: 1 }), L('d', { kleur: 9 }), L('e', { kleur: '4' })], k = A.kleurenVan(ls);
   assert.deepEqual(['a', 'b', 'c'].map(x => k.get(x)), [3, 3, 1]); for (const x of ['d', 'e']) assert.ok(k.get(x) >= 2 && k.get(x) <= 8);
 });
+test('kleur: die van de lijst van een vriend volgt alleen uit het id, en is nooit die van je kijklijst', () => {
+  const ids = rij(400).map(l => l.id), k = ids.map(A.kleurUitId); assert.deepEqual([...new Set(k)].sort(), [2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(ids.map(id => A.kleurenVan([L(id)]).get(id)), k, 'een lijst van jou zonder buren krijgt dezelfde');
+});
 test('kleur: een nieuwe lijst krijgt een andere kleur dan je kijklijst en je twee nieuwste', () => {
   assert.equal(A.kleurErna([]), 2);
   for (let een = 1; een <= 8; een++) for (let twee = 1; twee <= 8; twee++) {

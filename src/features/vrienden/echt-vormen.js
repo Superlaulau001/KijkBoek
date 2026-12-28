@@ -29,7 +29,7 @@ export const activiteitVan = a => ({
   id: a.id, soort: SOORT[a.soort] || a.soort, wie: persoonVan({ ...a, status: 'vrienden' }), moment: a.moment, gezienOp: a.soort === 'kijkbeurt' ? opDag(a.d, a.moment) : a.moment,
   filmId: a.filmId, custom: a.custom,
   titel: a.custom ? a.t : a.filmId ? titelVan(a.filmId) : '', r: a.r, citaat: a.rev,
-  lijst: a.soort === 'lijst' ? { id: a.id, naam: a.lijstNaam, aantal: a.lijstAantal, films: a.lijstFilms } : null
+  lijst: a.soort === 'lijst' ? lijstMet(a.id, a.lijstNaam, a.lijstAantal, a.lijstItems || []) : null
 });
 
 /** Een review van een vriend onder een film (reviews_van_film) → Activiteit. */
@@ -40,10 +40,12 @@ export const reviewVan = (r, filmId) => ({
 
 /** De films van een filmlijst (items [{id, t}]) → [{id, custom, titel}]. Een item zonder film (kapot opgeslagen) telt niet mee. */
 export const lijstFilms = items => (Array.isArray(items) ? items : []).filter(i => i && i.id != null).map(i => ({ id: Number(i.id), custom: Number(i.id) >= EIGEN_VANAF, titel: i.t || '' }));
-/** Alleen wat iedereen kan openen (voor de posters op een lijst). */
-export const metPoster = films => films.filter(f => !f.custom).map(f => f.id);
-/** L = een rij van lijsten_van. */
-export function lijstVorm(L) { const items = lijstFilms(L.items); return { id: L.id, naam: L.name, aantal: items.length, films: metPoster(items), items } }
+/** Zoveel films van een lijst geeft de server mee in Activiteiten. Verder kijkt het affiche nergens, ook niet waar we alle films kennen: anders kreeg een lijst per scherm een ander beeld. */
+const VOORAAN = 4;
+/** → Lijst. items = de films die we ervan kennen; films = waar het affiche zijn beeld uit kiest: van de eerste vier alleen wat iedereen kan openen. */
+const lijstMet = (id, naam, aantal, items) => ({ id, naam, aantal, films: items.slice(0, VOORAAN).filter(f => !f.custom).map(f => f.id), items });
+/** L = een rij van lijsten_van: daar staan alle films in. */
+export function lijstVorm(L) { const items = lijstFilms(L.items); return lijstMet(L.id, L.name, items.length, items) }
 
 /** Een kijkdag en het moment van invullen samen: op die dag zelf ingevuld = dat moment, anders het midden van die dag. */
 const opDag = (d, at) => (!d ? at || 0 : at && iso(new Date(at)) === d ? at : Date.parse(d + 'T12:00:00'));

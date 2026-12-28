@@ -103,7 +103,8 @@ export function samen(id) {
   if (p.prive) return { ...basis, stand: 'prive' };
   if (!s.compleet) return { ...basis, stand: s.fout ? 'fout' : 'laden', fout: s.fout };
   const docs = P.docsVan(id);
-  return { ...basis, stand: 'ok', fout: s.fout, ander: gezienVan(docs), kijklijst: pr.kijklijst_zichtbaar ? kijklijstVan(docs) : null, lijsten: P.lijstenVan(id).map(lijstVorm), reviews: P.reviewsVan(id).map(reviewUitProfiel) };
+  const lijsten = [...P.lijstenVan(id)].sort((a, b) => (b.at || 0) - (a.at || 0)).map(lijstVorm);   // de nieuwste vooraan, net als die van jou
+  return { ...basis, stand: 'ok', fout: s.fout, laadt: s.laadt, ander: gezienVan(docs), kijklijst: pr.kijklijst_zichtbaar ? kijklijstVan(docs) : null, lijsten, reviews: P.reviewsVan(id).map(reviewUitProfiel) };
 }
 /** Weet zijn profiel iets anders over jullie dan de lijst (net gevraagd of geaccepteerd), dan is de lijst oud. */
 function profielKlaar(id) {
@@ -112,6 +113,8 @@ function profielKlaar(id) {
   wie();
 }
 export const laadSamen = (id, opt) => P.laadProfielVan(id, () => profielKlaar(id), opt);
+/** Een lijst die je in Activiteiten of in een groep zag, met zijn eerste films. Haalt niets op. */
+export function lijstBekend(id) { const a = [...A.activiteitStand().items, ...G.alleItems()].find(x => x.soort === 'lijst' && x.id === id); return a ? activiteitVan(a).lijst : null }
 export function laatsteFilm(id) {
   const a = A.activiteitStand().items.find(x => x.soort === 'kijkbeurt' && !x.custom && x.gebruikersnaam === id); if (a) return activiteitVan(a);
   const d = gezienVan(P.docsVan(id) || []).filter(f => !f.custom && f.moment).sort((x, y) => y.moment - x.moment)[0];

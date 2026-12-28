@@ -5,7 +5,8 @@ import { naamBreed } from '../ontdek/agenda.js';
 export const KLEUREN = 8, KIJKKLEUR = 1;   // --lijst-1 t/m 8 in tokens.css; de eerste is van je kijklijst, die er altijd naast staat
 const gekozen = L => Number.isInteger(L.kleur) && L.kleur >= 1 && L.kleur <= KLEUREN;
 const kleurNa = k => (k >= KLEUREN ? KIJKKLEUR + 1 : k + 1);
-const vanId = id => [...String(id)].reduce((h, l) => (h * 31 + l.charCodeAt(0)) >>> 0, 7) % (KLEUREN - 1) + 2;
+/** De kleur die de app kiest: altijd dezelfde bij hetzelfde id, en nooit die van je kijklijst. */
+export const kleurUitId = id => [...String(id)].reduce((h, l) => (h * 31 + l.charCodeAt(0)) >>> 0, 7) % (KLEUREN - 1) + 2;
 /**
  * De kleur van elke lijst: Map id → 1 t/m 8. ls = al je lijsten, nieuwste eerst. Koos je er zelf geen (een lijst van vóór de affiches), dan volgt hij uit zijn id.
  * Is dat de kleur van een van de twee lijsten ervoor, dan de volgende: die staan ernaast of eronder.
@@ -13,7 +14,7 @@ const vanId = id => [...String(id)].reduce((h, l) => (h * 31 + l.charCodeAt(0)) 
 export function kleurenVan(ls) {
   const uit = new Map(); let ervoor = [];
   for (const L of [...ls].reverse()) {
-    let k = L.kleur; if (!gekozen(L)) for (k = vanId(L.id); ervoor.includes(k);) k = kleurNa(k);
+    let k = L.kleur; if (!gekozen(L)) for (k = kleurUitId(L.id); ervoor.includes(k);) k = kleurNa(k);
     uit.set(L.id, k); ervoor = [k, ervoor[0]];
   }
   return uit;
