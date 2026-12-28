@@ -10,17 +10,19 @@ import { laatstGezien } from '../dagboek/logic.js';
 import { wieBenIk, kopBeeld, kopKeuzes, gekozenKop, profileStats, favFilms } from './logic.js';
 
 const ikBinnen = () => { markStale('profiel'); if (S.tab === 'profiel') render(false) };
+/** Rechtsboven: 'Profiel aanpassen', en staan je lijsten open, dan een plus voor een nieuwe lijst. */
+const rechts = () => (S.cv === 'lijsten' ? `<button data-act="lmake" aria-label="${t('lijsten.nieuweLijst')}">${svg('plus', 2)}</button>` : `<button data-act="mij" aria-label="${t('profiel.mij.titel')}">${svg('puntjes', 1.3)}</button>`);
 /** Bovenaan, boven de onderdelen. Heb je nog geen naam ingevuld, dan vraagt de app erom. */
 export function naamRij() {
   const naam = wieBenIk(ikBinnen);
   return `<div class="pnaam"><button id="tset" data-act="settings" aria-label="${t('profiel.instellingen')}">${svg('gear', 1.4)}</button>
   ${naam ? `<b>${esc(naam)}</b>` : `<button class="leeg" data-act="mijNaam">${t('profiel.mij.naamLeeg')}</button>`}
-  <button data-act="mij" aria-label="${t('profiel.mij.titel')}">${svg('puntjes', 1.3)}</button></div>`;
+  ${rechts()}</div>`;
 }
 
 /** Hoe hoog de foto is en hoe ver je profielfoto en je favorieten eroverheen schuiven (op), rekent style.css uit. Dat hangt af van hoeveel favorieten je hebt. */
 const ruimte = () => { const n = favFilms().length; return n >= 4 ? '' : n ? ' favdeels' : ' favgeen' };
-/** Boven je lijsten staat geen foto: daar doen de affiches het werk. */
+/** Boven je lijsten staat geen foto: daar doen de posters het werk. */
 export function kopHtml() {
   const beeld = S.cv === 'lijsten' ? null : kopBeeld();
   return `<header class="pkop${beeld ? ' met' + ruimte() + (S.cv === 'profiel' && laatstGezien(1).length ? ' op' : '') : ''}">${beeld ? `<div class="pbeeld">${beeld.b ? pimg(beeld.b, 'w1280') : ''}</div>` : ''}</header>`;

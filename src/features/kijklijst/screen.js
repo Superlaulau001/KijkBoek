@@ -1,16 +1,12 @@
 // Je kijklijst: wat je nog wilt zien. Hij staat vooraan bij je lijsten (Profiel, onderdeel Lijsten) en ziet er net zo uit als een eigen lijst.
 import { S } from '../../core/shell.js';
-import { getSetting } from '../../core/settings.js';
 import { onderwegHtml } from '../../core/onderweg.js';
 import { t } from '../../core/i18n/index.js';
 import { afficheKijklijst, alsFilm, gesorteerd, itemTitle } from '../lijsten/logic.js';
 import { keuzeRegel, lijstPagina, toonAlles } from '../lijsten/screen.js';
 import { menuVenster, rij, vak, volgRij } from '../lijsten/menu.js';
-import { heleKijklijst, hasServices, watchSorted, dienstenOnbekend, haalOp } from './logic.js';
+import { VOLG, alsItem as item, kijkVolg as volg, heleKijklijst, hasServices, watchSorted, dienstenOnbekend, haalOp } from './logic.js';
 
-/** De volgordes van je kijklijst: je hebt deze films nog niet gezien, dus niet op cijfer. */
-const VOLG = ['laatst', 'jaar', 'titel'], volg = () => (VOLG.includes(getSetting('kijkVolg')) ? getSetting('kijkVolg') : 'laatst');
-const item = d => ({ id: d.id, t: d.t, at: d.watchAt || d.upd });
 /** Films van je kijklijst in de volgorde die je koos: [{id, t, at}] */
 export const opVolg = ds => gesorteerd(ds.map(item), volg());
 const zin = (kop, uitleg) => `<p class="lleeg"><b>${t(kop)}</b><br>${t(uitleg)}</p>`;

@@ -11,7 +11,7 @@ import { svg } from '../../ui/icon.js';
 import { sectieKop } from '../../ui/balk.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { afficheKnop, bigPoster, phHtml, breedBeeld } from '../film/parts.js';
-import { lijstenMuur, lijstenRij } from '../lijsten/affiche.js';
+import { lijstenKort, lijstenOverzicht } from '../lijsten/overzicht.js';
 import { lists } from '../lijsten/logic.js';
 import { laatstGezien } from '../dagboek/logic.js';
 import { dagboekDeel } from '../dagboek/screen.js';
@@ -43,10 +43,10 @@ function kijkStrook() {
   return sectieKop(t('profiel.kijklijst'), link('data-act="kijklijst"', tekst))
     + `<button class="pstrook" data-act="kijklijst" aria-label="${t('profiel.kijklijstOpen', { films: tekst })}">${eerste.map(d => breedBeeld(d.id, titelVan(d), { custom: d.custom })).join('')}${n > 4 ? `<span class="meer">+${n - 4}</span>` : ''}</button>`;
 }
-const LIJSTEN = 6;   // zoveel lijsten op het eerste onderdeel; de rest staat bij Lijsten
+const LIJSTEN = 3;   // zoveel lijsten op het eerste onderdeel; de rest staat bij Lijsten
 function lijstenBlok() {
   const n = lists().length;
-  return sectieKop(t('profiel.lijsten'), link('data-act="lmake"', t('lijsten.nieuweLijst'))) + lijstenRij(LIJSTEN)
+  return sectieKop(t('profiel.lijsten'), link('data-act="lmake"', t('lijsten.nieuweLijst'))) + lijstenKort(LIJSTEN)
     + (n > LIJSTEN ? `<button class="palle" data-cv="lijsten">${t('profiel.alleLijsten', { n })}${svg('chev', 2.2)}</button>` : '');
 }
 /** Elk stuk in een eigen vak: op een telefoon staan ze onder elkaar, op een laptop naast elkaar (groot.css). */
@@ -62,10 +62,10 @@ function filmsDeel() {
   return [`<div class="pregel"><span>${t('profiel.films', { n: s.seen })}${s.avg ? t('profiel.metGemiddeld', { c: fmtR(s.avg) }) : ''}</span>${sorteer}</div>`,
     vensterHtml('profiel-films', films, d => afficheKnop(d.id, titelVan(d), { custom: d.custom }), { cls: 'drie wand' })];
 }
-/** Je lijsten als affiches, en daaronder je favoriete makers. */
+/** Je lijsten, en daaronder je favoriete makers. */
 function lijstenDeel() {
   const mk = makers();
-  return lijstenMuur()
+  return lijstenOverzicht()
     + (mk.length ? sectieKop(t('profiel.makers')) + `<div class="hscroll">${mk.map(p => `<button class="mk" data-person="${p.id}" data-pname="${esc(p.name)}"><span class="ph">${p.foto ? `<img src="${IMG}w185${p.foto}" alt="" loading="lazy">` : `<i>${esc(p.init)}</i>`}</span><b>${esc(p.name)}</b></button>`).join('')}</div>` : '');
 }
 

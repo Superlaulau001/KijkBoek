@@ -1,11 +1,10 @@
 {
   "bewarenMislukt": "Couldn't save the list",
   "aantal": { "one": "1 film", "other": "{n} films" },
-  "hoeveel": { "one": "1 list", "other": "{n} lists" },
   "nogLeeg": "Still empty",
-  "waarvoor": "For a film night, a theme or a friend",
   "nieuweLijst": "New list",
   "geen": "Make a list for a film night, a theme or a friend",
+  "eersteLijst": "Tap the plus at the top right and make a list for a film night, a theme or a friend",
   "naamLabel": "Name of your list",
   "inWelke": "Which list?",
   "klaar": "Done",

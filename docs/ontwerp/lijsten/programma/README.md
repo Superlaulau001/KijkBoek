@@ -1,6 +1,6 @@
 # Lijsten als 'Het programma': wat er gebouwd moet worden
 
-Gekozen door Laurens op 28 december 2026, nadat 'Het affiche' (B) al in de app zat (13.54). **Nog niets van gebouwd.** Dit vervangt B voor je eigen lijsten. De opdracht voor een nieuwe chat staat in [prompt-lijsten.md](../../../prompt-lijsten.md).
+Gekozen door Laurens op 28 december 2026, nadat 'Het affiche' (B) al in de app zat (13.54). Dit vervangt B voor je eigen lijsten. Wat er al gebouwd is staat onder [Stappen](#stappen). De opdracht voor een nieuwe chat staat in [prompt-lijsten.md](../../../prompt-lijsten.md).
 
 ## Wat Laurens wil, in zijn eigen woorden
 
@@ -89,7 +89,7 @@ Proeven die hierdoor veranderen: `test/lijsten*.test.js`, en in `tools/rooktest/
 
 ## Stappen
 
-- [ ] 1. C1 en de plus rechtsboven, met de rij op het eerste onderdeel van Profiel
+- [x] 1. C1 en de plus rechtsboven, met de rij op het eerste onderdeel van Profiel
 - [ ] 2. C2 met het menu, ook voor de kijklijst, en de nieuwe volgorde
 - [ ] 3. C3, een nieuwe lijst, en 'Films erbij' en 'Naam wijzigen' in dezelfde stijl
 - [ ] 4. C4, in welke lijst

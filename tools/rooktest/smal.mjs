@@ -37,7 +37,7 @@ proef('Een lang woord in een titel, een naam of een review breekt af', async ({ 
     const past = async (wat, sel, tekst) => gelijk(`${wat} op ${m[0]} breed, punten buiten zijn vak`, await buiten(A, sel, tekst), 0);
     await naar(A, 'zoeken-typen'); await past('titel in de zoekresultaten', '#v-browse .zrij .t b', WOORD); await naar(A, '-zoekveld-leeg');
     await naar(A, 'profiel-dagboek'); await past('titel in het Dagboek', '#v-profiel .dt b', WOORD);
-    await naar(A, 'profiel-lijsten'); await past('naam van een lijst', '#v-profiel .lafgrid .laf b', WOORD);
+    await naar(A, 'profiel-lijsten'); await past('naam van een lijst', '#v-profiel .lpkop b', WOORD);
     await naar(A, 'film'); await past('naam van een maker naast het affiche', '#ftekst .flink', WOORD); await past('de regels naast het affiche', '#ftekst p', 'Originele titel: ' + WOORD);
     await A.ev(`click('#panel [data-act="reviews"]')`); await past('link in een review', '#panel .rev .rt', LINK);
   }

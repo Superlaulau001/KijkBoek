@@ -1,11 +1,10 @@
 {
   "bewarenMislukt": "Lijst bewaren is niet gelukt",
   "aantal": { "one": "1 film", "other": "{n} films" },
-  "hoeveel": { "one": "1 lijst", "other": "{n} lijsten" },
   "nogLeeg": "Nog leeg",
-  "waarvoor": "Voor een filmavond, een thema of een vriend",
   "nieuweLijst": "Nieuwe lijst",
   "geen": "Maak een lijst voor een filmavond, een thema of een vriend",
+  "eersteLijst": "Tik rechtsboven op de plus en maak een lijst voor een filmavond, een thema of een vriend",
   "naamLabel": "Naam van je lijst",
   "inWelke": "In welke lijst?",
   "klaar": "Klaar",

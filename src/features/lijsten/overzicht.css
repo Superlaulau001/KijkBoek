@@ -1,0 +1,16 @@
+/* Je lijsten op Profiel (overzicht.js): naam en aantal op één regel, daaronder een rij posters die rechts van het scherm loopt. */
+.lprogs { margin: 0 calc(-1 * var(--zij)); }
+.lprog { display: block; width: 100%; padding: 20px 0 0; text-align: left; }
+.lprog:active { opacity: .8; }
+.lpkop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-4); padding: 0 var(--zij); font: var(--gewicht-2xl) min(var(--tekst-2xl), 10vw)/1.12 var(--font-kop); letter-spacing: var(--spatie-2xl); }   /* heel grote letters: nooit zo groot dat een gewoon woord niet meer past */
+.lpkop b { min-width: 0; font-weight: inherit; text-wrap: balance; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 8; -webkit-hyphenate-limit-after: 8; hyphenate-limit-chars: 16 8 8; }   /* een streepje alleen in een heel lang woord */
+.lpkop span { flex: none; color: var(--rang-1); }
+/* de rij is niet te schuiven: de hele lijst is de knop. Wat rechts niet past valt weg, en komt er ook niet als een nieuwe regel onder */
+.lprij { display: flex; gap: var(--ruimte-2); margin-top: var(--ruimte-3); padding-left: var(--zij); overflow: hidden; }
+.lprij .po { flex: none; width: 56px; height: 84px; border-radius: var(--radius-sm); }
+.lpleeg { display: block; margin-top: var(--ruimte-1); padding: 0 var(--zij); color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
+/* nog geen eigen lijst: hoe je er een maakt */
+.puitleg.leerst { margin-top: 28px; text-wrap: balance; }
+/* op het eerste onderdeel van Profiel, tussen je cijfers en je mijlpalen: de naam zo groot als de jaren erboven */
+.lprogs.kort .lpkop { font: var(--gewicht-kop) min(var(--tekst-kop), 10vw)/1.15 var(--font-kop); letter-spacing: var(--spatie-kop); }
+.lprogs.kort .lprog:first-child { padding-top: 4px; }

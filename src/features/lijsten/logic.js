@@ -5,7 +5,7 @@ import { store } from '../../core/store/index.js';
 import { S, built, render } from '../../core/shell.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { META, want, hasFailed, onMetaVers, onBewaarRonde } from '../../core/tmdb/meta.js';
-import { heleKijklijst } from '../kijklijst/logic.js';
+import { alsItem, heleKijklijst, kijkVolg } from '../kijklijst/logic.js';
 import { lijstTitels } from './titels.js';
 import { beeldVan, kleurenVan, kleurUitId, KIJKKLEUR, KLEUREN } from './affiche-logic.js';
 import { opVolgorde, volgVan, VOLGORDES } from './volgorde.js';
@@ -37,7 +37,7 @@ function weet(id) {
 }
 const affiche = (L, kleur, al) => ({ lid: L.id, naam: L.name, aantal: L.items.length, kleur, beeld: beeldVan(L.items, L.beeld, weet, al) });
 /** Het affiche van je kijklijst: altijd dezelfde kleur, met het beeld van de film die er het langst op staat. */
-export const afficheKijklijst = () => affiche({ name: t('ui.kijklijst'), items: heleKijklijst().map(d => ({ id: d.id, at: d.watchAt || d.upd })) }, KIJKKLEUR);
+export const afficheKijklijst = () => affiche({ name: t('ui.kijklijst'), items: heleKijklijst().map(alsItem) }, KIJKKLEUR);
 /** De affiches van je lijsten, nieuwste eerst: {lid, naam, aantal, kleur, beeld} (affiche.js). Koos je zelf geen beeld, dan krijgt elke lijst zo mogelijk een ander. */
 export function affichesVan() {
   const ls = lists(), k = kleurenVan(ls), al = new Set(), uit = new Map(), erbij = L => { const a = affiche(L, k.get(L.id), al); if (a.beeld.breed) al.add(String(a.beeld.breed.id)); uit.set(L.id, a) };
@@ -51,6 +51,10 @@ export const beeldenElders = lid => new Set(affichesVan().filter(a => a.lid !== 
 /** Het affiche van een lijst waar je mee bezig bent (maak-screen.js). m = {naam, items, kleur, beeld} */
 export const afficheBij = (m, lid) => ({ naam: m.naam, aantal: m.items.length, kleur: m.kleur, beeld: beeldVan(m.items, m.beeld, weet, beeldenElders(lid)) });
 export const weetBeeld = weet;
+/** Een lijst zoals hij op Profiel staat (overzicht.js): films(max) geeft de eerste, in de volgorde van de lijst zelf. */
+const overzicht = (lid, naam, items, volg) => ({ lid, naam, aantal: items.length, films: max => gesorteerd(items, volg).slice(0, max).map(alsFilm) });
+export const overzichtLijsten = () => lists().map(L => overzicht(L.id, L.name, L.items, volgVan(L)));
+export const overzichtKijklijst = () => overzicht('', t('ui.kijklijst'), heleKijklijst().map(alsItem), kijkVolg());
 /** Het affiche van de lijst van een vriend. Welke kleur en welk beeld die zelf koos geeft de server niet, dus kiest de app: de kleur volgt uit het id, het beeld komt uit de films die
  *  vooraan staan. Meer films kent Activiteiten niet, en zo ziet een lijst er overal hetzelfde uit. l = Lijst (features/vrienden/echt-vormen.js); zijn naam gaat door het woordfilter. */
 export const afficheVanAnder = l => ({ naam: maskeer(l.naam), aantal: l.aantal, kleur: kleurUitId(l.id), beeld: beeldVan(l.films.map(id => ({ id })), null, weet) });

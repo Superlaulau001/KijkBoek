@@ -4,6 +4,7 @@ import { META, want, hasFailed } from '../../core/tmdb/meta.js';
 import { T } from '../../core/tmdb/client.js';
 import { SERV, onMyServices } from '../../core/diensten.js';
 import { isOnline } from '../../core/levensloop.js';
+import { getSetting } from '../../core/settings.js';
 
 S.onMine = false;   // schakelaar 'Op mijn diensten' (niet bewaard)
 
@@ -13,6 +14,11 @@ export function watchPool() {
   const w = [...S.docs.values()].filter(d => d.watch);
   return S.onMine ? w.filter(d => onMyServices(META.get(d.id)).length) : w;
 }
+/** De volgordes van je kijklijst: je hebt deze films nog niet gezien, dus niet op cijfer. */
+export const VOLG = ['laatst', 'jaar', 'titel'];
+export const kijkVolg = () => (VOLG.includes(getSetting('kijkVolg')) ? getSetting('kijkVolg') : 'laatst');
+/** Een film van je kijklijst zoals hij in een lijst zou staan. */
+export const alsItem = d => ({ id: d.id, t: d.t, at: d.watchAt || d.upd });
 const nieuwsteEerst = (a, b) => (b.watchAt || b.upd || 0) - (a.watchAt || a.upd || 0);
 /** De hele kijklijst, laatst toegevoegd eerst. */
 export const heleKijklijst = () => [...S.docs.values()].filter(d => d.watch).sort(nieuwsteEerst);
