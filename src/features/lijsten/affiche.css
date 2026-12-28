@@ -1,4 +1,4 @@
-/* Het affiche van een lijst (affiche.js): een beeld uit een van de films, een kleur (--laf) en de naam zo groot als past. Welke letter bij welke breedte hoort
+/* Het affiche van de lijst van een vriend (affiche.js): een beeld uit een van de films, een kleur (--laf) en de naam zo groot als past. Welke letter bij welke breedte hoort
    rekent affiche-logic.js uit (--naam-0, --naam-1, …), en ook of een woord te lang is en een streepje krijgt (--streep-0, …); de breedtes hieronder zijn die van SOORT daar. */
 .lafk { display: flex; flex-direction: column; width: 100%; min-width: 0; }
 .lafk:active { opacity: .8; }
@@ -39,13 +39,5 @@
 /* heel klein, tussen de posters van een groep: alleen beeld en kleur */
 .laf.mini { width: 46px; height: 69px; aspect-ratio: auto; border-radius: 4px; } .laf.mini::after { content: ""; flex: none; height: 30%; }
 
-/* al je lijsten naast elkaar, met hoeveel het er zijn en de knop voor een nieuwe erboven */
-.lkoprij { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); min-height: 52px; }
-.lkoprij h2 { margin: 0; color: var(--kleur-tekst-zacht); font-weight: 400; font-size: var(--tekst-sm); }
-.lplus { flex: none; display: flex; align-items: center; gap: 7px; min-height: var(--knop); color: var(--kleur-accent); font-weight: 600; }
-.lplus svg { width: 20px; height: 20px; }
+/* de lijsten van een vriend naast elkaar */
 .lafgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .lafgrid.vblok + .lafgrid { margin-top: 16px; }
-/* nog geen eigen lijst: een leeg affiche als uitnodiging */
-.laf.leeg { align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1.5px dashed var(--kleur-rand); background: none; color: var(--kleur-accent); }
-.laf.leeg svg { width: 34px; height: 34px; } .laf.leeg b { font-weight: 600; } .laf.leeg small { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); line-height: 1.35; text-wrap: balance; }
-.lafrij > .lafk { flex: none; width: max(132px, 8.25rem); }

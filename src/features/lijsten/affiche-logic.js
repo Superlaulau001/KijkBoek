@@ -1,56 +1,26 @@
-// Het affiche van een lijst: welke kleur hij krijgt, welk beeld erop komt en hoe groot de naam past. Puur rekenwerk, zonder scherm (test/lijsten-affiche.test.js).
+// Het affiche van de lijst van een vriend: welke kleur het krijgt, welk beeld erop komt en hoe groot de naam past. Puur rekenwerk, zonder scherm (test/lijsten-affiche.test.js).
 import { naamBreed } from '../ontdek/agenda.js';
 
 /* ---- de kleur ---- */
-export const KLEUREN = 8, KIJKKLEUR = 1;   // --lijst-1 t/m 8 in tokens.css; de eerste is van je kijklijst, die er altijd naast staat
-const gekozen = L => Number.isInteger(L.kleur) && L.kleur >= 1 && L.kleur <= KLEUREN;
-const kleurNa = k => (k >= KLEUREN ? KIJKKLEUR + 1 : k + 1);
-/** De kleur die de app kiest: altijd dezelfde bij hetzelfde id, en nooit die van je kijklijst. */
+export const KLEUREN = 8;   // --lijst-1 t/m 8 in tokens.css; de eerste was van je eigen kijklijst en krijgt een vriend nooit
+/** De kleur hoort bij het id: overal en altijd dezelfde. */
 export const kleurUitId = id => [...String(id)].reduce((h, l) => (h * 31 + l.charCodeAt(0)) >>> 0, 7) % (KLEUREN - 1) + 2;
-/**
- * De kleur van elke lijst: Map id → 1 t/m 8. ls = al je lijsten, nieuwste eerst. Koos je er zelf geen (een lijst van vóór de affiches), dan volgt hij uit zijn id.
- * Is dat de kleur van een van de twee lijsten ervoor, dan de volgende: die staan ernaast of eronder.
- */
-export function kleurenVan(ls) {
-  const uit = new Map(); let ervoor = [];
-  for (const L of [...ls].reverse()) {
-    let k = L.kleur; if (!gekozen(L)) for (k = kleurUitId(L.id); ervoor.includes(k);) k = kleurNa(k);
-    uit.set(L.id, k); ervoor = [k, ervoor[0]];
-  }
-  return uit;
-}
-/** Een nieuwe lijst krijgt een andere kleur dan je kijklijst en je twee nieuwste lijsten: daar komt hij naast te staan. */
-export function kleurErna(ls) {
-  const k = kleurenVan(ls), bij = ls.slice(0, 2).map(L => k.get(L.id));
-  let uit = bij.length ? kleurNa(bij[0]) : KIJKKLEUR + 1; while (bij.includes(uit)) uit = kleurNa(uit); return uit;
-}
 
 /* ---- het beeld ---- */
 const KIJK = 24, WAAIER = 3;   // zoveel films kijken we na voor een breed beeld
-/** De film die er het langst op staat eerst: zo houdt een lijst zijn beeld als er films bij komen. films = [{id, at}], de nieuwste vooraan. */
-const oudsteEerst = films => [...films].sort((a, b) => (b.at || 0) - (a.at || 0)).reverse();
 /**
- * Wat er op het affiche staat. keuze = de film die je zelf koos; weet(id) → {b, p} (breed beeld en affiche), 'laadt', of null (niets van bekend).
- * al = Set met films waarvan het beeld al op een andere lijst staat: liever een ander, als dat kan.
+ * Wat er op het affiche staat. films = ids, de nieuwste vooraan: de film die er het langst op staat gaat voor, dan houdt een lijst zijn beeld als er films bij komen.
+ * weet(id) → {b, p} (breed beeld en affiche), 'laadt', of null (niets van bekend).
  * → {breed: {id, b}}, of zonder breed beeld {waaier: [{id, p}]} (hooguit drie affiches), {laadt: true} zolang dat nog kan veranderen, of {}.
  */
-export function beeldVan(films, keuze, weet, al = new Set()) {
-  if (keuze != null && films.some(f => String(f.id) === String(keuze))) {
-    const m = weet(keuze); if (m === 'laadt') return { laadt: true }; if (m?.b) return { breed: { id: keuze, b: m.b } };
-  }
-  const waaier = []; let dubbel = null;
-  for (const { id } of oudsteEerst(films).slice(0, KIJK)) {
-    const m = weet(id); if (m === 'laadt') return dubbel ? { breed: dubbel } : { laadt: true };
-    if (m?.b && !al.has(String(id))) return { breed: { id, b: m.b } };
-    if (m?.b) dubbel ||= { id, b: m.b };
+export function beeldVan(films, weet) {
+  const waaier = [];
+  for (const id of [...films].reverse().slice(0, KIJK)) {
+    const m = weet(id); if (m === 'laadt') return { laadt: true };
+    if (m?.b) return { breed: { id, b: m.b } };
     if (m?.p && waaier.length < WAAIER) waaier.push({ id, p: m.p });
   }
-  return dubbel ? { breed: dubbel } : waaier.length ? { waaier } : {};
-}
-/** Het volgende brede beeld, voor de knop 'Ander beeld'. → het id van een film, of null als er maar één is. */
-export function anderBeeld(films, nu, weet) {
-  const met = oudsteEerst(films).filter(f => weet(f.id)?.b).map(f => f.id); if (met.length < 2) return null;
-  return met[(met.findIndex(id => String(id) === String(nu)) + 1) % met.length];
+  return waaier.length ? { waaier } : {};
 }
 
 /* ---- de naam: zo groot als past ----

@@ -93,6 +93,6 @@ Proeven die hierdoor veranderen: `test/lijsten*.test.js`, en in `tools/rooktest/
 - [x] 2. C2 met het menu, ook voor de kijklijst, en de nieuwe volgorde
 - [x] 3. C3, een nieuwe lijst, en 'Films erbij' en 'Naam wijzigen' in dezelfde stijl
 - [x] 4. C4, in welke lijst
-- [ ] 5. Delen in de nieuwe stijl, en code weghalen die niemand meer gebruikt (vrienden gebruiken het affiche nog)
+- [x] 5. Delen in de nieuwe stijl, en code weghalen die niemand meer gebruikt (vrienden gebruiken het affiche nog)
 - [ ] 6. Telefoon, tablet, laptop, grote letters, Engels, Safari en de klikdoorloop met de echte backup
 - [ ] 7. Documenten, nieuwe foto's en `VERSION`: [lijsten/README.md](../README.md), `stijl.md`, `ARCHITECTURE.md`, `stand-van-de-code.md`, `later.md` en `stand-voor-marketing.md`

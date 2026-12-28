@@ -11,7 +11,7 @@ const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
 const V = await import('../src/features/vrienden/echt-vormen.js'), B = await import('../src/features/vrienden/echt-bron.js');
 const { naarItem, vergeetActiviteit } = await import('../src/features/vrienden/activiteit-logic.js'), P = await import('../src/features/vrienden/profielvan-logic.js');
 const { lijstStand, laadLijst } = await import('../src/features/vrienden/lijst-logic.js');
-const { afficheVanAnder } = await import('../src/features/lijsten/logic.js'), { kleurUitId, KIJKKLEUR } = await import('../src/features/lijsten/affiche-logic.js');
+const { afficheVanAnder } = await import('../src/features/lijsten/logic.js'), { kleurUitId } = await import('../src/features/lijsten/affiche-logic.js');
 const { vergeetGroepen } = await import('../src/features/groepen/echt-bron.js'), demo = await import('../src/features/vrienden/demo/bron.js');
 
 const EIGEN = 200000000001, ID = '11111111-0000-4000-8000-00000000000a', OP = '2026-12-20T10:00:00.000000+00:00', G = '22222222-0000-4000-8000-000000000001';
@@ -40,7 +40,7 @@ test('een lijst heeft in Activiteiten, in een groep en in het profiel precies he
   for (const m of [{ b: '/b6', p: '/p6' }, { p: '/p6' }]) {
     META.set(6, { t: 'Zes', ...m }); META.set(7, { t: 'Zeven', b: '/b7' }); META.set(9, { t: 'Negen', b: '/b9' });
     const kort = afficheVanAnder(V.activiteitVan(naarItem(nieuws(lijst()))).lijst), heel = afficheVanAnder(V.lijstVorm(lijst()));
-    assert.deepEqual(kort, heel); assert.deepEqual([heel.naam, heel.aantal, heel.kleur], ['Voor als het regent', 6, kleurUitId(ID)]); assert.notEqual(heel.kleur, KIJKKLEUR);
+    assert.deepEqual(kort, heel); assert.deepEqual([heel.naam, heel.aantal, heel.kleur], ['Voor als het regent', 6, kleurUitId(ID)]); assert.notEqual(heel.kleur, 1);
     assert.equal(heel.beeld.breed.b, m.b || '/b7', 'van de eerste vier de film die er het langst op staat en een breed beeld heeft');
   }
   assert.deepEqual(afficheVanAnder(V.lijstVorm(lijst({ items: [] }))).beeld, {}, 'een lege lijst: alleen kleur'); assert.deepEqual(V.lijstVorm(lijst()).films, [9, 7, 6]);

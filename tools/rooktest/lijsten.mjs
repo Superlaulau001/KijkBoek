@@ -162,9 +162,9 @@ proef('Nieuwe gegevens die niets veranderen: elke lijstenpagina blijft staan, en
   gelijk('een tik', await A.ev(`const r=$('#panel .lkrij').parentElement,k=[...r.children];k[4].click();await w(400);return [k.map(x=>x.isConnected),r.isConnected,r.children[4].getAttribute('aria-pressed')]`), [[true, true, true, true, false, true], true, 'true']);
 });
 
-proef('Je affiche delen: een plaatje van 1080 bij 1920, ook van je kijklijst', 'telefoon', async ({ A }) => {
+proef('Je lijst delen: een plaatje van 1080 bij 1920, ook van je kijklijst', 'telefoon', async ({ A }) => {
   const VANG = `window.__deel=[];navigator.canShare=()=>true;navigator.share=async({files:[f]})=>{const b=await createImageBitmap(f);__deel.push([f.name,f.type,b.width,b.height,f.size>5e4])}`, melding = () => A.ev(`return $('#toast')?.textContent||''`);
-  await A.ev(VANG); await naarLijst(A, DIEREN); await naarMenu(A); await tik(A, '#panel [data-act="lijstDeel"]'); await waar(A, 'gedeeld', `__deel.length===1`); gelijk('het bestand', await A.ev(`return __deel[0]`), ['fillem-met-dieren.png', 'image/png', 1080, 1920, true]); await sleep(150); gelijk('de melding', await melding(), 'Affiche klaar');
+  await A.ev(VANG); await naarLijst(A, DIEREN); await naarMenu(A); await tik(A, '#panel [data-act="lijstDeel"]'); await waar(A, 'gedeeld', `__deel.length===1`); gelijk('het bestand', await A.ev(`return __deel[0]`), ['fillem-met-dieren.png', 'image/png', 1080, 1920, true]); await sleep(150); gelijk('de melding', await melding(), 'Plaatje klaar');
   await A.ev(`navigator.share=async()=>{throw new DOMException('te laat','NotAllowedError')}`); await tik(A, '#panel [data-act="lijstDeel"]'); await waar(A, 'nog een keer tikken', `/nog een keer/.test($('#toast')?.textContent||'')`);
   await A.ev(`${VANG};(await import('/src/core/sheets.js')).closeSheet();await w(500)`); await tik(A, '#v-profiel [data-act="kijklijst"], #v-profiel [data-kijklijst]'); await waar(A, 'de kijklijst', `$('#panel #lnaam h1')`); await naarMenu(A); await tik(A, '#panel [data-act="lijstDeel"]'); await waar(A, 'gedeeld', `__deel.length===1`); gelijk('de kijklijst', (await A.ev(`return __deel[0]`)).slice(1), ['image/png', 1080, 1920, true]);
 });

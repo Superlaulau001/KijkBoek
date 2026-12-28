@@ -2,7 +2,6 @@
 // je vrienden in Activiteiten, in een groep en bij 'Lijsten van …'. Je eigen lijsten staan als een programma op Profiel (overzicht.js). Wat erop komt rekent affiche-logic.js uit; ontwerp en foto's: docs/ontwerp/lijsten/README.md.
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
-import { svg } from '../../ui/icon.js';
 import { pimg } from '../film/parts.js';
 import { naamStijl } from './affiche-logic.js';
 
@@ -25,5 +24,3 @@ export const afficheKnop = (a, attr) => knop(a, attr, afficheHtml(a));
 export const afficheBreed = (a, attr) => { const beeld = beeldHtml(a.beeld); return knop(a, attr, `<span class="lafbreed${beeld ? '' : ' kaal'}" style="${afficheStijl(a, 'breed')}">${beeld}${tekstHtml(a)}</span>`) };
 /** Heel klein, zonder tekst: net zo groot als een poster in een rij. De naam staat er dan naast. Voor een waaier is het te klein: dan alleen de eerste poster. */
 export const afficheMini = ({ kleur, beeld: { waaier, ...beeld } }) => `<span class="laf mini" style="--laf:var(--lijst-${kleur})">${waaier ? beeldHtml({ breed: { b: waaier[0].p } }, 'w185') : beeldHtml(beeld, 'w300')}</span>`;
-/** De knop '+ Nieuwe lijst'. */
-export const nieuweKnop = act => `<button class="lplus" data-act="${act}">${svg('plus', 2.3)}<span>${t('lijsten.nieuweLijst')}</span></button>`;

@@ -7,7 +7,7 @@ import { t } from '../../core/i18n/index.js';
 import { setSetting } from '../../core/settings.js';
 import { feedback } from '../../core/feedback/index.js';
 import { kiesEen, volgVan, volgVeld } from './volgorde.js';
-import { afficheVan, deleteList, filmsVan, gezien, inList, listOf, listToggle, wijzigLijst } from './logic.js';
+import { deleteList, filmsVan, gezien, inList, listOf, listToggle, wijzigLijst } from './logic.js';
 import { registerErbij } from './erbij-actions.js';
 import { erinVan, tekenErbij } from './screen.js';
 import { naarRijen } from './rijen-actions.js';
@@ -25,7 +25,7 @@ export function naarPagina() {
 const soorten = new Map();
 export const registerLijstSoort = (k, soort) => { soorten.set(k, soort) };
 registerLijstSoort('list', { kies: d => kiesEen(listOf(d.lid)?.items.map(it => ({ id: it.id, gezien: gezien(it.id) })) || [], d.gekozen), niets: () => 'lijsten.leeg', alles() {},
-  deel(d) { const L = listOf(d.lid); return L && { a: afficheVan(L), films: filmsVan(L).map(it => it.id) } } });
+  deel(d) { const L = listOf(d.lid); return L && { naam: L.name, aantal: L.items.length, films: filmsVan(L).map(it => it.id) } } });
 
 /** De film die je er net bij zette in beeld: waar hij staat hangt af van de volgorde. Een lange lijst is niet helemaal getekend, vandaar het begin en het eind apart. */
 export function toonErbij(id, volg) {
@@ -55,7 +55,7 @@ registerActions({
   /** Het plaatje (canvas) wordt pas geladen als je deelt; het zit wel in de offline-lijst van de service worker. */
   async lijstDeel() {
     const p = pagina(), w = soorten.get(p?.k)?.deel(p); if (!w) return;
-    try { const { deelAffiche } = await import('./share.js'); await deelAffiche(w.a, w.films) } catch (e) { console.warn('Affiche delen mislukt:', e); toast(t('lijsten.deelMislukt')) }
+    try { const { deelLijst } = await import('./share.js'); await deelLijst(w) } catch (e) { console.warn('Lijst delen mislukt:', e); toast(t('lijsten.deelMislukt')) }
   },
   ldel() {
     const d = topS(), L = listOf(d.lid); if (!L) return;
