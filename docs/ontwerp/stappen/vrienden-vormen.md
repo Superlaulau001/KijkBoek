@@ -19,7 +19,8 @@ Eén afspraak voor alle schermen van Vrienden, zodat de voorbeeldversie en de ec
 | `anderen()` | `{ stand, lijst: [Persoon], fout }`: wie er bij je zoekwoord hoort en nog geen vriend is. `stand` is `leeg` (nog geen drie letters), `bezig`, `ok` of `fout`. Ook bij `bezig` kan er al iemand in `lijst` staan: wie van de vorige uitkomst nog past, blijft staan |
 | `vrienden()` | `{ stand, lijst: [Persoon] }` op naam |
 | `gesprek(id)` | `{ stand, info: GesprekRij, kanSturen, berichten: [Bericht], meer, laadtMeer, fout, dicht, eruit }` (`dicht`: de naam van de quizgroep, als die net sloot; `eruit`: je zit niet meer in deze groep, en `info` is dan wat je er het laatst van wist) |
-| `samen(persoonId)` | `{ stand, persoon, sinds, ander: [film], kijklijst: [filmId] of null, lijsten, reviews }` |
+| `samen(persoonId)` | `{ stand, persoon, sinds, ander: [film], kijklijst: [filmId] of null, lijsten: [Lijst], reviews, fout, laadt }` (lijsten: de nieuwste eerst; `laadt`: er is al iets, en er komt een verse versie aan) |
+| `lijstBekend(lijstId)` | De `Lijst` die je net in Activiteiten of in een groep zag, of `null`. Zo staat het affiche er al terwijl de rest nog laadt. Alleen in de echte bron |
 | `groepen()` | `{ stand, lijst: [Groep] }` |
 | `groep(id)` | `{ stand, groep: Groep, zaal: [Stoel], items: [Activiteit], meer, was }` (`was`: de groep waar je net nog in zat, alleen als `stand` `weg` is) |
 | `overFilm(filmId)` | `[Activiteit]` van vrienden, voor het filmscherm |
@@ -32,7 +33,9 @@ Eén afspraak voor alle schermen van Vrienden, zodat de voorbeeldversie en de ec
 Persoon    { id, naam, gebruikersnaam, jij, vriend, prive, goud, status, beheerder }   (beheerder: alleen bij de leden van een groep;
              status: 'binnen' = diegene vroeg jou, 'verstuurd' = jij vroeg diegene, 'vrienden', of niets)
 Activiteit { id, soort: 'gezien'|'wilZien'|'lijst', wie: Persoon, moment,
-             filmId, custom, titel, r, citaat, lijst: { id, naam, aantal, films: [filmId] } }
+             filmId, custom, titel, r, citaat, lijst: Lijst }
+Lijst      { id, naam, aantal, items: [{ id, custom, titel }], films: [filmId] }   (items: de films die we ervan kennen, in Activiteiten
+             alleen de eerste vier; films: wat iedereen kan openen van die eerste vier, daar komt het beeld van het affiche uit)
 GesprekRij { id, soort: 'twee'|'groep'|'quiz'|'fillem', met: Persoon, groep: Groep, moment, ongelezen, las, gedempt,
              laatste: { van: Persoon, tekst, filmId, stem, kaart, verwijderd, verborgen },
              quiz: { id, genre, maandag, openOp, sluitOp } }   (bij de quizgroep en bij Fillem)

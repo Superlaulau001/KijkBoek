@@ -93,7 +93,7 @@ node tools/rooktest/film.mjs http://localhost:5173/
 
 ## Lijsten
 
-`lijsten.mjs` tikt en sleept met een echte vinger, muis of toetsenbord door je lijsten: maak je een lijst op het affiche zelf, komt een film erin en er weer uit, verhuist een film als je hem versleept (ook in een lange lijst waarbij de pagina meerolt, en als het slepen halverwege wordt afgebroken), kun je een weggehaalde film terugzetten, en klopt het plaatje dat je deelt? Ook op een kleine telefoon met grote letters, in het Nederlands en het Engels. Doe dit na een wijziging in `features/lijsten`, `features/kijklijst`, `core/venster.js` of `core/sheet-veeg.js`.
+`lijsten.mjs` tikt en sleept met een echte vinger, muis of toetsenbord door je lijsten: maak je een lijst op het affiche zelf, komt een film erin en er weer uit, verhuist een film als je hem versleept (ook in een lange lijst waarbij de pagina meerolt, en als het slepen halverwege wordt afgebroken), kun je een weggehaalde film terugzetten, en klopt het plaatje dat je deelt? En de lijsten van je vrienden: ziet dezelfde lijst er overal hetzelfde uit, staat het affiche er meteen terwijl de rest nog laadt, en wat zie je als dat niet lukt? Ook op een kleine telefoon met grote letters, in het Nederlands en het Engels. Doe dit na een wijziging in `features/lijsten`, `features/kijklijst`, `features/vrienden/alles-screen.js`, `lijst-logic.js` of `activiteiten-screen.js`, `core/venster.js` of `core/sheet-veeg.js`.
 
 ```sh
 node tools/rooktest/lijsten.mjs http://localhost:5173/
@@ -251,7 +251,7 @@ Met `--foto=<map>` maakt hij na elke stap een foto van het hele scherm. `scherme
 
 ### De echte versie van Vrienden bekijken
 
-De vlaggen voor vrienden, chat, groepen en reviews staan uit. Met `--echt` zet `probeer.mjs` ze aan, alleen in die ene test-Chrome, en antwoordt een nepserver (`webkit/nepserver.js` met `webkit/nepvrienden.js`, mensen en berichten uit `docs/ontwerp/demo.json`). Verzoeken naar Supabase worden geblokkeerd; filmgegevens komen gewoon van TMDB.
+De vlaggen voor vrienden, chat, groepen en reviews staan uit. Met `--echt` zet `probeer.mjs` ze aan, alleen in die ene test-Chrome, en antwoordt een nepserver (`webkit/nepserver.js` met `webkit/nepvrienden.js`, mensen en berichten uit `docs/ontwerp/demo.json`). Verzoeken naar Supabase worden geblokkeerd; filmgegevens komen gewoon van TMDB. `zoeken.mjs` en `lijsten.mjs` gebruiken dezelfde nepserver (`echt.mjs`), met verzonnen films.
 
 ```sh
 node tools/rooktest/probeer.mjs http://localhost:5173/ <backup> <stappen.mjs> --echt --foto=<map>
