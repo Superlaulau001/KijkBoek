@@ -61,10 +61,13 @@ export function filmDrieweg(was, mijn, hun) {
   return uit;
 }
 
-/** Een rij met losse onderdelen (films in een lijst, makers, diensten): jouw volgorde, zonder wat daar wegging en met wat daar bij kwam. */
+/** Een rij met losse onderdelen (films in een lijst, makers, diensten): jouw volgorde, zonder wat daar wegging en met wat daar bij kwam. Veranderde alleen
+ *  daar de volgorde, dan die van daar: anders maakt een film erbij zetten het slepen op je andere apparaat ongedaan. */
 function reeksSamen(was, mijn, hun, sleutel) {
-  const w = kaart(was, sleutel), m = kaart(mijn, sleutel), h = kaart(hun, sleutel);
-  const uit = mijn.filter(x => h.has(sleutel(x)) || !w.has(sleutel(x))).map(x => { const k = sleutel(x), nu = h.get(k); return nu !== undefined && gelijk(w.get(k), x) ? nu : x });
+  const w = kaart(was, sleutel), m = kaart(mijn, sleutel), h = kaart(hun, sleutel), overal = x => [w, m, h].every(l => l.has(sleutel(x))), volg = l => l.filter(overal).map(sleutel).join('\n');
+  let uit = mijn.filter(x => h.has(sleutel(x)) || !w.has(sleutel(x))).map(x => { const k = sleutel(x), nu = h.get(k); return nu !== undefined && gelijk(w.get(k), x) ? nu : x });
+  // daar versleept en hier niet: dan telt de volgorde van daar, en blijven alleen de plekken van wat jij toevoegde
+  if (volg(mijn) === volg(was) && volg(hun) !== volg(was)) { const van = kaart(uit, sleutel), daar = hun.filter(overal); uit = uit.map(x => (overal(x) ? van.get(sleutel(daar.shift())) : x)) }
   const nieuw = x => !w.has(sleutel(x)) && !m.has(sleutel(x)), eerste = hun.findIndex(x => !nieuw(x)), grens = eerste < 0 ? hun.length : eerste;
   return [...hun.slice(0, grens), ...uit, ...hun.slice(grens).filter(nieuw)];   // daar vooraan toegevoegd: ook hier vooraan
 }

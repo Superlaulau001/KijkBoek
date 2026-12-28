@@ -27,6 +27,7 @@ export const ICON={
   lists:'<path d="M4 6h11M4 12h11M4 18h7M18 14v6M15 17h6"/>',
   affiche:'<rect x="5" y="3" width="14" height="18" rx="1.8"/><path d="M5 13.5h14M9 17.3h6"/>',
   volgorde:'<path d="M8 19V5M4.5 8.5 8 5l3.5 3.5M16 5v14M12.5 15.5 16 19l3.5-3.5"/>',
+  greep:'<path d="M4.5 9.5h15M4.5 14.5h15"/>',
   share:'<path d="M12 3.5v11M7.5 8 12 3.5 16.5 8"/><path d="M5 13v5.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V13"/>',
   play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',
   cards:'<rect x="8" y="3.5" width="12" height="16" rx="2.5"/><path d="M5 7.5v11A2.5 2.5 0 0 0 7.5 21H15"/>',

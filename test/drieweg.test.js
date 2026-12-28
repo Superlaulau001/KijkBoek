@@ -121,6 +121,13 @@ test('lijst: jouw volgorde blijft, en een titel die daar bijgewerkt is ook', () 
   assert.deepEqual([ids(r), r.items[1].t], [[3, 1, 2], 'Vers van TMDB']);
 });
 
+test('lijst: daar versleept en hier een film erbij, eraf of een andere naam: de volgorde van daar blijft', () => {
+  const was = lijst([1, 2, 3, 4]), hun = lijst([4, 2, 1, 3], { volg: 'eigen' }), nu = mijn => { const r = lijstDrieweg(was, mijn, hun); return [ids(r), r.volg] };
+  assert.deepEqual(nu(lijst([9, 1, 2, 3, 4])), [[9, 4, 2, 1, 3], 'eigen']); assert.deepEqual(nu(lijst([1, 3, 4])), [[4, 1, 3], 'eigen']);
+  assert.deepEqual(nu(lijst([1, 2, 3, 4], { name: 'Nieuw' })), [[4, 2, 1, 3], 'eigen']); assert.deepEqual(nu(lijst([3, 2, 1, 4], { volg: 'eigen' })), [[3, 2, 1, 4], 'eigen'], 'allebei versleept: jouw volgorde');
+  assert.deepEqual(ids(lijstDrieweg(was, lijst([9, 1, 2, 3, 4]), lijst([8, 4, 3, 2, 1, 7]))), [8, 9, 4, 3, 2, 1, 7], 'ook als er daar films bij kwamen');
+});
+
 test('lijst daar weggehaald: niets veranderd = weg, wel iets veranderd = hij komt heel terug', () => {
   assert.equal(lijstDrieweg(lijst([1]), lijst([1], { upd: 9 }), null), null);
   assert.deepEqual(ids(lijstDrieweg(lijst([1, 2]), lijst([3, 1, 2]), null)), [3, 1, 2]);

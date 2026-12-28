@@ -4,9 +4,12 @@ import { show } from '../../core/sheets.js';
 import { S } from '../../core/shell.js';
 import { feedback } from '../../core/feedback/index.js';
 import { naarPagina, registerLijstSoort } from '../lijsten/menu-actions.js';
-import { hasServices, pickRandom, dienstenOnbekend } from './logic.js';
+import { afficheKijklijst } from '../lijsten/logic.js';
+import { hasServices, heleKijklijst, pickRandom, dienstenOnbekend } from './logic.js';
+import { opVolg } from './screen.js';
 
-registerLijstSoort('kijklijst', { kies: pickRandom, niets: () => dienstenOnbekend() || (S.onMine ? 'kijklijst.nietsOpDienstenKort' : 'kijklijst.leeg'), alles() { S.onMine = false } });
+registerLijstSoort('kijklijst', { kies: pickRandom, niets: () => dienstenOnbekend() || (S.onMine ? 'kijklijst.nietsOpDienstenKort' : 'kijklijst.leeg'), alles() { S.onMine = false },
+  deel: () => ({ a: afficheKijklijst(), films: opVolg(heleKijklijst()).map(it => it.id) }) });
 /** De kijklijst openen, over de pagina waar je bent. */
 export const openKijklijst = () => show({ k: 'kijklijst' });
 registerActions({

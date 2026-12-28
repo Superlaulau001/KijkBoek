@@ -1,0 +1,24 @@
+/* Je films in een lijst onder elkaar, om te verslepen of weg te halen (rijen-screen.js). Alle rijen zijn even hoog: daarmee rekent het slepen (rijen-sleep.js).
+   Het nummer staat stil, alleen het vak ernaast schuift. */
+.lrklaar { flex: none; min-height: 48px; padding: 0 14px; color: var(--kleur-accent); font-weight: 600; }
+.lruitleg { margin: 14px 0 10px; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); line-height: 1.35; text-wrap: balance; }
+/* rechts 11px verder: dan staat de greep zelf, en niet de ruimte eromheen, gelijk met 'Klaar'. Bij grote letters groeien de nummers maar een beetje mee: de titel heeft de ruimte nodig */
+.lrijen { --lrnr: min(var(--tekst-3xl), 40px); --lrbreed: min(3rem, 57px); --lrhoog: max(64px, 3rem); position: relative; margin-right: -11px; }
+.lrijen[data-cijfers="1"] { --lrbreed: min(2.1rem, 40px); }
+.lrijen[data-cijfers="3"] { --lrnr: min(var(--tekst-xl), 24px); --lrbreed: min(2.7rem, 52px); } .lrijen[data-cijfers="4"] { --lrnr: min(var(--tekst-xl), 24px); --lrbreed: min(3.6rem, 69px); }
+.lrblok { margin: 0; padding: 0; list-style: none; }
+.lrij { display: flex; align-items: center; height: var(--lrhoog); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .lrij img { pointer-events: none; }
+.lrnr { flex: none; width: var(--lrbreed); color: var(--rang-1); font: var(--gewicht-groot) var(--lrnr)/1 var(--font-kop); letter-spacing: var(--spatie-groot); }
+.lrvak { flex: 1; min-width: 0; display: flex; align-items: center; height: var(--lrhoog); margin-left: -5px; padding-left: 5px; border-radius: var(--radius-md); }
+.lrvak .po { flex: none; width: 36px; height: 54px; border-radius: 4px; }
+.lrtitel { flex: 1; min-width: 0; padding: 0 1px 0 13px; } .lrtitel > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 600; line-height: 1.2; }
+.lrx, .lrgreep { flex: none; display: grid; place-items: center; width: var(--knop); height: 100%; color: var(--kleur-tekst-zacht); } :is(.lrx, .lrgreep) svg { width: 22px; height: 22px; }
+.lrgreep { touch-action: none; cursor: grab; }
+/* weggehaald: hij staat er nog even, zodat je hem kunt terugzetten */
+.lrij.weg :is(.po, .lrtitel) { opacity: .4; } .lrterug { flex: none; min-height: var(--knop); padding: 0 11px; color: var(--kleur-accent); font-weight: 600; font-size: var(--tekst-sm); }
+
+/* slepen: de rij zelf is een lege plek, en een kopie ervan gaat met je vinger mee */
+.sleept .lrvak { transition: transform var(--duur-snel); } .lrij.pakt .lrvak { visibility: hidden; }
+.lrijen .zweeft { position: absolute; left: var(--lrbreed); right: 0; top: 0; z-index: 3; background: var(--kleur-helder); box-shadow: 0 10px 26px var(--kleur-schaduw); transition: none; cursor: grabbing; }
+.lrijen .zweeft.landt { background: none; box-shadow: none; transition: transform .16s cubic-bezier(.2, .8, .3, 1), background-color .16s, box-shadow .16s; }
+@media (hover: hover) and (pointer: fine) { html.web .lrij:not(.weg) .lrvak { cursor: grab; } html.web :is(.lrx, .lrgreep):hover { color: var(--kleur-tekst); } html.web .sleept .lrvak { cursor: grabbing; } }

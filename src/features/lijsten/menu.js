@@ -6,6 +6,7 @@ import { openSheet } from '../../core/sheets.js';
 import { svg } from '../../ui/icon.js';
 import { VOLGORDES, volgVan } from './volgorde.js';
 import { listOf } from './logic.js';
+import { flags } from '../../flags.js';
 
 /** aan = true of false voor een knop die je aan en uit zet; anders weglaten. */
 export const vak = (attr, icoon, tekst, aan) => `<button class="fmvak" ${attr}${aan === undefined ? '' : ` aria-pressed="${aan}"`}>${svg(icoon)}<span>${tekst}</span></button>`;
@@ -23,6 +24,6 @@ export function drawLijstMenu(desc) {
   const L = listOf(desc.lid); if (!L) { menuVenster('', '', `<p class="lleeg">${t('lijsten.bestaatNiet')}</p>`); return }
   menuVenster(L.name,
     vak('data-lmaak="films"', 'plus', t('lijsten.filmsErbij')) + vak('data-act="lijstKies"', 'dice', t('lijsten.kiesEen')) + vak('data-lmaak="affiche"', 'affiche', t('lijsten.affiche')),
-    volgRij(VOLGORDES, volgVan(L), desc.volg) + rij('data-act="lren"', 'pen', t('lijsten.naamWijzigen'))
-      + rij('data-act="ldel"', 'x', t(desc.confirm ? 'lijsten.nogmaals' : 'lijsten.verwijderen'), 'weg'));
+    volgRij(VOLGORDES.filter(k => k !== 'eigen' || flags.lijstSlepen), volgVan(L), desc.volg) + rij('data-act="lren"', 'pen', t('lijsten.naamWijzigen'))
+      + (L.items.length ? rij('data-act="lijstRijen"', 'min', t('lijsten.filmsWeghalen')) + rij('data-act="lijstDeel"', 'share', t('lijsten.deelAffiche')) : '') + rij('data-act="ldel"', 'x', t(desc.confirm ? 'lijsten.nogmaals' : 'lijsten.verwijderen'), 'weg'));
 }

@@ -38,6 +38,7 @@ export const flags = {
   vrienden: false,    // echte vrienden i.p.v. de huidige demo (fase 2)
   zoekVrienden: true, // Zoeken: in hetzelfde veld ook vrienden zoeken, met een knop onder het veld (features/zoeken/waar.js), en daar ook vrienden toevoegen.
                       // Doet alleen iets als de tab Vrienden er is. Uit = noodrem, dan zoek en vraag je mensen weer in Nieuw gesprek
+  lijstSlepen: true,  // Lijsten: je films zelf op volgorde slepen (features/lijsten/rijen-sleep.js). Uit = noodrem: dan is die keuze er niet, en haal je op die pagina alleen films weg.
   zoekMakers: true,   // Zoeken: in hetzelfde veld ook regisseurs, acteurs en studio's zoeken (features/zoeken/makers-logic.js). Uit = noodrem, dan is die knop er niet.
                       // Staan ze allebei uit, dan komen er geen knoppen, en schuift het veld niet omhoog
   reviews: false,     // openbare reviews (fase 2, S4): keuze bij het schrijven, reviews van anderen onder de film, eenmalige vraag.

@@ -30,6 +30,20 @@ test('slepen: tegen de rand rolt het scherm mee, hoe dichterbij hoe harder', () 
   assert.equal(V.rolt(400, 0, 800), 0); assert.ok(V.rolt(40, 0, 800) < 0 && V.rolt(10, 0, 800) < V.rolt(40, 0, 800)); assert.ok(V.rolt(790, 0, 800) > V.rolt(730, 0, 800)); assert.ok(V.rolt(730, 0, 800) > 0);
   assert.equal(V.rolt(-500, 0, 800), -14); assert.equal(V.rolt(5000, 0, 800), 14);
 });
+test('slepen: versleept is een lijst pas als de volgorde niet meer die van het toevoegen is', () => {
+  const L = (...at) => at.map((a, i) => ({ id: i, at: a }));
+  assert.deepEqual([[], L(5), L(9, 7, 7, 1), L(undefined, undefined), L(3, undefined), L(1, 9), L(9, 1, 7)].map(V.isVersleept), [false, false, false, false, false, true, true]);
+});
+test('weghalen: een film blijft op zijn plek staan, zonder nummer, en de rest telt door', () => {
+  const f = (...ids) => ids.map(id => ({ id })), zo = (films, weg) => V.metWeg(films, weg).map(r => (r.nr ? `${r.nr}:${r.it.id}` : `-:${r.it.id}`)).join(' '), w = (id, na) => ({ it: { id }, na });
+  assert.equal(zo(f(1, 3), [w(2, 1)]), '1:1 -:2 2:3'); assert.equal(zo(f(2, 3), [w(1, null)]), '-:1 1:2 2:3'); assert.equal(zo(f(1, 4), [w(2, 1), w(3, 2)]), '1:1 -:2 -:3 2:4', 'twee naast elkaar, in dezelfde volgorde');
+  assert.equal(zo([], [w(1, null), w(2, 1)]), '-:1 -:2'); assert.equal(zo(f('a'), [w('eigen-1', 'a')]), '1:a -:eigen-1'); assert.equal(zo(f(5), [w(2, 9)]), '-:2 1:5', 'de film erboven is er zelf ook niet meer');
+});
+test('weghalen: terugzetten kan, ook als er intussen iets bij kwam of ook iets anders weg is', () => {
+  const f = (...ids) => ids.map(id => ({ id })), ids = l => l.map(x => x.id), terug = (nu, id, toen) => ids(V.terugIn(f(...nu), { id }, toen));
+  assert.deepEqual(terug([1, 3, 4], 2, [1, 2, 3, 4]), [1, 2, 3, 4]); assert.deepEqual(terug([2, 3], 1, [1, 2, 3]), [1, 2, 3]); assert.deepEqual(terug([9, 1, 3], 2, [1, 2, 3]), [9, 1, 2, 3], 'een nieuwe film vooraan');
+  assert.deepEqual(terug([1, 4], 3, [1, 2, 3, 4]), [1, 3, 4], 'die ervoor is ook weg: dan achter die daar weer voor'); assert.deepEqual(terug([4], 3, [1, 2, 3, 4]), [3, 4]); assert.deepEqual(terug([1], 7, []), [7, 1]);
+});
 test('kies er een: het liefst een film die je nog niet zag, en niet twee keer dezelfde achter elkaar', () => {
   const f = [{ id: 1, gezien: true }, { id: 2, gezien: false }, { id: 3, gezien: false }];
   for (let i = 0, vorige = null; i < 60; i++) { const id = V.kiesEen(f, vorige); assert.ok([2, 3].includes(id)); assert.notEqual(id, vorige); vorige = id }

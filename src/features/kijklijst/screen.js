@@ -11,6 +11,8 @@ import { heleKijklijst, hasServices, watchSorted, dienstenOnbekend, haalOp } fro
 /** De volgordes van je kijklijst: je hebt deze films nog niet gezien, dus niet op cijfer. */
 const VOLG = ['laatst', 'jaar', 'titel'], volg = () => (VOLG.includes(getSetting('kijkVolg')) ? getSetting('kijkVolg') : 'laatst');
 const item = d => ({ id: d.id, t: d.t, at: d.watchAt || d.upd });
+/** Films van je kijklijst in de volgorde die je koos: [{id, t, at}] */
+export const opVolg = ds => gesorteerd(ds.map(item), volg());
 const zin = (kop, uitleg) => `<p class="lleeg"><b>${t(kop)}</b><br>${t(uitleg)}</p>`;
 
 /** 'Mijn diensten' staat aan: alleen wat daarop staat. */
@@ -34,5 +36,5 @@ export function drawKijklijst(desc) {
 export function drawKijkMenu(desc) {
   menuVenster(t('ui.kijklijst'),
     vak('data-tab="browse"', 'plus', t('lijsten.filmsErbij')) + vak('data-act="lijstKies"', 'dice', t('lijsten.kiesEen')) + vak('data-act="kijkDiensten"', 'tv', t('kijklijst.mijnDiensten'), S.onMine),
-    volgRij(VOLG, volg(), desc.volg));
+    volgRij(VOLG, volg(), desc.volg) + (heleKijklijst().length ? rij('data-act="lijstDeel"', 'share', t('lijsten.deelAffiche')) : ''));
 }

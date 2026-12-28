@@ -11,12 +11,14 @@ import { drawList } from './screen.js';
 import { drawLMake, tekenMaken } from './maak-screen.js';
 import { vergeetConcept } from './maak-logic.js';
 import { drawLijstMenu } from './menu.js';
+import { drawRijen, tekenRijen } from './rijen-screen.js';
 import { drawLPick } from './kies-screen.js';
 import { mergeLists, listOf } from './logic.js';
 import './affiche.css';
 import './kies.css';
 import './style.css';
 import './maak.css';
+import './rijen.css';
 import './groot.css';
 import './actions.js';
 import './menu-actions.js';
@@ -26,9 +28,10 @@ addTexts('nl', nl, 'lijsten'); addTexts('en', en, 'lijsten');
 registerSheet('lpick', drawLPick);
 registerSheet('lmake', drawLMake);
 registerSheet('lijstMenu', drawLijstMenu, { account: 'lijst' });
+registerSheet('lijstRijen', drawRijen, { account: 'lijst' });
 registerSheet('list', drawList, { account: 'lijst', pad: 'lijst', id: d => d.lid, van: lid => ({ k: 'list', lid }), onder: ['profiel', 'lijsten'], titel: d => listOf(d.lid)?.name, attr: 'list' });
 // nieuwe gegevens: opnieuw tekenen; bij het maken blijft het veld waarin je typt staan
-['list', 'lpick'].forEach(k => registerSheetRefresh(k, keepTop)); registerSheetRefresh('lmake', tekenMaken);
+['list', 'lpick'].forEach(k => registerSheetRefresh(k, keepTop)); registerSheetRefresh('lmake', tekenMaken); registerSheetRefresh('lijstRijen', tekenRijen);
 bijUitloggen(vergeetConcept);
 onBackupImport(data => {
   const ls = data && Array.isArray(data.lijsten) ? data.lijsten.filter(l => l && l.id && l.name && Array.isArray(l.items)) : [];

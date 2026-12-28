@@ -8,6 +8,7 @@ export const FEEDBACK = {
   'van-kijklijst-gehaald': { haptic: 'licht' },
   'lijst-gewijzigd': { haptic: 'licht' },
   'film-gekozen': { haptic: 'middel' },     // 'Kies er een' in een lijst
+  'rij-gepakt': { haptic: 'middel' }, 'rij-schuift': { haptic: 'selectie' },   // een film verslepen: je hebt hem vast, en elke plek die je passeert
   'ster-tik': { haptic: 'selectie' },        // vegen over de sterren: elke halve ster die je passeert
   'cijfer-los': { haptic: 'middel' },        // losgelaten: dit is je cijfer
   'cijfer-vol': { haptic: 'gelukt' },        // losgelaten op 5,0
