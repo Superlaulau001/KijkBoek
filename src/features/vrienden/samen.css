@@ -26,7 +26,7 @@
 .vreviews li { display: flex; gap: 14px; margin-top: 18px; } .vreviews .po { width: 58px; height: 87px; border-radius: 5px; } .vreviews li > div:last-child { flex: 1; min-width: 0; }
 .vreviews b { display: block; font-weight: 600; font-size: var(--tekst-base); line-height: 1.2; } .vreviews div > span { display: flex; align-items: center; gap: 10px; margin-top: 4px; } .vreviews small { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); } .vreviews .citaat { display: block; margin-top: 6px; font-size: var(--tekst-base); line-height: 1.35; overflow-wrap: anywhere; }
 .vlijsten button { display: block; width: 100%; margin-top: 18px; text-align: left; } .vlijsten b { display: block; margin-top: 9px; font-weight: 600; font-size: var(--tekst-base); } .vlijsten small { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
-.lposters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; border-radius: 6px; overflow: hidden; } .lposters .po { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 0; }
+.lposters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; border-radius: 6px; overflow: hidden; } .lposters .po { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 0; } .lposters .po:first-child { border-radius: 6px 0 0 6px; } .lposters .po:last-child { border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
 
 /* Iemand die (nog) geen vriend is, en terwijl zijn films laden */
 .cirkels.leeg circle { fill: var(--kleur-vlak-2); }

@@ -59,7 +59,7 @@ html.kbd .fdok, .panel:has(.finvoer) .fdok { visibility: hidden; } html.kbd .fdo
 .strook::before, .strook::after { content: ""; position: absolute; left: 0; right: 0; height: 7px; background: var(--gat); }
 .strook::before { top: 4px; } .strook::after { bottom: 4px; }
 .fbeelden { display: flex; justify-content: center; gap: 5px; height: 116px; padding: 0 5px; }
-.fbeelden > * { flex: 1; min-width: 0; overflow: hidden; border-radius: 2px; } #fpo { flex: none; } #fpo .po { width: 77px; height: 100%; border-radius: 0; }
+.fbeelden > * { flex: 1; min-width: 0; overflow: hidden; border-radius: 2px; } #fpo { flex: none; } #fpo .po { width: 77px; height: 100%; border-radius: inherit; }
 .fbeelden img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fbeelden:has(> #fpo:only-child)::before, .fbeelden:has(> #fpo:only-child)::after { content: ""; flex: 1; border-radius: 2px; background: var(--kleur-achtergrond); }   /* alleen een affiche: twee lege beeldjes ernaast */
 .ftrail { position: relative; background: var(--kleur-achtergrond); color: var(--kleur-ander); text-decoration: none; }

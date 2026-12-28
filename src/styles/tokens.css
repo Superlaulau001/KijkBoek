@@ -125,7 +125,7 @@
   --kleur-ander: #FFFFFF;            /* het cijfer van iemand anders */
   --kleur-cijfer: #FFFFFF;           /* het getal van een cijfer op een affiche */
   --kleur-cijfer-vlak: rgba(10, 14, 24, .66); /* achter een cijfer op een affiche: de poster schemert erdoor */
-  --poster-rand: rgba(157, 180, 227, .34); --poster-rand-papier: rgba(10, 14, 24, .3); /* het dunne randje op elke poster; het tweede op licht papier (een postzegel, een kaartje) */
+  --poster-rand: #7385A9;            /* het dunne, dichte randje om elke poster: te zien op het donker, op een kleurtegel en op licht papier */
   --kleur-ster: #9DB4E3;             /* de ster bij jouw cijfer op een affiche; bij dat van een ander is hij wit */
   --kleur-ster-leeg: #475679;        /* een ster die nog niet gevuld is */
   --waas-0: rgba(10, 14, 24, 0);       /* waas van de achtergrond over een breed beeld: niets, achter de klok, en onder tekst en knoppen */

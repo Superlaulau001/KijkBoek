@@ -121,13 +121,10 @@
 .ct svg { width: 16px; height: 16px; margin: 0; fill: currentColor; color: inherit; }
 .ct.groot { font-size: var(--tekst-kop); letter-spacing: var(--spatie-kop); font-family: var(--font-kop); } .ct.groot svg { width: 20px; height: 20px; }
 
-/* Elke poster heeft een heel dun randje. Het ligt óp de poster, dus de maat verandert niet. Een brede foto uit een film is geen poster en
-   krijgt er geen; op licht papier is het randje donker. */
-.po { position: relative; }
-.po::after, .kvak i::after, .lcov:has(img)::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--poster-rand); border-radius: inherit; pointer-events: none; }
-:is(.pgroot, .swc, .mkposter) img { outline: 1px solid var(--poster-rand); outline-offset: -1px; }   /* een los plaatje kan geen ::after hebben */
-.gdoek, .gzaaltje, .vabeeld, .gbeeld, .pstrook, .kkies, .mkwacht { --poster-rand: transparent; }
-.vel, .loszegel, .wvel, .qpk { --poster-rand: var(--poster-rand-papier); }
+/* Elke poster heeft een heel dun, dicht randje. Het is een echte rand met het plaatje erbinnen: zo schemert de poster er nergens doorheen, ook niet in de
+   ronde hoeken. De buitenmaat blijft gelijk. Een brede foto uit een film en een leeg vak zijn geen poster en krijgen er geen. */
+.po, .kvak i, .lcov:has(img), :is(.pgroot, .swc, .mkvragen) img, :is([data-fpick^="like"], [data-fpick^="coll"]) .ph:has(img) { border: 1px solid var(--poster-rand); }
+:is(.gdoek, .gzaaltje, .vabeeld, .gbeeld, .pstrook, .kkies, .mkwacht) .po, .po.qpleeg { border: 0; }
 
 /* Affiche (ui/affiche.js) met linksboven een cijfer: klein en doorzichtig, zodat de poster zichtbaar blijft.
    De ster is gekleurd bij jouw cijfer en wit bij dat van iemand anders. */
