@@ -1,5 +1,5 @@
 // Het menu van een lijst: komt van onder in beeld na een tik op de ronde knop, net als dat van een film (film/menu.css). Bovenaan drie grote knoppen op een
-// filmstrook, daaronder rijen. Je kijklijst heeft een eigen menu met dezelfde onderdelen (features/kijklijst/menu.js). Wat een tik doet: menu-actions.js.
+// filmstrook, daaronder rijen. Je kijklijst heeft een eigen menu met dezelfde onderdelen (drawKijkMenu in features/kijklijst/screen.js). Wat een tik doet: menu-actions.js.
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';

@@ -15,6 +15,8 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Kijklijst**: films die je nog wilt zien. Er is er één per persoon.
 - **Lijst**: een eigen verzameling films met een naam die je zelf maakt (bijv. "Beste horror"). De kijklijst is
   geen eigen lijst: hij staat bij Lijsten wel altijd vooraan, maar je kunt hem niet hernoemen of verwijderen.
+- **Affiche van een lijst**: hoe een lijst eruitziet: een beeld uit een van de films, een kleur en de naam in grote letters. Niet het affiche (de poster) van een film.
+- **Eigen volgorde**: de volgorde waarin je de films van een lijst zelf hebt gesleept. Kies je een andere volgorde, dan blijft de eigen bewaard.
 - **Favoriete maker**: een regisseur of acteur die je als favoriet markeert, zodat je zijn of haar films makkelijk
   terugvindt. Dit is geen vriend en geen "volgen" van iemand in de app.
 - **Snel raten**: vegen door bekende films om er snel veel een cijfer te geven (of "Niet gezien"). Er is een knop op de quizpagina, voor wie nog geen 50 films heeft.
@@ -23,7 +25,8 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
   begrip, geen twee.
 - **Filmpagina** (in oudere stukken ook *filmscherm*): alles over één film, met een foto uit de film bovenaan.
 - **Ronde knop**: de knop in het midden van een filmpagina. Je ziet erop hoe het staat tussen jou en de film (nieuw, op je kijklijst, gezien, of je
-  cijfer). Een tik opent het **menu** van die film: gezien, favoriet, kijklijst, review, lijst en delen.
+  cijfer). Een tik opent het **menu** van die film: gezien, favoriet, kijklijst, review, lijst en delen. Op de pagina van een lijst staat
+  dezelfde knop met een plus; die opent het menu van die lijst.
 - **Filmstrook**: de strook met gaatjes op een filmpagina, met het affiche en de trailer. Niet de **filmstraat** op Ontdek.
 - **Cijfer op een affiche**: linksboven, een ster en een wit getal: een gekleurde ster is van jou, een witte van een vriend. Een datum op een affiche is een klein wit vlakje linksonder. Zie [stijl.md](stijl.md).
 - **Balk**: de knoppen bovenaan een scherm. **Kop**: de balk met een terugknop en de naam van het scherm; die blijft staan als je rolt.

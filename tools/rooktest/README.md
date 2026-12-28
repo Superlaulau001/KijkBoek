@@ -91,6 +91,17 @@ node tools/rooktest/film.mjs http://localhost:5173/
 - De proef zonder account lukt alleen als de testserver een TMDB-sleutel heeft. Dat mag een verzonnen sleutel zijn: `VITE_TMDB_KEY=nep npx vite --port 5190`.
 - In andere proeven open je het menu met `openMenu()`, en doe je er één ding in met `inMenu('watch')` (`tabbladen-chrome.mjs`).
 
+## Lijsten
+
+`lijsten.mjs` tikt en sleept met een echte vinger, muis of toetsenbord door je lijsten: maak je een lijst op het affiche zelf, komt een film erin en er weer uit, verhuist een film als je hem versleept (ook in een lange lijst waarbij de pagina meerolt, en als het slepen halverwege wordt afgebroken), kun je een weggehaalde film terugzetten, en klopt het plaatje dat je deelt? Ook op een kleine telefoon met grote letters, in het Nederlands en het Engels. Doe dit na een wijziging in `features/lijsten`, `features/kijklijst`, `core/venster.js` of `core/sheet-veeg.js`.
+
+```sh
+node tools/rooktest/lijsten.mjs http://localhost:5173/
+```
+
+- Er is geen backup of account nodig, en er gaat niets naar buiten. Het duurt ongeveer een minuut. `--alleen=` en `--samen=` werken hetzelfde.
+- Chrome laat een plaatje dat je kopieert meteen zien, Safari niet altijd. Zo was een film die je oppakte in de iOS-app heel even zonder poster, terwijl deze proef goed ging. Verander je iets aan het slepen of het plakken, neem het dan ook op in de simulator (`xcrun simctl io booted recordVideo opname.mov`) en bekijk de beelden een voor een.
+
 ## Tablet en laptop (website)
 
 `breed-proef.mjs` kijkt of de website op een groot scherm goed werkt: het menu links, een gesprek naast je gesprekken, vensters, lopen door de filmstraat op Ontdek, de foto bovenaan Profiel, de muis en het toetsenbord. Hij loopt ook elk scherm op zes breedtes na: er mag niets zijwaarts uit beeld lopen. De welkomstpagina gaat ook mee, op elf maten. Doe dit na een wijziging in `core/groot.js`, `core/muis.js`, `core/sheets.js` of een `groot.css`.

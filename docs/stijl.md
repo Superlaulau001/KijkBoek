@@ -9,7 +9,7 @@ Blauw, maar bijna zwart, gekozen op 24 december 2026 (versie 13.28) omdat het fe
   - **SF Pro** (`--font-tekst`, en `--font-kop` is dezelfde) voor alles: titels, namen, getallen, knoppen, uitleg en gesprekken. Titels zijn vet (700).
   - **New York** (`--font-mens`, klasse `.citaat`, rechtop) alleen voor wat mensen over een film schrijven, en voor een citaat van een maker. Nooit voor titels, knoppen of berichten.
 - **Lettergroottes**: alleen de acht maten in `tokens.css`: 13, 15, 17, 20, 22, 28, 34 en 48 punten, bijna allemaal maten die Apple zelf gebruikt. 13 is de kleinste, en alleen voor een bijschrift. Vanaf 20 (`--tekst-xl`) is het een titel: dan altijd `--font-kop`, met `--gewicht-…` en `--spatie-…` van dezelfde maat. Maten zijn rem; een vak met tekst krijgt een `min-height`.
-- **Uitzonderingen**: wat meegroeit met een tekening of een vak (de bijschriften op een postzegel, de naamplaatjes in de zaal, de naam over een foto) rekent met `min()` of `clamp()`, met een van de acht maten als grens. `vel.js` en `ontdek/agenda.js` hebben een tabel met letterbreedtes: kies je ooit een andere letter, meet die dan opnieuw.
+- **Uitzonderingen**: wat meegroeit met een tekening of een vak (de bijschriften op een postzegel, de naamplaatjes in de zaal, de naam over een foto) rekent met `min()` of `clamp()`, met een van de acht maten als grens. `vel.js` en `ontdek/agenda.js` hebben een tabel met letterbreedtes (die van `agenda.js` geldt ook voor de naam op een lijst): kies je ooit een andere letter, meet die dan opnieuw.
 - **Laden**: er wordt geen letter geladen, dus er verspringt ook niets. Houd dat zo: geen `@font-face` en geen letterbestanden (`test/letters.test.js` let daarop).
 - **Geel is van jou**: je cijfer (ook op de ronde knop van een film), je sterren, je avatar. Nergens anders. Het cijfer van een ander is wit. Eén uitzondering: in de bioscoopzaal van Fillem's Cinema zijn de knop Neem plaats en de naamkaartjes geel, zoals in [het ontwerp van die zaal](ontwerp/bioscoopzaal/README.md).
 - **Cijfer op een poster** (`ui/affiche.js`): klein linksboven, wit op een doorzichtig vlak. De ster is `ster` bij jouw cijfer en wit bij dat van een ander. Nooit een score van TMDB of van onbekenden: sorteren erop mag, tonen niet.
@@ -25,6 +25,8 @@ Blauw, maar bijna zwart, gekozen op 24 december 2026 (versie 13.28) omdat het fe
 - **Het zoekveld schuift omhoog** (`features/zoeken/veld.js`; keuze van Laurens, 28 december 2026): tik je erin, dan schuift het in 0,2 seconde over de titel heen (eerst 0,3; Laurens wilde het vlotter en soepeler), komt 'Annuleren' er rechts naast, en verschijnen de knoppen op de plek waar het stond. De kop blijft precies even hoog, dus de pagina eronder verspringt nooit. Moeten er ergens anders keuzes bij een veld komen, doe het dan net zo.
 - **Kop van Profiel** (`.pbalk` in `features/profiel`): bovenaan en dicht, ook het stukje achter de klok. Eerst een rij met het tandwiel, je naam en drie puntjes, dan de onderdelen in vakken van 29 hoog; elk raakvlak is 44. De foto van je film begint er precies onder, en vervaagt boven en onder in de achtergrond.
 - **Je profielfoto** (`rondeFoto` in `ui/avatar.js`): een rondje van 75 met een dunne rand, en zonder foto een grijs poppetje. Alleen je eigen foto, op je eigen profiel. Een ander is altijd een letter in een kleur (`avatar`).
+- **Een lijst is een affiche** (`features/lijsten/affiche.js`; keuze van Laurens, 28 december 2026): boven een breed beeld uit een van de films, eronder een vlak in een van acht kleuren, met de naam in het midden, zo groot als past. Een woord breekt alleen af als het zelfs in de kleinste maat niet past. Heeft geen film een breed beeld, dan staan er hooguit drie posters als een waaier. Overal waar je je lijsten ziet, zien ze er zo uit; op de pagina van een lijst loopt het affiche door tot de rand van het scherm. De kijklijst is altijd de eerste, in `lijst-1`. Meer in [ontwerp/lijsten](ontwerp/lijsten/README.md).
+- **Slepen** (`features/lijsten/rijen-sleep.js`): aan de twee streepjes rechts, of na even vasthouden. Wat je vasthoudt is `helder` met een schaduw en volgt je vinger precies, de rest schuift op, en de nummers blijven staan. Hetzelfde moet ook met de pijltjestoetsen kunnen.
 - **Koppen op Profiel** zijn klein: zo groot als gewone tekst, zodat de posters opvallen.
 - **Randje om een poster** (`--poster-rand`, in `ui/ui.css`): elke poster heeft een lijntje van 0,7 punt in één vaste, dichte kleur (keuze van Laurens, 28 december 2026: niet doorzichtig, en rustig: je ziet dat het er is, maar het valt niet op). Op de kleurtegels van Zoeken is het iets lichter (`--poster-rand-tegel`), anders valt het daar weg. Het is een echte rand met het plaatje erbinnen, dus de buitenmaat blijft gelijk. Knipt een ouder met ronde hoeken de poster af, geef de poster dan dezelfde hoek, anders valt de rand daar weg. Een brede foto uit een film en een leeg vak zijn geen poster en krijgen er geen. Sinds 13.46.
 - **Geen titel onder een poster**, nergens. Naast een poster mag wel, zoals in het dagboek en bij Zoeken. De titel staat er altijd voor VoiceOver (`.vo`), en een poster zonder plaatje toont hem in het vak zelf. Een datum of een aantal eronder mag.
@@ -63,7 +65,8 @@ Alle kleuren staan als rol in `src/styles/tokens.css`. Gebruik de rol, niet de k
 | `zaal-stoel`, `-dicht`, `-aan` | #933D46, #5C2E34, #BB535D | alleen de stoelen in de zaal van een groep |
 | `zaal-…`, `zaaltje-…` | zie `tokens.css` | de rest van die zaal |
 | `loge-…`, `strook-…` | zie `tokens.css` | alleen de bioscoopzaal van Fillem's Cinema: de knoppen, teksten en namen, en de aftelstrook vlak voor de film |
-| `schaduw` | zie `tokens.css` | alleen onder een knop die boven het scherm zweeft (de ronde knop van een film) |
+| `lijst-1` t/m `lijst-8` | zie `tokens.css` | alleen het affiche van een lijst: acht gedempte kleuren om uit te kiezen, met `tekst` en `tekst-op-helder` erop |
+| `schaduw` | zie `tokens.css` | alleen onder iets dat boven het scherm zweeft: de ronde knop van een film of een lijst, een film die je versleept, en een poster die op een affiche ligt |
 | `avond-…`, `waas-…` | zie `tokens.css` | verlopen over een foto. Maak ze niet dunner: `titelbeeld.mjs` en `breed-proef.mjs` meten of witte letters leesbaar blijven |
 | `zaal-goud`, `-dicht` | #8B6120, #62471A | alleen een gouden stoel. Tik je hem aan, dan houdt hij dezelfde stof en krijgt hij een lichte rand |
 | `goud-…` | zie `tokens.css` | de rand, de glans en de plooien van die stoel |
@@ -89,8 +92,13 @@ Gebruik deze in plaats van zelf iets te maken. De foto laat zien hoe het eruit h
 | Poster met cijfer | `affiche` in `ui/affiche.js` | [profiel-3](ontwerp/fotos/profiel-3.webp) |
 | Cijfer in een rij | `cijferTekst` in `ui/stars.js` | [vrienden-activiteiten-1](ontwerp/fotos/vrienden-activiteiten-1.webp) |
 | Sterren geven | `ui/stars.js` | [3-gezien](ontwerp/film/foto/3-gezien.webp) |
-| Ronde knop van een film: hoe het staat, en een tik opent het menu | `rondeKnop` in `features/film/knop.js` | [1-film](ontwerp/film/foto/1-film.webp) |
+| Ronde knop van een film: hoe het staat, en een tik opent het menu. Op een lijst is het dezelfde knop met een plus | `rondeKnop` in `features/film/knop.js`, klasse `.frond` | [1-film](ontwerp/film/foto/1-film.webp) |
 | Menu van een film, van onder in beeld | `features/film/menu.js` | [2-menu](ontwerp/film/foto/2-menu.webp), [4-cijfer](ontwerp/film/foto/4-cijfer.webp) |
+| Een lijst als affiche | `afficheHtml`, `afficheKnop` in `features/lijsten/affiche.js` | [1-overzicht](ontwerp/lijsten/foto/1-overzicht.webp), [5-erin](ontwerp/lijsten/foto/5-erin.webp) |
+| De pagina van een lijst, ook van de kijklijst | `lijstPagina` in `features/lijsten/screen.js` | [2-lijst](ontwerp/lijsten/foto/2-lijst.webp) |
+| Menu van een lijst, ook van de kijklijst | `menuVenster`, `vak`, `rij` in `features/lijsten/menu.js` | [3-menu](ontwerp/lijsten/foto/3-menu.webp) |
+| Rijen die je versleept | `features/lijsten/rijen-screen.js` en `rijen-sleep.js` | [6-slepen](ontwerp/lijsten/foto/6-slepen.webp) |
+| Een plaatje om te delen | `nieuwDoek`, `deelDoek` in `ui/deelkaart.js` | [7-delen](ontwerp/lijsten/foto/7-delen.webp) |
 | Filmstrook | klasse `.strook` in `features/film/style.css` | [1-film](ontwerp/film/foto/1-film.webp) |
 | Avatar en groepsteken | `avatar`, `groepsTeken` in `ui/avatar.js` | [vrienden-groepen](ontwerp/fotos/vrienden-groepen.webp) |
 | Tekst van een mens | klasse `.citaat` in `styles/base.css` | [vrienden-activiteiten-2](ontwerp/fotos/vrienden-activiteiten-2.webp) |
