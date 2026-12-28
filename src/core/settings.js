@@ -5,7 +5,8 @@ import { flags } from '../flags.js';
 const SLEUTEL = 'kb-instellingen';
 // taal: 'auto' (taal van het toestel), 'nl' of 'en'. regio: 'NL' (of 'US' als flags.regioUS aan staat).
 // quizOpgeven: elke week een melding dat je je kunt opgeven. quizMeedoen: meldingen voor een quiz waar je aan meedoet (features/quiz/herinner.js).
-const STANDAARD = { taal: 'auto', regio: 'NL', trillen: true, geluid: true, quizOpgeven: false, quizMeedoen: true };
+// kijkVolg: de volgorde van je kijklijst (features/kijklijst).
+const STANDAARD = { taal: 'auto', regio: 'NL', trillen: true, geluid: true, quizOpgeven: false, quizMeedoen: true, kijkVolg: 'laatst' };
 const listeners = new Set();
 
 function lees() {

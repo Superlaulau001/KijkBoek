@@ -1,31 +1,38 @@
-// Je kijklijst: wat je nog wilt zien. Hij staat vooraan bij je lijsten (Profiel, onderdeel Lijsten).
+// Je kijklijst: wat je nog wilt zien. Hij staat vooraan bij je lijsten (Profiel, onderdeel Lijsten) en ziet er net zo uit als een eigen lijst.
 import { S } from '../../core/shell.js';
-import { titelVan } from '../../core/films.js';
+import { getSetting } from '../../core/settings.js';
 import { onderwegHtml } from '../../core/onderweg.js';
-import { vensterHtml } from '../../core/venster.js';
 import { t } from '../../core/i18n/index.js';
-import { svg } from '../../ui/icon.js';
-import { mascotte } from '../../ui/mascotte.js';
-import { openScherm } from '../../ui/scherm.js';
-import { afficheKnop } from '../film/parts.js';
+import { afficheKijklijst, alsFilm, gesorteerd, itemTitle } from '../lijsten/logic.js';
+import { keuzeRegel, lijstPagina, toonAlles } from '../lijsten/screen.js';
+import { menuVenster, rij, vak, volgRij } from '../lijsten/menu.js';
 import { heleKijklijst, hasServices, watchSorted, dienstenOnbekend, haalOp } from './logic.js';
 
-const leeg = (kop, uitleg) => `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t(kop)}</b>${t(uitleg)}</div>`;
-function inhoud(films) {
-  const serv = hasServices(), wacht = dienstenOnbekend();
-  const kies = S.onMine && !serv ? `<div class="notice"><span>${t('kijklijst.kiesDiensten')}</span><button data-act="services">${t('kijklijst.kiezen')}</button></div>` : '';
-  return `<button class="btn pri kpick" data-act="pick">${svg('dice', 2)}${t('kijklijst.watKijken')}</button>
-  <div class="kregel"><label class="switch mini" aria-label="${t('kijklijst.mijnDienstenLabel')}"><b>${t('kijklijst.mijnDiensten')}</b><input type="checkbox" id="onmine"${S.onMine ? ' checked' : ''}><span class="sw"></span></label></div>${kies}`
-    + (films.length ? vensterHtml('kijklijst', films, d => afficheKnop(d.id, titelVan(d), { custom: d.custom }), { cls: 'drie wand' })
-      : serv && wacht ? `<p class="small">${t(wacht)}</p>` : serv ? leeg('kijklijst.nietsOpDiensten', 'kijklijst.nietsOpDienstenUitleg') : '')
-    + (serv ? `<p class="src">${t('kijklijst.bron')}</p>` : '');
+/** De volgordes van je kijklijst: je hebt deze films nog niet gezien, dus niet op cijfer. */
+const VOLG = ['laatst', 'jaar', 'titel'], volg = () => (VOLG.includes(getSetting('kijkVolg')) ? getSetting('kijkVolg') : 'laatst');
+const item = d => ({ id: d.id, t: d.t, at: d.watchAt || d.upd });
+const zin = (kop, uitleg) => `<p class="lleeg"><b>${t(kop)}</b><br>${t(uitleg)}</p>`;
+
+/** 'Mijn diensten' staat aan: alleen wat daarop staat. */
+const dienstenRegel = n => ({ onder: hasServices() ? t('kijklijst.opDiensten', { films: t('lijsten.aantal', { n }) }) : t('kijklijst.mijnDiensten'), knoppen: toonAlles() });
+function leeg() {
+  if (!heleKijklijst().length) return onderwegHtml() || zin('kijklijst.leeg', 'kijklijst.leegUitleg');
+  const wacht = dienstenOnbekend(); if (wacht) return `<p class="lleeg">${t(wacht)}</p>`;
+  return hasServices() ? zin('kijklijst.nietsOpDiensten', 'kijklijst.nietsOpDienstenUitleg') : '';
 }
-/** Venster 'kijklijst': posters naast elkaar, net als een eigen lijst. */
-export function drawKijklijst() {
+/** Venster 'kijklijst'. desc: {gekozen} */
+export function drawKijklijst(desc) {
   haalOp();
-  const alle = heleKijklijst().length, films = watchSorted();
-  openScherm({ titel: t('ui.kijklijst'), onder: t('lijsten.aantal', { n: films.length }) }, alle ? inhoud(films) : onderwegHtml() || leeg('kijklijst.leeg', 'kijklijst.leegUitleg'));
+  const items = watchSorted().map(item), keus = desc.gekozen != null && items.find(it => String(it.id) === String(desc.gekozen)); if (!keus) desc.gekozen = null;
+  const kies = S.onMine && !hasServices() ? `<div class="notice"><span>${t('kijklijst.kiesDiensten')}</span><button data-act="services">${t('kijklijst.kiezen')}</button></div>` : '';
+  lijstPagina({ a: afficheKijklijst(), blok: 'kijklijst', films: gesorteerd(items, volg()).map(alsFilm), menu: 'kijkMenu', gekozen: desc.gekozen,
+    ...(keus ? keuzeRegel(itemTitle(keus)) : S.onMine ? dienstenRegel(items.length) : { onder: t('lijsten.aantal', { n: items.length }) }),
+    leeg: leeg(), na: kies + (hasServices() ? `<p class="src">${t('kijklijst.bron')}</p>` : '') });
 }
 
-/** Kop boven een film die uit je kijklijst is gekozen. */
-export const watchPickHeader = () => `<div class="pickhead"><span>${t('kijklijst.gekozen')}</span><button class="linkbtn" style="margin:0" data-act="pick">${t('kijklijst.andereKiezen')}</button></div>`;
+/** Venster 'kijkMenu'. desc: {volg: is de rij Volgorde open} */
+export function drawKijkMenu(desc) {
+  menuVenster(t('ui.kijklijst'),
+    vak('data-tab="browse"', 'plus', t('lijsten.filmsErbij')) + vak('data-act="lijstKies"', 'dice', t('lijsten.kiesEen')) + vak('data-act="kijkDiensten"', 'tv', t('kijklijst.mijnDiensten'), S.onMine),
+    volgRij(VOLG, volg(), desc.volg));
+}

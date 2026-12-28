@@ -3,8 +3,26 @@
   html.groot .lafgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 20px; } html.groot .lafgrid.vblok + .lafgrid { margin-top: 24px; }
   html.groot .lafrij > .lafk { width: 148px; } html.groot .lkies .lafrij > .lafk { width: 186px; }
 }
+@media (min-width: 700px) {
+  html.groot .panel.kaal:has(> .lkop) { --knop-top: 20px; }
+  html.groot #lbeeld { height: clamp(260px, 38vh, 420px); } html.groot #lbeeld.zonder { height: 150px; }
+  html.groot #lbeeld .afbeeld img { object-position: 50% 32%; }
+  html.groot .lkop .afwaaier { padding-top: 34px; } html.groot .lkop .afwaaier .po { width: 134px; height: 201px; margin: 0 -14px; }
+  html.groot .lkop #fknop { margin-top: -42px; } html.groot #ltekst { padding: 18px 24px 30px; } html.groot #lfilms { padding-top: 32px; }
+  html.groot .lwand { gap: 14px; } html.groot .lwand.vblok + .lwand { margin-top: 14px; }
+}
+/* een lijst maken: het affiche links, de films rechts onder elkaar in plaats van in een rij */
+@media (min-width: 700px) {
+  html.groot .lmaak { --lmb: clamp(180px, (100dvh - 260px) * 2 / 3, 300px); display: grid; grid-template-columns: var(--lmb) minmax(0, 1fr); align-items: start; gap: 48px; padding-top: 12px; }
+  html.groot .lmlinks { position: sticky; top: 70px; }
+  html.groot .lmkleuren { justify-content: space-between; margin: 14px -4px 0; } html.groot .lmkleuren button { flex: 0 1 auto; width: 36px; }
+  html.groot .lmfilms { display: block; } html.groot #lmkop { margin: 0 0 14px; }
+  html.groot .lmrij { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); overflow: visible; margin: 0; padding: 0 0 24px; } html.groot .lmf { width: auto; }
+  html.groot .lmdok .btn { width: clamp(180px, (100dvh - 260px) * 2 / 3, 300px); }
+}
 @media (min-width: 1300px) { html.groot .lafgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (hover: hover) and (pointer: fine) {
   html.web .laf { transition: filter var(--duur-snel); } html.web .lafk:hover .laf { filter: brightness(1.12); }
+  html.web :is(.lpillen, .lvolg) button:hover, html.web .lmander:hover { filter: brightness(1.2); }
   html.web .lplus:hover span { text-decoration: underline; text-underline-offset: 3px; }
 }

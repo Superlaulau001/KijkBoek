@@ -1,12 +1,14 @@
 // Lijsten: eigen verzamelingen naast de kijklijst.
-// Elke lijst is {id, name, items:[{id, t, at}], at, upd}, nieuwste film bovenaan; bewaard via store.lists.
+// Elke lijst is {id, name, items:[{id, t, at}], at, upd}, nieuwste film bovenaan; bewaard via store.lists. Wat je zelf koos staat er ook in:
+// beeld (de film waarvan het beeld op het affiche staat), kleur (1–8) en volg (de volgorde, zie volgorde.js). Zonder zo'n veld kiest de app.
 import { store } from '../../core/store/index.js';
 import { S, built, render } from '../../core/shell.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { META, want, hasFailed, onMetaVers, onBewaarRonde } from '../../core/tmdb/meta.js';
 import { heleKijklijst } from '../kijklijst/logic.js';
 import { lijstTitels } from './titels.js';
-import { beeldVan, kleurenVan, KIJKKLEUR } from './affiche-logic.js';
+import { beeldVan, kleurenVan, KIJKKLEUR, KLEUREN } from './affiche-logic.js';
+import { opVolgorde, volgVan, VOLGORDES } from './volgorde.js';
 import { keyOf, filmOf, titelVan, onFilmWeg } from '../../core/films.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
@@ -43,6 +45,21 @@ export function affichesVan() {
   return ls.map(L => uit.get(L.id));
 }
 export const afficheVan = L => affichesVan().find(a => a.lid === L.id);
+/** De beelden die al op je andere lijsten staan (voor een nieuwe lijst: lid weglaten). */
+export const beeldenElders = lid => new Set(affichesVan().filter(a => a.lid !== lid && a.beeld.breed).map(a => String(a.beeld.breed.id)));
+/** Het affiche van een lijst waar je mee bezig bent (maak-screen.js). m = {naam, items, kleur, beeld} */
+export const afficheBij = (m, lid) => ({ naam: m.naam, aantal: m.items.length, kleur: m.kleur, beeld: beeldVan(m.items, m.beeld, weet, beeldenElders(lid)) });
+export const weetBeeld = weet;
+
+const mijn = id => S.docs.get(keyOf(id));
+/** Wat er van een film nodig is om hem op volgorde te zetten. */
+const weetVolg = it => { if (isTmdb(it.id)) want(it.id, false); const d = mijn(it.id); return { cijfer: d?.logs.length ? d.rating : null, jaar: META.get(it.id)?.y, titel: itemTitle(it) } };
+/** De films in de volgorde die je koos. */
+export const gesorteerd = (items, volg) => opVolgorde(items, volg, weetVolg);
+export const filmsVan = L => gesorteerd(L.items, volgVan(L));
+export const gezien = id => !!mijn(id)?.logs.length;
+/** Zo tekent lijstPagina() een film. */
+export const alsFilm = it => ({ id: it.id, t: itemTitle(it), custom: !!mijn(it.id)?.custom || !isTmdb(it.id) });
 
 /** Film in of uit de lijst. Geeft true (mislukt bewaren, dan volgt een melding). */
 export function listToggle(L, id) {
@@ -50,13 +67,16 @@ export function listToggle(L, id) {
   else L.items.unshift({ id, t: filmOf(id).t, at: Date.now() });
   L.upd = Date.now(); bewaar(store.lists.put(L)); touchLists(); return true;
 }
-/** Nieuwe lijst, eventueel meteen met film filmId. → L */
-export function createList(name, filmId) {
-  const L = { id: crypto.randomUUID(), name, items: [], at: Date.now(), upd: Date.now() };
-  if (filmId != null) L.items.push({ id: filmId, t: filmOf(filmId).t, at: Date.now() });
+/** Een nieuwe lijst. m = {name, items, kleur, beeld}. → L */
+export function createList({ name, items = [], kleur, beeld }) {
+  const nu = Date.now(), L = { id: crypto.randomUUID(), name, items, at: nu, upd: nu, ...(kleur ? { kleur } : {}), ...(beeld != null ? { beeld } : {}) };
   bewaar(store.lists.put(L)); touchLists(); return L;
 }
-export function renameList(L, name) { L.name = name; L.upd = Date.now(); bewaar(store.lists.put(L)); touchLists() }
+/** Iets aan een lijst wijzigen: {name, kleur, beeld, volg, items}. undefined = weer aan de app. */
+export function wijzigLijst(L, velden) {
+  for (const [k, v] of Object.entries(velden)) if (v === undefined) delete L[k]; else L[k] = v;
+  L.upd = Date.now(); bewaar(store.lists.put(L)); touchLists();
+}
 export function deleteList(L) { bewaar(store.lists.remove(L.id)); touchLists() }
 /** Een eigen film die je verwijdert, gaat ook uit je lijsten: anders blijft hij daar staan als 'Onbekende film'. */
 onFilmWeg(id => {
@@ -74,8 +94,11 @@ function normList(L) {
     const ti = (raw && typeof raw === 'object' && raw.t) || (L.titles && L.titles[r]) || filmOf(id).t;
     items.push({ id, t: String(ti).slice(0, 300), at: (raw && raw.at) || L.at || Date.now() });
   }
-  return { id: String(L.id), name: String(L.name).slice(0, 60), items, at: L.at || Date.now(), upd: L.upd || Date.now() };
+  return { id: String(L.id), name: String(L.name).slice(0, 60), items, at: L.at || Date.now(), upd: L.upd || Date.now(), ...eigenKeus(L, items) };
 }
+/** Je eigen beeld, kleur en volgorde, als ze kloppen. */
+const eigenKeus = (L, items) => ({ ...(Number.isInteger(L.kleur) && L.kleur >= 1 && L.kleur <= KLEUREN ? { kleur: L.kleur } : {}),
+  ...(L.beeld != null && items.some(x => String(x.id) === String(L.beeld)) ? { beeld: L.beeld } : {}), ...(VOLGORDES.includes(L.volg) && L.volg !== 'laatst' ? { volg: L.volg } : {}) });
 /** Lijsten uit een backup erbij (zelfde id of naam: films erbij). Een lijst die dit account niet kent krijgt een nieuw id: het oude kan van een
  *  ander account zijn, en dat weigert de server (zie cleanDoc in features/dev). Geeft het aantal verwerkte lijsten. */
 export function mergeLists(ls) {

@@ -24,9 +24,11 @@ before(async () => { await store.init(); mem.set('kb-account', JSON.stringify({ 
 beforeEach(() => closeSheet());
 
 test('een lijst hernoemen: komen er intussen titels of posters binnen, dan staat er nog wat je typte', async () => {
-  const lid = crypto.randomUUID(); await store.lists.put({ id: lid, name: 'Zomer', items: [], upd: 1 }); show({ k: 'list', lid });
-  dispatch('lren'); assert.match(html(), /id="ln"[^>]*value="Zomer"/); typ('ln', 'Zomer 2026'); keepTop(); assert.match(html(), /id="ln"[^>]*value="Zomer 2026"/);
-  dispatch('lren'); dispatch('lren'); assert.match(html(), /id="ln"[^>]*value="Zomer"/, 'dicht en weer open: opnieuw beginnen');
+  const lid = crypto.randomUUID(), naam = () => store.lists.get(lid).name; await store.lists.put({ id: lid, name: 'Zomer', items: [], upd: 1 }); await store.lists.put({ id: crypto.randomUUID(), name: 'Winter', items: [], upd: 1 });
+  show({ k: 'list', lid }); dispatch('lren'); assert.equal(topS().k, 'lmake'); assert.equal($('#ln').value, 'Zomer');
+  typ('ln', 'Zomer 2026 '); keepTop(); assert.equal($('#ln').value, 'Zomer 2026 '); await wacht(450); assert.equal(naam(), 'Zomer 2026', 'bewaard terwijl je nog typt'); assert.equal($('#ln').value, 'Zomer 2026 ', 'de spatie die je net typte blijft staan');
+  typ('ln', 'winter'); dispatch('lsave'); assert.equal(topS().k, 'lmake', 'die naam heb je al'); assert.equal(naam(), 'Zomer 2026');
+  typ('ln', '  '); dispatch('lsave'); assert.equal(topS().k, 'list', 'leeg: klaar, met de oude naam'); assert.equal(naam(), 'Zomer 2026');
 });
 
 test('Instellingen: de technische regel over het scherm staat er alleen tijdens het testen (flags.meten)', () => {
@@ -34,8 +36,11 @@ test('Instellingen: de technische regel over het scherm staat er alleen tijdens 
   flags.meten = false; show({ k: 'settings' }); assert.doesNotMatch(html(), regel); assert.match(html(), />Opslag</); flags.meten = was;
 });
 
-test('een nieuwe lijst: ook dan blijft de naam staan', () => {
-  show({ k: 'lmake' }); typ('ln', 'Met opa & oma'); keepTop(); assert.match(html(), /id="ln"[^>]*value="Met opa &amp; oma"/);
+test('een nieuwe lijst: ook dan blijft de naam staan, en ga je weg zonder hem te maken, dan staat hij er nog', () => {
+  show({ k: 'lmake' }); typ('ln', 'Met opa & oma'); keepTop(); assert.equal($('#ln').value, 'Met opa & oma'); closeSheet();
+  $('#ln').value = ''; show({ k: 'lmake' }); assert.equal($('#ln').value, 'Met opa & oma');
+  typ('ln', 'Regel een\nregel twee'); dispatch('lsave'); assert.ok(store.lists.all().some(l => l.name === 'Regel een regel twee'), 'geplakte regels worden één naam');
+  $('#ln').value = ''; show({ k: 'lmake' }); assert.equal($('#ln').value, '', 'gemaakt: de volgende begint leeg');
 });
 
 test('profiel maken: "al bezet" gaat weg zodra je een andere naam typt, ook als het venster daarna opnieuw getekend wordt', () => {

@@ -58,7 +58,7 @@ test('naam: hoe breder het affiche, hoe groter de naam', () => {
   assert.match(A.naamStijl('Met dieren'), /^--naam-0:var\(--tekst-[\da-z]+\);--naam-1:/);
 });
 test('naam: de breedtes in de opmaak zijn dezelfde als waar de maat voor is uitgerekend', () => {
-  for (const [soort, bestand] of [['affiche', 'affiche.css']]) {
+  for (const [soort, bestand] of [['affiche', 'affiche.css'], ['kop', 'style.css']]) {
     const css = readFileSync(new URL('../src/features/lijsten/' + bestand, import.meta.url), 'utf8');
     const regels = [...css.matchAll(new RegExp(`@container ${soort} \\(min-width: ([\\d.]+)rem\\) \\{[^}]*--naam-(\\d+)`, 'g'))].map(m => [+m[1], +m[2]]);
     assert.deepEqual(regels, A.SOORT[soort].vanaf.map((v, i) => [v, i]).slice(1), soort);

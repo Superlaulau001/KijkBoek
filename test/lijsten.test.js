@@ -34,6 +34,20 @@ test('lijsten uit een backup: je eigen lijst groeit, een onbekende krijgt een ni
   L.mergeLists(structuredClone(backup)); await rust(); assert.deepEqual(na(), [['Winter', [3]], ['Zomer', [1, 2]]], 'nog eens terugzetten geeft niets dubbel');
 });
 
+test('wat je zelf koos (kleur, beeld, volgorde) komt mee uit een backup, en onzin niet', async () => {
+  const items = [{ id: 1, t: 'Een' }, { id: 2, t: 'Twee' }];
+  L.mergeLists([{ id: 'a', name: 'Goed', items, kleur: 4, beeld: 2, volg: 'jaar' }, { id: 'b', name: 'Mis', items, kleur: 12, beeld: 9, volg: 'zomaar' }]); await rust();
+  const van = n => { const { kleur, beeld, volg } = L.lists().find(l => l.name === n); return [kleur, beeld, volg] };
+  assert.deepEqual(van('Goed'), [4, 2, 'jaar']); assert.deepEqual(van('Mis'), [undefined, undefined, undefined]);
+});
+
+test('een lijst in de volgorde die je koos: op cijfer staan films zonder cijfer achteraan', async () => {
+  await store.films.putMany([film(1, { rating: 50 }), film(2, { rating: 90 }), film(3, { rating: null, logs: [] })]);
+  const A = L.createList({ name: 'A', items: [3, 1, 2].map(id => ({ id, t: 'Film ' + id, at: id })) }), nu = () => L.filmsVan(A).map(x => x.id);
+  assert.deepEqual(nu(), [3, 2, 1], 'laatst toegevoegd eerst'); L.wijzigLijst(A, { volg: 'cijfer' }); assert.deepEqual(nu(), [2, 1, 3]); L.wijzigLijst(A, { volg: 'eigen' }); assert.deepEqual(nu(), [3, 1, 2]);
+  L.wijzigLijst(A, { volg: undefined }); assert.ok(!('volg' in A), 'weer zoals vanzelf: het veld is weg');
+});
+
 test("'Mijn diensten' zegt pas 'niets' als van alle films bekend is waar ze staan", async () => {
   await store.films.putMany([film(1, { watch: true, logs: [] }), film(2, { watch: true, logs: [] }), film(3, { watch: true, logs: [], custom: true })]);
   const { T } = await import('../src/core/tmdb/client.js'); if (!T.key) T.key = 'proef';

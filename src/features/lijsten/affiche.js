@@ -11,8 +11,8 @@ import { affichesVan, afficheKijklijst } from './logic.js';
 /** Het beeld alleen: een breed beeld, of een waaier van affiches. '' = er is niets; dan is alles kleur. */
 export const beeldHtml = ({ breed, waaier, laadt }, maat = 'w780') => (breed || laadt ? `<span class="afbeeld">${breed ? pimg(breed.b, maat) : ''}</span>`
   : waaier ? `<span class="afwaaier">${waaier.map(x => `<span class="po">${pimg(x.p, 'w342')}</span>`).join('')}</span>` : '');
-/** De kleur en de grootte van de naam, als inline opmaak. */
-export const afficheStijl = a => `--laf:var(--lijst-${a.kleur});${naamStijl(a.naam)}`;
+/** De kleur en de grootte van de naam, als inline opmaak. soort = 'affiche' of 'kop' (affiche-logic.js). */
+export const afficheStijl = (a, soort) => `--laf:var(--lijst-${a.kleur});${naamStijl(a.naam, soort)}`;
 const hoeveel = a => t('lijsten.aantal', { n: a.aantal });
 /** a = {naam, aantal, kleur, beeld}, uit logic.js. extra = HTML die eroverheen ligt. */
 export function afficheHtml(a, extra = '') {
