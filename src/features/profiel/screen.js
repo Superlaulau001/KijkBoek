@@ -35,7 +35,7 @@ function favorieten() {
 /** De vier films die je het laatst zag, even groot als je favorieten. */
 function recent() {
   const films = laatstGezien(4).map(x => x.d);
-  return films.length ? sectieKop(t('profiel.recent'), link('data-cv="dagboek"', t('profiel.heleDagboek'))) + `<div class="pfav">${affiches(films)}</div>` : '';
+  return films.length ? sectieKop(t('profiel.recent')) + `<div class="pfav">${affiches(films)}</div>` : '';
 }
 function kijkStrook() {
   const L = heleKijklijst(), n = L.length; if (!n) return '';

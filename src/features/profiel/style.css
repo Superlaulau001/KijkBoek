@@ -34,8 +34,8 @@
 /* clip en niet hidden: met hidden blijft het verloop bovenaan niet staan */
 .pbeeld { position: absolute; inset: 0; overflow: clip; background: var(--kleur-vlak); }
 .pbeeld img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* Boven en onder vervaagt de foto tot de kleur van het scherm. Het bovenste verloop blijft bij de kop staan als je scrolt, dus er is nooit een harde rand. */
-.pbeeld::before { content: ""; position: sticky; top: calc(var(--top) + var(--rij)); z-index: 1; display: block; height: 130px; margin-bottom: -130px; background: linear-gradient(var(--kleur-achtergrond), var(--waas-3) 20%, var(--waas-1) 48%, var(--waas-0)); }
+/* Boven en onder vervaagt de foto tot de kleur van het scherm. Boven gaat dat snel (80 punten), dan zie je meer van de foto. Dat verloop blijft bij de kop staan als je scrolt, dus er is nooit een harde rand. */
+.pbeeld::before { content: ""; position: sticky; top: calc(var(--top) + var(--rij)); z-index: 1; display: block; height: 80px; margin-bottom: -80px; background: linear-gradient(var(--kleur-achtergrond), var(--waas-3) 20%, var(--waas-1) 48%, var(--waas-0)); }
 .pbeeld::after { content: ""; position: absolute; inset: 55% 0 -1px; background: linear-gradient(var(--waas-0), var(--waas-1) 52%, var(--waas-3) 80%, var(--kleur-achtergrond)); }
 
 .pdeel { min-height: calc(100vh - var(--top) - var(--rij) - var(--tabbalk-hoog)); }   /* zo hoog dat de kop boven kan blijven staan */

@@ -19,7 +19,7 @@ export function kiesDeel(v) {
   const sc = $('#scroller'), g = grens(sc), y = sc.scrollTop, vast = y >= g - 1, knop = focusKnop();
   if (vast) plekken[S.cv] = y;
   S.cv = v; teken();
-  if (knop && !knop.isConnected && !focusKnop()) $(`#v-profiel .pbalk [data-cv="${v}"]`)?.focus({ preventScroll: true });   // 'Hele dagboek' staat niet op het nieuwe onderdeel
+  if (knop && !knop.isConnected && !focusKnop()) $(`#v-profiel .pbalk [data-cv="${v}"]`)?.focus({ preventScroll: true });   // een knop als 'Alle lijsten' staat niet op het nieuwe onderdeel
   stopScroll(sc, vast ? Math.max(grens(sc), plekken[v] || 0) : y);
 }
 /** Langer dan 2 minuten weg geweest: alles vanaf het begin. */
