@@ -75,7 +75,7 @@ test('naam: tussen de films in Activiteiten nooit groter dan op de lijst zelf', 
   assert.equal(A.naamMaten('Koud', 'breed')[3], '4xl'); assert.equal(A.naamMaten('Dieren die de baas zijn', 'breed')[3], '3xl');
 });
 test('naam: de breedtes in de opmaak zijn dezelfde als waar de maat voor is uitgerekend', () => {
-  for (const [soort, bestand] of [['affiche', 'affiche.css'], ['kop', 'style.css']]) {
+  for (const [soort, bestand] of [['affiche', 'affiche.css'], ['kop', 'affiche-pagina.css']]) {
     const css = readFileSync(new URL('../src/features/lijsten/' + bestand, import.meta.url), 'utf8');
     const regels = [...css.matchAll(new RegExp(`@container ${soort} \\(min-width: ([\\d.]+)rem\\) \\{[^}]*--naam-(\\d+)[^}]*--streep-\\2\\)`, 'g'))].map(m => [+m[1], +m[2]]);
     assert.deepEqual(regels, A.SOORT[soort].vanaf.map((v, i) => [v, i]).slice(1), soort);

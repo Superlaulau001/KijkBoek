@@ -1,0 +1,26 @@
+/* De pagina van een lijst en van je kijklijst (screen.js): alleen de naam en de posters, en onderin een veld om een film te typen. */
+.panel.kaal:has(> .lvoet) { display: flex; flex-direction: column; padding-bottom: 0; } html.kbd .panel.kaal:has(> .lvoet) { padding-bottom: 0; }
+.kopbalk:has(+ :is(.lblad, .lmaak)) { flex: none; border-bottom: 0; } .kopbalk:has(+ .lblad) .kn:last-child svg { width: 24px; height: 24px; }
+.lblad { flex: 1 0 auto; padding: 2px 0 20px; }
+#lnaam h1 { margin: 0; font: var(--gewicht-3xl) min(var(--tekst-3xl), 11vw)/1.1 var(--font-kop); letter-spacing: var(--spatie-3xl); text-wrap: balance; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 8; -webkit-hyphenate-limit-after: 8; hyphenate-limit-chars: 16 8 8; }
+#lnaam p { margin: 8px 0 0; color: var(--kleur-tekst-zacht); line-height: 1.35; text-wrap: balance; }
+#lnaam .lpillen { margin-top: 12px; } .lpillen { display: flex; flex-wrap: wrap; gap: 8px; }
+.lpillen button { display: flex; align-items: center; gap: 8px; min-height: var(--knop); padding: 0 16px; border-radius: 22px; background: var(--kleur-vlak-2); font-weight: 600; font-size: var(--tekst-sm); }
+.lpillen svg { width: 20px; height: 20px; }
+.lblad > #lfilms { padding-top: 14px; } .lblad .lleeg { margin: 0; text-align: left; }
+.lvier { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: start; } .lvier.vblok + .lvier { margin-top: 8px; }
+/* 'Kies er een': alleen die ene film is nog helder. De rest blijft gewoon te openen */
+#lfilms .affk { transition: opacity .25s; } .kiest .affk:not(.gekozen) { opacity: .2; }
+
+/* onderin: een veld dat blijft staan, en erboven wat er te kiezen is. Dat ligt over de films heen, dus er verspringt niets terwijl je typt */
+.lvoet { position: sticky; bottom: 0; z-index: 4; flex: none; margin: 0 calc(-1 * var(--zij)); padding: 8px var(--zij); border-top: 1px solid var(--kleur-lijn); background: var(--kleur-vlak); }
+.lveld { display: flex; align-items: center; gap: 10px; min-height: var(--knop); padding: 0 14px; border-radius: var(--radius-lg); background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); } .lveld svg { flex: none; width: 20px; height: 20px; }
+.lveld input { flex: 1; min-width: 0; height: var(--knop); padding: 0; border: 0; background: none; color: var(--kleur-tekst); font-size: var(--tekst-base); text-overflow: ellipsis; } .lveld input:focus { outline: none; }
+#lvond { position: absolute; inset: auto 0 100%; max-height: min(256px, 100dvh - var(--veilig-boven) - var(--kbd, 0px) - 130px); overflow-y: auto; overscroll-behavior: contain; padding: 6px var(--zij); border-top: 1px solid var(--kleur-lijn); background: var(--kleur-vlak); } #lvond:empty { display: none; }
+
+/* een film om te kiezen: wat je typte is helder, de rest van de titel zacht (erbij-screen.js) */
+.lvond { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 4px 0; text-align: left; } .lvond .po { flex: none; width: 40px; height: 60px; border-radius: 4px; }
+.lvt { flex: 1; min-width: 0; } .lvt > :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; }
+.lvt b { color: var(--kleur-tekst-zacht); font-weight: 600; } .lvt i { color: var(--kleur-tekst); font-style: normal; } .lvt small { color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); }
+.lvniets { margin: 14px 0; color: var(--kleur-tekst-zacht); }
+@media (prefers-reduced-motion: reduce) { #lfilms .affk { transition: none; } }

@@ -29,16 +29,16 @@ async function tik(t, sel) { const [x, y] = await midden(t, sel); await druk(t, 
 const toets = async (t, key, code) => { for (const type of ['rawKeyDown', 'keyUp']) await t.doe('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code }) };
 const typ = (t, tekst) => t.doe('Input.insertText', { text: tekst });
 
-/** De lijst met die naam, zoals hij bewaard is: {volg, films: [titels zonder dubbele spaties], aantal, kleur, beeld} */
-const bewaard = (t, naam) => t.ev(`const L=store.lists.all().find(l=>l.name===${JSON.stringify(naam)});return L?{volg:L.volg??null,ids:L.items.map(i=>i.id),kleur:L.kleur??null}:null`);
+/** De lijst met die naam: {volg en kleur zoals ze bewaard zijn, ids: de films zoals ze er staan} */
+const bewaard = (t, naam) => t.ev(`const L=store.lists.all().find(l=>l.name===${JSON.stringify(naam)});const {filmsVan}=await import('/src/features/lijsten/logic.js');return L?{volg:L.volg??null,ids:filmsVan(L).map(i=>i.id),kleur:L.kleur??null}:null`);
 /** De rijen op je scherm: ['1 De kaasdief', '- Weggehaald'] */
 const RIJEN = `[...document.querySelectorAll('#panel .lrij')].map(r=>(r.querySelector('.lrnr').textContent||'-')+' '+r.querySelector('.lrtitel').textContent)`, rijen = t => t.ev(`return ${RIJEN}`);
 const eerste = (t, n = 4) => t.ev(`return ${RIJEN}.slice(0,${n})`), naamloos = l => l.map(r => r.replace(/^\S+ /, ''));
 async function naarLijst(t, naam) {
   await t.ev(`await tot(()=>!$('#intro'));__kb.navigate('tab',{id:'profiel'});await w(200);click('.ptabs [data-cv="lijsten"]');await tot(()=>$('#v-profiel [data-list]'));${STIL}`);
-  const id = await t.ev(`const b=[...document.querySelectorAll('#v-profiel [data-list]')].find(x=>x.textContent.includes(${JSON.stringify(naam)}));if(!b)throw new Error('geen affiche van '+${JSON.stringify(naam)});return b.dataset.list`); await tik(t, `#v-profiel [data-list="${id}"]`); await waar(t, 'de lijst gaat open', `$('#panel #ltekst h1')?.textContent===${JSON.stringify(naam)}`);
+  const id = await t.ev(`const b=[...document.querySelectorAll('#v-profiel [data-list]')].find(x=>x.textContent.includes(${JSON.stringify(naam)}));if(!b)throw new Error('geen affiche van '+${JSON.stringify(naam)});return b.dataset.list`); await tik(t, `#v-profiel [data-list="${id}"]`); await waar(t, 'de lijst gaat open', `$('#panel #lnaam h1')?.textContent===${JSON.stringify(naam)}`);
 }
-const KNOP = `#panel #fknop button`, naarMenu = async t => { await t.ev(`$('#panel').scrollTop=0`); await tik(t, KNOP); await waar(t, 'het menu', `$('#panel .lmenu')`) };
+const KNOP = `#panel #fknop button`, naarMenu = async t => { await tik(t, '#panel :is([data-act="lijstMenu"], [data-act="kijkMenu"])'); await waar(t, 'het menu', `$('#panel .lmenu')`) };
 async function naarRijen(t, naam) { await naarLijst(t, naam); await naarMenu(t); await tik(t, '#panel [data-act="lijstVolg"]'); await tik(t, '#panel [data-lvolg="eigen"]'); await waar(t, 'de rijen', `$('#panel .lrij')`); await t.ev(STIL) }
 /** Pak rij `van` (bij de greep, of aan de titel na even vasthouden) en breng hem `ver` rijen verder. los = loslaten: 'op', 'weg' (afgebroken) of false (nog vast). */
 async function versleep(t, van, ver, { aan = '.lrgreep', houd = 0, stappen = 10, los = 'op' } = {}) {
@@ -89,7 +89,7 @@ proef('Weghalen: meteen bewaard, en terug te zetten zolang je er bent', 'telefoo
   await naarLijst(A, DIEREN); await naarMenu(A); await tik(A, '#panel [data-act="lijstRijen"]'); await waar(A, 'de rijen', `$('#panel .lrij')`); const voor = await bewaard(A, DIEREN), f = naamloos(await rijen(A));
   await tik(A, '#panel [data-lr="1"] .lrx'); await tik(A, '#panel [data-lr="2"] .lrx'); gelijk('op het scherm', await eerste(A), [`1 ${f[0]}`, `- ${f[1]}`, `- ${f[2]}`, `2 ${f[3]}`]); gelijk('bewaard', (await bewaard(A, DIEREN)).ids, voor.ids.filter((x, i) => i !== 1 && i !== 2));
   await tik(A, '#panel [data-lr="1"] .lrterug'); gelijk('terug', [await eerste(A), (await bewaard(A, DIEREN)).ids], [[`1 ${f[0]}`, `2 ${f[1]}`, `- ${f[2]}`, `3 ${f[3]}`], voor.ids.filter((x, i) => i !== 2)]);
-  await tik(A, '#panel .lrklaar'); await waar(A, 'terug op de lijst', `$('#panel #ltekst p')`); gelijk('de lijst telt mee', (await A.ev(`return $('#panel #ltekst p').textContent`)).split(' ')[0], String(voor.ids.length - 1));
+  await tik(A, '#panel .lrklaar'); await waar(A, 'terug op de lijst', `$('#panel #lnaam p')`); gelijk('de lijst telt mee', (await A.ev(`return $('#panel #lnaam p').textContent`)).split(' ')[0], String(voor.ids.length - 1));
   await naarMenu(A); await tik(A, '#panel [data-act="lijstRijen"]'); await waar(A, 'de rijen', `$('#panel .lrij')`); gelijk('nu is hij echt weg', naamloos(await eerste(A, 3)), [f[0], f[1], f[3]]);
 });
 
@@ -114,7 +114,7 @@ proef('Een nieuwe lijst: je typt de naam op het affiche, kiest een kleur en film
   await naarLijst(A, DIEREN); await A.ev(`click('#panel [data-act="back"]');await tot(()=>$('#sheet').hidden)`); await tik(A, '#v-profiel [data-act="lmake"]'); await waar(A, 'het maken', `$('#panel #ln')`); await tik(A, '#panel .lmaf label'); gelijk('een tik op het affiche', await A.ev(`return document.activeElement?.id`), 'ln');
   await typ(A, 'Zomer aan zee'); gelijk('op het affiche', await A.ev(`return $('#panel #lmspiegel').textContent`), 'Zomer aan zee'); await A.ev(`document.activeElement.blur()`); await tik(A, '#panel [data-lmkleur="5"]');
   const kies = await A.ev(`return [...document.querySelectorAll('#panel [data-lmfilm]')].slice(0,2).map(b=>+b.dataset.lmfilm)`); for (const id of kies) await tik(A, `#panel [data-lmfilm="${id}"]`); gelijk('aangevinkt', await A.ev(`return [...document.querySelectorAll('#panel [data-lmfilm][aria-pressed="true"]')].map(b=>+b.dataset.lmfilm)`), kies);
-  await tik(A, '#panel [data-act="lsave"]'); await waar(A, 'hij is er', `store.lists.all().some(l=>l.name==='Zomer aan zee')`); gelijk('bewaard', await bewaard(A, 'Zomer aan zee'), { volg: null, ids: [...kies].reverse(), kleur: 5 });
+  await tik(A, '#panel [data-act="lsave"]'); await waar(A, 'hij is er', `store.lists.all().some(l=>l.name==='Zomer aan zee')`); gelijk('bewaard', await bewaard(A, 'Zomer aan zee'), { volg: null, ids: kies, kleur: 5 });
   await A.ev(`(await import('/src/core/sheets.js')).closeSheet();await w(500)`); gelijk('na de kijklijst', await A.ev(`return [...document.querySelectorAll('#v-profiel .lafk .afnaam, #v-profiel [data-list]')].map(e=>e.textContent).find(x=>/Zomer aan zee/.test(x))?.includes('Zomer aan zee')`), true);
 });
 
@@ -125,11 +125,21 @@ proef('Een film in een lijst zetten vanaf zijn pagina, en er weer uit', 'telefoo
   await tik(A, `#panel [data-ltog="${knop}"]`); gelijk('erin', await erin(), [true, 'true', true]); gelijk('er is geen leeg vak geplakt', await A.ev(`return $('#panel .lplak img')?.hasAttribute('loading')`), false); await tik(A, `#panel [data-ltog="${knop}"]`); gelijk('eruit', await erin(), [false, 'false', false]);
 });
 
+proef('Onderin een film typen: hij komt achteraan, het veld is weer leeg, en wat er al op staat kun je niet nog eens kiezen', 'telefoon', async ({ A }) => {
+  await naarLijst(A, DIEREN); const voor = await bewaard(A, DIEREN), plek = `(e=>{const p=$('#panel').getBoundingClientRect(),r=e.getBoundingClientRect();return r.top>=p.top&&r.bottom<=$('#panel .lvoet').getBoundingClientRect().top+1})`;
+  gelijk('vier naast elkaar', await A.ev(`const r=[...document.querySelectorAll('#panel #lfilms .affk')].slice(0,5).map(e=>Math.round(e.getBoundingClientRect().top));return [r[0]===r[3],r[4]>r[0]]`), [true, true]);
+  await naarMenu(A); await tik(A, '#panel [data-act="lijstTyp"]'); await waar(A, 'de cursor in het veld', `document.activeElement?.id==='lerbij'`); await typ(A, 'ka'); await waar(A, 'treffers', `$('#panel .lvond')&&!$('#panel .verouderd')`); await sleep(300);
+  const ids = await A.ev(`return [...document.querySelectorAll('#panel .lvond')].map(b=>+b.dataset.lerbij)`); gelijk('geen film die er al op staat, en geen dubbele', [ids.filter(i => voor.ids.includes(i)), new Set(ids).size], [[], ids.length]);
+  await tik(A, '#panel .lvond'); await waar(A, 'erbij', `store.lists.all().find(l=>l.name===${JSON.stringify(DIEREN)}).items.length===${voor.ids.length + 1}`); gelijk('achteraan', (await bewaard(A, DIEREN)).ids, [...voor.ids, ids[0]]);
+  gelijk('op je scherm achteraan en in beeld, en je typt zo verder', await A.ev(`await w(300);const e=[...document.querySelectorAll('#panel #lfilms .affk')].at(-1);return [+e.dataset.open,${plek}(e),$('#lerbij').value,!!$('#panel .lvond'),document.activeElement?.id]`), [ids[0], true, '', false, 'lerbij']);
+  await typ(A, 'zzzz'); await waar(A, 'niets gevonden', `/Geen film/.test($('#panel .lvniets')?.textContent||'')`);
+});
+
 proef('Kies er een, een andere volgorde, een nieuwe naam, en de lijst verwijderen', 'telefoon', async ({ A }) => {
   await naarLijst(A, DIEREN); await naarMenu(A); await tik(A, '#panel [data-act="lijstKies"]'); await waar(A, 'gekozen', `$('#panel .affk.gekozen')`); const een = await A.ev(`return $('#panel .affk.gekozen').dataset.open`); await tik(A, '#panel .lpillen [data-act="lijstKies"]'); await waar(A, 'een andere', `$('#panel .affk.gekozen')?.dataset.open!=='${een}'`);
   await tik(A, '#panel .lpillen [data-act="lijstAlles"]'); gelijk('weer alles', await A.ev(`return !!$('#panel .gekozen')`), false);
   await naarMenu(A); await tik(A, '#panel [data-act="lijstVolg"]'); await tik(A, '#panel [data-lvolg="titel"]'); await waar(A, 'terug op de lijst', `!$('#panel .lmenu')`); gelijk('op titel', (await bewaard(A, DIEREN)).volg, 'titel');
-  await naarMenu(A); await tik(A, '#panel [data-act="lren"]'); await waar(A, 'de naam', `document.activeElement?.id==='ln'`); await typ(A, ' en meer'); await A.ev(`document.activeElement.blur()`); await tik(A, '#panel [data-act="lsave"]'); await waar(A, 'de nieuwe naam', `$('#panel #ltekst h1')?.textContent==='Met dieren en meer'`);
+  await naarMenu(A); await tik(A, '#panel [data-act="lren"]'); await waar(A, 'de naam', `document.activeElement?.id==='ln'`); await typ(A, ' en meer'); await A.ev(`document.activeElement.blur()`); await tik(A, '#panel [data-act="lsave"]'); await waar(A, 'de nieuwe naam', `$('#panel #lnaam h1')?.textContent==='Met dieren en meer'`);
   await naarMenu(A); await tik(A, '#panel [data-act="ldel"]'); gelijk('eerst nog eens vragen', !!await bewaard(A, 'Met dieren en meer'), true); await sleep(650); await tik(A, '#panel [data-act="ldel"]'); await waar(A, 'terug op Profiel', `$('#sheet').hidden`); gelijk('weg', await bewaard(A, 'Met dieren en meer'), null);
 });
 
@@ -144,7 +154,7 @@ proef('Je affiche delen: een plaatje van 1080 bij 1920, ook van je kijklijst', '
   const VANG = `window.__deel=[];navigator.canShare=()=>true;navigator.share=async({files:[f]})=>{const b=await createImageBitmap(f);__deel.push([f.name,f.type,b.width,b.height,f.size>5e4])}`, melding = () => A.ev(`return $('#toast')?.textContent||''`);
   await A.ev(VANG); await naarLijst(A, DIEREN); await naarMenu(A); await tik(A, '#panel [data-act="lijstDeel"]'); await waar(A, 'gedeeld', `__deel.length===1`); gelijk('het bestand', await A.ev(`return __deel[0]`), ['fillem-met-dieren.png', 'image/png', 1080, 1920, true]); await sleep(150); gelijk('de melding', await melding(), 'Affiche klaar');
   await A.ev(`navigator.share=async()=>{throw new DOMException('te laat','NotAllowedError')}`); await tik(A, '#panel [data-act="lijstDeel"]'); await waar(A, 'nog een keer tikken', `/nog een keer/.test($('#toast')?.textContent||'')`);
-  await A.ev(`${VANG};(await import('/src/core/sheets.js')).closeSheet();await w(500)`); await tik(A, '#v-profiel [data-act="kijklijst"], #v-profiel [data-kijklijst]'); await waar(A, 'de kijklijst', `$('#panel #ltekst h1')`); await naarMenu(A); await tik(A, '#panel [data-act="lijstDeel"]'); await waar(A, 'gedeeld', `__deel.length===1`); gelijk('de kijklijst', (await A.ev(`return __deel[0]`)).slice(1), ['image/png', 1080, 1920, true]);
+  await A.ev(`${VANG};(await import('/src/core/sheets.js')).closeSheet();await w(500)`); await tik(A, '#v-profiel [data-act="kijklijst"], #v-profiel [data-kijklijst]'); await waar(A, 'de kijklijst', `$('#panel #lnaam h1')`); await naarMenu(A); await tik(A, '#panel [data-act="lijstDeel"]'); await waar(A, 'gedeeld', `__deel.length===1`); gelijk('de kijklijst', (await A.ev(`return __deel[0]`)).slice(1), ['image/png', 1080, 1920, true]);
 });
 
 /* ---- de lijsten van je vrienden ---- */
@@ -229,7 +239,7 @@ for (const taal of ['nl', 'en']) proef(`Past op elk scherm, ook met grote letter
     const mis = await A.ev(`const p=$('#panel'),uit=[];if(p.scrollWidth>p.clientWidth)uit.push('rolt opzij');const h=new Set();for(const r of p.querySelectorAll('.lrij')){h.add(r.offsetHeight);const v=r.querySelector('.lrvak').getBoundingClientRect(),n=r.querySelector('.lrnr'),g=document.createRange();g.selectNodeContents(n);if(g.getBoundingClientRect().right>v.left+5.5)uit.push('nummer '+n.textContent+' raakt de poster');
       const s=r.querySelector('.lrtitel').getBoundingClientRect();if(s.width<60)uit.push('titel te smal: '+Math.round(s.width));if(r.querySelector('.lrtitel').scrollHeight>r.offsetHeight)uit.push('titel te hoog');for(const b of r.querySelectorAll('button')){const q=b.getBoundingClientRect();if(q.width<43.5||q.height<43.5)uit.push('knop te klein');if(q.right>innerWidth+.5)uit.push('knop buiten beeld')}}
       if(h.size!==1)uit.push('niet even hoog: '+[...h]);const k=$('#panel .lrklaar').getBoundingClientRect();if(k.right>innerWidth||k.left<innerWidth/3)uit.push('Klaar staat verkeerd');return [...new Set(uit)]`); gelijk(wat, mis, []);
-    await tik(A, '#panel .lrklaar'); await waar(A, 'terug', `$('#panel #fknop button')`); await naarMenu(A); gelijk(wat + ', menu', await A.ev(`const p=$('#panel'),q=p.getBoundingClientRect(),uit=[];if(p.scrollWidth>p.clientWidth)uit.push('rolt opzij');for(const e of p.querySelectorAll('button:not(.vsluit,.grab)')){const r=e.getBoundingClientRect();if(r.width&&(r.left<q.left-1||r.right>q.right+1||r.height<43.5))uit.push(e.textContent)}p.scrollTop=9999;await w(60);if($('#panel .fmklaar').getBoundingClientRect().bottom>q.bottom+1)uit.push('Klaar is niet te bereiken');p.scrollTop=0;return uit`), []);
+    await tik(A, '#panel .lrklaar'); await waar(A, 'terug', `$('#panel #lnaam h1')`); await naarMenu(A); gelijk(wat + ', menu', await A.ev(`const p=$('#panel'),q=p.getBoundingClientRect(),uit=[];if(p.scrollWidth>p.clientWidth)uit.push('rolt opzij');for(const e of p.querySelectorAll('button:not(.vsluit,.grab)')){const r=e.getBoundingClientRect();if(r.width&&(r.left<q.left-1||r.right>q.right+1||r.height<43.5))uit.push(e.textContent)}p.scrollTop=9999;await w(60);if($('#panel .fmklaar').getBoundingClientRect().bottom>q.bottom+1)uit.push('Klaar is niet te bereiken');p.scrollTop=0;return uit`), []);
     await A.ev(`(await import('/src/core/sheets.js')).closeSheet();await w(450);$('#sheet').hidden||(await import('/src/core/sheets.js')).closeSheet();await w(450)`);
   }
 }, { taal });

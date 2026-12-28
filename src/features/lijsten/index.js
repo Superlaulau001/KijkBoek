@@ -17,11 +17,14 @@ import { mergeLists, listOf } from './logic.js';
 import './affiche.css';
 import './overzicht.css';
 import './kies.css';
-import './style.css';
+import './pagina.css';
+import './affiche-pagina.css';
+import './menu.css';
 import './maak.css';
 import './rijen.css';
 import './groot.css';
 import './actions.js';
+import './erbij-actions.js';
 import './menu-actions.js';
 import './maak-actions.js';
 

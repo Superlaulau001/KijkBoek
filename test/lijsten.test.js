@@ -44,16 +44,26 @@ test('lijsten uit een backup: je eigen lijst groeit, een onbekende krijgt een ni
 
 test('wat je zelf koos (kleur, beeld, volgorde) komt mee uit een backup, en onzin niet', async () => {
   const items = [{ id: 1, t: 'Een' }, { id: 2, t: 'Twee' }];
-  L.mergeLists([{ id: 'a', name: 'Goed', items, kleur: 4, beeld: 2, volg: 'jaar' }, { id: 'b', name: 'Mis', items, kleur: 12, beeld: 9, volg: 'zomaar' }]); await rust();
+  L.mergeLists([{ id: 'a', name: 'Goed', items, kleur: 4, beeld: 2, volg: 'jaar' }, { id: 'b', name: 'Mis', items, kleur: 12, beeld: 9, volg: 'zomaar' }, { id: 'c', name: 'Laatst', items, volg: 'laatst' }, { id: 'd', name: 'Eerst', items, volg: 'eerst' }]); await rust();
   const van = n => { const { kleur, beeld, volg } = L.lists().find(l => l.name === n); return [kleur, beeld, volg] };
   assert.deepEqual(van('Goed'), [4, 2, 'jaar']); assert.deepEqual(van('Mis'), [undefined, undefined, undefined]);
+  assert.deepEqual([van('Laatst')[2], van('Eerst')[2]], ['laatst', undefined], 'zoals vanzelf staat er nooit bij');
 });
 
 test('een lijst in de volgorde die je koos: op cijfer staan films zonder cijfer achteraan', async () => {
   await store.films.putMany([film(1, { rating: 50 }), film(2, { rating: 90 }), film(3, { rating: null, logs: [] })]);
   const A = L.createList({ name: 'A', items: [3, 1, 2].map(id => ({ id, t: 'Film ' + id, at: id })) }), nu = () => L.filmsVan(A).map(x => x.id);
-  assert.deepEqual(nu(), [3, 2, 1], 'laatst toegevoegd eerst'); L.wijzigLijst(A, { volg: 'cijfer' }); assert.deepEqual(nu(), [2, 1, 3]); L.wijzigLijst(A, { volg: 'eigen' }); assert.deepEqual(nu(), [3, 1, 2]);
+  assert.deepEqual(nu(), [1, 2, 3], 'een nieuwe film komt achteraan'); L.wijzigLijst(A, { volg: 'laatst' }); assert.deepEqual(nu(), [3, 2, 1]); L.wijzigLijst(A, { volg: 'cijfer' }); assert.deepEqual(nu(), [2, 1, 3]); L.wijzigLijst(A, { volg: 'eigen' }); assert.deepEqual(nu(), [3, 1, 2]);
   L.wijzigLijst(A, { volg: undefined }); assert.ok(!('volg' in A), 'weer zoals vanzelf: het veld is weg');
+});
+
+test('de plek van een film klopt met de pagina, in elke volgorde, ook als hij er nog niet op staat', async () => {
+  await store.films.putMany([1, 2, 3, 4].map(id => film(id, { rating: [50, 90, 70, 80][id - 1] })));
+  const A = L.createList({ name: 'A', items: [3, 2, 1].map(id => ({ id, t: 'Film ' + id, at: id })) });
+  for (const [volg, plek] of [[undefined, 4], ['laatst', 1], ['cijfer', 2], ['titel', 4], ['eigen', 4]]) {
+    L.wijzigLijst(A, { volg }); assert.equal(L.plekVan(A, 4), plek, `op ${volg}`); assert.equal(A.items.length, 3, 'vragen verandert niets');
+    L.listToggle(A, 4); assert.deepEqual([L.filmsVan(A).findIndex(x => x.id === 4) + 1, L.plekVan(A, 4)], [plek, plek], `op ${volg}, erin`); L.listToggle(A, 4);
+  }
 });
 
 test("'Mijn diensten' zegt pas 'niets' als van alle films bekend is waar ze staan", async () => {

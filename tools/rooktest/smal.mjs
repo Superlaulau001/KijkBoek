@@ -106,7 +106,7 @@ proef('De knoppen bovenaan je profiel zijn goed te raken', async ({ A }) => {
 proef('Kleine knoppen in Instellingen, op de Kijklijst en in een venster zijn goed te raken', async ({ A }) => {
   for (const m of [TELEFOONS[0], TELEFOONS[2]]) {
     await maat(A, m); await naar(A, 'instellingen'); await goedTeRaken(A, `taal op ${m[0]} breed`, '#panel .seg button'); await goedTeRaken(A, `een rij op ${m[0]} breed`, '#panel button.kv'); await goedTeRaken(A, `privacybeleid op ${m[0]} breed`, '#panel .bzlinks [data-act="poortPrivacy"]');
-    await naar(A, 'profiel-kijk'); await A.ev(`click('#panel #fknop button');await tot(()=>$('#panel .lmenu'))`); await goedTeRaken(A, `het menu op ${m[0]} breed`, '#panel .fmvak'); await goedTeRaken(A, `Volgorde op ${m[0]} breed`, '#panel .fmrij');
+    await naar(A, 'profiel-kijk'); await A.ev(`click('#panel [data-act="kijkMenu"]');await tot(()=>$('#panel .lmenu'))`); await goedTeRaken(A, `het menu op ${m[0]} breed`, '#panel .fmvak'); await goedTeRaken(A, `Volgorde op ${m[0]} breed`, '#panel .fmrij');
     await A.ev(`click('#panel [data-act="lijstVolg"]');await tot(()=>$('#panel .lvolg'))`); await hoogGenoeg(A, `de keuzes bij Volgorde op ${m[0]} breed`, '#panel .lvolg button');
     await A.ev(`click('#panel [data-act="lijstKies"]');await tot(()=>$('#panel .lpillen'));await w(300)`); await hoogGenoeg(A, `Een andere en Toon alles op ${m[0]} breed`, '#panel .lpillen button');
     await naar(A, 'film-lijst'); await goedTeRaken(A, `Terug op ${m[0]} breed`, '#panel .back');

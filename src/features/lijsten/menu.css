@@ -1,0 +1,6 @@
+/* het menu (menu.js): dat van een film, met een rij die openklapt en rechts wat er nu gekozen is */
+.lmenu .fmvak { line-height: 1.15; } .lmenu .fmrij > span { flex: 1; } .lmenu .fmrij small { flex: 0 1 auto; min-width: 0; max-width: 55%; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); text-align: right; }
+.lmenu .weg, .lmenu .weg svg { color: var(--kleur-fout); }
+.lvolg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 0 10px; }
+.lvolg button { min-height: var(--knop); padding: 6px 8px; border-radius: var(--radius-md); background: var(--kleur-vlak-2); font-weight: 600; font-size: var(--tekst-sm); line-height: 1.2; }
+.lvolg [aria-pressed="true"] { background: var(--kleur-helder); } .lvolg .breed { grid-column: 1 / -1; }

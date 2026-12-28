@@ -14,7 +14,7 @@ import { kopBalk } from '../../ui/balk.js';
 import { card4, phHtml, bigPoster } from '../film/parts.js';
 import { afficheKnop } from '../lijsten/affiche.js';
 import { afficheVanAnder } from '../lijsten/logic.js';
-import { lijstPagina } from '../lijsten/screen.js';
+import { lijstPagina } from '../lijsten/affiche-pagina.js';
 import { meldKnop } from '../melden/screen.js';
 import { bron } from './bron.js';
 import { laadLijst, lijstStand } from './lijst-logic.js';

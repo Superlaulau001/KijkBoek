@@ -1,5 +1,5 @@
 // Lijsten: eigen verzamelingen naast de kijklijst.
-// Elke lijst is {id, name, items:[{id, t, at}], at, upd}, nieuwste film bovenaan; bewaard via store.lists. Wat je zelf koos staat er ook in:
+// Elke lijst is {id, name, items:[{id, t, at}], at, upd}, nieuwste film vooraan; bewaard via store.lists. Wat je zelf koos staat er ook in:
 // beeld (de film waarvan het beeld op het affiche staat), kleur (1–8) en volg (de volgorde, zie volgorde.js). Zonder zo'n veld kiest de app.
 import { store } from '../../core/store/index.js';
 import { S, built, render } from '../../core/shell.js';
@@ -8,7 +8,7 @@ import { META, want, hasFailed, onMetaVers, onBewaarRonde } from '../../core/tmd
 import { alsItem, heleKijklijst, kijkVolg } from '../kijklijst/logic.js';
 import { lijstTitels } from './titels.js';
 import { beeldVan, kleurenVan, kleurUitId, KIJKKLEUR, KLEUREN } from './affiche-logic.js';
-import { opVolgorde, volgVan, VOLGORDES } from './volgorde.js';
+import { metErbij, opVolgorde, volgVan, volgVeld, VOLGORDES } from './volgorde.js';
 import { keyOf, filmOf, titelVan, onFilmWeg } from '../../core/films.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { toast } from '../../core/toast.js';
@@ -69,10 +69,14 @@ export const gezien = id => !!mijn(id)?.logs.length;
 /** Zo tekent lijstPagina() een film. */
 export const alsFilm = it => ({ id: it.id, t: itemTitle(it), custom: !!mijn(it.id)?.custom || !isTmdb(it.id) });
 
+const nieuwItem = id => ({ id, t: filmOf(id).t, at: Date.now() });
+/** Op welke plek deze film staat in de lijst (vanaf 1), of waar hij komt als je hem er nu in zet. */
+export const plekVan = (L, id) => gesorteerd(inList(L, id) ? L.items : metErbij(L.items, volgVan(L), nieuwItem(id)), volgVan(L)).findIndex(x => String(x.id) === String(id)) + 1;
+
 /** Film in of uit de lijst. Geeft true (mislukt bewaren, dan volgt een melding). */
 export function listToggle(L, id) {
   if (inList(L, id)) L.items = L.items.filter(x => String(x.id) !== String(id));
-  else L.items.unshift({ id, t: filmOf(id).t, at: Date.now() });
+  else L.items = metErbij(L.items, volgVan(L), nieuwItem(id));
   L.upd = Date.now(); bewaar(store.lists.put(L)); touchLists(); return true;
 }
 /** Een nieuwe lijst. m = {name, items, kleur, beeld}. → L */
@@ -106,7 +110,7 @@ function normList(L) {
 }
 /** Je eigen beeld, kleur en volgorde, als ze kloppen. */
 const eigenKeus = (L, items) => ({ ...(Number.isInteger(L.kleur) && L.kleur >= 1 && L.kleur <= KLEUREN ? { kleur: L.kleur } : {}),
-  ...(L.beeld != null && items.some(x => String(x.id) === String(L.beeld)) ? { beeld: L.beeld } : {}), ...(VOLGORDES.includes(L.volg) && L.volg !== 'laatst' ? { volg: L.volg } : {}) });
+  ...(L.beeld != null && items.some(x => String(x.id) === String(L.beeld)) ? { beeld: L.beeld } : {}), ...(VOLGORDES.includes(L.volg) && volgVeld(L.volg) ? { volg: L.volg } : {}) });
 /** Lijsten uit een backup erbij (zelfde id of naam: films erbij). Een lijst die dit account niet kent krijgt een nieuw id: het oude kan van een
  *  ander account zijn, en dat weigert de server (zie cleanDoc in features/dev). Geeft het aantal verwerkte lijsten. */
 export function mergeLists(ls) {

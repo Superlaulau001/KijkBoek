@@ -7,8 +7,8 @@ const { META } = await import('../src/core/tmdb/meta.js');
 const L = await import('../src/features/lijsten/logic.js'), R = await import('../src/features/lijsten/rijen-logic.js');
 await import('../src/features/lijsten/index.js');
 const it = (id, at) => ({ id, t: 'Film ' + id, at }), ids = l => l.map(x => x.id);
-/** Een lijst met deze films (laatst toegevoegd vooraan) en het scherm ervan, zoals rijen-screen.js het tekent. */
-const maak = (...films) => { const { id } = L.createList({ name: 'Proef', items: films.map((f, i) => it(f, 100 - i)) }), d = { lid: id }; teken(d); return d };
+/** Een lijst op 'laatst toegevoegd' met deze films en het scherm ervan, zoals rijen-screen.js het tekent. */
+const maak = (...films) => { const A = L.createList({ name: 'Proef', items: films.map((f, i) => it(f, 100 - i)) }), d = { lid: A.id }; L.wijzigLijst(A, { volg: 'laatst' }); teken(d); return d };
 const teken = d => { const rs = R.rijen(d); d.op = rs.map(r => r.it.id); return rs.map(r => (r.nr ? r.it.id : -r.it.id)) }, lijst = d => L.listOf(d.lid), doe = (d, ...x) => { const r = R.sleep(d, ...x); teken(d); return r };
 const weg = (d, id) => { R.weg(d, id); return teken(d) };
 
@@ -20,8 +20,13 @@ test('slepen bewaart meteen, en de lijst staat vanaf dan op je eigen volgorde', 
   assert.equal(doe(d, 0, Infinity), true); assert.deepEqual(ids(lijst(d).items), [1, 2, 3, 4], 'voorbij de laatste is de laatste');
   assert.deepEqual(lijst(d).items.map(x => x.at), [100, 99, 98, 97], 'wanneer je hem toevoegde blijft staan');
 });
+test('een lijst zoals vanzelf (eerst toegevoegd bovenaan): slepen begint bij wat je ziet', () => {
+  const { id } = L.createList({ name: 'Gewoon', items: [it(3, 30), it(2, 20), it(1, 10)] }), d = { lid: id }; assert.deepEqual(teken(d), [1, 2, 3]);
+  assert.deepEqual(weg(d, 2), [1, -2, 3]); assert.deepEqual(weg(d, 2), [1, 2, 3]); assert.deepEqual([ids(lijst(d).items), lijst(d).volg], [[3, 2, 1], undefined], 'precies terug');
+  assert.equal(doe(d, 2, 0), true); assert.deepEqual([teken(d), ids(lijst(d).items), lijst(d).volg], [[3, 1, 2], [3, 1, 2], 'eigen']);
+});
 test('losgelaten waar hij stond: er verandert niets, ook je volgorde niet', () => {
-  const d = maak(1, 2, 3); const upd = lijst(d).upd; assert.equal(doe(d, 1, 1), false); assert.deepEqual([lijst(d).volg, lijst(d).upd], [undefined, upd]);
+  const d = maak(1, 2, 3); const upd = lijst(d).upd; assert.equal(doe(d, 1, 1), false); assert.deepEqual([lijst(d).volg, lijst(d).upd], ['laatst', upd]);
 });
 test('je begint met hoe de lijst nu staat; versleepte je hem al eens, dan met die volgorde', () => {
   const d = maak(1, 2, 3); for (const [id, y] of [[1, '1990'], [2, '2020'], [3, '2005']]) META.set(id, { id, t: 'Film ' + id, y, at: Date.now() });
@@ -31,7 +36,7 @@ test('je begint met hoe de lijst nu staat; versleepte je hem al eens, dan met di
 });
 test('weghalen is meteen bewaard, en terugzetten zet hem precies terug', () => {
   const d = maak(1, 2, 3, 4); assert.deepEqual(weg(d, 2), [1, -2, 3, 4]); assert.deepEqual(ids(lijst(d).items), [1, 3, 4]); assert.deepEqual(weg(d, 3), [1, -2, -3, 4]);
-  assert.deepEqual(weg(d, 3), [1, -2, 3, 4]); assert.deepEqual(weg(d, 2), [1, 2, 3, 4]); assert.deepEqual([ids(lijst(d).items), lijst(d).volg], [[1, 2, 3, 4], undefined]); assert.equal(lijst(d).items[1].at, 99);
+  assert.deepEqual(weg(d, 3), [1, -2, 3, 4]); assert.deepEqual(weg(d, 2), [1, 2, 3, 4]); assert.deepEqual([ids(lijst(d).items), lijst(d).volg], [[1, 2, 3, 4], 'laatst']); assert.equal(lijst(d).items[1].at, 99);
 });
 test('weghalen in een andere volgorde: je eigen volgorde eronder blijft kloppen', () => {
   const d = maak(1, 2, 3, 4); for (const id of [1, 2, 3, 4]) META.set(id, { id, t: 'Film ' + id, y: String(2000 + id), at: Date.now() });

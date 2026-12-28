@@ -6,14 +6,21 @@ const films = [{ id: 1, at: 10 }, { id: 2, at: 40 }, { id: 3, at: 20 }, { id: 4,
 const w = { 1: { cijfer: 80, jaar: '1999', titel: 'De Zon' }, 2: { cijfer: null, jaar: '', titel: 'Één keer' }, 3: { cijfer: 60, jaar: '2020', titel: 'The Appel' }, 4: { cijfer: 80, jaar: '1954', titel: 'Boot' } };
 const op = v => V.opVolgorde(films, v, it => w[it.id]).map(x => x.id);
 
-test('volgorde: laatst toegevoegd, je cijfer, jaar, titel en je eigen', () => {
+test('volgorde: eerst of laatst toegevoegd, je cijfer, jaar, titel en je eigen', () => {
+  assert.deepEqual(op('eerst'), [1, 3, 4, 2], 'precies andersom dan laatst toegevoegd');
   assert.deepEqual(op('laatst'), [2, 4, 3, 1], 'gelijk toegevoegd: zoals ze al stonden');
   assert.deepEqual(op('cijfer'), [1, 4, 3, 2], 'zonder cijfer achteraan'); assert.deepEqual(op('jaar'), [3, 1, 4, 2], 'zonder jaar achteraan');
   assert.deepEqual(op('titel'), [3, 4, 2, 1], 'zonder lidwoord, en een accent telt niet mee'); assert.deepEqual(op('eigen'), [1, 2, 3, 4]);
   assert.deepEqual(films.map(x => x.id), [1, 2, 3, 4], 'de lijst zelf verandert niet');
 });
-test('volgorde: wat deze app niet kent is laatst toegevoegd', () => {
-  assert.deepEqual([{}, { volg: 'jaar' }, { volg: 'kleur' }, undefined].map(V.volgVan), ['laatst', 'jaar', 'laatst', 'laatst']);
+test('volgorde: koos je niets, of kent deze app hem niet, dan is het eerst toegevoegd', () => {
+  assert.deepEqual([{}, { volg: 'jaar' }, { volg: 'kleur' }, undefined].map(V.volgVan), ['eerst', 'jaar', 'eerst', 'eerst']);
+  assert.deepEqual(['eerst', 'laatst', 'eigen'].map(V.volgVeld), [undefined, 'laatst', 'eigen'], 'alleen wat je koos komt in de lijst te staan');
+});
+test('een nieuwe film: vooraan in items, maar achteraan als je de lijst zelf op volgorde zette', () => {
+  const nieuw = { id: 9, at: 50 }, erbij = (items, volg) => V.metErbij(items, volg, nieuw).map(x => x.id), gewoon = [{ id: 2, at: 40 }, { id: 1, at: 10 }];
+  assert.deepEqual([erbij(gewoon, 'eerst'), erbij(gewoon, 'titel'), erbij(gewoon, 'eigen'), erbij([...gewoon].reverse(), 'jaar'), erbij([], 'eerst')], [[9, 2, 1], [9, 2, 1], [2, 1, 9], [1, 2, 9], [9]]);
+  assert.deepEqual(V.opVolgorde(V.metErbij(gewoon, 'eerst', nieuw), 'eerst').map(x => x.id), [1, 2, 9], 'op je scherm staat hij hoe dan ook achteraan');
 });
 test('slepen: een film naar een andere plek, nooit buiten de lijst', () => {
   assert.deepEqual(V.verplaats([1, 2, 3, 4], 0, 2), [2, 3, 1, 4]); assert.deepEqual(V.verplaats([1, 2, 3, 4], 3, 0), [4, 1, 2, 3]);

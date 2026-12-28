@@ -1,4 +1,4 @@
-// Het menu van een lijst: komt van onder in beeld na een tik op de ronde knop, net als dat van een film (film/menu.css). Bovenaan drie grote knoppen op een
+// Het menu van een lijst: komt van onder in beeld na een tik op de drie puntjes, net als dat van een film (film/menu.css). Bovenaan grote knoppen op een
 // filmstrook, daaronder rijen. Je kijklijst heeft een eigen menu met dezelfde onderdelen (drawKijkMenu in features/kijklijst/screen.js). Wat een tik doet: menu-actions.js.
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
@@ -23,7 +23,7 @@ export const menuVenster = (titel, vakken, rijen) => openSheet(`<div class="fmen
 export function drawLijstMenu(desc) {
   const L = listOf(desc.lid); if (!L) { menuVenster('', '', `<p class="lleeg">${t('lijsten.bestaatNiet')}</p>`); return }
   menuVenster(L.name,
-    vak('data-lmaak="films"', 'plus', t('lijsten.filmsErbij')) + vak('data-act="lijstKies"', 'dice', t('lijsten.kiesEen')) + vak('data-lmaak="affiche"', 'affiche', t('lijsten.affiche')),
+    vak('data-act="lijstTyp"', 'plus', t('lijsten.filmsErbij')) + (L.items.length ? vak('data-act="lijstRijen"', 'min', t('lijsten.filmsWeghalen')) + vak('data-act="lijstKies"', 'dice', t('lijsten.kiesEen')) : ''),
     volgRij(VOLGORDES.filter(k => k !== 'eigen' || flags.lijstSlepen), volgVan(L), desc.volg) + rij('data-act="lren"', 'pen', t('lijsten.naamWijzigen'))
-      + (L.items.length ? rij('data-act="lijstRijen"', 'min', t('lijsten.filmsWeghalen')) + rij('data-act="lijstDeel"', 'share', t('lijsten.deelAffiche')) : '') + rij('data-act="ldel"', 'x', t(desc.confirm ? 'lijsten.nogmaals' : 'lijsten.verwijderen'), 'weg'));
+      + (L.items.length ? rij('data-act="lijstDeel"', 'share', t('lijsten.deel')) : '') + rij('data-act="ldel"', 'x', t(desc.confirm ? 'lijsten.nogmaals' : 'lijsten.verwijderen'), 'weg'));
 }
