@@ -3,9 +3,9 @@
 // node tools/rooktest/zoeken.mjs <url van een dev-server> [--alleen=<deel van de naam>] [--samen=<hoeveel tegelijk>]     duurt ongeveer een halve minuut. Exit 1 als een proef mislukt.
 // Nagebootste Supabase en TMDB, met verzonnen films en mensen: er gaat niets naar buiten. 'Echt' = met de vlag vrienden aan (webkit/nepvrienden.js); de rest is het voorbeeld.
 // 'Zonder account' kan alleen als de testserver een TMDB-sleutel heeft (een verzonnen mag ook).
-import { readFileSync } from 'node:fs';
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
 import { klaarzetten, zetMaat } from './breed-schermen.mjs';
+import { maakEcht } from './echt.mjs';
 import { gelijk } from './plek.mjs';
 
 const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--')), optie = (n, anders) => (args.find(a => a.startsWith(`--${n}=`)) || '').split('=')[1] || anders;
@@ -222,14 +222,6 @@ proef('Echt: heb je nog geen profiel, dan maak je dat eerst', 'telefoon', async 
 }, { echt: 'geen-profiel' });
 
 // ---- draaien: een paar tegelijk ----
-const lees = p => readFileSync(new URL(p, import.meta.url), 'utf8');
-/** Ingelogd bij een nagebootste server met vrienden, zoals probeer.mjs --echt. */
-async function maakEcht({ A }, stand) {
-  const vlaggen = [...['accounts', 'vrienden', ...(stand === 'zonder-chat' ? [] : ['chat', 'groepen'])].map(naam => ({ naam, aan: true, waarde: null })), { naam: 'overzetten', aan: false, waarde: null }];
-  await A.doe('Page.addScriptToEvaluateOnNewDocument', { source: `window.__nep=${JSON.stringify({ stand, vlaggen, demo: JSON.parse(lees('../../docs/ontwerp/demo.json')) })};localStorage.setItem('kb-vlaggen',JSON.stringify({at:Date.now(),rijen:window.__nep.vlaggen}));` });
-  for (const p of ['./webkit/nepvrienden.js', './webkit/nepserver.js']) await A.doe('Page.addScriptToEvaluateOnNewDocument', { source: lees(p) });
-  await A.herlaad();
-}
 const alleen = optie('alleen', '').toLowerCase(), rij = proeven.filter(p => p.naam.toLowerCase().includes(alleen)), t0 = Date.now(); let mis = 0;
 async function doe(p) {
   let o = null; const begin = Date.now();
