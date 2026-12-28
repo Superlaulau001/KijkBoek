@@ -2,18 +2,22 @@
 // - meld(ids): "dit heb ik veranderd" aan de andere tabbladen (BroadcastChannel). Die lezen alleen dat opnieuw (index.js).
 // - gemist(): is er iets geschreven dat dit tabblad niet weet? Een tabblad dat stilstond (op de achtergrond, of terug met de vorige-knop)
 //   krijgt niet elk seintje. Daarom staat er ook een merkteken in localStorage, dat bij elke wijziging verandert.
-// - omDeBeurt(fn): één tabblad tegelijk synchroniseert (Web Locks).
+// - omDeBeurt(fn): één tabblad tegelijk synchroniseert (Web Locks). alleenVersturen(fn): er is nooit meer dan één brok tegelijk onderweg.
 // Niets hiervan is nodig om niets kwijt te raken: dat doet bewaren.js, door in dezelfde stap te kijken en te schrijven. Ontbreekt een van
 // deze dingen in de browser, dan zie je een wijziging hooguit later. In de iOS-app is er maar één venster: daar doet dit bestand niets.
 import { flags } from '../../flags.js';
 import { isNative } from '../platform.js';
+import { LIMIET } from '../netwerk.js';
 import { opStil, opWakker, isStil, alsWakker } from '../levensloop.js';
 import { nieuwId } from './records.js';
 
-const KANAAL = 'kb-tabbladen', STAND = 'kb-tabbladen', SLOT = 'kb-sync', VEEL = 2000;
+const KANAAL = 'kb-tabbladen', STAND = 'kb-tabbladen', SLOT = 'kb-sync', WEG = 'kb-versturen', VEEL = 2000;
 /** Zo lang wacht een sync hooguit op een ander tabblad. Korter dan het wachten bij uitloggen (core/sessie.js), en niet eindeloos: een
  *  tabblad op de achtergrond kan stil komen te staan terwijl het aan de beurt is. */
 export const BEURT = { ms: 6000 };
+/** Op een brok dat een ander tabblad verstuurt, wachten we langer: tot dat verzoek zeker voorbij is (netwerk.js breekt het af). Ging ons eigen brok er eerder
+ *  langs, dan kwam het zijne daarna nog aan, met de film zoals hij eerst was. Niet eindeloos: Safari zet een tabblad stil zonder het te zeggen. */
+export const VERSTUUR = { ms: LIMIET.supabase + 5000 };
 
 /** Kunnen er andere tabbladen zijn? flags.tabbladen uit = noodrem: dan werkt alles als met één tabblad. */
 export const meerTabbladen = () => flags.tabbladen !== false && !isNative();
@@ -63,15 +67,17 @@ const vast = werk => (isStil() ? null : new Promise(los => { const af = opStil(l
  * Zet de browser dit tabblad stil terwijl het nog in de rij staat, dan gaat het eruit, en weer erin als het loopt: anders kreeg het de beurt
  * zonder er iets mee te kunnen doen, en wachtten de andere tabbladen daar bij elke sync en bij het inloggen op (zo lang als `hooguit`).
  */
-export async function omDeBeurt(fn, hooguit = BEURT.ms) {
+export async function omDeBeurt(fn, hooguit = BEURT.ms, naam = SLOT) {
   const slot = meerTabbladen() && globalThis.navigator?.locks;
   if (!slot) return fn();
   let werk = null, eruit;
   do {
     await new Promise(alsWakker); eruit = false;
     const stop = new AbortController(), klok = setTimeout(() => stop.abort(), hooguit), af = opStil(() => { eruit = true; stop.abort() }, { eenmalig: true });
-    await slot.request(SLOT, { signal: stop.signal }, () => { clearTimeout(klok); af(); werk = new Promise(alsWakker).then(fn); return vast(werk) }).catch(() => {});
+    await slot.request(naam, { signal: stop.signal }, () => { clearTimeout(klok); af(); werk = new Promise(alsWakker).then(fn); return vast(werk) }).catch(() => {});
     clearTimeout(klok); af();
   } while (eruit && !werk);
   return werk || fn();
 }
+/** Eén brok versturen en het antwoord verwerken, terwijl geen ander tabblad dat doet. Ook als de hele ronde zijn beurt niet kreeg (BEURT). */
+export const alleenVersturen = fn => omDeBeurt(fn, VERSTUUR.ms, WEG);

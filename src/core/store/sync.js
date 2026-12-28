@@ -10,6 +10,7 @@
 //             begin() (optioneel) → vóór elke ronde: het geheugen bijwerken, of gooien als dit account weg is }
 //   server: { stuur(tabel, rijen, {gewist, toestel, bon}) → rijen zoals ze op de server staan (met id en updated_at van de server); gewist: zie wasGewist, toestel en bon: zie onderweg.js,
 //             haal(tabel, {vanaf, naId, limiet}) → rijen met (updated_at, id) > (vanaf, naId), op die volgorde }
+//   alleen(fn) (optioneel) → voert fn uit terwijl geen ander tabblad iets verstuurt (tabbladen.js)
 //   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel; 'gewist': zie onder, 'onderweg': onderweg.js)
 //   server.laatsteBon(toestel) (optioneel) → het nummer dat het laatst aankwam, '' = nog geen, null = de server weet het niet
 //   server.stand() (optioneel) → gewist_op van het account (servertijd) of null: 'Alles wissen' op een ander toestel
@@ -70,6 +71,10 @@ async function stuurVeilig(stuur, brok, afwijzen) {
   }
 }
 
+/** fn(n) terwijl geen ander tabblad iets verstuurt. Eerst kijken wat dat ander intussen deed: wat het bewaarde of al verstuurde (begin), en of een brok waar
+ *  het geen antwoord op kreeg toch aankwam (n = hoeveel records daardoor de versie van de server kregen). */
+const naElkaar = (ctx, fn) => (ctx.alleen || (f => f()))(async () => { await ctx.lokaal.begin?.(); return fn(await zekerWeten(ctx)) });
+
 /**
  * Omhoog: alle dirty records, per tabel in brokken. Een record dat intussen opnieuw gewijzigd is, blijft dirty.
  * Krijgt een film of voorkeur van de server een ander id (dezelfde key bestond daar al), dan neemt het toestel dat over.
@@ -78,11 +83,12 @@ async function stuurVeilig(stuur, brok, afwijzen) {
  * kijkbeurt bij kwam, en zetten die de film terug (records.js, levendDoc). Haal je hem weg terwijl deze ronde al bezig is, dan wacht hij op de volgende:
  * zijn kijkbeurten gingen dan nog niet mee.
  * Veel films zijn veel brokken. Wordt er intussen op een ander toestel alles gewist, dan stopt het daar: anders kwam de rest alsnog terug.
- * → {aantal, fouten: [{store, id, updated_at, velden}], gewist}  (updated_at: de versie die geweigerd werd)
+ * Elk brok gaat in zijn eigen beurt (naElkaar). Veranderde een film terwijl we daarop wachtten, dan gaat die niet mee: de nieuwe versie gaat met de volgende ronde.
+ * → {aantal, daar, fouten: [{store, id, updated_at, velden}], gewist}  (updated_at: de versie die geweigerd werd; daar: zie n bij naElkaar)
  */
 async function omhoog(ctx) {
   const { lokaal, server, cursors } = ctx, gewist = (cursors.get('gewist') || {}).at;
-  let aantal = 0, brokkenWeg = 0; const fouten = [];
+  let aantal = 0, daar = 0, brokkenWeg = 0; const fouten = [];
   const eigenIds = eigenIdsVan(await lokaal.alle('films_v3'));
   for (const [store, laatst] of [...VOLGORDE.map(s => [s, false]), ['films_v3', true]]) {
     const mis = new Set(fouten.map(f => f.store + f.id + f.updated_at));   // een kijkbeurt die de server niet wil, houdt zijn film niet tegen
@@ -96,28 +102,32 @@ async function omhoog(ctx) {
       else goed.push([r, rij]);
     }
     const afwijzen = (r, code) => { afgewezen.set(store + ':' + r.id, r.updated_at); fouten.push({ store, id: r.id, updated_at: r.updated_at, velden: ['server:' + code] }) };
-    for (const brok of brokken(goed, BROK)) {
-      if (brokkenWeg++ && await wasGewist(ctx)) return { aantal, fouten: [], gewist: true };
-      const klaar = gaatWeg(cursors, store, brok.map(([r]) => r));
-      const terug = await stuurVeilig(b => metBon(cursors, b.map(([r]) => r.id), nr => server.stuur(TABELLEN[store], b.map(([, rij]) => rij), { gewist, ...nr })), brok, afwijzen);
-      const sl = SLEUTEL[store], opSleutel = new Map(terug.map(t => [sl ? t[sl] : t.id, t]));
-      await lokaal.rij(async () => {
-        const nu = new Map((await lokaal.alle(store)).map(x => [x.id, x]));
-        const schrijf = [], weg = [];
-        for (const [r] of brok) {
-          const s = opSleutel.get(sl ? r[sl] : r.id); if (!s) continue;
-          const cur = nu.get(r.id); if (!cur) continue;            // intussen echt weg ('Alles wissen'): niets doen
-          const ongewijzigd = cur.updated_at === r.updated_at;
-          schrijf.push({ ...cur, id: s.id, created_at: s.created_at || cur.created_at, ...(ongewijzigd ? { updated_at: s.updated_at, dirty: 0 } : {}) });
-          if (s.id !== r.id) weg.push(r.id);
-        }
-        await lokaal.wissel({ schrijf: { [store]: schrijf }, weg: { [store]: weg } });   // ander id: oud weg en nieuw erin, nooit half
-        aantal += schrijf.length;
+    for (const deel of brokken(goed, BROK)) {
+      if (brokkenWeg++ && await wasGewist(ctx)) return { aantal, daar, fouten: [], gewist: true };
+      await naElkaar(ctx, async n => {
+        daar += n; const nog = new Map((await lokaal.alle(store)).filter(x => x.dirty).map(x => [x.id, x.updated_at]));
+        const brok = deel.filter(([r]) => nog.get(r.id) === r.updated_at); if (!brok.length) return;
+        const klaar = gaatWeg(cursors, store, brok.map(([r]) => r));
+        const terug = await stuurVeilig(b => metBon(cursors, b.map(([r]) => r.id), nr => server.stuur(TABELLEN[store], b.map(([, rij]) => rij), { gewist, ...nr })), brok, afwijzen);
+        const sl = SLEUTEL[store], opSleutel = new Map(terug.map(t => [sl ? t[sl] : t.id, t]));
+        await lokaal.rij(async () => {
+          const nu = new Map((await lokaal.alle(store)).map(x => [x.id, x]));
+          const schrijf = [], weg = [];
+          for (const [r] of brok) {
+            const s = opSleutel.get(sl ? r[sl] : r.id); if (!s) continue;
+            const cur = nu.get(r.id); if (!cur) continue;            // intussen echt weg ('Alles wissen'): niets doen
+            const ongewijzigd = cur.updated_at === r.updated_at;
+            schrijf.push({ ...cur, id: s.id, created_at: s.created_at || cur.created_at, ...(ongewijzigd ? { updated_at: s.updated_at, dirty: 0 } : {}) });
+            if (s.id !== r.id) weg.push(r.id);
+          }
+          await lokaal.wissel({ schrijf: { [store]: schrijf }, weg: { [store]: weg } });   // ander id: oud weg en nieuw erin, nooit half
+          aantal += schrijf.length;
+        });
+        klaar(terug);
       });
-      klaar(terug);
     }
   }
-  return { aantal, fouten, gewist: false };
+  return { aantal, daar, fouten, gewist: false };
 }
 
 /** Zacht verwijderd, verstuurd en ouder dan 30 dagen: lokaal echt weg. Zoeken en weghalen in één stap van de rij: een
@@ -226,7 +236,7 @@ async function wasGewist({ lokaal, server, cursors }, o) {
 export async function syncEenKeer(ctx, nu = Date.now(), { heel = true } = {}) {
   if (ctx.lokaal.begin) await ctx.lokaal.begin();
   const o = heel && ctx.server.overzicht ? await ctx.server.overzicht() : null;
-  const [vooraf, g] = await Promise.all([wasGewist(ctx, o), heel ? gat(ctx, o) : null]), daar = await zekerWeten(ctx), up = await omhoog(ctx), gewist = vooraf || up.gewist;
+  const [vooraf, g] = await Promise.all([wasGewist(ctx, o), heel ? gat(ctx, o) : null]), voor = (ctx.cursors.get('onderweg') || {}).brok ? await naElkaar(ctx, n => n) : 0, up = await omhoog(ctx), daar = voor + up.daar, gewist = vooraf || up.gewist;
   if (!heel && !gewist) return { omhoog: up.aantal, omlaag: daar, opgeruimd: 0, fouten: up.fouten, gewist, heel: false };
   const down = daar + await omlaag(ctx, nu, g, o);
   // de server is teruggezet: wat hij kwijt is nog een keer omhoog, en pas daarna opruimen (ook iets weghalen moet hij opnieuw horen)

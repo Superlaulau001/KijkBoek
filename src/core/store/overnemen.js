@@ -4,7 +4,7 @@ import { syncCursors } from './accountopslag.js';
 import { onthoudenAccount } from '../auth/index.js';
 import { recordsVan } from './geheugen.js';
 import { neemOver, vuil, schrijfSync, Verouderd } from './bewaren.js';
-import { gemist, verwerkt, meerTabbladen } from './tabbladen.js';
+import { gemist, verwerkt, meerTabbladen, alleenVersturen } from './tabbladen.js';
 
 /** Zo lang na een seintje kijkt dit tabblad of de ander zijn wijziging ook verstuurd heeft. */
 export const VANGNET = { ms: 8000 };
@@ -48,6 +48,7 @@ export function maakOvernemen({ wie, inRij, laden, elders, versturen, oudWeg }) 
     // elke vraag, ook een die er later bij komt: na uitloggen gaat er niets meer weg
     const alsHetMag = naam => async (...a) => { let_op(); return server[naam](...a) };
     return {
+      alleen: alleenVersturen,
       server: Object.fromEntries(Object.keys(server).filter(n => typeof server[n] === 'function').map(n => [n, alsHetMag(n)])),
       cursors: { get: cursors.get, set: (t, v) => bezig() && cursors.set(t, v) },
       lokaal: {

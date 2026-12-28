@@ -146,6 +146,41 @@ test('duurt het in het andere tabblad te lang, dan niet eeuwig wachten', async (
   los(); await pa; assert.equal(a.store.status().nietVerstuurd, 0);
 });
 
+for (const eerst of ['A', 'B']) test(`traag internet: ${eerst} verstuurt nog als het andere tabblad dezelfde film verandert`, async t => {
+  const a = await open(), b = await open(), [x, y] = eerst === 'A' ? [a, b] : [b, a]; await a.store.films.put(film(1)); await a.store.syncNu(); await tot(() => b.store.films.has('m1'));
+  let los, onderweg = 0; const hangt = new Promise(r => { los = r }), log = []; t.after(() => los());
+  // het verzoek van X komt pas aan als wij het loslaten. Y wacht niet op zijn hele ronde, wel op dat ene verzoek
+  x.stop(); x.stop = x.store.koppelSync({ ...server, stuur: async (tabel, ...r) => { if (tabel === 'films' && !onderweg++) await hangt; if (tabel === 'films') log.push('X'); return server.stuur(tabel, ...r) } });
+  y.stop(); y.stop = y.store.koppelSync({ ...server, stuur: async (tabel, ...r) => { if (tabel === 'films') log.push('Y'); return server.stuur(tabel, ...r) } });
+  await y.store.syncNu(); (await y.module('core/store/tabbladen.js')).BEURT.ms = 20;
+  const d = x.store.films.get('m1'); d.fav = 1; await x.store.films.put(d); const px = x.store.syncNu(); await tot(() => onderweg, 'X is aan het versturen');
+  await tot(() => y.store.films.get('m1').fav, 'Y ziet het hartje');
+  const e = y.store.films.get('m1'); e.watch = true; e.watchAt = 5; await y.store.films.put(e); const py = y.store.syncNu();
+  await tot(() => x.store.films.get('m1').watch, 'X ziet de kijklijst'); await rust(80); assert.deepEqual(log, [], 'Y verstuurt nog niets');
+  los(); await Promise.all([px, py]); for (const k of [x, y, x]) await k.store.syncNu();
+  assert.equal(log[0], 'X'); const s = opServer('films', r => r.key === 'm1'); assert.deepEqual([s.watch, !!s.fav], [true, true], 'allebei op de server');
+  for (const k of [a, b]) { await k.store.bijwerken(); const f = k.store.films.get('m1'); assert.deepEqual([f.watch, !!f.fav, k.store.status().nietVerstuurd], [true, true, 0]) }
+});
+
+test('hangt het versturen in het andere tabblad te lang, dan gaat het toch verder', async t => {
+  const a = await open(), b = await open(), T = await b.module('core/store/tabbladen.js'); let los, onderweg = 0; const hangt = new Promise(r => { los = r }); T.BEURT.ms = T.VERSTUUR.ms = 20; t.after(() => los());
+  a.stop(); a.stop = a.store.koppelSync({ ...server, stuur: async (...x) => { if (!onderweg++) await hangt; return server.stuur(...x) } });
+  await a.store.films.put(film(2)); const pa = a.store.syncNu(); await tot(() => onderweg);
+  await b.store.films.put(film(3)); await b.store.syncNu(); assert.ok(opServer('films', r => r.key === 'm3'), 'B verstuurde, terwijl A nog hing');
+  los(); await pa; for (const k of [a, b]) await k.store.syncNu(); assert.ok(opServer('films', r => r.key === 'm2')); assert.equal(a.store.status().nietVerstuurd, 0);
+});
+
+test('het antwoord aan A valt weg: B kijkt eerst of het aankwam, en de telefoon wint', async t => {
+  const a = await open(), b = await open(); await a.store.films.put(film(1)); await a.store.syncNu(); await tot(() => b.store.films.has('m1')); await b.store.syncNu();
+  let los, onderweg = 0; const hangt = new Promise(r => { los = r }); (await b.module('core/store/tabbladen.js')).BEURT.ms = 20; t.after(() => los());
+  a.stop(); a.stop = a.store.koppelSync({ ...server, stuur: async (tabel, ...x) => { const uit = await server.stuur(tabel, ...x); if (tabel === 'films' && !onderweg++) { await hangt; throw new Error('weg') } return uit } });
+  const d = a.store.films.get('m1'); d.fav = 1; await a.store.films.put(d); const stil = console.warn; console.warn = () => {}; const pa = a.store.syncNu(); await tot(() => onderweg);
+  await b.store.films.put(film(3)); const pb = b.store.syncNu(); await rust(40);
+  const f = opServer('films', r => r.key === 'm1'); await server.stuur('films', [{ ...f, watch: true }]);   // de telefoon, na A
+  los(); await Promise.all([pa, pb]); console.warn = stil; for (const k of [a, b]) await k.store.syncNu();
+  const s = opServer('films', r => r.key === 'm1'); assert.deepEqual([s.watch, !!s.fav], [true, true], 'A stuurde zijn oude versie niet nog eens');
+});
+
 test('het vangnet kijkt pas of er iets te versturen is als het overnemen klaar is', async () => {
   const { maakOvernemen, VANGNET } = await import('../src/core/store/overnemen.js'), was = VANGNET.ms, gebeurd = []; let rij = Promise.resolve(), klaar;
   const { bijNieuws } = maakOvernemen({
