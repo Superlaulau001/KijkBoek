@@ -42,9 +42,12 @@ import { haalVlaggen } from './core/opafstand.js';
 import { isDicht, blijfDicht, gaDicht, gaVerversen, bewaakVlaggen } from './core/dicht.js';
 import { alleenApp, toonAlleenApp } from './core/telefoon.js';
 import { wekker } from './core/wekker.js';
+import { bewaakFouten } from './core/fouten.js';
+import { topS } from './core/sheets.js';
 import { toonWerkBij } from './core/nieuweversie.js';
 import { flags } from './flags.js';
 
+if (!import.meta.env.DEV) bewaakFouten(() => topS()?.k || S.tab);   // op de testserver gaat er steeds iets stuk, dat hoeft niemand te tellen
 meldSpoel();   // iOS-app: zodra de spoel van de pagina er staat, mag het opstartscherm van iOS weg
 vulRandomUUID();   // iPhone via http://…local (geen https): crypto.randomUUID aanvullen, zie core/uuid.js
 

@@ -85,6 +85,12 @@ Onze eigen mails lopen via dezelfde server. Ligt die plat, dan komt er dus ook g
 
 ### 3. Foutmeldingen uit de app
 
+✅ **Gebouwd op 28 december** (migratie 48, `core/fouten.js`, vlag `fouten`). Tekst tussen aanhalingstekens, adressen en lange nummers gaan er in de app al uit, want daar kan een titel in staan. Een fout van vóór het inloggen gaat mee zodra iemand is ingelogd: wie er nooit in komt, telt dus niet mee. Bekijken kan met deze vraag aan de database (of vraag het Claude):
+
+```sql
+select melding, plek, scherm, versie, sum(aantal) as hoe_vaak, max(dag) as laatst from intern.fouten group by 1, 2, 3, 4 order by hoe_vaak desc limit 30;
+```
+
 Gaat er nu iets mis op een telefoon, dan weet alleen die persoon het. Nodig is een klein bestand `core/fouten` dat opvangt wat er misgaat.
 
 - Wat er weggaat: de foutmelding, de versie van de app, het scherm en het soort toestel. Geen naam, geen account en geen filmtitels.
