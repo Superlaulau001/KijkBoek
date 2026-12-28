@@ -109,7 +109,8 @@ proef('Kleine knoppen in Instellingen, op de Kijklijst en in een venster zijn go
     await naar(A, 'profiel-kijk'); await A.ev(`click('#panel [data-act="kijkMenu"]');await tot(()=>$('#panel .lmenu'))`); await goedTeRaken(A, `het menu op ${m[0]} breed`, '#panel .fmvak'); await goedTeRaken(A, `Volgorde op ${m[0]} breed`, '#panel .fmrij');
     await A.ev(`click('#panel [data-act="lijstVolg"]');await tot(()=>$('#panel .lvolg'))`); await hoogGenoeg(A, `de keuzes bij Volgorde op ${m[0]} breed`, '#panel .lvolg button');
     await A.ev(`click('#panel [data-act="lijstKies"]');await tot(()=>$('#panel .lpillen'));await w(300)`); await hoogGenoeg(A, `Een andere en Toon alles op ${m[0]} breed`, '#panel .lpillen button');
-    await naar(A, 'film-lijst'); await goedTeRaken(A, `Terug op ${m[0]} breed`, '#panel .back');
+    await naar(A, 'film-lijst'); await goedTeRaken(A, `de plus op ${m[0]} breed`, '#panel .lkplus'); await goedTeRaken(A, `een lijst op ${m[0]} breed`, '#panel .lkrij');
+    await A.ev(`(await import('/src/core/sheets.js')).show({k:'add'});await tot(()=>$('#panel #nt'));await w(500)`); await goedTeRaken(A, `Terug op ${m[0]} breed`, '#panel .back');
   }
 });
 

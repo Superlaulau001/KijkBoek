@@ -6,7 +6,9 @@
   "geen": "Make a list for a film night, a theme or a friend",
   "eersteLijst": "Tap the plus at the top right and make a list for a film night, a theme or a friend",
   "naamLabel": "Name of your list",
-  "inWelke": "Which list?",
+  "inWelke": "Which list is {t} for?",
+  "wordtNummer": "Will be number {n}",
+  "opNummer": "Number {n}",
   "klaar": "Done",
   "geenFilm": "No film found",
   "zoekOffline": "Without internet you only search your own films",
@@ -53,7 +55,6 @@
   "leeg": "This list is still empty",
   "bestaatAl": "You already have a list with that name",
   "toegevoegd": "Added to “{naam}”",
-  "uitGehaald": "Removed from “{naam}”",
   "gemaakt": "List “{naam}” created",
   "verwijderd": "List “{naam}” deleted"
 }

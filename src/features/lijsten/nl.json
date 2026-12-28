@@ -6,7 +6,9 @@
   "geen": "Maak een lijst voor een filmavond, een thema of een vriend",
   "eersteLijst": "Tik rechtsboven op de plus en maak een lijst voor een filmavond, een thema of een vriend",
   "naamLabel": "Naam van je lijst",
-  "inWelke": "In welke lijst?",
+  "inWelke": "In welke lijst zet je {t}?",
+  "wordtNummer": "Wordt nummer {n}",
+  "opNummer": "Op nummer {n}",
   "klaar": "Klaar",
   "geenFilm": "Geen film gevonden",
   "zoekOffline": "Zonder internet zoek je alleen in je eigen films",
@@ -53,7 +55,6 @@
   "leeg": "Deze lijst is nog leeg",
   "bestaatAl": "Je hebt al een lijst met die naam",
   "toegevoegd": "Toegevoegd aan “{naam}”",
-  "uitGehaald": "Uit “{naam}” gehaald",
   "gemaakt": "Lijst “{naam}” gemaakt",
   "verwijderd": "Lijst “{naam}” verwijderd"
 }

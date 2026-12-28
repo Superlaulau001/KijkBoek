@@ -1,13 +1,13 @@
-/* Het venster 'In welke lijst?' (kies-screen.js): affiches in een rij die opzij rolt. Zit de film erin, dan is zijn poster erop geplakt. */
-.panel:has(> .lkies) { padding-bottom: calc(var(--bot) + 24px); }
-.lkies .lkoprij { min-height: 60px; padding-bottom: 6px; } .lkies .lkoprij h2 { min-width: 0; color: inherit; font: var(--gewicht-kop) var(--tekst-kop)/1.2 var(--font-kop); letter-spacing: var(--spatie-kop); }
-.lkies .lafrij { gap: 14px; padding-top: 4px; } .lkies .lafrij > .lafk { width: max(167px, 10.45rem); }
-.lkies .fmklaar { width: 100%; margin: 18px 0 0; }
-.lplak { position: absolute; left: 10px; top: 12px; transform: rotate(-5deg); border-radius: 4px; box-shadow: 0 6px 14px var(--kleur-schaduw); }
-.lplak .po { width: 52px; height: 78px; border-radius: inherit; border-color: var(--kleur-rand); }
-.lvink { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--kleur-accent); color: var(--kleur-op-accent); } .lvink svg { width: 20px; height: 20px; }
-.lplak.net { animation: lplak .26s cubic-bezier(.2, .8, .2, 1); } .lvink.net { animation: lvink .26s cubic-bezier(.2, .8, .2, 1); }
-@keyframes lplak { from { transform: rotate(-14deg) scale(1.6); opacity: 0; } }
-@keyframes lvink { from { transform: scale(.4); opacity: 0; } }
-.lvoor { opacity: 0; } .lvoor img { position: absolute; left: 0; top: 0; width: 2px; height: 2px; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .lplak.net, .lvink.net { animation: none; } }
+/* Het venster 'In welke lijst zet je …?' (kies-screen.js). De vraag met de plus en 'Klaar' blijven staan als je langs veel lijsten rolt. */
+.panel:has(> .lkies) { padding-bottom: 0; } .panel:has(> .lkies) > .back { display: none; }   /* 'Klaar' brengt je terug bij de film */
+/* ::before: het randje boven de kop, waar de rijen anders nog net te zien zijn */
+.lkkop::before { content: ""; position: absolute; inset: auto 0 100%; height: 8px; background: inherit; }
+.lkkop { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; gap: 12px; margin-right: -10px; padding: 0 0 6px; background: inherit; }
+.lkies { background: var(--kleur-achtergrond); }   /* de kop en de voet nemen deze kleur over: de rijen lopen eronder weg */
+.lkkop h2 { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 0; padding: 9px 0; font: var(--gewicht-kop) min(var(--tekst-kop), 9vw)/1.2 var(--font-kop); letter-spacing: var(--spatie-kop); overflow-wrap: anywhere; }
+.lkplus { flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop); color: var(--kleur-accent); } .lkplus svg { width: 26px; height: 26px; }
+.lkrij { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; width: 100%; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--kleur-lijn); text-align: left; }
+.lkrij b { flex: 1 1 6.4em; min-width: 0; font: var(--gewicht-xl) min(var(--tekst-xl), 9vw)/1.2 var(--font-kop); letter-spacing: var(--spatie-xl); overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 8; -webkit-hyphenate-limit-after: 8; hyphenate-limit-chars: 16 8 8; }   /* bij grote letters komt de plek eronder */
+.lkrij span { flex: none; display: flex; align-items: center; gap: 7px; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); } .lkrij svg { width: 22px; height: 22px; }
+.lkrij[aria-pressed="true"] span { color: var(--kleur-accent); }
+.lkvoet { position: sticky; bottom: 0; z-index: 2; padding: 20px 0 calc(var(--bot) + 24px); background: inherit; } .lkvoet .fmklaar { width: 100%; margin: 0; }

@@ -136,12 +136,12 @@ proef('Een korte vraag is een venster in het midden, met een kruisje, en ernaast
   await A.ev(open); await muis(A, 'mousePressed', 60, 500, { button: 'left', clickCount: 1 }); await muis(A, 'mouseReleased', 60, 500, { button: 'left', clickCount: 1 }); await tot(A, 'dicht door ernaast te klikken', `return $('#sheet').hidden`, true);
 });
 
-proef('Een schakelaar en de vink op een affiche zijn ook op een groot scherm te zien', 'laptop', async ({ A }) => {
+proef('Een schakelaar en de vink bij een lijst zijn ook op een groot scherm te zien', 'laptop', async ({ A }) => {
   const naar = naam => naarScherm({ A }, SCHERMEN.find(s => s[0] === naam));
   // een schakelaar staat nu alleen in het quizbeheer; hier gaat het om de opmaak
   await naar('profiel-lijsten'); klopt('de schakelaar heeft een vlak', await A.ev(`$('#v-profiel').insertAdjacentHTML('beforeend','<label class="switch" id="proef"><input type="checkbox"><span class="sw"></span></label>');const k=getComputedStyle($('#proef .sw')).backgroundColor;$('#proef').remove();return k`) !== 'rgba(0, 0, 0, 0)');
   await naar('lijst-kiezen'); await klik(A, '#panel [data-ltog]'); await sleep(400);
-  klopt('de vink op het affiche heeft een vlak', await A.ev(`return getComputedStyle($('#panel [data-ltog][aria-pressed="true"] .lvink')).backgroundColor`) !== 'rgba(0, 0, 0, 0)');
+  klopt('de vink staat er, in de accentkleur', await A.ev(`const v=$('#panel [data-ltog][aria-pressed="true"] svg'),k=e=>getComputedStyle(e).color;return v.getBoundingClientRect().width>20&&k(v)!==k($('#panel [data-ltog] b'))`));
 });
 
 /** [welke schermen open zijn, ligt er een pagina achter, hoe ver is die gerold, is het bovenste scherm een hele pagina] */

@@ -19,6 +19,7 @@
 @media (min-width: 1100px) { html.groot .lvier { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 @media (min-width: 1700px) { html.groot .lvier { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 @media (min-width: 700px) { html.groot .panel:has(> .lnaam) > .vsluit { position: absolute; top: 8px; right: 10px; float: none; margin: 0; } }   /* het kruisje naast 'Naam wijzigen', en de naam over de hele breedte */
+@media (min-width: 700px) { html.groot .panel:has(> .lkies):not(.kaal) { padding-bottom: 0; } html.groot .lkkop::before { height: 26px; } }
 /* je lijsten op Profiel: dezelfde rijen, met wat grotere posters en meer lucht */
 @media (min-width: 700px) {
   html.groot .lprog { padding-top: 28px; } html.groot .lprij { gap: 10px; } html.groot .lprij .po { width: 72px; height: 108px; }
@@ -33,6 +34,6 @@
   html.web :is(.laf, .lafbreed) { transition: filter var(--duur-snel); } html.web .lafk:hover > span, html.web .gaposter:hover > .laf { filter: brightness(1.12); }
   html.web :is(.lpillen, .lvolg) button:hover { filter: brightness(1.2); }
   html.web .lprij .po { transition: filter var(--duur-snel); } html.web .lprog:hover .po { filter: brightness(1.12); }
-  html.web .lvond:hover .lvt b { color: var(--kleur-tekst); }
+  html.web .lvond:hover .lvt b { color: var(--kleur-tekst); } html.web .lkrij:hover b { color: var(--kleur-accent); }
   html.web .lplus:hover span { text-decoration: underline; text-underline-offset: 3px; }
 }

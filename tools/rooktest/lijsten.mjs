@@ -1,5 +1,5 @@
 // Lijsten (features/lijsten) in een echte Chrome, met een echte vinger, muis of toetsenbord: een lijst maken, een film erin zetten, films verslepen en weghalen,
-// 'Kies er een' en je affiche delen.
+// 'Kies er een' en een lijst delen.
 // node tools/rooktest/lijsten.mjs <url van een dev-server> [--alleen=<deel van de naam>] [--samen=<hoeveel tegelijk>]     duurt ongeveer een minuut. Exit 1 als een proef mislukt.
 // Nagebootste Supabase en TMDB, met verzonnen films (nepfilms.mjs): er gaat niets naar buiten. Wat er precies bewaard wordt staat in test/lijsten*.test.js.
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
@@ -123,11 +123,18 @@ proef('Een nieuwe lijst: de plus, de naam, films van je kijklijst en getypte fil
   await waar(A, 'terug bij je lijsten', `$('#sheet').hidden`); await naarLijst(A, 'Zomer aan zee'); gelijk('zo staat hij er', await A.ev(`return [...document.querySelectorAll('#panel #lfilms [data-open]')].map(b=>+b.dataset.open)`), [vast[1], id]);
 });
 
-proef('Een film in een lijst zetten vanaf zijn pagina, en er weer uit', 'telefoon', async ({ A }) => {
+proef('Een film in een lijst zetten vanaf zijn pagina, en er weer uit: de plek die erbij staat klopt', 'telefoon', async ({ A }) => {
   const id = idVan(184); await A.ev(`await tot(()=>!$('#intro'));await open(${id})`); await tik(A, KNOP); await waar(A, 'het menu', `$('#panel .fmenu')`); await tik(A, '#panel .fmenu [data-lpick], #panel .fmenu [data-act="lpick"]'); await waar(A, 'je lijsten', `$('#panel .lkies')`);
-  const knop = await A.ev(`return $('#panel [data-ltog]').dataset.ltog`), erin = () => A.ev(`return [store.lists.get('${knop}').items.some(i=>i.id===${id}),$('#panel [data-ltog="${knop}"]').getAttribute('aria-pressed'),!!$('#panel [data-ltog="${knop}"] .lplak')]`);
-  await waar(A, 'zijn poster is er alvast', `document.querySelectorAll('#panel .lvoor img').length&&[...document.querySelectorAll('#panel .lvoor img')].every(i=>i.matches('.ok'))`);
-  await tik(A, `#panel [data-ltog="${knop}"]`); gelijk('erin', await erin(), [true, 'true', true]); gelijk('er is geen leeg vak geplakt', await A.ev(`return $('#panel .lplak img')?.hasAttribute('loading')`), false); await tik(A, `#panel [data-ltog="${knop}"]`); gelijk('eruit', await erin(), [false, 'false', false]);
+  const knop = await A.ev(`return $('#panel [data-ltog]').dataset.ltog`), rij = `#panel [data-ltog="${knop}"]`, stand = () => A.ev(`const {filmsVan}=await import('/src/features/lijsten/logic.js'),L=store.lists.get('${knop}'),b=$('${rij}');return [L.items.length,filmsVan(L).findIndex(x=>x.id===${id})+1,b.getAttribute('aria-pressed'),b.querySelector('span').textContent]`);
+  const [n] = await stand(); gelijk('vooraf', await stand(), [n, 0, 'false', `Wordt nummer ${n + 1}`]); await tik(A, rij); gelijk('erin', await stand(), [n + 1, n + 1, 'true', `Op nummer ${n + 1}`]); await tik(A, rij); gelijk('eruit', await stand(), [n, 0, 'false', `Wordt nummer ${n + 1}`]);
+  await A.ev(`const {wijzigLijst}=await import('/src/features/lijsten/logic.js');wijzigLijst(store.lists.get('${knop}'),{volg:'titel'});(await import('/src/core/sheets.js')).refreshSheet();await w(200)`); const wordt = (await stand())[3].replace('Wordt', 'Op'); await tik(A, rij); const na = await stand(); gelijk('op titel', na, [n + 1, na[1], 'true', wordt]); gelijk('en dat nummer klopt', wordt, `Op nummer ${na[1]}`);
+});
+
+proef('De plus naast de vraag: een nieuwe lijst met deze film er al in, en dan terug bij je lijsten', 'telefoon', async ({ A }) => {
+  const id = idVan(184); await A.ev(`await tot(()=>!$('#intro'));await open(${id})`); await tik(A, KNOP); await waar(A, 'het menu', `$('#panel .fmenu')`); await tik(A, '#panel .fmenu [data-lpick], #panel .fmenu [data-act="lpick"]'); await waar(A, 'je lijsten', `$('#panel .lkies')`);
+  await tik(A, '#panel [data-act="lnew"]'); await waar(A, 'het maken', `document.activeElement?.id==='ln'`); gelijk('de film staat er al', await A.ev(`return [...document.querySelectorAll('#panel [data-lmweg]')].map(b=>+b.dataset.lmweg)`), [id]); await typ(A, 'Voor later'); await tik(A, '#panel [data-act="lsave"]');
+  await waar(A, 'terug bij je lijsten', `$('#panel .lkies')`); gelijk('de nieuwe staat bovenaan', await A.ev(`const b=$('#panel [data-ltog]');return [b.querySelector('b').textContent,b.getAttribute('aria-pressed'),b.querySelector('span').textContent]`), ['Voor later', 'true', 'Op nummer 1']);
+  await tik(A, '#panel .fmklaar'); await waar(A, 'terug op de film', `$('#panel #ftitel')`);
 });
 
 proef('Onderin een film typen: hij komt achteraan, het veld is weer leeg, en wat er al op staat kun je niet nog eens kiezen', 'telefoon', async ({ A }) => {
@@ -148,11 +155,11 @@ proef('Kies er een, een andere volgorde, een nieuwe naam, en de lijst verwijdere
   await naarMenu(A); await tik(A, '#panel [data-act="ldel"]'); gelijk('eerst nog eens vragen', !!await bewaard(A, 'Met dieren en meer'), true); await sleep(650); await tik(A, '#panel [data-act="ldel"]'); await waar(A, 'terug op Profiel', `$('#sheet').hidden`); gelijk('weg', await bewaard(A, 'Met dieren en meer'), null);
 });
 
-proef('Nieuwe gegevens die niets veranderen: elke lijstenpagina blijft staan, en een tik verandert alleen dat ene affiche', 'telefoon', async ({ A }) => {
+proef('Nieuwe gegevens die niets veranderen: elke lijstenpagina blijft staan, en een tik verandert alleen die ene lijst', 'telefoon', async ({ A }) => {
   const zelfde = (waar, vak) => A.ev(`await w(900);const e=[...document.querySelectorAll('${vak} *')];(await import('/src/core/shell.js')).render(true);(await import('/src/core/sheets.js')).refreshSheet();await w(200);return e.filter(x=>!x.isConnected).length`).then(n => gelijk(waar + ': vervangen', n, 0));
   await naarLijst(A, DIEREN); await zelfde('de lijst', '#panel'); await zelfde('je lijsten', '#v-profiel .pdeel'); await naarMenu(A); await zelfde('het menu', '#panel'); await tik(A, '#panel [data-act="lijstVolg"]'); await tik(A, '#panel [data-lvolg="eigen"]'); await waar(A, 'de rijen', `$('#panel .lrij')`); await zelfde('de rijen', '#panel');
-  await A.ev(`const {createList}=await import('/src/features/lijsten/logic.js');for(const name of ['Vier','Vijf','Zes'])createList({name,items:[]});__kb.navigate('film',{id:${idVan(0)}});await w(700);await openMenu();$('#panel .fmenu [data-lpick], #panel .fmenu [data-act="lpick"]').click();await tot(()=>$('#panel .lafrij .lafk'))`); await zelfde('in welke lijst', '#panel');
-  gelijk('een tik', await A.ev(`const r=$('#panel .lafrij'),k=[...r.children];r.scrollLeft=420;await w(120);const van=r.scrollLeft;k[4].click();await w(400);return [k.map(x=>x.isConnected),r.isConnected&&r.scrollLeft===van,r.children[4].getAttribute('aria-pressed')]`), [[true, true, true, true, false, true], true, 'true']);
+  await A.ev(`const {createList}=await import('/src/features/lijsten/logic.js');for(const name of ['Vier','Vijf','Zes'])createList({name,items:[]});__kb.navigate('film',{id:${idVan(0)}});await w(700);await openMenu();$('#panel .fmenu [data-lpick], #panel .fmenu [data-act="lpick"]').click();await tot(()=>$('#panel .lkrij'))`); await zelfde('in welke lijst', '#panel');
+  gelijk('een tik', await A.ev(`const r=$('#panel .lkrij').parentElement,k=[...r.children];k[4].click();await w(400);return [k.map(x=>x.isConnected),r.isConnected,r.children[4].getAttribute('aria-pressed')]`), [[true, true, true, true, false, true], true, 'true']);
 });
 
 proef('Je affiche delen: een plaatje van 1080 bij 1920, ook van je kijklijst', 'telefoon', async ({ A }) => {

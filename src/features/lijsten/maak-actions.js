@@ -21,7 +21,7 @@ function klaar() {
   feedback('lijst-gewijzigd');
   if (d.id == null) { toast(t('lijsten.gemaakt', { naam: L.name })); back(); return }
   toast(t('lijsten.toegevoegd', { naam: L.name }));
-  const onder = belowTop(); if (onder?.k === 'lpick') { onder.net = L.id; back() } else show({ k: 'lpick', id: d.id, net: L.id, over: d.over }, { replace: true });
+  if (belowTop()?.k === 'lpick') back(); else show({ k: 'lpick', id: d.id, over: d.over }, { replace: true });
 }
 document.addEventListener('focusin', e => { if (e.target.id === 'lerbij' && desc('lmake')) setTimeout(maakPlek, 380) });   // dan staat het toetsenbord er
 
