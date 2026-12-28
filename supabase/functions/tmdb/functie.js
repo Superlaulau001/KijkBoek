@@ -16,6 +16,7 @@
 import { controleer, sleutelVan, geldigheid, bewaarbaar, isFilm, isVolleFilm, isImportZoek, legeDiensten, inDatabase, MAX_VERZOEKEN } from './regels.js';
 import { compactFilm, compactZoek, compleet } from './compact.js';
 import { maakRem } from './rem.js';
+import { maakGebruikersrem, WACHT_S } from './gebruikersrem.js';
 import { maakInstantiegeheugen } from './instantiegeheugen.js';
 
 export const TMDB_API = 'https://api.themoviedb.org/3';
@@ -27,7 +28,7 @@ const slaap = ms => new Promise(r => setTimeout(r, ms));
 // De iOS-app, de dev-server (ook op de iPhone via <naam>.local), de website en de testversie van de website.
 const HERKOMST = [/^capacitor:\/\/localhost$/, /^https?:\/\/localhost(:[0-9]+)?$/, /^http:\/\/[a-z0-9-]+\.local(:[0-9]+)?$/i, /^https:\/\/(test\.)?fillem\.nl$/];
 export function cors(origin) {
-  const h = { 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
+  const h = { 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Expose-Headers': 'Retry-After', Vary: 'Origin' };
   if (origin && HERKOMST.some(r => r.test(origin))) h['Access-Control-Allow-Origin'] = origin;
   return h;
 }
@@ -38,7 +39,7 @@ export function cors(origin) {
  * naAfloop(promise): werk na het antwoord (cache schrijven, tellen), in Deno via EdgeRuntime.waitUntil.
  * Geeft verwerk(req) → Response, met verwerk.telNu(): de tellingen nu wegschrijven (als de instantie stopt).
  */
-export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.now(), naAfloop = () => {}, rem = maakRem({ max: 8 }),
+export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.now(), naAfloop = () => {}, rem = maakRem({ max: 8 }), mag = maakGebruikersrem({ nu }),
   geheugen = maakInstantiegeheugen({ nu }), wacht = slaap, telNa = 10e3, log = console }) {
   let noodknop = { tot: 0, uit: false };
   async function tmdbUit() {   // hooguit eens per minuut per instantie navragen
@@ -117,6 +118,10 @@ export function maakTmdbFunctie({ token, db, wie, haal = fetch, nu = () => Date.
     let id;
     try { id = await meet('sessie', Promise.resolve().then(() => wie(jwt))) } catch (e) { return antwoord(503, { fout: 'auth' }) }
     if (!id) return antwoord(401, { fout: 'niet-ingelogd' });
+    if (!mag(id)) {   // tellen, want Supabase telt hem ook: zo ziet de wachter (functie gezond) het als het er veel zijn
+      naAfloop(telOp({ verzoeken: 0, uitCache: 0, naarTmdb: 0 }));
+      return new Response('{"fout":"druk"}', { status: 429, headers: { ...koppen(), 'Retry-After': String(WACHT_S) } });
+    }
     if (!geldig) return antwoord(400, { fout: 'verzoek' });
 
     const klaar = new Map();   // sleutel → {status, tekst, at} of {status, fout}

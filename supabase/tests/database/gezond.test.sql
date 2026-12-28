@@ -6,7 +6,7 @@ select plan(20);
 
 -- een schone, gezonde server
 delete from intern.backups where true; delete from intern.quiz_mails where true; delete from intern.meldingen where true; delete from intern.fouten where true;
-delete from public.tmdb_teller where true; delete from cron.job_run_details where true; delete from intern.instellingen where sleutel <> 'project_url';
+delete from public.tmdb_teller where true; delete from cron.job_run_details where true; delete from intern.instellingen where sleutel in ('database_mb', 'functies_maand');
 insert into intern.instellingen (sleutel, waarde) values ('database_mb', '99999999');
 insert into intern.backups (nacht, begonnen_at, klaar_at, naam, bytes, sha256, rijen, migratie, slot, accounts, films)
 values (current_date, now() - interval '29 hours', now() - interval '29 hours', 'x.age', 1, repeat('a', 64), '{}', '1', 'x', 1, 1);

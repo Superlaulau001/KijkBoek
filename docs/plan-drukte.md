@@ -168,16 +168,20 @@ Gemeten over 24 uur op het echte project, met alleen jouw iPhone: 1.701 verzoeke
 
 ### 9. Overstap naar Pro
 
+✅ **Voorbereid op 28 december:** het draaiboek staat in [naar-pro.md](naar-pro.md), en de rem per account zit in de code. De overstap zelf doen we vlak voor de lancering.
+
 - [ ] Supabase Pro en Brevo Standard. Twee projecten op Pro kosten $ 35 per maand (zonder btw) in plaats van $ 25. Zet je het testproject in een eigen gratis organisatie, dan blijft het $ 25, en kan het testproject het echte ook niet meer op slot zetten.
 - [ ] Het echte project zelf van de maat Nano naar Micro zetten. Dat gaat niet vanzelf, kost niets extra en duurt een paar minuten.
 - [ ] Mails per uur van 30 naar 200 (`email_sent` in `supabase/config.jsonc`).
 - [ ] Meer nieuwe accounts per internetadres dan 30 per vijf minuten. Op een school of bij een mobiele aanbieder delen veel mensen één adres.
 - [ ] 'Leaked password protection' aan.
 - [ ] Realtime alleen met privékanalen (staat al in [plan-fase1-vervolg.md](plan-fase1-vervolg.md), deel D).
-- [ ] Een rem per gebruiker op de functie `tmdb` (staat al in [later.md](later.md)).
+- [x] Een rem per gebruiker op de functie `tmdb`. Gebouwd, nog niet op een server.
 - [ ] Kijken of er elke dag een backup van Supabase bij komt.
 
 ### 10. Belastingstest
+
+✅ **Script gemaakt op 28 december:** `tools/rooktest/drukte.mjs`. Op deze Mac werkt het. Eén keer de app openen, Vrienden en Groepen bekijken en een gesprek openen kost 7 verzoeken. Tegen het testproject draaien we het pas na de overstap ([naar-pro.md](naar-pro.md), stap 6).
 
 - Een script zoals de drukteproef van de quiz (`tools/rooktest/quizdruk.mjs`), dus zonder nieuw pakket: app openen, synchroniseren, Vrienden en Groepen openen, chatten.
 - Pas na de overstap, met het testproject even groot als het echte. Een gratis project heeft maar de helft van het geheugen, en 1.000 mensen met 500 films vullen samen al ongeveer 500 MB.

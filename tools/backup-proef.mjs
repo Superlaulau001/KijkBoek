@@ -95,6 +95,7 @@ insert into intern.quiz_akkoord (user_id, regels) select pg_temp.u('m' || i), 1 
 insert into intern.quiz_prijzen (quiz_id, winnaar, plek, gesprek_id, tot, film_id, film2_id, bioscoop, dag, dagdeel, ingevuld_op, gestuurd_op, beelden, created_at)
   select q.id, q.winnaar, 1, pg_temp.u('prijsgesprek'), q.uitslag_op + interval '7 days', 694, 948, E'Bios "\\ é" 🎬', q.maandag + 14, 'avond', now(), now(),
     array['prijs/a.png', 'prijs/"b", {c}.png'], q.uitslag_op from intern.quizzen q;
+insert into intern.fouten (dag, versie, toestel, scherm, melding, plek, aantal) values (current_date, '14.0', 'app iOS 18', 'film', 'TypeError: "x", {y}', 'app.js:1:2', 3);
 insert into intern.quiz_mails (soort, quiz_id, user_id, created_at, bezig_at, pogingen, gemaild_at)
   select m.soort, q.id, case when m.speler then q.winnaar end, q.uitslag_op, q.uitslag_op, 1, now()
   from intern.quizzen q, (values ('gewonnen', true), ('ingevuld', false), ('kaartjes', true)) m (soort, speler);

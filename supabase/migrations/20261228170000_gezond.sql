@@ -9,7 +9,7 @@
 --   fouten      een foutmelding die er eerst niet was, kwam sinds gisteren minstens 10 keer voor (migratie 48)
 -- Na de overstap naar Pro:  insert into intern.instellingen (sleutel, waarde) values ('database_mb', '8000'), ('functies_maand', '2000000');
 alter table intern.instellingen drop constraint instellingen_sleutel;
-alter table intern.instellingen add constraint instellingen_sleutel check (sleutel in ('project_url', 'database_mb', 'functies_maand'));
+alter table intern.instellingen add constraint instellingen_sleutel check (sleutel in ('project_url', 'quiz', 'quiz_minimum', 'quiz_films', 'database_mb', 'functies_maand'));
 alter table intern.instellingen add constraint instellingen_getal check (sleutel not in ('database_mb', 'functies_maand') or waarde ~ '^[1-9][0-9]{0,11}$');
 
 create function intern.gezond() returns text[]

@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import { controleer, sleutelVan, geldigheid, verversNa, inDatabase, isImportZoek, isVolleFilm, inGroepjes, MAX_VERZOEKEN } from '../supabase/functions/tmdb/regels.js';
 import { compactFilm, compactZoek, compleet } from '../supabase/functions/tmdb/compact.js';
 import { maakTmdbFunctie, cors } from '../supabase/functions/tmdb/functie.js';
+import { maakGebruikersrem, PER_SECONDE, RUIMTE, WACHT_S } from '../supabase/functions/tmdb/gebruikersrem.js';
+import { maakRem } from '../src/core/tmdb/rem.js';
 import { maakInstantiegeheugen } from '../supabase/functions/tmdb/instantiegeheugen.js';
 import { verversNa as appVerversNa, DAG, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
 import { fullOf, metaOf } from '../src/core/tmdb/map.js';
@@ -423,4 +425,18 @@ test('film zonder extra\'s: kort in de database en in het antwoord', async () =>
   await Promise.all(klussen);
   assert.equal(db.log.geschreven[0].data.credits, undefined);
   assert.equal(db.log.geschreven[0].geldig_tot - db.log.geschreven[0].at, appVerversNa(4242) - DAG);
+});
+
+test('rem per account: een grote import merkt niets, wie blijft doorvragen krijgt 429, en een ander heeft daar geen last van', async () => {
+  let klok = 1e12; const { f, tmdb, db } = maak({ nu: () => klok, wie: async t => t }), van = wie => f(vraag({ verzoeken: [{ pad: '/movie/7' }] }, { kop: 'Bearer ' + wie }));
+  for (let i = 0; i < RUIMTE; i++) assert.equal((await van('a')).status, 200);
+  const r = await van('a'); assert.equal(r.status, 429); assert.equal(r.headers.get('Retry-After'), String(WACHT_S)); assert.match(r.headers.get('Access-Control-Expose-Headers'), /Retry-After/); assert.deepEqual(await r.json(), { fout: 'druk' });
+  assert.equal((await van('b')).status, 200); assert.equal(tmdb.urls.length, 1);
+  await new Promise(ok => setTimeout(ok)); assert.equal(db.log.geteld.reduce((n, t) => n + t.aanroepen, 0), RUIMTE + 2, 'ook de geweigerde telt mee');
+  klok += WACHT_S * 1000; for (let i = 0; i < WACHT_S * PER_SECONDE; i++) assert.equal((await van('a')).status, 200); assert.equal((await van('a')).status, 429);
+});
+test('rem per account: de app wacht vanzelf, dus er raakt niets kwijt; en het geheugen loopt niet vol', async () => {
+  let klok = 0; const mag = maakGebruikersrem({ nu: () => klok, ruimte: 5 }), app = maakRem({ nu: () => klok, wacht: async ms => { klok += ms } });
+  const uit = await Promise.all(Array.from({ length: 30 }, () => app(async () => (mag('a') ? new Response('ok') : new Response('', { status: 429, headers: { 'Retry-After': String(WACHT_S) } }))))); assert.ok(uit.every(r => r.status === 200), uit.map(r => r.status).join());
+  const klein = maakGebruikersrem({ nu: () => 0, ruimte: 1, max: 3 }); for (const w of 'abcdefgh') assert.equal(klein(w), true); assert.equal(klein('h'), false);
 });

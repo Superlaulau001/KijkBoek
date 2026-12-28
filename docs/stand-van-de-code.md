@@ -1,4 +1,4 @@
-# Stand van de code (momentopname 28 december 2026, versie 13.47, branch `fase1`)
+# Stand van de code (momentopname 28 december 2026, versie 13.48, branch `fase1`)
 
 Wat er nu gebouwd is, bij welk deel van het plan het hoort, en wat nog niet bestaat. Bedoeld om de code tegen het plan
 te leggen (bijv. bij een review): zo is duidelijk wat bewust nog niet gemaakt of nog niet af is.
@@ -65,7 +65,11 @@ is per functie opgedeeld.
 | Inloggen met Apple | — | ⬜ Vraagt een betaald Apple Developer-account. |
 | E-mail via een eigen dienst en domein | — | 🟡 Nu Brevo met een Gmail-afzender; alleen goed genoeg zolang alleen de ontwikkelaar inlogt. |
 | **Server-backups:** elke nacht een versleutelde kopie bij Cloudflare, een mail als het misgaat, en een script om de sleutel te maken en terug te zetten | Edge Function `backup`, `meldingen-mail/backupmail.js`, migratie 34 (`20261224124539_server_backup.sql`), `backup.test.sql` (77 tests), `tools/backup-terug.mjs`, `tools/backup-proef.mjs` | 🟡 Deel D, **vóór de eerste andere tester** (besloten 11 december). Op het **testproject** sinds 24 december: migratie 34 en 35 (db:test 1108/1108, Security Advisor alleen INFO), beide functies en de geheimen. De eerste kopie is daar gelukt. **Op het echte project staat nog niets, dus daar is nu nog geen backup.** Wat er nog moet: [plan-backup.md](plan-backup.md), vanaf stap 3. |
-| Foutmeldingen zonder tracking, belastingstest, gebruiksvoorwaarden | — | ⬜ Deel D. |
+| **Klaar voor drukte** ([plan-drukte.md](plan-drukte.md), 28 december): lichtere vragen voor Groepen, Activiteiten en de sync, gespreid terugkomen na een storing, en een rem per account op filmgegevens | migratie 46 en 47, `core/levensloop.js`, `supabase/functions/tmdb/gebruikersrem.js` | 🟡 Gebouwd en getest op de Mac; migratie 45 t/m 49 en de functies staan nog op geen enkel project |
+| **Een wachter van buiten en foutmeldingen zonder tracking:** een uptime-dienst ziet of de server het doet en wat er aan de hand is; fouten in de app worden geteld zonder te weten bij wie | Edge Function `gezond`, `core/fouten.js`, migratie 48 en 49 | 🟡 Gebouwd, nog op geen enkel project |
+| **Berichten die nog niet verstuurd zijn, blijven bewaard** als je de app sluit (13.48) | `core/gedeeld/bewaard.js`, `features/chat/versturen.js` | 🧪 Hoort bij de chat, die nog uit staat |
+| Belastingstest | `tools/rooktest/drukte.mjs`, [naar-pro.md](naar-pro.md) | 🟡 Script klaar; tegen het testproject pas na de overstap naar Pro |
+| Gebruiksvoorwaarden | — | ⬜ Deel D. |
 
 ---
 
