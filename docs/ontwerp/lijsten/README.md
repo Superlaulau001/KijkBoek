@@ -1,5 +1,7 @@
 # Lijsten: ontwerp en keuzes
 
+> **Laurens koos op 28 december 2026 alsnog ontwerp C, 'Het programma', voor de eigen lijsten.** Dat is nog niet gebouwd: zie [programma/README.md](programma/README.md). Hieronder staat hoe het nu in de app zit. De lijsten van vrienden blijven affiches.
+
 Gekozen door Laurens op 28 december 2026, uit [drie ontwerpen](https://claude.ai/artifact/MvgPj18JNx2qn2iAaEAp1W): B, 'Het affiche', met het slepen uit C. In de app sinds 13.52; de lijsten van je vrienden sinds 13.54.
 
 ## Wat Laurens wil
