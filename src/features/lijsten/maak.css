@@ -3,7 +3,7 @@
 .panel.kaal:has(> .lmaak) { display: flex; flex-direction: column; padding-bottom: 0; }
 .panel:has(> .lmaak) .kopbalk { flex: none; border-bottom: 0; }
 .lmaak { --lmb: clamp(180px, (100dvh - var(--veilig-boven) - var(--veilig-onder) - 392px) * 2 / 3, 280px); flex: 1 0 auto; }
-.lmaf { width: var(--lmb); margin: 0 auto; transition: background-color .25s; }
+.lmlinks { display: flex; flex-direction: column; } .lmaf { width: var(--lmb); margin: 0 auto; transition: background-color .25s; }
 #lmbeeld, .lmfilms { display: contents; }
 .lmleeg { flex: 1; display: grid; place-items: center; padding: 0 24px; color: var(--kleur-tekst-op-helder); font-size: var(--tekst-sm); line-height: 1.35; text-wrap: balance; }
 

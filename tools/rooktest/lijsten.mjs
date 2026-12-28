@@ -18,7 +18,7 @@ const waar = async (t, wat, code) => { for (let i = 0; i < 120; i++) { if (await
 /** Het midden van een knop. Ligt er iets overheen, of staat hij niet in beeld, dan is dat een fout. Na het stilstaan opnieuw opzoeken: de pagina kan zich intussen
  *  opnieuw getekend hebben (een echte vinger heeft daar geen last van, core/shell.js wacht tot hij los is). */
 const midden = async (t, sel) => {
-  const [x, y, mis] = await t.ev(`await tot(()=>$(${JSON.stringify(sel)}));${STIL}const e=await tot(()=>$(${JSON.stringify(sel)}));e.scrollIntoView({block:'nearest'});await w(40);const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o=document.elementFromPoint(x,y);return [x,y,o===e||e.contains(o)?'':(o?.id||o?.className||'niets')+'']`);
+  const [x, y, mis] = await t.ev(`await tot(()=>$(${JSON.stringify(sel)}));${STIL}let e;do{e=await tot(()=>$(${JSON.stringify(sel)}));e.scrollIntoView({block:'nearest'});await w(40)}while(!e.isConnected);const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o=document.elementFromPoint(x,y);return [x,y,o===e||e.contains(o)?'':(o?.id||o?.className||'niets')+'']`);
   if (mis) throw new Error(`${sel} is niet aan te raken: daar ligt ${mis}`); return [x, y];
 };
 /** Neer, bewegen en los: met een vinger, of met de muis. */
@@ -153,12 +153,12 @@ const HUIS = 'Dieren die de baas zijn';
 const UITERLIJK = `const uiterlijk=e=>[/--lijst-(\\d)/.exec(e.getAttribute('style'))?.[1],[...e.querySelectorAll('img')].map(i=>i.src.split('/').pop())[0]||''];`;
 async function naarActiviteiten(t) { await t.ev(`await tot(()=>!$('#intro'));__kb.navigate('tab',{id:'sociaal'});await w(200);click('[data-soc="act"]')`); await waar(t, 'zijn affiche', `[...document.querySelectorAll('#v-sociaal .lafbreed')].some(e=>e.textContent.includes('${HUIS}'))`) }
 const AFF = `[...document.querySelectorAll('#v-sociaal [data-vlijst]')].find(b=>b.textContent.includes('${HUIS}'))`;
-/** Is zijn beeld er, dan een kenmerk op zijn affiche, zodat een echte tik het kan vinden. */
-const merk = async t => { await waar(t, 'zijn beeld', `${AFF}?.querySelector('img')`); await t.ev(`${AFF}.closest('.valijst').id='proef';$('#proef').scrollIntoView({block:'center'});await w(100)`) };
+/** Zijn affiche in beeld zetten, als het beeld er is. → waar het staat, op het nummer van de lijst: de pagina kan zich intussen opnieuw tekenen */
+const zoek = async t => { await waar(t, 'zijn beeld', `${AFF}?.querySelector('img')`); return `#v-sociaal .valijst:has([data-vlijst="${await t.ev(`const b=${AFF};b.scrollIntoView({block:'center'});await w(100);return ${AFF}.dataset.vlijst`)}"])` };
 
 proef('Een lijst van een vriend is overal hetzelfde affiche: in Activiteiten, geopend, bij zijn lijsten en in een groep', 'telefoon', async ({ A }) => {
-  await naarActiviteiten(A); await merk(A); const act = await A.ev(`${UITERLIJK}return uiterlijk($('#proef .lafbreed'))`); if (!act[0] || !act[1]) throw new Error('geen kleur of beeld: ' + act);
-  await tik(A, '#proef [data-vlijst]'); await waar(A, 'de lijst', `$('#panel #ltekst h1')`);
+  await naarActiviteiten(A); const vak = await zoek(A); const act = await A.ev(`${UITERLIJK}return uiterlijk($('${vak} .lafbreed'))`); if (!act[0] || !act[1]) throw new Error('geen kleur of beeld: ' + act);
+  await tik(A, vak + ' [data-vlijst]'); await waar(A, 'de lijst', `$('#panel #ltekst h1')`);
   gelijk('geopend', await A.ev(`${UITERLIJK}return [$('#panel h1').textContent,$('#panel #ltekst p').textContent,uiterlijk($('#panel .lkop')),document.querySelectorAll('#panel #lfilms .g4').length,document.querySelectorAll('#panel .frond').length]`), [HUIS, 'Fenna, 4 films', act, 4, 0]);
   await tik(A, '#panel #lfilms [data-open]'); await waar(A, 'de film', `$('#panel #ftitel')`); await tik(A, '#panel [data-act="back"]'); await waar(A, 'terug op de lijst', `$('#panel #ltekst h1')`); await tik(A, '#panel [data-act="back"]'); await waar(A, 'terug in Activiteiten', `$('#sheet').hidden`);
   await A.ev(`(await import('/src/core/sheets.js')).show({k:'vriend',naam:'demo-fenna'})`); await tik(A, '#panel [data-alles^="lijsten|"]'); await waar(A, 'haar lijsten', `$('#panel .lafgrid [data-vlijst]')`); gelijk('bij haar lijsten', await A.ev(`${UITERLIJK}return uiterlijk($('#panel .lafgrid [data-vlijst] .laf'))`), act);
@@ -166,25 +166,43 @@ proef('Een lijst van een vriend is overal hetzelfde affiche: in Activiteiten, ge
 });
 
 proef('Op het affiche in Activiteiten: de knop rechtsonder opent het gesprek, de rest de lijst', 'telefoon', async ({ A }) => {
-  await naarActiviteiten(A); await merk(A); await tik(A, '#proef [data-schrijf]'); await waar(A, 'het gesprek', `$('#panel textarea, #panel [contenteditable]')`); gelijk('met Fenna', await A.ev(`return [!!$('#panel #ltekst'),$('#panel .kopbalk').textContent.includes('Fenna')]`), [false, true]);
+  await naarActiviteiten(A); const vak = await zoek(A); await tik(A, vak + ' [data-schrijf]'); await waar(A, 'het gesprek', `$('#panel textarea, #panel [contenteditable]')`); gelijk('met Fenna', await A.ev(`return [!!$('#panel #ltekst'),$('#panel .kopbalk').textContent.includes('Fenna')]`), [false, true]);
 });
 
 proef('Rol je door de lijst van een vriend, dan blijft de terugknop leesbaar; er komt onderin geen knop bij', 'telefoon', async ({ A }) => {
-  await naarActiviteiten(A); await merk(A); await tik(A, '#proef [data-vlijst]'); await waar(A, 'de lijst', `$('#panel #ltekst h1')`); const nu = () => A.ev(`await w(450);return [getComputedStyle($('#panel .fbalk'),'::before').opacity,getComputedStyle($('#panel #fdok'),'::before').content,$('#panel').scrollWidth-$('#panel').clientWidth]`);
+  await naarActiviteiten(A); const vak = await zoek(A); await tik(A, vak + ' [data-vlijst]'); await waar(A, 'de lijst', `$('#panel #ltekst h1')`); const nu = () => A.ev(`await w(450);return [getComputedStyle($('#panel .fbalk'),'::before').opacity,getComputedStyle($('#panel #fdok'),'::before').content,$('#panel').scrollWidth-$('#panel').clientWidth]`);
   gelijk('bovenaan', await nu(), ['0', 'none', 0]); await A.ev(`$('#panel #lfilms').style.minHeight='1600px';$('#panel').scrollTop=700`); gelijk('gerold', await nu(), ['1', 'none', 0]); await A.ev(`$('#panel').scrollTop=0`); gelijk('weer terug', await nu(), ['0', 'none', 0]);
 });
 
 proef('Echt: het affiche staat er meteen, en er verspringt niets als de films en cijfers binnenkomen', 'telefoon', async ({ A }) => {
-  await naarActiviteiten(A); await merk(A); const act = await A.ev(`${UITERLIJK}__nep.traag=1500;return uiterlijk($('#proef .lafbreed'))`), plek = () => A.ev(`${UITERLIJK}const y=e=>Math.round(e.getBoundingClientRect().top*10);return [uiterlijk($('#panel .lkop')),$('#panel h1').textContent,$('#panel #ltekst p').textContent,[...document.querySelectorAll('#panel #lfilms .g4')].map(y)]`);
-  await tik(A, '#proef [data-vlijst]'); await waar(A, 'de lijst', `$('#panel #ltekst h1')`); await A.ev(STIL); const eerst = await plek(); gelijk('meteen', [...eerst.slice(0, 3), eerst[3].length], [act, HUIS, 'Fenna, 8 films', 8]); gelijk('nog zonder cijfers', await A.ev(`return document.querySelectorAll('#panel #lfilms .cijfer').length`), 0);
+  await naarActiviteiten(A); const vak = await zoek(A); const act = await A.ev(`${UITERLIJK}__nep.traag=1500;return uiterlijk($('${vak} .lafbreed'))`), plek = () => A.ev(`${UITERLIJK}const y=e=>Math.round(e.getBoundingClientRect().top*10);return [uiterlijk($('#panel .lkop')),$('#panel h1').textContent,$('#panel #ltekst p').textContent,[...document.querySelectorAll('#panel #lfilms .g4')].map(y)]`);
+  await tik(A, vak + ' [data-vlijst]'); await waar(A, 'de lijst', `$('#panel #ltekst h1')`); await A.ev(STIL); const eerst = await plek(); gelijk('meteen', [...eerst.slice(0, 3), eerst[3].length], [act, HUIS, 'Fenna, 8 films', 8]); gelijk('nog zonder cijfers', await A.ev(`return document.querySelectorAll('#panel #lfilms .cijfer').length`), 0);
   await waar(A, 'haar cijfers', `$('#panel #lfilms .cijfer.ander')`); gelijk('niets versprongen', await plek(), eerst);
 }, { echt: '', pas: d => { const a = d.doen.find(x => x.films && x.wie === 'Fenna'); a.films = [...a.films, ...Object.keys(d.films).filter(k => !a.films.includes(k)).slice(0, 4)]; return d } });
 
 proef('Echt: haar lijst komt niet binnen, dan staat er wat er mis is, met een knop; haalde ze hem weg, dan staat dat er', 'telefoon', async ({ A }) => {
-  await naarActiviteiten(A); await merk(A); await A.ev(`__nep.was=__nep.rpc;__nep.rpc=(n,a)=>n==='lijsten_van'?{__fout:{code:'P0001',message:'stuk'}}:__nep.was(n,a)`); await tik(A, '#proef [data-vlijst]'); await waar(A, 'de knop', `$('#panel [data-act="samenOpnieuw"]')`);
+  await naarActiviteiten(A); let vak = await zoek(A); await A.ev(`__nep.was=__nep.rpc;__nep.rpc=(n,a)=>n==='lijsten_van'?{__fout:{code:'P0001',message:'stuk'}}:__nep.was(n,a)`); await tik(A, vak + ' [data-vlijst]'); await waar(A, 'de knop', `$('#panel [data-act="samenOpnieuw"]')`);
   gelijk('de lijst staat er nog', await A.ev(`return [$('#panel h1').textContent,document.querySelectorAll('#panel #lfilms .g4').length]`), [HUIS, 4]); await A.ev(`__nep.rpc=__nep.was`); await tik(A, '#panel [data-act="samenOpnieuw"]'); await waar(A, 'haar cijfers', `$('#panel #lfilms .cijfer.ander')`); gelijk('de knop is weg', await A.ev(`return !!$('#panel [data-act="samenOpnieuw"]')`), false);
-  await A.ev(`(await import('/src/core/sheets.js')).closeSheet();await w(400);__nep.rpc=(n,a)=>n==='lijsten_van'?[]:__nep.was(n,a);(await import('/src/features/vrienden/profielvan-logic.js')).vergeetAlles()`); await merk(A); await tik(A, '#proef [data-vlijst]'); await waar(A, 'dat hij weg is', `/bestaat niet/.test($('#panel .vstand')?.textContent||'')`);
+  await A.ev(`(await import('/src/core/sheets.js')).closeSheet();await w(400);__nep.rpc=(n,a)=>n==='lijsten_van'?[]:__nep.was(n,a);(await import('/src/features/vrienden/profielvan-logic.js')).vergeetAlles()`); vak = await zoek(A); await tik(A, vak + ' [data-vlijst]'); await waar(A, 'dat hij weg is', `/bestaat niet/.test($('#panel .vstand')?.textContent||'')`);
 }, { echt: '' });
+
+proef('De naam past altijd op het affiche, hoe lang hij ook is en hoe groot je letters ook staan, en er blijft beeld over', 'telefoon', async ({ A }) => {
+  // twee naast elkaar: een met de naam, en een met een korte naam, die even hoog hoort te zijn. Een waaier van posters wordt kleiner als de naam veel plek nodig heeft
+  gelijk('mis', await A.ev(`const {afficheKnop}=await import('/src/features/lijsten/affiche.js'),v=document.createElement('div'),uit=[],doos=e=>e.getBoundingClientRect();v.className='lafgrid';v.style.cssText='position:fixed;left:0;top:0;visibility:hidden';document.body.append(v);
+    const beelden=[{},{laadt:true},{breed:{id:1,b:'/x.jpg'}},...[1,2,3].map(n=>({waaier:[1,2,3].slice(0,n).map(id=>({id,p:'/x.jpg'}))}))],knop=(naam,beeld)=>afficheKnop({naam,aantal:4,kleur:3,beeld},'');
+    for(const letters of [100,130,150,200])for(const breed of [121,132,148,167,200,240])for(const naam of ['Koud','Dieren die de baas zijn','Films waarbij je het beste iets warms over je heen trekt','Samenzweringstheorieën'])for(const beeld of beelden){
+      document.documentElement.style.fontSize=letters+'%';v.style.width=breed*2+16+'px';v.innerHTML=knop(naam,beeld)+knop('Koud',beeld);const [een,twee]=[...v.querySelectorAll('.laf')],a=doos(een),t=doos(een.querySelector('.aftekst')),g=document.createRange();g.selectNodeContents(een.querySelector('b'));
+      const top=Math.min(...[...g.getClientRects()].map(r=>r.top)),po=[...een.querySelectorAll('.po')].map(doos),b=een.querySelector('.afbeeld'),wat=[letters,breed,naam.slice(0,12),JSON.stringify(beeld).slice(2,8)+po.length].join(' ');
+      if(t.top<a.top-.5||t.bottom>a.bottom+.5)uit.push(wat+': de naam valt eraf');if(Math.abs(a.height-doos(twee).height)>1)uit.push(wat+': niet even hoog');if(a.height<a.width*1.49)uit.push(wat+': te laag');if(letters===100&&breed>=167&&a.height>a.width*1.51)uit.push(wat+': te hoog');
+      if(b&&doos(b).height<breed*.38)uit.push(wat+': te weinig beeld');if(po.some(r=>r.top<a.top||r.bottom>top+1||r.height<breed*.28))uit.push(wat+': de waaier past niet')}
+    document.documentElement.style.fontSize='';v.remove();return uit`), []);
+  // en op de pagina waar je hem maakt
+  await naarLijst(A, DIEREN); await A.ev(`click('#panel [data-act="back"]');await tot(()=>$('#sheet').hidden)`); await tik(A, '#v-profiel [data-act="lmake"]'); await waar(A, 'het maken', `$('#panel #ln')`); await tik(A, '#panel .lmaf label'); await typ(A, 'Films waarbij je het beste iets warms over je heen trekt'); await A.ev(`document.activeElement.blur()`); await sleep(300);
+  for (const [width, height, letters] of [[390, 844, 100], [320, 568, 130], [320, 568, 200], [390, 844, 200]]) {
+    await A.doe('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true, screenWidth: width, screenHeight: height });
+    gelijk(`maken, ${width} bij ${height}, letters ${letters}%`, await A.ev(`document.documentElement.style.fontSize='${letters}%';await w(250);const a=$('#panel .lmaf').getBoundingClientRect(),t=$('#panel .lmaf .aftekst').getBoundingClientRect();return [t.top>=a.top-.5&&t.bottom<=a.bottom+.5,$('#panel').scrollWidth-$('#panel').clientWidth]`), [true, 0]);
+  }
+});
 
 /** Lijsten met een lange naam, één heel lang woord, één kort woord, en een lege. */
 const NAMEN = d => { const [een] = d.doen.filter(x => x.films), zet = (wie, uur, nl, films) => ({ ...een, wie, uur, nl, films }); return { ...d, doen: [zet('Milan', 1, 'Films waarbij je het beste iets warms over je heen trekt', een.films), zet('Fenna', 2, 'Samenzweringstheorieën', een.films), zet('Fenna', 3, 'Koud', een.films.slice(0, 1)), zet('Fenna', 4, 'Nog te vullen', []), ...d.doen] } };
