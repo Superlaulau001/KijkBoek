@@ -5,8 +5,9 @@ import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
 import { filmOf } from '../../core/films.js';
+import { META } from '../../core/tmdb/meta.js';
 import { svg } from '../../ui/icon.js';
-import { phHtml, poster } from '../film/parts.js';
+import { phHtml, pimg, poster } from '../film/parts.js';
 import { afficheHtml, nieuweKnop } from './affiche.js';
 import { affichesVan, lists, listOf, inList } from './logic.js';
 
@@ -16,6 +17,8 @@ function volgorde(d) {
   return [...lists()].sort((a, b) => inList(b, d.id) - inList(a, d.id) || (b.upd || 0) - (a.upd || 0)).map(L => L.id);
 }
 const plak = (f, net) => `<span class="lplak${net ? ' net' : ''}">${f.custom ? phHtml(f.t, true) : poster(f.id, 'w154', f.t)}</span><span class="lvink${net ? ' net' : ''}">${svg('check', 2.6)}</span>`;
+/** Zijn poster en brede beeld laden hier alvast, onzichtbaar: na je tik plak je dan meteen een poster, en geen leeg vak. */
+const vooraf = f => { const m = f.custom ? null : META.get(f.id); return [[m?.p, 'w154'], [m?.b, 'w780']].filter(x => x[0]).map(x => pimg(...x)) };
 
 export function drawLPick(d) {
   const f = filmOf(d.id), a = new Map(affichesVan().map(x => [x.lid, x])); d.rij = volgorde(d).filter(id => a.has(id));
@@ -25,6 +28,6 @@ export function drawLPick(d) {
   };
   openSheet(`<div class="lkies"><div class="lkoprij"><h2>${t('lijsten.inWelke')}</h2>${nieuweKnop('lnew')}</div><p class="vo">${esc(f.t)}</p>
   <div id="lkrij"></div><button class="fmklaar" data-act="close">${t('lijsten.klaar')}</button></div>`);
-  zetRijen($('#lkrij'), '<div class="hscroll lafrij" data-rij="lijsten"></div>', { lijsten: d.rij.map(knop) });   // alleen het affiche dat verandert wordt opnieuw getekend
+  zetRijen($('#lkrij'), '<div class="hscroll lafrij" data-rij="lijsten"></div><div class="lvoor" aria-hidden="true" data-rij="vooraf"></div>', { lijsten: d.rij.map(knop), vooraf: vooraf(f) });   // alleen het affiche dat verandert wordt opnieuw getekend
   d.net = null;   // het plakken zie je één keer
 }

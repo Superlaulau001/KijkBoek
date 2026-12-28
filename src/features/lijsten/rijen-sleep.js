@@ -41,6 +41,7 @@ function rol(nu) {
 function pak() {
   const vak = $('#panel .lrijen'), rij = vak?.querySelector(`[data-lr="${g.van}"]`); clearTimeout(g.klok); if (!rij || topS() !== g.d) { laat(); return }
   const kopie = rij.lastElementChild.cloneNode(true); kopie.classList.add('zweeft'); kopie.inert = true;
+  for (const img of kopie.querySelectorAll('img')) { img.loading = 'eager'; img.decoding = 'sync' }   // anders is de poster in Safari heel even leeg
   Object.assign(g, { vast: true, naar: g.van, n: +vak.dataset.n, hoog: rij.offsetHeight, vak, kopie, grip: g.y - rij.getBoundingClientRect().top });
   vak.append(kopie); rij.classList.add('pakt'); vak.classList.add('sleept');
   try { $('#panel').setPointerCapture(g.id) } catch (e) { /* de vinger is net los: dan komt er zo een pointerup */ } houdVast(true); feedback('rij-gepakt'); volg();

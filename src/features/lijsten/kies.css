@@ -9,4 +9,5 @@
 .lplak.net { animation: lplak .26s cubic-bezier(.2, .8, .2, 1); } .lvink.net { animation: lvink .26s cubic-bezier(.2, .8, .2, 1); }
 @keyframes lplak { from { transform: rotate(-14deg) scale(1.6); opacity: 0; } }
 @keyframes lvink { from { transform: scale(.4); opacity: 0; } }
+.lvoor { opacity: 0; } .lvoor img { position: absolute; left: 0; top: 0; width: 2px; height: 2px; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .lplak.net, .lvink.net { animation: none; } }

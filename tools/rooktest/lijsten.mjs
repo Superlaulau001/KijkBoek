@@ -53,6 +53,7 @@ proef('Slepen met je vinger: de film verhuist, de nummers blijven staan, en de l
   const begin = naamloos(await rijen(A)); gelijk('genummerd', (await rijen(A)).map(r => r.split(' ')[0]), begin.map((x, i) => String(i + 1))); gelijk('nog niets veranderd', await bewaard(A, DIEREN), voor);
   const [x, y] = await versleep(A, 0, 2, { los: false });
   gelijk('onderweg', await A.ev(`const k=$('#panel .zweeft');return [!!k,k.inert,$('#panel [data-lr="0"]').classList.contains('pakt'),[1,2,3].map(i=>$('#panel [data-lr="'+i+'"] .lrvak').style.transform)]`), [true, true, true, ['translateY(-64px)', 'translateY(-64px)', '']]);
+  gelijk('zijn poster staat er meteen', await A.ev(`return [...document.querySelectorAll('#panel .zweeft img')].map(i=>i.loading+' '+i.decoding)`), ['eager sync']);
   gelijk('nog niet bewaard', await bewaard(A, DIEREN), voor); await druk(A, 'op', x, y); await sleep(260);
   const na = [begin[1], begin[2], begin[0], ...begin.slice(3)]; gelijk('nieuwe volgorde', await rijen(A), na.map((f, i) => `${i + 1} ${f}`)); gelijk('opgeruimd', await A.ev(`return [!!$('#panel .zweeft'),!!$('#panel .pakt'),!!$('#panel .sleept')]`), [false, false, false]);
   const nu = await bewaard(A, DIEREN); gelijk('bewaard', nu, { ...voor, volg: 'eigen', ids: [voor.ids[1], voor.ids[2], voor.ids[0], ...voor.ids.slice(3)] });
@@ -119,7 +120,8 @@ proef('Een nieuwe lijst: je typt de naam op het affiche, kiest een kleur en film
 proef('Een film in een lijst zetten vanaf zijn pagina, en er weer uit', 'telefoon', async ({ A }) => {
   const id = idVan(184); await A.ev(`await tot(()=>!$('#intro'));await open(${id})`); await tik(A, KNOP); await waar(A, 'het menu', `$('#panel .fmenu')`); await tik(A, '#panel .fmenu [data-lpick], #panel .fmenu [data-act="lpick"]'); await waar(A, 'je lijsten', `$('#panel .lkies')`);
   const knop = await A.ev(`return $('#panel [data-ltog]').dataset.ltog`), erin = () => A.ev(`return [store.lists.get('${knop}').items.some(i=>i.id===${id}),$('#panel [data-ltog="${knop}"]').getAttribute('aria-pressed'),!!$('#panel [data-ltog="${knop}"] .lplak')]`);
-  await tik(A, `#panel [data-ltog="${knop}"]`); gelijk('erin', await erin(), [true, 'true', true]); await tik(A, `#panel [data-ltog="${knop}"]`); gelijk('eruit', await erin(), [false, 'false', false]);
+  await waar(A, 'zijn poster is er alvast', `document.querySelectorAll('#panel .lvoor img').length&&[...document.querySelectorAll('#panel .lvoor img')].every(i=>i.matches('.ok'))`);
+  await tik(A, `#panel [data-ltog="${knop}"]`); gelijk('erin', await erin(), [true, 'true', true]); gelijk('er is geen leeg vak geplakt', await A.ev(`return $('#panel .lplak img')?.hasAttribute('loading')`), false); await tik(A, `#panel [data-ltog="${knop}"]`); gelijk('eruit', await erin(), [false, 'false', false]);
 });
 
 proef('Kies er een, een andere volgorde, een nieuwe naam, en de lijst verwijderen', 'telefoon', async ({ A }) => {
