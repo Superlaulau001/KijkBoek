@@ -76,10 +76,14 @@ export function regels(breedtes, ruimte) {
   }
   return n;
 }
+const woorden = naam => String(naam || '').trim().split(/\s+/).map(woordBreed);
 /** De grootste maat waarbij de naam past, per breedte: ['kop', '2xl', …] */
 export function naamMaten(naam, soort = 'affiche') {
-  const { vanaf, tekst, maten } = SOORT[soort], w = String(naam || '').trim().split(/\s+/).map(woordBreed);
+  const { vanaf, tekst, maten } = SOORT[soort], w = woorden(naam);
   return vanaf.map(breed => { const m = maten(breed); return (m.find(([maat, hooguit]) => regels(w, tekst(breed) * SPELING / REM[maat]) <= hooguit) || m[m.length - 1])[0] });
 }
-/** Hetzelfde als inline opmaak: '--naam-0:var(--tekst-kop);…' */
-export const naamStijl = (naam, soort) => naamMaten(naam, soort).map((m, i) => `--naam-${i}:var(--tekst-${m})`).join(';');
+/** Hetzelfde als inline opmaak: '--naam-0:var(--tekst-kop);…'. Past een woord ergens zelfs in de kleinste maat niet, dan mag het daar worden afgebroken met een streepje. */
+export function naamStijl(naam, soort = 'affiche') {
+  const { vanaf, tekst } = SOORT[soort], langste = Math.max(...woorden(naam));
+  return naamMaten(naam, soort).map((m, i) => `--naam-${i}:var(--tekst-${m})${langste > tekst(vanaf[i]) * SPELING / REM[m] ? `;--streep-${i}:auto` : ''}`).join(';');
+}

@@ -1,5 +1,5 @@
 /* Het affiche van een lijst (affiche.js): een beeld uit een van de films, een kleur (--laf) en de naam zo groot als past. Welke letter bij welke breedte hoort
-   rekent affiche-logic.js uit (--naam-0, --naam-1, …); de breedtes hieronder zijn die van SOORT daar. */
+   rekent affiche-logic.js uit (--naam-0, --naam-1, …), en ook of een woord te lang is en een streepje krijgt (--streep-0, …); de breedtes hieronder zijn die van SOORT daar. */
 .lafk { display: block; width: 100%; min-width: 0; }
 .lafk:active { opacity: .8; }
 .laf { position: relative; display: flex; flex-direction: column; container: affiche / inline-size; aspect-ratio: 167 / 250; overflow: hidden; border: .7px solid var(--poster-rand); border-radius: var(--radius-sm); background: var(--laf); text-align: center; }
@@ -7,16 +7,16 @@
 .afbeeld img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .aftekst { flex: none; padding: 7.7cqw 7.1cqw 8.3cqw; }
 .laf.kaal .aftekst { margin: auto 0; }   /* geen enkel beeld: de naam in het midden */
-.aftekst b { display: block; font: var(--gewicht-groot) var(--naam-0)/1.08 var(--font-kop); letter-spacing: var(--spatie-groot); text-wrap: balance; overflow-wrap: anywhere; }
+.aftekst b { display: block; font: var(--gewicht-groot) var(--naam-0)/1.08 var(--font-kop); letter-spacing: var(--spatie-groot); text-wrap: balance; overflow-wrap: anywhere; hyphens: var(--streep-0); -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 4; hyphenate-limit-chars: 10 5 4; }
 .aftekst small { display: block; margin-top: 6px; color: var(--kleur-tekst-op-helder); font-size: var(--tekst-xs); line-height: 1.25; }
-@container affiche (min-width: 6.6rem) { .aftekst b { font-size: var(--naam-1); } }
-@container affiche (min-width: 8.1rem) { .aftekst b { font-size: var(--naam-2); } }
-@container affiche (min-width: 9.8rem) { .aftekst b { font-size: var(--naam-3); } }
-@container affiche (min-width: 10.3rem) { .aftekst b { font-size: var(--naam-4); } }
-@container affiche (min-width: 11.4rem) { .aftekst b { font-size: var(--naam-5); } }
-@container affiche (min-width: 12.8rem) { .aftekst b { font-size: var(--naam-6); } .aftekst small { font-size: var(--tekst-sm); } }
-@container affiche (min-width: 14.4rem) { .aftekst b { font-size: var(--naam-7); } }
-@container affiche (min-width: 16.2rem) { .aftekst b { font-size: var(--naam-8); } }
+@container affiche (min-width: 6.6rem) { .aftekst b { font-size: var(--naam-1); hyphens: var(--streep-1); } }
+@container affiche (min-width: 8.1rem) { .aftekst b { font-size: var(--naam-2); hyphens: var(--streep-2); } }
+@container affiche (min-width: 9.8rem) { .aftekst b { font-size: var(--naam-3); hyphens: var(--streep-3); } }
+@container affiche (min-width: 10.3rem) { .aftekst b { font-size: var(--naam-4); hyphens: var(--streep-4); } }
+@container affiche (min-width: 11.4rem) { .aftekst b { font-size: var(--naam-5); hyphens: var(--streep-5); } }
+@container affiche (min-width: 12.8rem) { .aftekst b { font-size: var(--naam-6); hyphens: var(--streep-6); } .aftekst small { font-size: var(--tekst-sm); } }
+@container affiche (min-width: 14.4rem) { .aftekst b { font-size: var(--naam-7); hyphens: var(--streep-7); } }
+@container affiche (min-width: 16.2rem) { .aftekst b { font-size: var(--naam-8); hyphens: var(--streep-8); } }
 
 /* geen enkele film heeft een breed beeld: hooguit drie affiches als een waaier */
 .afwaaier { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding-top: 5cqw; }

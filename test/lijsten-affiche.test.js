@@ -54,17 +54,30 @@ test('ander beeld: om de beurt langs de films met een breed beeld', () => {
 
 test('naam: hoe breder het affiche, hoe groter de naam', () => {
   const css = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8'), rem = naam => +new RegExp(`--tekst-${naam}: ([\\d.]+)rem`).exec(css)[1];
-  for (const soort of ['affiche', 'kop']) for (const naam of ['Kijklijst', 'Voor op een regenachtige zondag', 'WWWWWWWWWW', 'Met dieren', 'X'.repeat(60), 'Films die ik met mijn oma heb gekeken toen het de hele week goot', '日本の映画をたくさん見る', '🎃🎃🎃🎃🎃🎃', '']) {
+  for (const soort of ['affiche', 'kop', 'breed']) for (const naam of ['Kijklijst', 'Voor op een regenachtige zondag', 'WWWWWWWWWW', 'Met dieren', 'X'.repeat(60), 'Films die ik met mijn oma heb gekeken toen het de hele week goot', '日本の映画をたくさん見る', '🎃🎃🎃🎃🎃🎃', '']) {
     const m = A.naamMaten(naam, soort); assert.equal(m.length, A.SOORT[soort].vanaf.length); assert.ok(m.every(x => x), naam);
     m.forEach((x, i) => { if (i) assert.ok(rem(x) >= rem(m[i - 1]), `${naam}: ${m}`) });
   }
   assert.deepEqual(A.SOORT.affiche.vanaf.map((v, i) => [v, A.naamMaten('Kijklijst')[i]]).find(([v]) => v === 10.3)[1], '3xl', 'op een gewone telefoon staat je kijklijst er groot op');
   assert.match(A.naamStijl('Met dieren'), /^--naam-0:var\(--tekst-[\da-z]+\);--naam-1:/);
 });
+test('naam: een woord dat ergens nooit past mag daar worden afgebroken, en verder breekt er niets af', () => {
+  const op = (naam, soort) => [...A.naamStijl(naam, soort).matchAll(/--streep-(\d+):auto/g)].map(m => +m[1]);
+  for (const soort of ['affiche', 'kop', 'breed']) for (const naam of ['Kijklijst', 'Voor als het regent', 'Films waarbij je het beste iets warms over je heen trekt']) assert.deepEqual(op(naam, soort), [], `${naam} (${soort})`);
+  const lang = op('Samenzweringstheorieën'); assert.ok(lang.includes(4) && !lang.includes(8), 'naast elkaar op een telefoon wel, groot op een laptop niet: ' + lang); assert.deepEqual(lang, lang.map((x, i) => i), 'smaller past nooit beter');
+  assert.deepEqual(op('Samenzweringstheorieën', 'breed'), [0, 1], 'over de hele breedte van een telefoon past het, op een kaart van een tablet niet');
+});
+test('naam: tussen de films in Activiteiten nooit groter dan op de lijst zelf', () => {
+  const maat = ['sm', 'base', 'xl', 'kop', '2xl', '3xl', '4xl'];
+  for (const naam of ['Koud', 'Dieren die de baas zijn', 'Films waarbij je het beste iets warms over je heen trekt', 'Samenzweringstheorieën']) {
+    const kop = A.naamMaten(naam, 'kop'); A.naamMaten(naam, 'breed').forEach((m, i) => assert.ok(maat.indexOf(m) <= maat.indexOf(kop[i]), `${naam}: ${m} ${kop[i]}`));
+  }
+  assert.equal(A.naamMaten('Koud', 'breed')[3], '4xl'); assert.equal(A.naamMaten('Dieren die de baas zijn', 'breed')[3], '3xl');
+});
 test('naam: de breedtes in de opmaak zijn dezelfde als waar de maat voor is uitgerekend', () => {
   for (const [soort, bestand] of [['affiche', 'affiche.css'], ['kop', 'style.css']]) {
     const css = readFileSync(new URL('../src/features/lijsten/' + bestand, import.meta.url), 'utf8');
-    const regels = [...css.matchAll(new RegExp(`@container ${soort} \\(min-width: ([\\d.]+)rem\\) \\{[^}]*--naam-(\\d+)`, 'g'))].map(m => [+m[1], +m[2]]);
+    const regels = [...css.matchAll(new RegExp(`@container ${soort} \\(min-width: ([\\d.]+)rem\\) \\{[^}]*--naam-(\\d+)[^}]*--streep-\\2\\)`, 'g'))].map(m => [+m[1], +m[2]]);
     assert.deepEqual(regels, A.SOORT[soort].vanaf.map((v, i) => [v, i]).slice(1), soort);
   }
 });
