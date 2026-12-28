@@ -7,7 +7,10 @@
 .lkop .afwaaier { align-items: flex-start; padding-top: calc(var(--knop-top) + 14px); } .lkop .afwaaier .po { width: 112px; height: 168px; margin: 0 -12px; border-radius: var(--radius-sm); box-shadow: 0 6px 18px var(--kleur-schaduw); }
 .lkop .afwaaier .po:nth-child(odd):not(:only-child) { margin-top: 5px; }
 .lkop #fknop { margin-top: -38px; }
-#ltekst { padding: 14px 24px 22px; }
+/* de lijst van een vriend: geen knop. Zijn plek blijft, want die meldt dat het beeld voorbij is (film/knop.js) */
+#panel .lkop #fknop:empty { width: 1px; height: 0; margin: 0; } #panel .lkop #fknop:empty + #ltekst { padding-top: 20px; } #fdok:empty::before { content: none; }
+#panel .lkop:has(> #fknop:empty) > #lbeeld:has(.afwaaier) { height: auto; }
+#ltekst { padding: 14px min(24px, 1.5rem) 22px; }   /* samen hooguit 3rem: daar rekent SOORT.kop mee */
 #ltekst h1 { margin: 0; font: var(--gewicht-groot) var(--naam-0)/1.1 var(--font-kop); letter-spacing: var(--spatie-groot); text-wrap: balance; overflow-wrap: anywhere; }
 @container kop (min-width: 16.5rem) { #ltekst h1 { font-size: var(--naam-1); } }
 @container kop (min-width: 20rem) { #ltekst h1 { font-size: var(--naam-2); } }

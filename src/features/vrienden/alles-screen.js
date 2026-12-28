@@ -1,7 +1,8 @@
 // Alles van een vriend: zijn films, reviews of lijsten (venster 'vanVriend': {naam: id, soort, sort, n}) en één lijst
-// (venster 'lijstVan': {naam: id, id}). Alleen tekenen.
+// (venster 'lijstVan': {naam: id, id}). Een lijst is een affiche, net als die van jou (features/lijsten). Alleen tekenen.
 import { esc } from '../../core/format.js';
 import { openSheet } from '../../core/sheets.js';
+import { vensterHtml } from '../../core/venster.js';
 import { t, fmtKort } from '../../core/i18n/index.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { META, want } from '../../core/tmdb/meta.js';
@@ -11,8 +12,12 @@ import { affiche } from '../../ui/affiche.js';
 import { cijferTekst } from '../../ui/stars.js';
 import { kopBalk } from '../../ui/balk.js';
 import { card4, phHtml, bigPoster } from '../film/parts.js';
+import { afficheKnop } from '../lijsten/affiche.js';
+import { afficheVanAnder } from '../lijsten/logic.js';
+import { lijstPagina } from '../lijsten/screen.js';
 import { meldKnop } from '../melden/screen.js';
 import { bron } from './bron.js';
+import { laadLijst, lijstStand } from './lijst-logic.js';
 import { standHtml, laadFout } from './stand.js';
 
 const tk = (k, v) => t('vrienden.sam.' + k, v);
@@ -31,7 +36,9 @@ function filmsHtml(d, films) {
 }
 const reviewHtml = (r, p) => { const titel = titelBij({ id: r.filmId, custom: r.custom, titel: r.titel }), film = r.custom ? phHtml(titel, true) : `<button data-open="${r.filmId}" aria-label="${esc(titel)}">${bigPoster(r.filmId, titel, 'w154')}</button>`;
   return `<li>${film}<div><b>${esc(titel)}</b><span>${cijferTekst(r.r)}<small>${r.moment ? fmtKort(r.moment) : ''}</small></span><q class="citaat">${esc(maskeer(r.citaat))}</q>${r.kb ? meldKnop({ soort: 'review', doel: r.kb, wie: p.gebruikersnaam }) : ''}</div></li>` };
-const lijstHtml = (l, p) => `<li><button data-vlijst="${esc(l.id)}" data-van="${esc(p.id)}"><span class="lposters">${l.films.slice(0, 4).map(id => bigPoster(id, '', 'w154')).join('')}</span><b>${esc(maskeer(l.naam))}</b><small>${t('lijsten.aantal', { n: l.aantal })}</small></button></li>`;
+/** Een tik op het affiche opent die lijst. l = Lijst, p = van wie hij is (echt-vormen.js). */
+export const naarLijst = (l, p) => `data-vlijst="${esc(l.id)}" data-van="${esc(p.id)}"`;
+const lijstenHtml = (lijsten, p) => vensterHtml('vriendlijsten-' + p.id, lijsten, l => afficheKnop(afficheVanAnder(l), naarLijst(l, p)), { cls: 'lafgrid' });
 
 /** Er is (nu) niets te laten zien: aan het laden, een fout met 'Opnieuw proberen', privé geworden, of weg. */
 const niets = (s, naam, weg) => standHtml(s, laadFout, 'samenOpnieuw') || `<p class="vstand">${s.stand === 'prive' ? esc(tk('prive', { naam })) : t('vrienden.echt.pv.' + weg)}</p>`;
@@ -39,14 +46,15 @@ export function drawVanVriend(d) {
   bron().laadSamen?.(d.naam);
   const s = bron().samen(d.naam), p = s.persoon, naam = p?.naam || '';
   const inhoud = s.stand !== 'ok' ? niets(s, naam, 'weg')
-    : d.soort === 'films' ? filmsHtml(d, s.ander) : d.soort === 'reviews' ? `<ul class="vreviews">${s.reviews.map(r => reviewHtml(r, p)).join('')}</ul>` : `<ul class="vlijsten">${s.lijsten.map(l => lijstHtml(l, p)).join('')}</ul>`;
-  openSheet(`${kopBalk({ titel: esc(tk(d.soort + 'Van', { naam })) })}<div class="vvan">${inhoud}</div>`, { kaal: true, tabs: true, smal: d.soort !== 'films' });
+    : d.soort === 'films' ? filmsHtml(d, s.ander) : d.soort === 'reviews' ? `<ul class="vreviews">${s.reviews.map(r => reviewHtml(r, p)).join('')}</ul>` : lijstenHtml(s.lijsten, p);
+  openSheet(`${kopBalk({ titel: esc(tk(d.soort + 'Van', { naam })) })}<div class="vvan">${inhoud}</div>`, { kaal: true, tabs: true, smal: d.soort === 'reviews' });
 }
+/** Een film op zijn lijst. Eentje die nog komt (lijst-logic.js) is een leeg vak: zo verspringt er niets. */
+const opLijst = f => (f.komt ? '<div class="g4"><span class="po"></span></div>' : kaart(f));
 export function drawVriendLijst(d) {
-  bron().laadSamen?.(d.naam);
-  const s = bron().samen(d.naam), l = s.lijsten?.find(x => x.id === d.id), p = s.persoon;
-  if (!l) return openSheet(kopBalk({ titel: esc(p?.naam || '') }) + niets(s.fout ? { ...s, stand: 'fout' } : s, p?.naam || '', 'lijstWeg'), { kaal: true, tabs: true, smal: true });
-  const films = (l.items || l.films.map(id => ({ id }))).map(f => ({ ...f, r: s.ander.find(x => x.id === f.id)?.r }));
-  openSheet(`${kopBalk({ titel: esc(maskeer(l.naam)), onder: esc(`${p.naam}, ${t('lijsten.aantal', { n: l.aantal })}`) })}<div class="vvan">${films.length ? `<div class="g4grid">${films.map(kaart).join('')}</div>` : `<p class="vstand">${t('vrienden.echt.pv.lijstLeeg')}</p>`}
-    ${bron().voorbeeld ? '' : meldKnop({ soort: 'lijst', doel: l.id, wie: p.gebruikersnaam })}</div>`, { kaal: true, tabs: true });
+  laadLijst(d);
+  const { stand, fout, persoon: p, lijst: l, films } = lijstStand(d), naam = p?.naam || '';
+  if (!l) return openSheet(`${kopBalk({ titel: esc(naam) })}${niets({ stand, fout }, naam, 'lijstWeg')}`, { kaal: true, tabs: true, smal: true });
+  lijstPagina({ a: afficheVanAnder(l), blok: 'vriendlijst-' + l.id, films, teken: opLijst, onder: esc(`${naam}, ${t('lijsten.aantal', { n: l.aantal })}`), leeg: `<p class="lleeg">${t('vrienden.echt.pv.lijstLeeg')}</p>`,
+    na: (stand === 'fout' ? standHtml({ stand, fout }, laadFout, 'samenOpnieuw') : '') + (bron().voorbeeld ? '' : meldKnop({ soort: 'lijst', doel: l.id, wie: p.gebruikersnaam })) });
 }
