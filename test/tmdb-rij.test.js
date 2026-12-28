@@ -1,6 +1,7 @@
 // De rij van core/tmdb/meta.js (want): de film die je opent gaat meteen, lijsten blijven in de rij en worden gebundeld
 // getekend, geen dubbele verzoeken, en geen kringetje als de klok van het toestel voorloopt.
 // Via de server (flags.tmdbServer) met nep-fetch en nep-Supabase; geen netwerk, de filmgegevens zijn verzonnen.
+import './hulp/zonder-toeval.js';
 import 'fake-indexeddb/auto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

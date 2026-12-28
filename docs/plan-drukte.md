@@ -127,6 +127,8 @@ Waar: `intern.activiteit_uit`, `intern.gesprekken`, een nieuwe vraag voor de laa
 
 ### 6. Rustig terugkomen na een storing
 
+✅ **Gebouwd op 28 december.** Elke telefoon wacht na een storing een ander stukje langer, tot anderhalf keer zo lang. Hier is niets op de server voor nodig: het gaat mee met de volgende versie.
+
 Valt de server even weg, dan proberen alle telefoons de live-verbinding na precies 1, 2, 5 en 10 seconden opnieuw, en daarna haalt elke telefoon meteen zijn gesprekken op. Met duizend telefoons is dat elke keer een golf, en die kan de server meteen weer omver duwen.
 
 - Overal een beetje toeval in de wachttijd. De quiz doet dat al (`features/quiz/echt.js`).

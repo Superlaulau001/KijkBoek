@@ -5,6 +5,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { SUPABASE } from './project.js';
 import { haalMetLimiet, LIMIET, binnenTijd, zekerOffline } from '../netwerk.js';
+import { gespreid } from '../geduld.js';
 import { opOnline, opVoorgrond } from '../levensloop.js';
 
 /** Serverfuncties die alleen iets lezen: ook ophalen, al is het een POST. En 'stuur': hetzelfde bericht nog eens versturen geeft nooit een dubbel. */
@@ -78,6 +79,9 @@ for (const op of [opOnline, opVoorgrond]) op(magWeerVerversen);
 let client = null, metCodes = null;
 /** Alleen voor tests: een nep-client in plaats van de echte. */
 export function zetClientVoorTest(c) { client = metCodes = c; gevraagd = null }
+/** Live valt bij een storing bij iedereen tegelijk weg. Zelf probeert supabase-js het bij iedereen na precies 1, 2, 5 en dan steeds 10 seconden weer. */
+export const LIVE_OPNIEUW = [1000, 2000, 5000, 10_000, 20_000, 30_000];
+const reconnectAfterMs = keer => gespreid(LIVE_OPNIEUW[Math.min(keer, LIVE_OPNIEUW.length) - 1] ?? LIVE_OPNIEUW[0]);
 const VAST = { global: { fetch: haal }, db: { retry: false } };
 /** De ene Supabase-client van de app (sessie in localStorage, ververst zichzelf). Ook voor core/store/server.js. */
 export function geefClient() {
@@ -87,7 +91,7 @@ export function geefClient() {
     // sync (en het verversen van de sessie, dus ook de filmgegevens via de server) voor altijd vast
     // retry: supabase-js haalt iets wat mislukt zelf nog drie keer op (na 1, 2 en 4 s). Zonder internet zag je dan zeven seconden 'Laden…', en een verzoek
     // dat bleef hangen duurde vier keer de tijdslimiet. Opnieuw proberen doen we zelf: de sync na een paar tellen, de schermen met een knop
-    ...VAST
+    ...VAST, realtime: { reconnectAfterMs }
   });
   return client;
 }

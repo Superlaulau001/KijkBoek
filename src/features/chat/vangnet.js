@@ -8,7 +8,7 @@ import { liveStand } from '../../core/gedeeld/live.js';
 import { chatAan, infoVan, isDicht, kijkNog, misteIets, werkBij, verstuurWachtende } from './logic.js';
 
 export const VANGNET_MS = 15_000;
-const geduld = maakGeduld(VANGNET_MS - 1000, 2 * 60e3);   // iets korter dan een ronde, anders valt er steeds net een tussenuit
+const geduld = maakGeduld(VANGNET_MS - 1000, 2 * 60e3, 0);   // iets korter dan een ronde, anders valt er steeds net een tussenuit
 
 /** Ophalen wat je miste, en versturen wat bleef liggen. open = id van het open gesprek. */
 export const bij = open => { if (chatAan()) { werkBij(open); verstuurWachtende() } };

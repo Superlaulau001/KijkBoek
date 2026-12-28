@@ -1,4 +1,5 @@
 // Wanneer Start de Top 10 en het vel ophaalt, en wat er daarna met de pagina gebeurt. Met een nagebootste server en een eigen klok.
+import './hulp/zonder-toeval.js';
 import 'fake-indexeddb/auto';
 import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';

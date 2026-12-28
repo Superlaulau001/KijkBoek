@@ -1,4 +1,5 @@
 // Sync tegen een nep-server (core/store/sync.js): omhoog, omlaag, twee toestellen, verwijderen, pagina's, planner.
+import './hulp/zonder-toeval.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { syncEenKeer, startSync, naWijziging, BROK, VERS_MS } from '../src/core/store/sync.js';

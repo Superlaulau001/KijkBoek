@@ -6,12 +6,13 @@
 // bij een ander account gaat het kanaal dicht. supabase-js verbindt zelf opnieuw na een storing, en houdt de
 // toegangssleutel van het kanaal bij als de sessie wordt ververst.
 import { onthoudenAccount, supabase } from '../auth/index.js';
+import { gespreid } from '../geduld.js';
 import { opVoorgrond, opAchtergrond, isVoorgrond } from '../levensloop.js';
 
 const SOORTEN = new Set(['bericht', 'gelezen', 'verwijderd', 'verborgen', 'groep', 'quiz']);   // verborgen: door moderatie (S6); groep: naam of leden (S8); quiz: verzet of afgezegd
 /** Sluit de server het kanaal zelf, dan na zoveel ms opnieuw proberen, en elke keer dat het weer misgaat twee keer zo laat (tot maxMs). */
 export const LIVE = { opnieuwMs: 5000, maxMs: 60_000 };
-let kanaal = null, van = null, client = null, bijSein = null, bijVerbonden = null, aan = false, stand = 'uit', wacht = 0, timer = 0;
+let kanaal = null, van = null, client = null, bijSein = null, bijVerbonden = null, aan = false, stand = 'uit', wacht = 0, timer = 0, viel = false;
 
 /** Hoe staat de verbinding? 'uit' | 'verbinden' | 'verbonden' | 'fout' */
 export const liveStand = () => stand;
@@ -44,11 +45,11 @@ async function beginnen() {
   k.on('broadcast', { event: '*' }, m => { const s = leesSein(m); if (s && bijSein) bijSein(s) });
   k.subscribe(st => {
     if (kanaal !== k) return;
-    if (st === 'SUBSCRIBED') { const was = stand; stand = 'verbonden'; wacht = 0; if (was !== 'verbonden' && bijVerbonden) bijVerbonden() }
-    else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') stand = 'fout';   // supabase-js probeert het zelf opnieuw
+    if (st === 'SUBSCRIBED') { const was = stand, storing = viel; stand = 'verbonden'; wacht = 0; viel = false; if (was !== 'verbonden' && bijVerbonden) bijVerbonden(storing) }
+    else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { stand = 'fout'; viel = true }   // supabase-js probeert het zelf opnieuw
     else if (st === 'CLOSED') {   // de server sloot het: dan doet supabase-js niets meer
-      kanaal = null; stand = 'fout'; clearTimeout(timer);
-      timer = setTimeout(start, wacht = Math.min(wacht * 2 || LIVE.opnieuwMs, LIVE.maxMs));
+      kanaal = null; stand = 'fout'; viel = true; clearTimeout(timer);
+      timer = setTimeout(start, gespreid(wacht = Math.min(wacht * 2 || LIVE.opnieuwMs, LIVE.maxMs)));
     }
   });
   kanaal = k;
@@ -62,14 +63,15 @@ async function stoppen() {
 let gekoppeld = false;
 /**
  * Live aanzetten (alleen met flags.chat; de feature roept dit aan). opSein({soort, gesprek, volgnr}) bij elk seintje;
- * opVerbonden() als de verbinding (opnieuw) staat: dan kan er iets gemist zijn, dus even bijwerken.
+ * opVerbonden(storing) als de verbinding (opnieuw) staat: dan kan er iets gemist zijn, dus even bijwerken. storing: hij viel weg. Dat overkomt iedereen
+ * tegelijk als de server even weg was, dus dan niet allemaal op hetzelfde moment.
  */
 export function zetLiveAan({ opSein, opVerbonden } = {}) {
   bijSein = opSein || null; bijVerbonden = opVerbonden || null; aan = true;
   if (!gekoppeld) {
     gekoppeld = true;
     opVoorgrond(() => { start() });
-    opAchtergrond(() => { stop() });
+    opAchtergrond(() => { viel = false; stop() });
     supabase().then(sb => sb.geefClient().auth.onAuthStateChange(ev => {
       if (ev === 'SIGNED_OUT') stop(); else if (ev === 'SIGNED_IN') setTimeout(start);
     })).catch(() => {});

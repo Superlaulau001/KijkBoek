@@ -1,4 +1,5 @@
 // Ontdek met bekende regisseurs (features/ontdek/bekend): ophalen bij een nagebootste TMDB, bewaren, en wat er op de schermen komt. Geen netwerk.
+import './hulp/zonder-toeval.js';
 import { test, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

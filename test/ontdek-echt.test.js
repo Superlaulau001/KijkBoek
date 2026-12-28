@@ -1,5 +1,6 @@
 // Ontdek met echte inhoud (plan-nieuw-ontdek, stap 4): ophalen, bewaren en omzetten naar de vorm van de schermen. Met een
 // nagebootste server; geen netwerk.
+import './hulp/zonder-toeval.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

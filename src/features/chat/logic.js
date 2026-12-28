@@ -227,7 +227,7 @@ async function haalGelezenIn(g) {
 /** De live verbinding aanzetten (core/gedeeld/live.js). open() = id van het open gesprek (of null), terug(id) = je bladert daarin terug. */
 export const startLive = ({ open, terug = () => false }) => { openId = open; bladert = terug; return zetLiveAan({
   opSein: s => { if (chatAan()) opSein(s) },
-  opVerbonden: () => { if (chatAan()) { werkBij(open(), true); verstuurWachtende() } }
+  opVerbonden: storing => { const bij = () => { if (chatAan()) { werkBij(open(), true); verstuurWachtende() } }; if (storing) straks('terug', bij, 1, DRUK.terug); else bij() }
 }) };
 
 /** Een seintje van de server: {soort: 'bericht' | 'gelezen' | 'verwijderd' | 'verborgen' | 'groep' | 'quiz', gesprek, volgnr}. */

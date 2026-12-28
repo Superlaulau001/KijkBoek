@@ -1,6 +1,7 @@
 // Films bij een filter (features/zoeken/bladeren.js): steeds 21 erbij terwijl TMDB er 20 per pagina geeft, wat overblijft
 // ligt klaar, geen dubbele films, fouten zonder kringetje, en een ander filter terwijl er nog geladen wordt.
 // Nep-server, geen netwerk; de films zijn verzonnen.
+import './hulp/zonder-toeval.js';
 import 'fake-indexeddb/auto';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';

@@ -9,6 +9,7 @@ import { verlopen, ruimSleutelsOp, DAG, LOS_DAGEN } from './bewaar.js';
 import { store } from '../store/index.js';
 import { toast } from '../toast.js';
 import { t, lang } from '../i18n/index.js';
+import { gespreid } from '../geduld.js';
 import { opVoorgrond } from '../levensloop.js';
 import { werk, tel } from '../meting/index.js';
 
@@ -132,7 +133,7 @@ function later(id, full, achter) {
     const l = [...opnieuw]; opnieuw.clear();
     for (const [id, o] of l) want(id, o.full, false, false, o.achter);
     straks();   // de achtergrondrij stond stil
-  }, OPNIEUW.na);
+  }, gespreid(OPNIEUW.na));
   opnieuwT.unref?.();   // alleen in Node (tests): houdt het proces niet wakker; in de app is dit een getal en gebeurt er niets
 }
 

@@ -1,6 +1,8 @@
 // Wanneer synchroniseert de app? Nooit twee rondes tegelijk, en na een fout vanzelf opnieuw. Alleen sync.js gebruikt dit.
 
-/** Mislukt een ronde (server even weg, slecht netwerk), dan vanzelf opnieuw na zoveel ms; blijft het mislukken, dan steeds de laatste. */
+import { gespreid } from '../geduld.js';
+
+/** Mislukt een ronde (server even weg, slecht netwerk), dan vanzelf opnieuw na zoveel ms; blijft het mislukken, dan steeds de laatste. Elk toestel wacht nog een ander stukje langer (gespreid). */
 export const OPNIEUW = [10e3, 30e3, 120e3, 300e3];
 /** Blijf je bezig (steeds binnen `wacht` ms iets nieuws), dan gaat er hooguit na zoveel ms toch iets omhoog. */
 export const HOOGUIT_MS = 10e3;
@@ -13,7 +15,7 @@ export const HOOGUIT_MS = 10e3;
  * Geeft doe() false (mislukt), dan vanzelf nog eens na opnieuw[0] ms, daarna opnieuw[1], enzovoort: anders bleef een wijziging
  * op het toestel tot je weer iets veranderde of de app opnieuw opende.
  */
-export function maakPlanner(doe, { wacht = 2000, hooguit = HOOGUIT_MS, opnieuw = OPNIEUW, timer = setTimeout, stopTimer = clearTimeout } = {}) {
+export function maakPlanner(doe, { wacht = 2000, hooguit = HOOGUIT_MS, opnieuw = OPNIEUW, spreid = gespreid, timer = setTimeout, stopTimer = clearTimeout } = {}) {
   let bezig = null, nogEens = false, heel = false, t = null, mis = 0, gestopt = false, eerste = 0, haast = false;
   function straks(ms) { if (t) stopTimer(t); t = timer(() => { t = null; begin() }, ms); t?.unref?.() }   // unref: alleen Node (tests)
   function begin() {
@@ -27,7 +29,7 @@ export function maakPlanner(doe, { wacht = 2000, hooguit = HOOGUIT_MS, opnieuw =
       finally {
         bezig = null; mis = gelukt ? 0 : mis + 1; heel ||= !gelukt && h;
         // staat er al een seintje klaar, dan is dat eerder: niet uitstellen
-        if (!gestopt && !t) { if (nogEens) straks(haast ? 0 : wacht); else if (!gelukt) straks(opnieuw[Math.min(mis, opnieuw.length) - 1]) }
+        if (!gestopt && !t) { if (nogEens) straks(haast ? 0 : wacht); else if (!gelukt) straks(spreid(opnieuw[Math.min(mis, opnieuw.length) - 1])) }
         nogEens = false;
       }
     })();
