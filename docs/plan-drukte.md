@@ -76,6 +76,12 @@ Dit staat al in [plan-backup.md](plan-backup.md), stap 3 tot en met 6. Wat er no
 
 ### 2. Een wachter die jou mailt
 
+✅ **Gebouwd op 28 december** (migratie 49, functie `gezond`). Nog niet op een server. Daarna maakt Laurens het account bij UptimeRobot, met drie adressen en elk om de vijf minuten:
+
+1. `https://<project>.supabase.co/functions/v1/gezond`: de server en de database antwoorden.
+2. `https://<project>.supabase.co/functions/v1/gezond/alles`: er is niets aan de hand. Open je dit adres in je browser, dan lees je in gewone taal wat er is.
+3. De website.
+
 Onze eigen mails lopen via dezelfde server. Ligt die plat, dan komt er dus ook geen mail. Daarom kijkt er iemand van buiten mee.
 
 - **Een kleine functie `gezond`** met twee adressen. Het eerste zegt alleen of de server en de database antwoorden. Het tweede zegt 'goed', of wat er aan de hand is: de laatste backup is ouder dan 30 uur, een nachttaak mislukte, een mail wacht langer dan 2 uur, de database is voor meer dan 75% vol, filmgegevens zijn deze maand vaker opgehaald dan 75% van wat mag, of een vraag duurt gemiddeld langer dan een kwart seconde. Dataverkeer kan de database zelf niet zien: dat blijft een blik in het dashboard.
