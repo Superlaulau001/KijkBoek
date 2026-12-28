@@ -8,6 +8,7 @@
 // Zonder testnaam: alle bestanden in supabase/tests/database. Daarna pas (met akkoord) het testproject: npm run db:test.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { controleer } from './contract.mjs';
 import { nieuweDb } from './db-nieuw.mjs';
 
 const [map, filter = ''] = process.argv.slice(2);
@@ -29,5 +30,6 @@ for (const f of readdirSync(TESTS).filter(f => f.endsWith('.test.sql') && f.incl
   console.log(`${goed ? '✓' : '✗'} ${f}: ${ok} ok, ${mis.length} niet ok, plan ${plan || 'ontbreekt'}`);
   if (!goed) console.log([...mis, ...uitleg].join('\n'));
 }
+if (!filter) { const db = await nieuweDb(map); if (await controleer(db)) fout = true; await db.close() }   // blijven de apps die al bij mensen staan werken?
 console.log(fout ? 'Er ging iets mis.' : `Alles goed: ${totaal} tests.`);
 process.exit(fout ? 1 : 0);

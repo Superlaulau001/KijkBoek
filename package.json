@@ -14,6 +14,7 @@
     "preview": "vite preview --host",
     "test": "node tools/test.mjs",
     "regels": "node tools/check-regels.mjs",
+    "serverstand": "node tools/serverstand.mjs",
     "db:test": "node tools/db-test.mjs",
     "rls:test": "node tools/rls-test.mjs",
     "tmdb:test": "node tools/tmdb-test.mjs",

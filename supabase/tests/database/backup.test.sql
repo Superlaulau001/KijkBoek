@@ -3,7 +3,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> backup; na akkoord npm run db:test. Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(77);
+select plan(89);
 
 -- schone start binnen deze transactie
 delete from intern.backups; delete from intern.instellingen; delete from intern.meldingen;
@@ -194,6 +194,30 @@ select pg_temp.kopie(n) from generate_series(0, 40) n where n <> 3;
 select is((select (b ->> 'gelukt') || ' van ' || (b ->> 'nachten') from intern.backup_bericht() b), '27 van 28', 'later gaat het over de laatste 28 nachten');
 delete from intern.backups where nacht > intern.backup_nacht_af() - 30;
 select is((select (b ->> 'soort') || ' ' || (b -> 'vorige' ->> 'dagen') from intern.backup_bericht() b), 'geen -2', 'al 30 nachten niets: de laatste goede is bij Cloudflare ook weg');
+
+-- ---------- een extra kopie, vlak voor een migratie (migratie 45) ----------
+reset role;
+select ok(not has_function_privilege('service_role', 'intern.backup_extra()', 'execute') and not has_function_privilege('authenticated', 'intern.backup_extra()', 'execute'), 'om een extra kopie vragen kan alleen bij de database zelf');
+delete from intern.backups; delete from intern.instellingen;
+update intern.mail_stand set backup_bezig_at = null, backup_nacht = null, backup_maand = null, backup_extra_at = null;
+select is(intern.backup_extra(), null, 'extra: het adres is nog niet bekend');
+insert into intern.instellingen (sleutel, waarde) values ('project_url', 'https://proef.supabase.co');
+insert into intern.backups (nacht, begonnen_at, klaar_at, naam, bytes, sha256, rijen, migratie, slot, accounts, films)
+  select intern.backup_nacht(), now() - interval '6 minutes', now() - interval '6 minutes', 'gewoon', 1, repeat('a', 64), '{}', '1', 'einde1', er.accounts, er.films from er;
+select is((select count(*)::int from intern.backup_claim()), 0, 'de kopie van vannacht is er: geen nieuwe');
+select isnt(intern.backup_extra(), null, 'extra: de functie wordt gebeld');
+create temp table extra1 on commit drop as select * from intern.backup_claim();
+select is((select count(*)::int from extra1), 1, 'extra: mag, ook al is er vannacht een kopie gemaakt');
+select is((select count(*)::int from intern.backup_claim()), 0, 'extra: één keer vragen is één kopie');
+select isnt(intern.backup_extra(), null, 'nog een keer vragen');
+select is((select count(*)::int from intern.backup_claim()), 0, 'extra: niet terwijl er een loopt');
+select is(intern.backup_klaar((select id from extra1), pg_temp.gegevens()), true, 'extra: gelukt naast de gewone van die nacht');
+select is((select count(*)::int from intern.backups where nacht = intern.backup_nacht() and klaar_at is not null), 2, 'er zijn nu twee kopieën van deze nacht');
+update intern.backups set nacht = intern.backup_nacht_af();
+select is((select (intern.backup_bericht() ->> 'gelukt')::int), 1, 'de mail telt één gelukte nacht, geen twee');
+update intern.mail_stand set backup_extra_at = now() - interval '11 minutes'; delete from intern.backups where extra;
+update intern.backups set nacht = intern.backup_nacht();
+select is((select count(*)::int from intern.backup_claim()), 0, 'een oude vraag telt niet meer');
 
 select * from finish();
 rollback;

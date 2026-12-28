@@ -184,7 +184,9 @@ Eén keer, en ik zeg bij elke stap waar je moet klikken:
 
 1. In de nacht van 25 december belt de database de functie voor het eerst zelf. In de ochtend komen er dan twee mails. Rond 08:00 'Fillem test: kijk even naar de backup van 24 december 2026', want door de 200 verzonnen mensen is die groter dan 8 MB, de grens die nu nog op het testproject staat. En rond 09:00 'Fillem test: de backups gaan goed'.
 2. Eén nacht expres laten mislukken, met een fout slot en een open proefmelding. De ochtend erna horen er twee mails te komen: over de backup en over de melding. Daarna het goede slot terugzetten uit `~/fillem-slot.txt`, en de proefmelding weghalen. Hiervoor is apart akkoord nodig.
-3. Op 28 december kijken of de eerste kopie bij Cloudflare weg is.
+   - ⏳ **Loopt sinds 28 december, 12:58 (akkoord gegeven).** Het foute slot en één proefmelding staan op het testproject. De pogingen zijn op 29 december om 05:10, 06:10 en 07:10, de mails horen er rond 08:00 te zijn.
+   - **Daarna terugzetten:** eerst het slot, met `npx supabase secrets set --env-file ~/fillem-slot.txt --remote=ozdkidllkamoddzpiedu --yes`. Dan de melding, op het testproject: `delete from intern.meldingen where id = 'eb8c1bca-e7b7-4108-92de-9f56e50db9a5'`. Kijk de nacht erna of er weer een kopie is.
+3. ✅ Op 28 december kijken of de eerste kopie bij Cloudflare weg is. Klopt: van de zes kopieën staan alleen die van 26, 27 en 28 december er nog.
 
 **Hoe het met stap 4 staat:**
 

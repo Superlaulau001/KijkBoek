@@ -5,6 +5,7 @@ import { join, relative, sep } from 'node:path';
 import { WAARSCHUW_DAGEN, MAX_DAGEN } from '../src/core/tmdb/bewaar.js';
 import { MIN_IOS } from './ios-native.mjs';
 import { dubbelGebruikt } from './css-variabelen.mjs';
+import { brekend, VANAF } from './migratie-regels.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const SRC = join(ROOT, 'src');
@@ -172,15 +173,23 @@ for (const { naam, plekken } of dubbelGebruikt(bestanden.filter((p) => p.endsWit
   fout(maat.pad, maat.regel, `${naam} is hier een maat, maar in ${kleur.pad}:${kleur.regel} een kleur: geef één van de twee een andere naam`);
 }
 
+// 12. Geen migratie die een app breekt die al op iemands iPhone staat (docs/veilig-wijzigen.md).
+for (const f of readdirSync(join(ROOT, 'supabase/migrations')).filter((f) => f.endsWith('.sql') && f >= VANAF)) {
+  for (const { regel, naam, wat } of brekend(readFileSync(join(ROOT, 'supabase/migrations', f), 'utf8'))) {
+    fout(`supabase/migrations/${f}`, regel, `${naam} ${wat}: een oude app kan daardoor breken. Eerst het nieuwe erbij, het oude pas later weg. Kan het geen kwaad, zet er dan '-- oude apps: <waarom>' boven`);
+  }
+}
+
 // 8. Release-bewaker (alleen met RELEASE=1, bijv. vóór een App Store-build, en in `npm run website:live`): dingen die alleen tijdens het bouwen mogen.
 if (process.env.RELEASE) {
-  const { flags } = await import('../src/flags.js');
+  const { flags } = await import('../src/flags.js'), { VERSION } = await import('../src/app.config.js');
   if (flags.devBackup) fout('src/flags.js', 0, 'release: devBackup moet uit (backup-export/import en -herinnering zijn alleen voor het bouwen)');
   if (flags.vriendenDemo) fout('src/flags.js', 0, 'release: vriendenDemo moet uit (Apple keurt voorbeeldinhoud af)');
   if (flags.ontdekDemo) fout('src/flags.js', 0, 'release: ontdekDemo moet uit (verzonnen makers en filmhuizen; Apple keurt voorbeeldinhoud af)');
   if (flags.ontdekBekend) fout('src/flags.js', 0, 'release: ontdekBekend moet uit (bekende regisseurs die niet meedoen met Fillem; dat mag alleen in de testversie)');
   if (flags.quizDemo) fout('src/flags.js', 0, 'release: quizDemo moet uit (een verzonnen quiz; Apple keurt voorbeeldinhoud af)');
   if (flags.quiz && !(flags.vrienden && flags.chat && flags.groepen && flags.melden && flags.goud)) fout('src/flags.js', 0, 'release: de quiz werkt alleen samen met vrienden, chat, groepen, melden en goud');
+  if (process.env.RELEASE !== 'website' && !existsSync(join(ROOT, 'supabase/contract', `${VERSION}.json`))) fout('supabase/contract', 0, `release: bewaar eerst wat versie ${VERSION} van de server verwacht (node tools/contract.mjs <map> --bewaar)`);
   if (flags.meten) fout('src/flags.js', 0, 'release: meten moet uit (de opstartmeting is alleen om te testen)');
   if (!flags.profielSync) fout('src/flags.js', 0, 'release: profielSync moet aan (na migratie 44 op het echte project), anders is iemand met een nieuwe telefoon zijn profielfoto, naam en zin kwijt');
   if ((flags.vrienden || flags.reviews || flags.chat) && !flags.melden) fout('src/flags.js', 0, 'release: met vrienden, reviews of chat moet melden aan (Apple-richtlijn 1.2: inhoud van gebruikers kunnen melden)');
