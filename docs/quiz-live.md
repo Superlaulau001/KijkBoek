@@ -6,8 +6,8 @@ Claude vraagt vóór elke stap met een 🔒 of het mag. Een ja geldt voor die en
 
 | Stap | Wat | Wie | Stand |
 | --- | --- | --- | --- |
-| [1](#1-zelf-spelen-op-je-iphone) | Het voorbeeld spelen op je iPhone | Laurens | ⬜ |
-| [2](#2-het-pakket-voor-meldingen) | 🔒 Het pakket voor meldingen | Claude, daarna Laurens op zijn iPhone | ⬜ |
+| [1](#1-zelf-spelen-op-je-iphone) | Het voorbeeld spelen op je iPhone | Laurens | ✅ Ontwerp goedgekeurd op 28 december 2026, met het rode gordijn |
+| [2](#2-het-pakket-voor-meldingen) | 🔒 Het pakket voor meldingen | Claude, daarna Laurens op zijn iPhone | 🟡 Geïnstalleerd op 28 december 2026; proberen op de iPhone moet nog |
 | [3](#3-het-testproject) | 🔒 Alles op het testproject, en daar testen | Claude | ⬜ |
 | [4](#4-een-week-in-twintig-minuten) | Een hele week in twintig minuten, met drie testaccounts | Samen | ⬜ |
 | [5](#5-de-drukteproef) | 🔒 250 spelers tegelijk, over het echte internet | Claude | ⬜ |
