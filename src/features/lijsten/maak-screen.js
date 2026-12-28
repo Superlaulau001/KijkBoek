@@ -18,7 +18,7 @@ import { affiche, begin, stand, treffers, volgendBeeld } from './maak-logic.js';
 
 const schil = d => `${kopBalk({ titel: t(d.lid ? 'lijsten.aanpassen' : 'lijsten.nieuweLijst') })}<div class="lmaak">
   <div class="lmlinks"><div class="laf lmaf"><div id="lmbeeld"></div>
-    <label class="aftekst"><b class="lmnaam"><span id="lmspiegel" aria-hidden="true"></span><textarea id="ln" rows="1" maxlength="60" enterkeyhint="done" autocomplete="off" placeholder="${t('lijsten.naamLabel')}" aria-label="${t('lijsten.naamLabel')}"></textarea></b><small id="lmaantal" role="status"></small></label>
+    <label class="aftekst"><b class="lmnaam"><span id="lmspiegel" aria-hidden="true"></span><textarea id="ln" rows="1" maxlength="60" enterkeyhint="done" autocomplete="off" spellcheck="false" placeholder="${t('lijsten.naamLabel')}" aria-label="${t('lijsten.naamLabel')}"></textarea></b><small id="lmaantal" role="status"></small></label>
     <button class="lmander" data-act="lmbeeld" hidden>${t('lijsten.anderBeeld')}</button></div>
     <div class="lmkleuren" role="group" aria-label="${t('lijsten.kleur')}">${Array.from({ length: KLEUREN }, (_, i) => `<button data-lmkleur="${i + 1}" aria-label="${t('lijsten.kleurNr', { n: i + 1 })}"><i style="background:var(--lijst-${i + 1})"></i></button>`).join('')}</div></div>
   <div class="lmfilms"><div id="lmkop"></div><div id="lmuit"></div></div></div>
