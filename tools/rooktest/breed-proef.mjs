@@ -138,7 +138,8 @@ proef('Een korte vraag is een venster in het midden, met een kruisje, en ernaast
 
 proef('Een schakelaar en de vink op een affiche zijn ook op een groot scherm te zien', 'laptop', async ({ A }) => {
   const naar = naam => naarScherm({ A }, SCHERMEN.find(s => s[0] === naam));
-  await naar('profiel-kijk'); klopt('de schakelaar heeft een vlak', await A.ev(`return getComputedStyle($('.switch .sw')).backgroundColor`) !== 'rgba(0, 0, 0, 0)');
+  // een schakelaar staat nu alleen in het quizbeheer; hier gaat het om de opmaak
+  await naar('profiel-lijsten'); klopt('de schakelaar heeft een vlak', await A.ev(`$('#v-profiel').insertAdjacentHTML('beforeend','<label class="switch" id="proef"><input type="checkbox"><span class="sw"></span></label>');const k=getComputedStyle($('#proef .sw')).backgroundColor;$('#proef').remove();return k`) !== 'rgba(0, 0, 0, 0)');
   await naar('lijst-kiezen'); await klik(A, '#panel [data-ltog]'); await sleep(400);
   klopt('de vink op het affiche heeft een vlak', await A.ev(`return getComputedStyle($('#panel [data-ltog][aria-pressed="true"] .lvink')).backgroundColor`) !== 'rgba(0, 0, 0, 0)');
 });
@@ -195,7 +196,7 @@ proef('Aanpassen met de muis: pijl omlaag rolt de pagina en je cijfer blijft. Me
 
 proef('Het venster smaller of breder maken terwijl je typt (of je tablet draaien): je tekst en de cursor blijven staan', 'laptop', async ({ A }) => {
   const breed = width => A.doe('Emulation.setDeviceMetricsOverride', { width, height: 800, deviceScaleFactor: 1, mobile: false }).then(() => sleep(400)), id = idVan(10), weg = `for(let i=0;i<5&&!$('#sheet').hidden;i++){(await import('/src/core/sheets.js')).closeSheet();await w(400)}`;
-  for (const [wat, openen, sel] of [['een nieuwe lijst', `await sheet({k:'lmake',id:${id}})`, '#ln'], ['een lijst hernoemen', `await sheet({k:'list',lid:store.lists.all()[0].id});click('[data-act="lren"]')`, '#ln'],
+  for (const [wat, openen, sel] of [['een nieuwe lijst', `await sheet({k:'lmake',id:${id}})`, '#ln'], ['een lijst hernoemen', `await sheet({k:'lmake',lid:store.lists.all()[0].id,naar:'naam'})`, '#ln'],
     ['een review', `await open(${id});click('#panel [data-kb-pas]')`, '#rev'], ['een eigen film', `await sheet({k:'add',titel:'Alien'})`, '#nt'], ['een nieuw gesprek', `await sheet({k:'nieuwGesprek'})`, '#panel input[type="search"]']]) {
     await breed(690); await A.ev(`${openen};await w(200);const e=$('${sel}');e.focus();e.value='Mijn getypte tekst';e.dispatchEvent(new Event('input',{bubbles:true}));e.setSelectionRange(4,4)`);
     for (const maat of [720, 1110, 690]) { await breed(maat); gelijk(`${wat}, ${maat} breed`, await A.ev(`const e=$('${sel}');return [e?.value,document.activeElement===e,e?.selectionStart,e?.selectionEnd]`), ['Mijn getypte tekst', true, 4, 4]) }

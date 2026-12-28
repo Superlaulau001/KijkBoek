@@ -15,5 +15,7 @@ b, strong { font-weight: 600; }
 .citaat { font-family: var(--font-mens); font-weight: 400; font-size-adjust: .5155; letter-spacing: 0; quotes: none; }   /* New York heeft lagere kleine letters: zo oogt een review even groot als gewone tekst */
 /* alleen voor VoiceOver */
 .vo { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* 'Verminder beweging' op het toestel: nergens in de app schuift of vervaagt iets */
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* website: geen animatie als de browser hem zelf al liet zien (vegen om terug te gaan), of als je op dit scherm begint (core/adres.js) */
 html.direct .panel,html.direct .scrim{transition:none}
