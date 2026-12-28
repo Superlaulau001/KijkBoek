@@ -1,5 +1,6 @@
 // Het venster 'In welke lijst?': je lijsten als affiches naast elkaar. Een tik zet de film erin: dan zit zijn poster op het affiche geplakt.
 // Nog een tik haalt hem er weer uit. desc: {id, rij, net}. rij = de volgorde waarin ze staan, net = in deze lijst zette je hem zojuist.
+import { $, zetRijen } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
@@ -23,6 +24,7 @@ export function drawLPick(d) {
     return `<button class="lafk" data-ltog="${esc(id)}" aria-pressed="${erin}" aria-label="${esc(x.naam)}, ${t('lijsten.aantal', { n: x.aantal })}">${afficheHtml(x, erin ? plak(f, d.net === id) : '')}</button>`;
   };
   openSheet(`<div class="lkies"><div class="lkoprij"><h2>${t('lijsten.inWelke')}</h2>${nieuweKnop('lnew')}</div><p class="vo">${esc(f.t)}</p>
-  <div class="hscroll lafrij">${d.rij.map(knop).join('')}</div><button class="fmklaar" data-act="close">${t('lijsten.klaar')}</button></div>`);
+  <div id="lkrij"></div><button class="fmklaar" data-act="close">${t('lijsten.klaar')}</button></div>`);
+  zetRijen($('#lkrij'), '<div class="hscroll lafrij" data-rij="lijsten"></div>', { lijsten: d.rij.map(knop) });   // alleen het affiche dat verandert wordt opnieuw getekend
   d.net = null;   // het plakken zie je één keer
 }

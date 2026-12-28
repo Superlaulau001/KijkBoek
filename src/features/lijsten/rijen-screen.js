@@ -1,6 +1,6 @@
 // Je films in een lijst onder elkaar, om zelf op volgorde te zetten of weg te halen. Het nummer blijft staan, de film schuift: zo zie je steeds welke plek hij
 // krijgt. Het slepen zelf staat in rijen-sleep.js, wat er bewaard wordt in rijen-logic.js.
-import { $, zetHtml } from '../../core/dom.js';
+import { $, zetHtml, kern } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet, topS } from '../../core/sheets.js';
@@ -25,7 +25,7 @@ function rij({ it, nr }, i, tot) {
 export function tekenRijen(d = topS()) {
   const rs = rijen(d), vak = $('#panel .lrijen'); if (!rs || !vak) { drawRijen(d); return }
   const tot = rs.filter(r => r.nr).length; d.op = rs.map(r => r.it.id); vak.dataset.n = rs.length; vak.dataset.cijfers = Math.min(4, String(tot).length);   // hoe groot de nummers kunnen (rijen.css)
-  zetHtml(vak, vensterHtml('lijstrijen-' + d.lid, rs, (r, i) => rij(r, i, tot), { tag: 'ul', cls: 'lrblok' }));
+  const html = vensterHtml('lijstrijen-' + d.lid, rs, (r, i) => rij(r, i, tot), { tag: 'ul', cls: 'lrblok' }); zetHtml(vak, html, kern(html));
 }
 /** Venster 'lijstRijen'. desc: {lid, weg} (rijen-logic.js) */
 export function drawRijen(d) {

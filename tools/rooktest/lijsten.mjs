@@ -14,9 +14,10 @@ setTimeout(() => { console.log('\nTOTALE TIMEOUT (150 s), gestopt.'); sluit().th
 
 const STIL = `for(let i=0,goed=0;i<60&&goed<3;i++){await w(30);goed=document.getAnimations().some(a=>a.playState==='running'&&a.effect?.getComputedTiming().endTime!==Infinity)?0:goed+1}`;
 const waar = async (t, wat, code) => { for (let i = 0; i < 120; i++) { if (await t.ev(`return !!(${code})`)) return; await sleep(50) } throw new Error('duurde te lang: ' + wat) };
-/** Het midden van een knop. Ligt er iets overheen, of staat hij niet in beeld, dan is dat een fout. */
+/** Het midden van een knop. Ligt er iets overheen, of staat hij niet in beeld, dan is dat een fout. Na het stilstaan opnieuw opzoeken: de pagina kan zich intussen
+ *  opnieuw getekend hebben (een echte vinger heeft daar geen last van, core/shell.js wacht tot hij los is). */
 const midden = async (t, sel) => {
-  const [x, y, mis] = await t.ev(`const e=await tot(()=>$(${JSON.stringify(sel)}));${STIL}e.scrollIntoView({block:'nearest'});await w(40);const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o=document.elementFromPoint(x,y);return [x,y,o===e||e.contains(o)?'':(o?.id||o?.className||'niets')+'']`);
+  const [x, y, mis] = await t.ev(`await tot(()=>$(${JSON.stringify(sel)}));${STIL}const e=await tot(()=>$(${JSON.stringify(sel)}));e.scrollIntoView({block:'nearest'});await w(40);const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o=document.elementFromPoint(x,y);return [x,y,o===e||e.contains(o)?'':(o?.id||o?.className||'niets')+'']`);
   if (mis) throw new Error(`${sel} is niet aan te raken: daar ligt ${mis}`); return [x, y];
 };
 /** Neer, bewegen en los: met een vinger, of met de muis. */
@@ -34,7 +35,7 @@ const RIJEN = `[...document.querySelectorAll('#panel .lrij')].map(r=>(r.querySel
 const eerste = (t, n = 4) => t.ev(`return ${RIJEN}.slice(0,${n})`), naamloos = l => l.map(r => r.replace(/^\S+ /, ''));
 async function naarLijst(t, naam) {
   await t.ev(`await tot(()=>!$('#intro'));__kb.navigate('tab',{id:'profiel'});await w(200);click('.ptabs [data-cv="lijsten"]');await tot(()=>$('#v-profiel [data-list]'));${STIL}`);
-  await t.ev(`const b=[...document.querySelectorAll('#v-profiel [data-list]')].find(x=>x.textContent.includes(${JSON.stringify(naam)}));if(!b)throw new Error('geen affiche van '+${JSON.stringify(naam)});b.id='proeflijst'`); await tik(t, '#proeflijst'); await waar(t, 'de lijst gaat open', `$('#panel #ltekst h1')?.textContent===${JSON.stringify(naam)}`);
+  const id = await t.ev(`const b=[...document.querySelectorAll('#v-profiel [data-list]')].find(x=>x.textContent.includes(${JSON.stringify(naam)}));if(!b)throw new Error('geen affiche van '+${JSON.stringify(naam)});return b.dataset.list`); await tik(t, `#v-profiel [data-list="${id}"]`); await waar(t, 'de lijst gaat open', `$('#panel #ltekst h1')?.textContent===${JSON.stringify(naam)}`);
 }
 const KNOP = `#panel #fknop button`, naarMenu = async t => { await t.ev(`$('#panel').scrollTop=0`); await tik(t, KNOP); await waar(t, 'het menu', `$('#panel .lmenu')`) };
 async function naarRijen(t, naam) { await naarLijst(t, naam); await naarMenu(t); await tik(t, '#panel [data-act="lijstVolg"]'); await tik(t, '#panel [data-lvolg="eigen"]'); await waar(t, 'de rijen', `$('#panel .lrij')`); await t.ev(STIL) }
@@ -127,6 +128,13 @@ proef('Kies er een, een andere volgorde, een nieuwe naam, en de lijst verwijdere
   await naarMenu(A); await tik(A, '#panel [data-act="lijstVolg"]'); await tik(A, '#panel [data-lvolg="titel"]'); await waar(A, 'terug op de lijst', `!$('#panel .lmenu')`); gelijk('op titel', (await bewaard(A, DIEREN)).volg, 'titel');
   await naarMenu(A); await tik(A, '#panel [data-act="lren"]'); await waar(A, 'de naam', `document.activeElement?.id==='ln'`); await typ(A, ' en meer'); await A.ev(`document.activeElement.blur()`); await tik(A, '#panel [data-act="lsave"]'); await waar(A, 'de nieuwe naam', `$('#panel #ltekst h1')?.textContent==='Met dieren en meer'`);
   await naarMenu(A); await tik(A, '#panel [data-act="ldel"]'); gelijk('eerst nog eens vragen', !!await bewaard(A, 'Met dieren en meer'), true); await sleep(650); await tik(A, '#panel [data-act="ldel"]'); await waar(A, 'terug op Profiel', `$('#sheet').hidden`); gelijk('weg', await bewaard(A, 'Met dieren en meer'), null);
+});
+
+proef('Nieuwe gegevens die niets veranderen: elke lijstenpagina blijft staan, en een tik verandert alleen dat ene affiche', 'telefoon', async ({ A }) => {
+  const zelfde = (waar, vak) => A.ev(`await w(900);const e=[...document.querySelectorAll('${vak} *')];(await import('/src/core/shell.js')).render(true);(await import('/src/core/sheets.js')).refreshSheet();await w(200);return e.filter(x=>!x.isConnected).length`).then(n => gelijk(waar + ': vervangen', n, 0));
+  await naarLijst(A, DIEREN); await zelfde('de lijst', '#panel'); await zelfde('je lijsten', '#v-profiel .pdeel'); await naarMenu(A); await zelfde('het menu', '#panel'); await tik(A, '#panel [data-act="lijstVolg"]'); await tik(A, '#panel [data-lvolg="eigen"]'); await waar(A, 'de rijen', `$('#panel .lrij')`); await zelfde('de rijen', '#panel');
+  await A.ev(`const {createList}=await import('/src/features/lijsten/logic.js');for(const name of ['Vier','Vijf','Zes'])createList({name,items:[]});__kb.navigate('film',{id:${idVan(0)}});await w(700);await openMenu();$('#panel .fmenu [data-lpick], #panel .fmenu [data-act="lpick"]').click();await tot(()=>$('#panel .lafrij .lafk'))`); await zelfde('in welke lijst', '#panel');
+  gelijk('een tik', await A.ev(`const r=$('#panel .lafrij'),k=[...r.children];r.scrollLeft=420;await w(120);const van=r.scrollLeft;k[4].click();await w(400);return [k.map(x=>x.isConnected),r.isConnected&&r.scrollLeft===van,r.children[4].getAttribute('aria-pressed')]`), [[true, true, true, true, false, true], true, 'true']);
 });
 
 proef('Je affiche delen: een plaatje van 1080 bij 1920, ook van je kijklijst', 'telefoon', async ({ A }) => {
