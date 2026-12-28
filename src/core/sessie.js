@@ -87,9 +87,9 @@ function volgAccount() {
   if (a) location.reload(); else afgemeld();
 }
 
-/** 'Nu synchroniseren' koppelen aan: de verbinding komt terug, de app komt weer naar voren. En `weg` (versturen wat nog wacht) aan: je doet de app weg. */
-function luister(nu, weg) {
-  const af = [opOnline(nu), opVoorgrond(nu), opAchtergrond(weg)];
+/** 'Nu synchroniseren' koppelen aan: de verbinding komt terug, de app komt weer naar voren (`terug`: niet als het net nog gebeurde). En `weg` (versturen wat nog wacht) aan: je doet de app weg. */
+function luister(nu, weg, terug) {
+  const af = [opOnline(nu), opVoorgrond(terug), opAchtergrond(weg)];
   return () => af.forEach(f => f());
 }
 

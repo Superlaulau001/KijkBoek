@@ -395,8 +395,61 @@ test('de sync: na een wijziging alleen versturen, maar na vijf minuten ook weer 
   const wijzig = async key => { const w = ronde(); await a.lokaal.schrijf({ films_v3: [film(key)] }); naWijziging(); await w };
   let r = ronde(); const stop = startSync(ctx(a, s), { onKlaar: u => klaar(u), wacht: 5 });
   try {
-    await r; const eerste = gehaald; assert.ok(eerste >= 4, 'bij het openen: alles ophalen');
+    await r; const eerste = gehaald; assert.ok(eerste >= 1, 'bij het openen: ook ophalen');
     await wijzig('m2'); assert.equal(gehaald, eerste); assert.equal(s.tabellen.films.size, 2);
     nu += VERS_MS + 1; await wijzig('m3'); assert.ok(gehaald > eerste); assert.equal(s.tabellen.films.size, 3);
   } finally { Date.now = echtNu; await stop() }
+});
+
+// ---------- in één vraag: is er iets nieuws? (server.overzicht, migratie 47) ----------
+const MIN = 60e3;
+/** Een toestel waarvan alle vier de tabellen gevuld en rustig zijn. */
+async function rustig(opties) {
+  const s = nepServer(opties), a = nepToestel({ films_v3: [film('m1')], logs: [log('m1')], lists: [{ id: uuid(), name: 'Top', items: [], ...meta() }], prefs: [{ id: uuid(), name: 'diensten', value: [8], ...meta() }] });
+  for (const na of [0, 6, 12]) await syncEenKeer(ctx(a, s), NU + na * MIN);
+  return { s, a };
+}
+const vragen = async (s, fn) => { const was = s.keerGehaald; await fn(); return s.keerGehaald - was };
+
+test('niets nieuws: één vraag in plaats van zes; een server die het nog niet kent, werkt op de oude manier', async () => {
+  const { s, a } = await rustig(); assert.equal(await vragen(s, () => syncEenKeer(ctx(a, s), NU + 20 * MIN)), 1);
+  const oud = await rustig({ overzicht: false }); assert.equal(await vragen(oud.s, () => syncEenKeer(ctx(oud.a, oud.s), NU + 20 * MIN)), 7, 'de vraag die hij niet kent, en de zes van altijd');
+});
+
+test('een tabel die hier en op de server leeg is, kost niets; komt er later iets, dan komt dat gewoon binnen', async () => {
+  const s = nepServer(), a = nepToestel(); assert.equal(await vragen(s, () => syncEenKeer(ctx(a, s), NU)), 1);
+  const b = nepToestel({ lists: [{ id: uuid(), name: 'Top', items: [], ...meta() }] }); await syncEenKeer(ctx(b, s), NU + MIN); await syncEenKeer(ctx(a, s), NU + 2 * MIN); assert.equal(a.st.lists.size, 1);
+});
+
+test('iets nieuws op één plek: alleen dat wordt opgehaald, ook als er iets is weggehaald', async () => {
+  const { s, a } = await rustig(), b = nepToestel(); await syncEenKeer(ctx(b, s), NU + 13 * MIN);
+  const f = waarden(b.st.films_v3)[0]; b.st.films_v3.set(f.id, { ...f, rating: 90, dirty: 1 }); await syncEenKeer(ctx(b, s), NU + 14 * MIN);
+  assert.equal(await vragen(s, () => syncEenKeer(ctx(a, s), NU + 20 * MIN)), 3, 'de vraag vooraf, de film, en of er nog meer was'); assert.equal(waarden(a.st.films_v3)[0].rating, 90);
+  const l = waarden(b.st.lists)[0]; b.st.lists.set(l.id, { ...l, deleted_at: '2026-12-10T12:50:00.000Z', dirty: 1 }); await syncEenKeer(ctx(b, s), NU + 21 * MIN);
+  await syncEenKeer(ctx(a, s), NU + 22 * MIN); assert.ok(waarden(a.st.lists)[0].deleted_at);
+});
+
+test('een trage transactie zet later iets met een eerder tijdstip neer: dat zie je niet aan de nieuwste rij, dus zolang het kan wordt er wel gekeken', async () => {
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m1')] }); await syncEenKeer(ctx(a, s), NU); await syncEenKeer(ctx(a, s), NU + MIN);
+  const eerste = waarden(s.tabellen.films)[0]; s.zet('films', { ...eerste, id: uuid(), key: 'm2', film_id: 2, updated_at: new Date(Date.parse(eerste.updated_at) - 2000).toISOString() });
+  await syncEenKeer(ctx(a, s), NU + 2 * MIN); assert.equal(a.st.films_v3.size, 2);
+});
+
+test('elders gewist, of lang weg geweest: ook met één vraag komt alles goed', async () => {
+  const { s, a } = await rustig(); await s.wisAlles(); const uit = await syncEenKeer(ctx(a, s), NU + 20 * MIN); assert.equal(uit.gewist, true); assert.equal(a.st.films_v3.size, 0);
+  const t = await rustig(); t.s.tabellen.films.clear(); await syncEenKeer(ctx(t.a, t.s), NU + 79 * 864e5); assert.equal(t.a.st.films_v3.size, 1, 'nog geen 80 dagen');
+  await syncEenKeer(ctx(t.a, t.s), NU + (79 + 81) * 864e5); assert.equal(t.a.st.films_v3.size, 0, 'na 80 dagen wordt alles vergeleken');
+});
+
+test('de films zijn van het toestel verdwenen, maar de cursor niet: dan komt alles terug', async () => {
+  const { s, a } = await rustig(); a.st.films_v3.clear(); await syncEenKeer(ctx(a, s), NU + 20 * MIN); assert.equal(a.st.films_v3.size, 1);
+});
+
+test('even weg en weer terug: binnen een minuut geen nieuwe ronde, wel als er nog iets weg moet', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: NU }); const klaar = () => new Promise(r => setImmediate(() => setImmediate(() => setImmediate(r))));
+  const s = nepServer(), a = nepToestel({ films_v3: [film('m1')] }); let terug, weg;
+  const stop = startSync(ctx(a, s), { luister: (nu, w, tr) => { terug = tr; weg = w; return () => {} } }); await klaar();
+  assert.equal(await vragen(s, async () => { weg(); t.mock.timers.tick(30e3); await terug(); t.mock.timers.tick(5000); await klaar() }), 0);
+  const f = film('m2'); a.st.films_v3.set(f.id, f); await terug(); t.mock.timers.tick(5000); await klaar(); assert.equal(s.tabellen.films.size, 2, 'dit moest nog weg');
+  t.mock.timers.tick(61e3); assert.ok(await vragen(s, async () => { await terug(); await klaar() }) > 0); await stop();
 });

@@ -13,6 +13,8 @@
 //   cursors: { get(tabel) → {at, id} of null, set(tabel, {at, id}) }   (servertijd, per account en tabel; 'gewist': zie onder, 'onderweg': onderweg.js)
 //   server.laatsteBon(toestel) (optioneel) → het nummer dat het laatst aankwam, '' = nog geen, null = de server weet het niet
 //   server.stand() (optioneel) → gewist_op van het account (servertijd) of null: 'Alles wissen' op een ander toestel
+//   server.overzicht() (optioneel) → {gewist, teruggezet, laatste: {tabel: tijd van de nieuwste rij}}: in één vraag wat de twee hieronder en vier keer haal() zeggen.
+//     null = de server kent dat nog niet, dan vragen we het los
 //   server.teruggezet() (optioneel) → is de database teruggezet naar een backup? Zie teruggezet.js
 //
 // Volgorde: eerst omhoog (wat dirty is), dan omlaag (alles na de cursor). Laatste aankomst bij de server wint. Iets nog eens versturen omdat het antwoord
@@ -33,6 +35,9 @@ export const TOMBSTONE_DAGEN = 30;    // zacht verwijderd en verstuurd: na 30 da
 export const VOLLEDIG_DAGEN = 80;
 /** Na een eigen wijziging gaat die alleen omhoog. Is het langer dan dit geleden dat er ook iets werd opgehaald, dan dat meteen mee. */
 export const VERS_MS = 5 * 60e3;
+
+/** Kom je zo kort na een hele ronde terug in de app (even een berichtje gelezen), dan hoeft er niet weer een. Wat nog weg moet, gaat wel. */
+export const TERUG_MS = 60e3;
 
 const DAG = 864e5;
 
@@ -142,15 +147,19 @@ async function ruimTombstonesOp({ lokaal }, nu) {
  * vijf minuten na de laatste rij nog eens terug, dan komt daar niets meer bij: `rustig`. Dan verder precies vanaf die rij. Anders haalde na
  * een import elke ronde al je films opnieuw op, elke keer dat je de app opende.
  * g = de server is teruggezet (teruggezet.js): wat hier uit dat stuk staat en later is dan wat er binnenkomt, blijft.
+ * o = wat server.overzicht() aan het begin van de ronde zei. Is een tabel `rustig` en staat er niets nieuwers dan zijn cursor, dan vragen we niets. Ook niet als hij hier en daar leeg is. Verder altijd wel: zolang
+ * hij niet rustig is, kan er nog iets met een eerder tijdstip bij komen, en dat zie je niet aan de nieuwste rij.
  * → aantal records dat lokaal veranderde
  */
-async function omlaag({ lokaal, server, cursors }, nu, g) {
+async function omlaag({ lokaal, server, cursors }, nu, g, o) {
   let aantal = 0;
   for (const store of VOLGORDE) {
-    const tabel = TABELLEN[store], c = (await lokaal.alle(store)).length ? cursors.get(tabel) : null;
+    const tabel = TABELLEN[store], leeg = !(await lokaal.alle(store)).length, c = leeg ? null : cursors.get(tabel);
     // gesynct ontbreekt bij oude cursors: dan het moment van de laatste rij (één keer te vaak volledig is niet erg)
     const volledig = !!c && nu - (c.gesynct || Date.parse(c.at)) > VOLLEDIG_DAGEN * DAG;
     const rustig = !!c && !volledig && !!c.rustig;
+    const daar = o && !g ? o.laatste[tabel] || '' : null;
+    if (daar !== null && (c ? rustig && daar <= c.at : leeg && !daar)) { if (c) cursors.set(tabel, { ...c, gesynct: nu }); continue }
     const vanaf = !c || volledig ? null : rustig ? c.at : new Date(Date.parse(c.at) - OVERLAP_MS).toISOString();
     const rijen = await alleRijen(server, tabel, vanaf, rustig ? c.id : null);
     // niets binnen (de meeste rondes): geen stap in de schrijfrij nodig
@@ -189,11 +198,12 @@ async function omlaag({ lokaal, server, cursors }, nu, g) {
  * verder (omlaag haalt op wat er sindsdien op de server staat).
  * De eerste keer op een toestel (of als de cursors weg zijn) gaat alleen weg wat hier van vóór dat wissen is en al verstuurd was. De rest is nieuwer.
  * Elk brok zegt erbij welk wissen dit toestel kent, zodat de server een brok kan weigeren dat nog onderweg was toen er gewist werd.
+ * o = server.overzicht(), als dat net gevraagd is.
  * → true als er gewist is
  */
-async function wasGewist({ lokaal, server, cursors }) {
+async function wasGewist({ lokaal, server, cursors }, o) {
   if (!server.stand) return false;
-  const op = (await server.stand()) || '', bekend = cursors.get('gewist');
+  const op = (o ? o.gewist : await server.stand()) || '', bekend = cursors.get('gewist');
   if (bekend && (!op || op <= bekend.at)) return false;   // servertijden van PostgREST zijn als tekst te vergelijken
   let gewist = !!bekend;
   if (op) await lokaal.rij(async () => {
@@ -208,16 +218,17 @@ async function wasGewist({ lokaal, server, cursors }) {
 }
 
 /**
- * Eén volledige sync: (gewist elders?), (nog iets onderweg?), omhoog, omlaag, opruimen. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
+ * Eén volledige sync: (hoe staat de server ervoor?), (gewist elders?), (nog iets onderweg?), omhoog, omlaag, opruimen. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
  * blijft gelukt (dirty records die nog niet verstuurd zijn, gaan de volgende keer mee).
  * Met heel: false alleen het eerste deel (na een eigen wijziging): dat scheelt twee derde van de verzoeken.
  * → {omhoog, omlaag, opgeruimd, fouten, gewist, heel}
  */
 export async function syncEenKeer(ctx, nu = Date.now(), { heel = true } = {}) {
   if (ctx.lokaal.begin) await ctx.lokaal.begin();
-  const [vooraf, g] = await Promise.all([wasGewist(ctx), heel ? gat(ctx) : null]), daar = await zekerWeten(ctx), up = await omhoog(ctx), gewist = vooraf || up.gewist;
+  const o = heel && ctx.server.overzicht ? await ctx.server.overzicht() : null;
+  const [vooraf, g] = await Promise.all([wasGewist(ctx, o), heel ? gat(ctx, o) : null]), daar = await zekerWeten(ctx), up = await omhoog(ctx), gewist = vooraf || up.gewist;
   if (!heel && !gewist) return { omhoog: up.aantal, omlaag: daar, opgeruimd: 0, fouten: up.fouten, gewist, heel: false };
-  const down = daar + await omlaag(ctx, nu, g);
+  const down = daar + await omlaag(ctx, nu, g, o);
   // de server is teruggezet: wat hij kwijt is nog een keer omhoog, en pas daarna opruimen (ook iets weghalen moet hij opnieuw horen)
   const nog = g && await opnieuwVersturen(ctx, g) ? await omhoog(ctx) : { aantal: 0, fouten: up.fouten, gewist };
   const opgeruimd = await ruimTombstonesOp(ctx, nu);
@@ -234,7 +245,7 @@ export const naWijziging = () => planner && planner.seintje();
 
 /**
  * Start de sync (fase 1, na inloggen). ctx = {lokaal, server, cursors}; opties: onKlaar(uitkomst), onFout(err), luister
- * (functie die `nu` en `weg` aan gebeurtenissen koppelt: online en app weer voor, app naar de achtergrond; geeft een stop-functie terug).
+ * (functie die `nu`, `weg` en `terug` aan gebeurtenissen koppelt: online, app naar de achtergrond, app weer voor; geeft een stop-functie terug).
  * Geeft een stop-functie terug; die geeft een Promise die klaar is als een lopende ronde af is.
  * Zonder ctx (geen account, flags.accounts uit) gebeurt er niets.
  */
@@ -247,7 +258,11 @@ export function startSync(ctx, { onKlaar = () => {}, onFout = e => console.warn(
     if (uit.heel) laatstHeel = nu;
     onKlaar(uit); return uit;
   }, { wacht });
-  const stop = luister ? luister(() => p.nu(), () => p.weg()) : () => {};
+  const terug = async () => {
+    const sinds = Date.now() - laatstHeel; if (!(sinds >= 0 && sinds < TERUG_MS)) return p.nu();   // onder nul: de klok van het toestel is verzet
+    try { for (const s of VOLGORDE) if ((await ctx.lokaal.alle(s)).some(r => r.dirty)) return p.seintje() } catch (e) { return p.nu() }
+  };
+  const stop = luister ? luister(() => p.nu(), () => p.weg(), terug) : () => {};
   p.nu();
   // stoppen: geen nieuwe rondes meer; geeft een Promise die klaar is als een lopende ronde af is
   return () => { stop(); p.stop(); if (planner === p) planner = null; return p.lopend() };

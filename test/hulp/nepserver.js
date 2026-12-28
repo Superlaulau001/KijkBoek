@@ -4,13 +4,14 @@
 /**
  * Server met een eigen klok (servertijd). films en voorkeuren zijn uniek op key/name per account: bij een botsing
  * wordt de bestaande rij bijgewerkt en blijft haar id (zoals sync_films in de database).
+ * overzicht: false = een server van vóór migratie 47 (sync_stand).
  * bonnen: false = een server van vóór migratie 42 (ontvangstbewijs).
  * De klok begint bij `start` en telt per wijziging een milliseconde door. loopt: hij loopt met de echte tijd mee, voor tests waarin dat uitmaakt.
  */
-export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id = 'acc-1', maxRijen = Infinity, loopt = false, bonnen = true } = {}) {
+export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id = 'acc-1', maxRijen = Infinity, loopt = false, bonnen = true, overzicht = true } = {}) {
   const tabellen = { films: new Map(), kijkbeurten: new Map(), lijsten: new Map(), voorkeuren: new Map() };
   const UNIEK = { films: 'key', voorkeuren: 'name' };
-  let klok = start, offline = false, voorStuur = null, gewistOp = null, weiger = null, keerGestuurd = 0, merk = null; const bon = new Map();
+  let klok = start, offline = false, voorStuur = null, gewistOp = null, weiger = null, keerGestuurd = 0, merk = null, keerGehaald = 0; const bon = new Map();
   const begin = Date.now(), tik = () => new Date(klok = Math.max(klok + 1, loopt ? start + Date.now() - begin : 0)).toISOString();
   const kopie = o => JSON.parse(JSON.stringify(o));
   return {
@@ -23,6 +24,8 @@ export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id 
     weiger(fn) { weiger = fn },
     /** Hoe vaak stuur() is aangeroepen (ook geweigerd). */
     get keerGestuurd() { return keerGestuurd },
+    /** Hoeveel losse vragen de sync deed om iets op te halen of na te kijken. */
+    get keerGehaald() { return keerGehaald },
     /** Rij met de hand op de server zetten (bijv. een andere app, of een late transactie). */
     zet(tabel, rij) { tabellen[tabel].set(rij.id, kopie(rij)) },
     /** gewist: het laatste 'Alles wissen' dat het toestel kent. Is er intussen gewist, dan weigert de server (migratie eigen_gegevens_grenzen). */
@@ -47,16 +50,21 @@ export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id 
     async wisAlles() { if (offline) throw new Error('offline'); Object.values(tabellen).forEach(t => t.clear()); return gewistOp = tik() },
     /** Zoals laatste_bon (migratie 42): '' = nog niets van dit toestel, null = deze server kent het nog niet. */
     async laatsteBon(toestel) { if (offline) throw new Error('offline'); return bonnen ? bon.get(toestel) || '' : null },
-    async stand() { if (offline) throw new Error('offline'); return gewistOp },
+    async stand() { if (offline) throw new Error('offline'); keerGehaald++; return gewistOp },
+    /** Zoals sync_stand (migratie 47). */
+    async overzicht() {
+      if (offline) throw new Error('offline'); keerGehaald++; if (!overzicht) return null;
+      return kopie({ gewist: gewistOp, teruggezet: merk, laatste: Object.fromEntries(Object.entries(tabellen).map(([n, t]) => [n, [...t.values()].reduce((m, r) => (!m || r.updated_at > m ? r.updated_at : m), null)])) });
+    },
     /** De nachtelijke backup, en later de database daarnaar terugzetten. Zijn klok loopt gewoon door. */
     backup: () => kopie({ rijen: Object.fromEntries(Object.entries(tabellen).map(([n, t]) => [n, [...t]])), gewistOp }),
     zetTerug(b) { for (const [n, t] of Object.entries(tabellen)) { t.clear(); for (const [id, r] of kopie(b.rijen[n])) t.set(id, r) } gewistOp = b.gewistOp },
     /** De laatste stap van het draaiboek (docs/terugzetten.md): de rij 'teruggezet' in app_vlaggen. van = de tijd van de backup. */
     zetMerk(van, aan = true) { merk = { aan, waarde: van, at: tik() } },
-    async teruggezet() { if (offline) throw new Error('offline'); return merk },
+    async teruggezet() { if (offline) throw new Error('offline'); keerGehaald++; return merk },
     nu: () => new Date(klok).toISOString(),
     async haal(tabel, { vanaf, naId, limiet }) {
-      if (offline) throw new Error('offline');
+      if (offline) throw new Error('offline'); keerGehaald++;
       const na = r => !vanaf || r.updated_at > vanaf || (r.updated_at === vanaf && naId != null && r.id > naId);
       return [...tabellen[tabel].values()].filter(na)
         .sort((a, b) => (a.updated_at < b.updated_at ? -1 : a.updated_at > b.updated_at ? 1 : a.id < b.id ? -1 : 1))

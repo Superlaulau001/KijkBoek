@@ -145,6 +145,8 @@ Valt de server even weg, dan proberen alle telefoons de live-verbinding na preci
 
 ### 8. Zuiniger synchroniseren
 
+✅ **Gebouwd op 28 december** (migratie 47, `sync_stand`). Is er niets nieuws, dan is het nu één vraag in plaats van zes, en binnen een minuut na de vorige ronde geen enkele. De vlaggen gaan er niet in mee: de noodknop moet ook werken als het synchroniseren stuk is. Staat de migratie nog niet op de server, dan doet de app het op de oude manier.
+
 Gemeten over 24 uur op het echte project, met alleen jouw iPhone: 1.701 verzoeken, waarvan 1.118 om te vragen of er iets nieuws was. De app doet dat elke keer dat hij naar voren komt, ook na het Bedieningspaneel: 57% van de rondes begon binnen een minuut na de vorige. Eén gebruiker is geen probleem. Openen duizend mensen de app binnen een minuut, dan zijn het nu ongeveer 150 verzoeken per seconde, en straks 17 tot 35.
 
 - **Eén vraag in plaats van zes:** 'is er iets nieuws?' geeft in één keer de laatste wijziging van films, kijkbeurten, lijsten en voorkeuren, en meteen de vlaggen. Dat kost de database op de Mac 0,15 ms. Alleen wat nieuw is, wordt opgehaald.

@@ -13,9 +13,19 @@ function gooi(error, wat) {
   e.code = error.code; e.status = error.status; throw e;
 }
 
-/** client = createClient(…) van @supabase/supabase-js. → { stuur, haal, stand, teruggezet, wisAlles } zoals sync.js en core/sessie ze verwachten. */
+/** client = createClient(…) van @supabase/supabase-js. → { overzicht, stuur, haal, stand, teruggezet, wisAlles, … } zoals sync.js en core/sessie ze verwachten. */
 export function maakServer(client) {
+  let kent = true;
   return {
+    /** Hoe staat de server ervoor, in één vraag (sync_stand, migratie 47)? → {gewist, teruggezet, laatste: {films, kijkbeurten, …}}, of null: hij kent dat nog niet.
+     *  Dat onthouden we tot de volgende keer dat de app opent, anders kostte het juist een vraag extra. */
+    async overzicht() {
+      if (!kent) return null;
+      const { data, error } = await client.rpc('sync_stand');
+      if (error && error.code === 'PGRST202') { kent = false; return null }
+      if (error) gooi(error, 'Ophalen van de stand');
+      return data && data.laatste ? data : null;
+    },
     /** gewist_op van dit account (migratie 2), of null. */
     async stand() {
       const { data, error } = await client.from('account_stand').select('gewist_op').maybeSingle();

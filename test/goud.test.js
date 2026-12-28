@@ -166,7 +166,8 @@ test('je telefoon importeerde net 214 films en je laptop weet dat nog niet: een 
 
 test('een trage server houdt de import niet tegen, en ook dan blijft de stoel van je telefoon staan', async t => {
   await server.wisAlles(); const stop = store.koppelSync(server); await store.syncNu(); await andersWaar(films(214));
-  const stand = server.stand; let los; const vast = new Promise(r => { los = r }), weer = () => { server.stand = stand; los() }; server.stand = async () => { await vast; return stand() }; t.after(weer);
+  const { stand, overzicht } = server; let los; const vast = new Promise(r => { los = r }), weer = () => { Object.assign(server, { stand, overzicht }); los() };
+  server.stand = async () => { await vast; return stand() }; server.overzicht = async () => { await vast; return overzicht() }; t.after(weer);
   IMPORT.ophalen = 40; const r = await doe({ 'diary.csv': dagboek(films(30, 'Laptop')) }); IMPORT.ophalen = 2500; assert.deepEqual([r.herkend, store.films.all().length], [30, 30], 'van je telefoon is er nog niets binnen');
   weer(); await klaar(); assert.deepEqual([opServer().films, heeftGoud(), store.films.all().length], [214, true, 244]); await stop();
 });

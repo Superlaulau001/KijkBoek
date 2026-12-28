@@ -130,7 +130,8 @@ test('de film bestond al op de server, met een ander id: allebei de tabbladen ne
 test('één tabblad tegelijk synchroniseert', { skip: !globalThis.navigator?.locks && 'deze Node kent geen Web Locks' }, async () => {
   const a = await open(), b = await open(); let bezig = 0, meest = 0;
   const haal = server.haal.bind(server);
-  server.haal = async (...x) => { meest = Math.max(meest, ++bezig); await rust(3); try { return await haal(...x) } finally { bezig-- } };
+  const kijk = server.overzicht.bind(server), tel = fn => async (...x) => { meest = Math.max(meest, ++bezig); await rust(3); try { return await fn(...x) } finally { bezig-- } };
+  server.haal = tel(haal); server.overzicht = tel(kijk);
   for (const t of [a, b]) { t.stop(); t.stop = t.store.koppelSync(server) }
   await Promise.all([a.store.syncNu(), b.store.syncNu()]);
   assert.equal(meest, 1);

@@ -16,7 +16,8 @@ export function nogOpen(rij, cursors) {
   const g = stuk(rij);
   return g && g.tot > ((cursors.get('teruggezet') || {}).at || '') ? g : null;
 }
-export const gat = async ({ server, cursors }) => (server.teruggezet ? nogOpen(await server.teruggezet(), cursors) : null);
+/** o = server.overzicht(), als dat net gevraagd is. */
+export const gat = async ({ server, cursors }, o) => (o ? nogOpen(o.teruggezet, cursors) : server.teruggezet ? nogOpen(await server.teruggezet(), cursors) : null);
 /** Hoort dit record bij wat de server kwijt kan zijn? (servertijden zijn als tekst te vergelijken) */
 export const inGat = (r, g) => !!g && !r.dirty && r.updated_at > g.van && r.updated_at <= g.tot;
 /** Wanneer veranderde je een film of lijst voor het laatst, of haalde je iets weg (klok van het toestel)? Een kijkbeurt en een voorkeur weten dat niet: 0. */

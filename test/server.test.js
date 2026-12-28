@@ -64,3 +64,9 @@ test('stand: gewist_op uit account_stand (of null); wisAlles via de rpc wis_alle
   assert.deepEqual(w.log[0], { rpc: 'wis_alles', args: undefined });
   await assert.rejects(maakServer(nepClient({ data: null, error: { message: 'Niet ingelogd', code: '42501' } })).wisAlles(), e => e.code === '42501');
 });
+
+test('overzicht: één vraag; kent de server hem nog niet, dan vraagt hij het deze keer niet nog eens', async () => {
+  const o = { gewist: null, teruggezet: null, laatste: { films: '2026-12-10T12:00:00+00:00' } }; assert.deepEqual(await maakServer(nepClient({ data: o, error: null })).overzicht(), o);
+  const c = nepClient({ data: null, error: { code: 'PGRST202', message: 'geen functie' } }), s = maakServer(c); assert.equal(await s.overzicht(), null); assert.equal(await s.overzicht(), null); assert.equal(c.log.length, 1);
+  await assert.rejects(maakServer(nepClient({ data: null, error: { code: '57014', message: 'te traag' } })).overzicht(), /Ophalen van de stand/);
+});

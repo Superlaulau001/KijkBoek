@@ -45,9 +45,10 @@ export function maakOvernemen({ wie, inRij, laden, elders, versturen, oudWeg }) 
     const isUid = () => (onthoudenAccount() || {}).id === uid, bewaakt = isUid(), cursors = syncCursors(uid);
     const bezig = () => nogActief() && wie() === uid && (!bewaakt || isUid());
     const let_op = () => { if (!bezig()) throw new Error('sync gestopt') };
-    const alsHetMag = naam => server[naam] && (async (...a) => { let_op(); return server[naam](...a) });
+    // elke vraag, ook een die er later bij komt: na uitloggen gaat er niets meer weg
+    const alsHetMag = naam => async (...a) => { let_op(); return server[naam](...a) };
     return {
-      server: { ...server, stand: alsHetMag('stand'), laatsteBon: alsHetMag('laatsteBon'), teruggezet: alsHetMag('teruggezet'), stuur: alsHetMag('stuur'), haal: alsHetMag('haal') },
+      server: Object.fromEntries(Object.keys(server).filter(n => typeof server[n] === 'function').map(n => [n, alsHetMag(n)])),
       cursors: { get: cursors.get, set: (t, v) => bezig() && cursors.set(t, v) },
       lokaal: {
         alle: async s => (bezig() ? recordsVan(s) : []),
