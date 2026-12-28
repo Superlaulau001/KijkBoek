@@ -1,37 +1,49 @@
 /* Zoeken. Alleen tokens uit src/styles/tokens.css. */
 
 /* De kop (veld.js): de titel, het zoekveld en de knoppen. Hij blijft staan bij het rollen, en is altijd even hoog. Tik je in het veld (.open), dan schuift het
-   --op omhoog, over de titel heen. De knoppen komen op de plek waar het stond, en 'Annuleren' schuift ernaast in beeld. */
-.zkop { --op: calc(1.625rem + 12px); --onder: 12px; position: sticky; top: var(--top); z-index: 4; margin: 0 calc(-1 * var(--zij)); padding: 4px var(--zij) var(--onder); background: var(--kleur-achtergrond); }
-.ztitel { height: var(--op); transition: opacity calc(var(--duur-schuif) * .6) linear calc(var(--duur-schuif) * .35); }
-.zkop.open .ztitel { opacity: 0; transition: opacity calc(var(--duur-schuif) * .25) linear; }
-.zkop .search input:focus-visible { outline-offset: -2px; }   /* de rand binnen het veld: eronder staan de knoppen, en ernaast 'Annuleren' */
-.zveld { position: relative; z-index: 1; display: flex; align-items: center; transition: transform var(--duur-schuif) var(--ease-schuif); }
+   --op omhoog, over de titel heen. De knoppen komen op de plek waar het stond, en 'Annuleren' schuift ernaast in beeld.
+   Tijdens de beweging verandert er alleen iets aan transform en opacity, zonder wachttijd (transition-delay). Dan tekent de grafische chip haar, los van de app: tot 120
+   beeldjes per seconde, alles precies gelijk, ook als de app het druk heeft met het toetsenbord. Een breedte of marge kan dat niet: die liep steeds een beeldje achter,
+   en dat zag je (28 december 2026 gemeten). Het veld wordt daarom niet smaller: 'Annuleren' schuift er met zijn eigen achtergrond overheen (.zschuif) en neemt het eind
+   van het veld mee (.zeind: de ronde hoeken en de knop erin). */
+.zkop { --op: calc(1.625rem + 12px); --onder: 12px; --pijl: 36px; position: sticky; top: var(--top); z-index: 4; margin: 0 calc(-1 * var(--zij)); padding: 4px var(--zij) var(--onder); overflow-x: clip; background: var(--kleur-achtergrond); }
+@supports (height: round(1rem, 1px)) { .zkop { --op: calc(round(1.625rem, 1px) + 12px); } }   /* bij grotere letters geen halve pixels: dan blijven de randen en letters scherp */
+.ztitel { height: var(--op); transition: opacity var(--duur-schuif) ease-in; }
+.zkop.open .ztitel { opacity: 0; transition: opacity calc(var(--duur-schuif) * .5) linear; }
+.zveld { position: relative; z-index: 1; display: flex; height: 52px; }
+.zveld, .zschuif { will-change: transform; } .zveld, .zvlak, .zveld .search, .zschuif { transition: transform var(--duur-schuif) var(--ease-schuif); }
 .zkop.open .zveld { transform: translateY(calc(-1 * var(--op))); }
-.zterug { flex: none; display: grid; place-items: center; width: 44px; height: 52px; margin: 0 4px 0 -12px; color: var(--kleur-accent); transition: margin var(--duur-schuif) var(--ease-schuif), opacity calc(var(--duur-schuif) * .5), visibility 0s; }
-.zkop.open .zterug { margin: 0 0 0 -44px; opacity: 0; visibility: hidden; transition-delay: 0s, 0s, var(--duur-schuif); }   /* 'Annuleren' doet nu het werk */
+.zvlak { position: absolute; inset: 0; border-radius: 10px; background: var(--kleur-vlak-2); }   /* het veld zelf, altijd even breed. Wat erin staat, ligt erop */
+.zveld .search input { outline-color: transparent; background: none; } .zkop.typt .zvlak { box-shadow: inset 0 0 0 2px var(--kleur-accent); }   /* transparent: met 'hoog contrast' op een computer blijft de rand zo te zien */
+.zschuif { flex: none; position: absolute; right: 0; height: 52px; transform: translateX(100%); background: var(--kleur-achtergrond); box-shadow: 0 1px var(--kleur-achtergrond), 0 -1px var(--kleur-achtergrond); }   /* boven en onder 1px groter: halverwege een pixel zie je zo geen streepje van het veld */
+.zkop.open .zschuif { position: relative; transform: translateX(0); }   /* dezelfde plek, maar nu houdt het veld er ruimte voor vrij */
+.zeind { position: absolute; right: 100%; top: -1px; width: 52px; height: 54px; overflow: hidden; pointer-events: none; }
+.zeind::before { content: ''; position: absolute; inset: 1px 0 1px -12px; border-radius: 10px; box-shadow: 0 0 0 12px var(--kleur-achtergrond); }   /* alleen de hoeken: de rest laat het veld door */
+.zkop.typt .zeind::before { box-shadow: 0 0 0 12px var(--kleur-achtergrond), inset 0 0 0 2px var(--kleur-accent); }
+.zstop { display: block; height: 52px; margin-right: calc(-1 * var(--zij)); padding: 0 var(--zij) 0 14px; color: var(--kleur-accent); font-weight: 500; font-size: min(var(--tekst-base), 5vw); white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity calc(var(--duur-schuif) * .6) linear, visibility 0s calc(var(--duur-schuif) * .6); }   /* bij heel grote letters blijft er zo plek om te typen */
+.zkop.open .zstop { opacity: 1; visibility: visible; transition-delay: 0s; }
+/* de pijl terug, als er een filter aan staat. Hij verdwijnt onder het veld, dat naar links schuift: 'Annuleren' doet dan het werk */
+.zterug { position: absolute; left: -12px; display: grid; place-items: center; width: 44px; height: 52px; color: var(--kleur-accent); transition: opacity var(--duur-schuif) ease-in, visibility 0s; }
+.zkop.open .zterug { opacity: 0; visibility: hidden; transition: opacity calc(var(--duur-schuif) * .5) linear, visibility 0s calc(var(--duur-schuif) * .5); }
+.zkop:not(.open) .zterug:not([hidden]) ~ :is(.zvlak, .search) { transform: translateX(var(--pijl)); } .zkop:not(.open) .zterug:not([hidden]) ~ .search { margin-right: var(--pijl); }
 .zterug[hidden] { display: none; }
 .zterug svg { width: 24px; height: 24px; }
-/* 0fr → 1fr: zo wordt de knop vanzelf zo breed als zijn woord, en het veld zoveel smaller. De eerste kolom is de lege rand naast de pagina: het woord schuift zo van de schermrand af binnen */
-.zstop { flex: none; display: grid; grid-template-columns: var(--zij) 0fr; height: 52px; margin-right: calc(-1 * var(--zij)); overflow: hidden; color: var(--kleur-accent); font-weight: 500; opacity: 0; visibility: hidden; transition: grid-template-columns var(--duur-schuif) var(--ease-schuif), opacity calc(var(--duur-schuif) * .5), visibility 0s var(--duur-schuif); }
-.zkop.open .zstop { grid-template-columns: var(--zij) 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
-.zstop > span { grid-column: 1 / -1; min-width: 0; align-self: center; } .zstop i { display: block; padding: 0 var(--zij) 0 14px; font-style: normal; font-size: min(var(--tekst-base), 5vw); white-space: nowrap; }   /* bij heel grote letters blijft er zo plek om te typen */
-/* de knoppen: hoe ze eruitzien staat bij de knoppen van de tab Vrienden (.vdelen in vrienden/style.css). Ze komen pas in beeld als het veld al bijna weg is */
-.zwaar.hscroll { position: absolute; inset: auto 0 0; display: flex; gap: 6px; height: calc(var(--op) + var(--onder)); margin: 0; padding: 0 var(--zij); overflow: auto hidden; scrollbar-width: none; opacity: 0; visibility: hidden; transform: translateY(7px); transition: opacity calc(var(--duur-schuif) * .35) linear, visibility 0s calc(var(--duur-schuif) * .35), transform 0s calc(var(--duur-schuif) * .35); }
+/* de knoppen: hoe ze eruitzien staat bij de knoppen van de tab Vrienden (.vdelen in vrienden/style.css). Ze liggen onder het veld, en komen tevoorschijn als het omhoog gaat */
+.zwaar.hscroll { position: absolute; inset: auto 0 0; display: flex; gap: 6px; height: calc(var(--op) + var(--onder)); margin: 0; padding: 0 var(--zij); overflow: auto hidden; scrollbar-width: none; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity calc(var(--duur-schuif) * .5) linear, transform var(--duur-schuif) var(--ease-schuif), visibility 0s calc(var(--duur-schuif) * .5); }
 .zwaar::-webkit-scrollbar { display: none; }
-.zkop.open .zwaar { opacity: 1; visibility: visible; transform: none; transition: opacity calc(var(--duur-schuif) * .4) linear calc(var(--duur-schuif) * .55), visibility 0s calc(var(--duur-schuif) * .55), transform calc(var(--duur-schuif) * .45) ease-out calc(var(--duur-schuif) * .55); }
+.zkop.open .zwaar { opacity: 1; visibility: visible; transform: translateY(0); transition: opacity var(--duur-schuif) ease-in, transform var(--duur-schuif) var(--ease-schuif), visibility 0s; }
 .zwaar button { height: 100%; font-size: clamp(var(--tekst-xs), 3.5vw, var(--tekst-sm)); }
-@media (prefers-reduced-motion: reduce) { .zkop :is(.ztitel, .zveld, .zterug, .zstop, .zwaar), .zkop.open :is(.ztitel, .zveld, .zterug, .zstop, .zwaar) { transition: none; } .zkop .zwaar { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .zkop :is(.ztitel, .zveld, .zvlak, .search, .zschuif, .zstop, .zterug, .zwaar), .zkop.open :is(.ztitel, .zstop, .zterug, .zwaar) { transition: none; } }
 .search { position: relative; flex: 1; min-width: 0; }
 .search > svg { position: absolute; left: 14px; top: 50%; width: 22px; height: 22px; transform: translateY(-50%); color: var(--kleur-tekst-zacht); pointer-events: none; }
 .search input { display: block; width: 100%; height: 52px; padding: 0 52px 0 45px; border: 0; border-radius: 10px; background: var(--kleur-vlak-2); color: var(--kleur-tekst); font: inherit; font-size: var(--tekst-base); -webkit-appearance: none; appearance: none; }
 .search input::placeholder { color: var(--kleur-tekst-zacht); opacity: 1; }
-.search input:placeholder-shown { padding-right: 48px; text-overflow: ellipsis; } .search:has(.filterknop[hidden]) input:placeholder-shown { padding-right: 12px; }   /* rechts staat dan geen knop */
+.search input:placeholder-shown { padding-right: 48px; text-overflow: ellipsis; } .zveld:has(.filterknop[hidden]) input:placeholder-shown { padding-right: 12px; }   /* rechts staat dan geen knop */
 .search input::-webkit-search-cancel-button, .search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
-.search button { position: absolute; right: 4px; top: 4px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--kleur-tekst-zacht); }
-.search button[hidden] { display: none; }
-.search button svg { width: 22px; height: 22px; }
-.search .filterknop { color: var(--kleur-accent); }
+.zeind button { position: absolute; right: 4px; top: 5px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--kleur-tekst-zacht); pointer-events: auto; }
+.zeind button[hidden] { display: none; }
+.zeind button svg { width: 22px; height: 22px; }
+.zeind .filterknop { color: var(--kleur-accent); }
 
 /* Dun balkje onder in het zoekveld terwijl TMDB zoekt (features/zoeken/titels.js). Absoluut geplaatst, dus de lijst
    eronder verspringt niet. Pas na een korte vertraging zichtbaar: een antwoord uit het geheugen knippert niet. */

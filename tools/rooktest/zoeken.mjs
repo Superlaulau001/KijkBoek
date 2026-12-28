@@ -54,19 +54,32 @@ for (const waar of ['telefoon', 'laptop']) proef(`De knoppen komen bij je eerste
   await tot(A, 'weer weg', VELD, LEEG); gelijk('en de pagina staat er nog', await A.ev(OPEN), n);
   await tik(A, '#q'); await typ(A, 'e'); await tot(A, 'met een zoekwoord', VELD, films('e')); await tot(A, 'films', FILMS, true);
   if (A.vinger) await veeg(A, [200, 500], -160); else await A.ev(`$('#q').blur()`); await sleep(500); gelijk('getypt: de knoppen blijven', await A.ev(VELD), films('e', false));
-  await tik(A, '.search .clear'); await tot(A, 'gewist', VELD, BEZIG);
+  await tik(A, '.zkop .clear'); await tot(A, 'gewist', VELD, BEZIG);
 });
 
 for (const waar of ['telefoon', 'laptop']) proef(`Het veld schuift omhoog en weer terug, en er verspringt niets, ook niet als je al gerold was (${waar})`, waar, async ({ A }) => {
   await naarTab(A, 'browse'); await tot(A, 'open pagina', VELD, LEEG); await A.ev(`$('#scroller').scrollTop=430;await w(200)`);
-  // elk beeldje: waar houdt de kop op, waar staat de pagina eronder (zonder het rollen), en waar staat het veld?
-  const kijk = `const r=s=>$(s).getBoundingClientRect(),sc=$('#scroller');window.__p=[];(function kijk(){__p.push([Math.round(r('.zkop').bottom),Math.round(r('#res').top+sc.scrollTop),Math.round(r('.zveld').top),Math.round(r('.search').right)]);if(__p.length<240)requestAnimationFrame(kijk)})()`;
-  const stil = p => [...new Set(p.map(x => x[0] + '/' + x[1]))].length, loopt = (p, i) => new Set(p.map(x => x[i])).size > 4;
+  // elk beeldje: waar houdt de kop op, waar staat de pagina eronder (zonder het rollen), en waar staat het veld? En wat loopt er dan? Transform en opacity tekent de grafische
+  // chip zelf, als er geen wachttijd voor staat. Al het andere rekent de app per beeldje uit, en dat hapert op een iPhone zodra het toetsenbord komt
+  const kijk = `const r=s=>$(s).getBoundingClientRect(),sc=$('#scroller');window.__p=[];window.__l={};(function kijk(){__p.push([Math.round(r('.zkop').bottom),Math.round(r('#res').top+sc.scrollTop),Math.round(r('.zveld').top),Math.round(r('.zeind').right)]);for(const a of document.getAnimations())if(a.transitionProperty&&a.transitionProperty!=='visibility'&&a.effect.target.closest('.zkop')){const t=a.effect.getTiming();__l[a.transitionProperty+(t.delay?' met wachttijd':'')+(t.duration>200?' te lang':'')]=1}if(__p.length<240)requestAnimationFrame(kijk)})()`;
+  const LOOPT = `return Object.keys(__l).sort()`, SOEPEL = ['opacity', 'transform'], stil = p => [...new Set(p.map(x => x[0] + '/' + x[1]))].length, loopt = (p, i) => new Set(p.map(x => x[i])).size > 4;
   await A.ev(kijk); await tik(A, '#q'); await tot(A, 'getikt', VELD, BEZIG); await A.ev(STIL); let p = await A.ev(`return __p`); const [rust, op] = [p[0], p.at(-1)];
-  gelijk('de kop en de pagina staan stil bij het openen', stil(p), 1); gelijk('het veld schuift omhoog en wordt smaller, in kleine stapjes', [op[2] < rust[2] - 30, op[3] < rust[3] - 50, loopt(p, 2), loopt(p, 3)], [true, true, true, true]);
+  gelijk('de kop en de pagina staan stil bij het openen', stil(p), 1); gelijk('en er loopt alleen wat soepel kan', await A.ev(LOOPT), SOEPEL); gelijk('het veld schuift omhoog en wordt smaller, in kleine stapjes', [op[2] < rust[2] - 30, op[3] < rust[3] - 50, loopt(p, 2), loopt(p, 3)], [true, true, true, true]);
   gelijk('de knoppen staan onder het veld, in de kop', await A.ev(`const v=$('.search').getBoundingClientRect(),k=$('.zkop').getBoundingClientRect();return [...document.querySelectorAll('.zwaar span')].every(e=>{const r=e.getBoundingClientRect();return r.top>v.bottom&&r.bottom<k.bottom})`), true);
   await A.ev(kijk); if (A.vinger) await veeg(A, [200, 600], -120); else await A.ev(`$('#q').blur()`); await tot(A, 'terug', VELD, LEEG); await A.ev(STIL); p = await A.ev(`return __p`);
-  gelijk('en bij het sluiten', [stil(p), p.at(-1)[2], p.at(-1)[3]], [1, rust[2], rust[3]]);
+  gelijk('en bij het sluiten', [stil(p), p.at(-1)[2], p.at(-1)[3]], [1, rust[2], rust[3]]); gelijk('ook dan alleen wat soepel kan', await A.ev(LOOPT), SOEPEL);
+});
+
+proef('In de app begint het schuiven vóór het toetsenbord komt of gaat, in een browser andersom', 'telefoon', async ({ A }) => {
+  // een iPhone staat stil terwijl het toetsenbord komt: dan moet het veld al op gang zijn (veld.js). In een browser komt het toetsenbord alleen bij de tik zelf. De blauwe rand hoort bij het schuiven
+  const orde = `const o=__o.splice(0);return o`, app = aan => A.ev(aan ? `window.Capacitor={isNativePlatform:()=>true}` : `delete window.Capacitor`);
+  await naarTab(A, 'browse'); await tot(A, 'open pagina', VELD, LEEG);
+  await A.ev(`window.__o=[];document.addEventListener('transitionstart',e=>{if(e.target.matches('.zveld')&&e.propertyName==='transform')__o.push('schuift'+(getComputedStyle(document.querySelector('.zvlak')).boxShadow==='none'?'':' met rand'))});for(const n of ['focusin','focusout'])document.addEventListener(n,e=>{if(e.target.id==='q')__o.push(n==='focusin'?'komt':'gaat')})`);
+  await app(true); await tik(A, '#q'); await tot(A, 'in de app: open', VELD, BEZIG); await A.ev(STIL); gelijk('eerst schuiven, dan het toetsenbord', await A.ev(orde), ['schuift met rand', 'komt']); await typ(A, 'e'); await tot(A, 'je kunt typen', VELD, films('e')); await tik(A, '#q'); gelijk('nog een tik in het veld', await A.ev(VELD), films('e'));
+  await tik(A, '.zstop'); await tot(A, 'in de app: dicht', VELD, LEEG); await A.ev(STIL); gelijk('ook bij het sluiten eerst schuiven', await A.ev(orde), ['schuift', 'gaat']);
+  await A.ev(`$('#q').dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));$('.zstop').click();await w(300)`);
+  gelijk('tik en meteen Annuleren: het toetsenbord komt niet alsnog', [await A.ev(VELD), await A.ev(orde)], [LEEG, []]);
+  await app(false); await tik(A, '#q'); await tot(A, 'in een browser: open', VELD, BEZIG); await A.ev(STIL); gelijk('het toetsenbord meteen bij de tik', await A.ev(orde), ['komt', 'schuift met rand']);
 });
 
 proef("'Annuleren': alles terug naar hoe het was", 'telefoon', async ({ A }) => {
@@ -85,12 +98,12 @@ for (const taal of ['nl', 'en']) proef(`Regisseurs, acteurs en studio's zoeken, 
   await naarTab(A, 'browse'); await tik(A, '#q'); await tik(A, knop('makers')); await tot(A, 'nog niets getypt: bekende studio’s', `return document.querySelectorAll('#res [data-studio]').length`, 16);
   await typ(A, 'yara'); await tot(A, 'mensen en studio’s', GEVONDEN, YARA); await tik(A, '#res [data-person]'); await tot(A, 'haar pagina', `return $('#panel .kopbalk')?.innerText.trim()`, 'Yara Winter'); await tik(A, '#panel .kopbalk [data-act="back"]'); await tot(A, 'terug', `return $('#sheet').hidden`, true); gelijk('alles staat er nog', await A.ev(GEVONDEN), YARA);
   await tik(A, '#res [data-studio]'); await tot(A, 'films van de studio', `return [$('.zchips .aan')?.textContent,document.querySelectorAll('#res .gcard').length>8,$('.zkop').matches('.open')]`, ['Yara & Zus', true, false]); await tik(A, '#tback'); await tot(A, 'de pijl brengt je terug bij wat je zocht', GEVONDEN, YARA); gelijk('je zoekwoord', await A.ev(woord), 'yara');
-  await tik(A, '.search .clear'); await typ(A, 'pixar'); await tot(A, 'een bekende studio', GEVONDEN, [nl ? 'Studio’s: Pixar (Studio)' : 'Studios: Pixar (Studio)']); await tik(A, '.search .clear'); await typ(A, 'zzzz'); await tot(A, 'niets', `return $('#res').innerText.replace(/\\s+/g,' ').trim()`, nl ? 'Niets gevonden. Probeer minder letters.' : 'Nothing found. Try fewer letters.');
+  await tik(A, '.zkop .clear'); await typ(A, 'pixar'); await tot(A, 'een bekende studio', GEVONDEN, [nl ? 'Studio’s: Pixar (Studio)' : 'Studios: Pixar (Studio)']); await tik(A, '.zkop .clear'); await typ(A, 'zzzz'); await tot(A, 'niets', `return $('#res').innerText.replace(/\\s+/g,' ').trim()`, nl ? 'Niets gevonden. Probeer minder letters.' : 'Nothing found. Try fewer letters.');
 }, { taal });
 
 proef('Makers: van knop wisselen, een andere tab en terug, en zonder internet', 'telefoon', async ({ A }) => {
   await naarTab(A, 'browse'); await tik(A, '#q'); await typ(A, 'winter'); await tik(A, knop('makers')); await tot(A, 'meteen de maker', GEVONDEN, ['Mensen: Yara Winter (maakte Cactusfeest en Mevrouw Okapi)', 'Studio’s: Winterlicht (Studio)']); gelijk('het veld', await A.ev(VELD), wat('winter'));
-  await naarTab(A, 'profiel'); await naarTab(A, 'browse'); await tot(A, 'een naam blijft staan', VELD, wat('winter', false)); await tik(A, '.search .clear'); await tot(A, 'gewist', VELD, wat()); await naarTab(A, 'profiel'); await naarTab(A, 'browse'); await tot(A, 'zonder naam begin je weer bij films', VELD, LEEG);
+  await naarTab(A, 'profiel'); await naarTab(A, 'browse'); await tot(A, 'een naam blijft staan', VELD, wat('winter', false)); await tik(A, '.zkop .clear'); await tot(A, 'gewist', VELD, wat()); await naarTab(A, 'profiel'); await naarTab(A, 'browse'); await tot(A, 'zonder naam begin je weer bij films', VELD, LEEG);
   await A.ev(`Object.defineProperty(navigator,'onLine',{value:false,configurable:true});window.dispatchEvent(new Event('offline'))`); await tik(A, '#q'); await tik(A, knop('makers')); await typ(A, 'neon'); await tot(A, 'zonder internet', `return $('#res').innerText.replace(/\\s+/g,' ').trim()`, 'Studio’s Neon Studio Geen internet.');
   await A.ev(`Object.defineProperty(navigator,'onLine',{value:true,configurable:true});window.dispatchEvent(new Event('online'))`); await tot(A, 'weer internet: vanzelf verder', GEVONDEN, ['Studio’s: Neon (Studio)']); gelijk('zonder melding', await A.ev(`return $('#res').innerText.includes('Geen internet')`), false);
 });
@@ -98,7 +111,7 @@ proef('Makers: van knop wisselen, een andere tab en terug, en zonder internet', 
 for (const waar of ['telefoon', 'laptop']) proef(`Je zoekwoord blijft staan als je van knop wisselt, en je typt gewoon verder (${waar})`, waar, async ({ A }) => {
   await naarTab(A, 'browse'); await tik(A, '#q'); await typ(A, 'mi'); await tot(A, 'films', VELD, films('mi'));
   await tik(A, knop('vrienden')); await tot(A, 'meteen vrienden', MENSEN, ['Je vrienden: Amir', 'Je vrienden: Milan']); gelijk('het veld', await A.ev(VELD), wie('mi')); gelijk('geen filters', await A.ev(`return $('.filterknop').checkVisibility()`), false);
-  await typ(A, 'l'); await tot(A, 'verder getypt', MENSEN, ['Je vrienden: Milan']); await tik(A, '.search .clear'); await tot(A, 'gewist', VELD, wie()); await typ(A, 'e'); await tik(A, knop('films'));
+  await typ(A, 'l'); await tot(A, 'verder getypt', MENSEN, ['Je vrienden: Milan']); await tik(A, '.zkop .clear'); await tot(A, 'gewist', VELD, wie()); await typ(A, 'e'); await tik(A, knop('films'));
   await tot(A, 'weer films', FILMS, true); gelijk('het veld', await A.ev(VELD), films('e'));
 });
 
@@ -113,7 +126,7 @@ for (const taal of ['nl', 'en']) proef(`Iemand vinden, vragen, je verzoek intrek
   const [ANDER, VRIEND, STUUR, VRAAG, TREK, VERST] = taal === 'nl' ? ['Andere mensen', 'Je vrienden', 'Verstuurd', 'Vraag', 'Intrekken', 'Verzoek gestuurd aan Omar'] : ['Other people', 'Your friends', 'Sent', 'Ask', 'Withdraw', 'Request sent to Omar'];
   await naarTab(A, 'browse'); await tik(A, '#q'); await tik(A, knop('vrienden')); await tot(A, 'wie jou vroeg', MENSEN, ['Isa']); await typ(A, 'om'); await sleep(200); gelijk('twee letters is te kort', await A.ev(MENSEN), []);
   await typ(A, 'a'); await tot(A, 'drie letters', MENSEN, [`${ANDER}: Omar (${VRAAG})`]); await tik(A, '#res .ndoe'); await tot(A, 'gevraagd', MENSEN, [`${ANDER}: Omar (${TREK})`]); gelijk('de melding', await A.ev(`return $('#toast').textContent`), VERST);
-  await tik(A, '.search .clear'); await tot(A, 'bij wie je vroeg', MENSEN, ['Isa', `${STUUR}: Omar (${TREK})`]); await tik(A, '#res .ndoe'); await tot(A, 'ingetrokken', MENSEN, ['Isa']);
+  await tik(A, '.zkop .clear'); await tot(A, 'bij wie je vroeg', MENSEN, ['Isa', `${STUUR}: Omar (${TREK})`]); await tik(A, '#res .ndoe'); await tot(A, 'ingetrokken', MENSEN, ['Isa']);
   await tik(A, '#res [data-vr-ja]'); await tot(A, 'Isa geaccepteerd', MENSEN, []); await tik(A, '#q'); await typ(A, 'isa'); await tot(A, 'een vriend', MENSEN, [`${VRIEND}: Isa`]);
 }, { taal });
 
@@ -151,7 +164,7 @@ proef('Alles past op de kleinste telefoon, ook met grote letters, en is goed te 
 });
 
 proef("Met 'Verminder beweging' beweegt er niets", 'telefoon', async ({ A }) => {
-  await A.doe('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); await naarTab(A, 'browse'); await tik(A, '#q'); await tot(A, 'getikt', VELD, BEZIG); gelijk('er loopt niets', await A.ev(`return ['.ztitel','.zveld','.zstop','.zwaar'].map(s=>getComputedStyle($(s)).transitionDuration)`), ['0s', '0s', '0s', '0s']);
+  await A.doe('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); await naarTab(A, 'browse'); await tik(A, '#q'); await tot(A, 'getikt', VELD, BEZIG); gelijk('er loopt niets', await A.ev(`return ['.ztitel','.zveld','.zvlak','.zveld .search','.zschuif','.zstop','.zwaar'].filter(s=>getComputedStyle($(s)).transitionDuration!=='0s')`), []);
 });
 
 proef('Alleen met het toetsenbord', 'laptop', async ({ A }) => {
@@ -191,7 +204,7 @@ proef('Echt: iemand vinden terwijl je typt, zonder geknipper, en vragen', 'telef
 
 proef('Echt: zonder internet staat er wat er mis is, en eenmaal terug zoekt hij vanzelf verder', 'telefoon', async ({ A }) => {
   await vrienden(A); await tot(A, 'je vrienden zijn er', MENSEN, ['Isa', 'Verstuurd: Omar (Intrekken)']); await A.ev(NET(false)); await typ(A, 'mil'); await tot(A, 'je eigen vrienden wel', `return [...document.querySelectorAll('#res .nlijst b')].map(b=>b.textContent)`, ['Milan']); await tot(A, 'de melding', `return !!$('#res [data-act="zoekopnieuw"]')`, true);
-  await A.ev(NET(true)); await tot(A, 'melding weg', `return !!$('#res [data-act="zoekopnieuw"]')`, false); await tik(A, '.search .clear'); await typ(A, 'ver'); await tot(A, 'Vera', MENSEN, ['Andere mensen: Vera (Vraag)']);
+  await A.ev(NET(true)); await tot(A, 'melding weg', `return !!$('#res [data-act="zoekopnieuw"]')`, false); await tik(A, '.zkop .clear'); await typ(A, 'ver'); await tot(A, 'Vera', MENSEN, ['Andere mensen: Vera (Vraag)']);
 }, { echt: '' });
 
 proef('Echt: was er nog niets binnen en is er geen internet, dan staat dat er, met een knop. Eenmaal terug komt alles vanzelf', 'telefoon', async ({ A }) => {

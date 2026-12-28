@@ -290,6 +290,7 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 
 - **'Ander affiche of beeld kiezen'** in het menu van een film. De server geeft nu één affiche en één beeld per film door: de functie `tmdb` moet dan ook `images` toestaan en doorgeven (`regels.js` en `compact.js`), op het testproject en het echte project. De keuze past bij de film in `extra`, net als `kop`. Met meer beelden kan de filmstrook ook langer worden.
 - **Instagram rechtstreeks openen** vanuit 'Instagram-verhaal'. Nu gaat het plaatje via het deelvenster van je telefoon. Rechtstreeks kan alleen met een extra pakket in de iOS-app.
+- **De sterren die openklappen na 'Gezien'** (`.fmster` in `features/film/menu.css`): de hoogte beweegt mee (`grid-template-rows`), en dat rekent de app per beeldje zelf uit. Bij het zoekveld haperde zoiets (28 december 2026, gemeten in de iPhone-simulator; zie 'Beweging' in [stijl.md](stijl.md)). Hier niet gemeten, en Laurens zei er niets over. Valt het op, laat het venster dan schuiven met `transform`.
 
 ## Browserproeven die soms misgaan (24 december 2026)
 

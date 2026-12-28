@@ -6,6 +6,7 @@
 // - talen nl + en (menu's van iOS zelf in de juiste taal) en alleen staand, net als het PWA-manifest
 // - apparaateis arm64 (iOS 16+ bestaat alleen voor 64-bit toestellen)
 // - buildnummer (CURRENT_PROJECT_VERSION) = aantal commits, nooit lager dan wat er al staat (TestFlight wil elke upload hoger)
+// - 120 beeldjes per seconde op een iPhone die dat kan (zonder die sleutel houdt iOS bewegingen op 60)
 // - lichte statusbalk vanaf het openen, en de zin waarmee iOS om toestemming voor Foto's vraagt (nl.lproj en en.lproj)
 // - vaste minimale iOS-versie (MIN_IOS, gelijk aan Capacitor); Xcode's 'aanbevolen' waarde schuift mee met elke Xcode-versie
 // Draait vanzelf in `npm run ios` en `npm run ios:sim`, vóór `cap sync`. Schrijft alleen bestanden die echt veranderen.
@@ -67,6 +68,9 @@ export function pasPlistAan(xml, naam) {
   xml = sleutel(xml, 'CFBundleLocalizations', '<array>\n\t\t<string>nl</string>\n\t\t<string>en</string>\n\t</array>');
   // Verklaring aan Apple (akkoord van Laurens, 24 december 2026): alleen gewone https, geen eigen versleuteling. Komt die er ooit bij, dan moet dit weg
   xml = sleutel(xml, 'ITSAppUsesNonExemptEncryption', '<false/>');
+  // Een iPhone met een 120 Hz-scherm houdt de bewegingen van een app op 60 beeldjes per seconde, tenzij de app dit zegt. Dan mag alles wat met transform of opacity
+  // beweegt er 120 (features/zoeken/style.css). Uitleg van Apple: 'Optimizing iPhone and iPad apps to support ProMotion displays'
+  xml = sleutel(xml, 'CADisableMinimumFrameDurationOnPhone', '<true/>');
   // iOS 16+ draait alleen op 64-bit toestellen; Capacitors sjabloon zegt nog armv7 (32-bit)
   xml = sleutel(xml, 'UIRequiredDeviceCapabilities', '<array>\n\t\t<string>arm64</string>\n\t</array>');
   return sleutel(xml, 'UISupportedInterfaceOrientations', '<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t</array>');

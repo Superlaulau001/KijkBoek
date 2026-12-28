@@ -43,6 +43,7 @@ test('Info.plist: naam, talen nl + en, alleen staand, arm64; twee keer draaien v
   assert.match(een, /<key>NSCameraUsageDescription<\/key>\s*<string>Film &amp; Zo gebruikt de camera alleen als jij een foto maakt\.<\/string>/, "anders sluit iOS de app bij 'Maak foto'");
   assert.match(een, /<key>UIStatusBarStyle<\/key>\s*<string>UIStatusBarStyleLightContent<\/string>/);
   assert.match(een, /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/, 'de app gebruikt alleen gewone https; zonder deze regel vraagt Apple het bij elke upload');
+  assert.match(een, /<key>CADisableMinimumFrameDurationOnPhone<\/key>\s*<true\/>/, 'anders blijven bewegingen op een 120 Hz-scherm op 60 beeldjes per seconde');
   assert.equal(pasPlistAan(een, 'Film & Zo'), een);
 });
 

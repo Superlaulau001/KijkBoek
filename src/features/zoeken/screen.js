@@ -50,8 +50,8 @@ export function kijkOnderaan() {
 export function renderResults() {
   syncBack(); zetKop();
   const res = $('#res'); if (!res) return;
-  const veld = $('.search', $('#v-browse')), typt = !!S.q, films = inFilms();
-  $('.clear', veld).hidden = !typt; $('.filterknop', veld).hidden = typt || !films || !tmdbOn();
+  const k = $('#v-browse .zkop'), veld = $('.search', k), typt = !!S.q, films = inFilms();
+  $('.clear', k).hidden = !typt; $('.filterknop', k).hidden = typt || !films || !tmdbOn();
   if (!films) {
     if (inMakers()) zorgVoorMakers(S.q, zoekBinnen);
     const u = inMakers() ? makersUit() : vriendenUit(); veld.classList.toggle('bezig', !!u.bezig); zetHtml(res, u.html); return zeg(u.zeg);
