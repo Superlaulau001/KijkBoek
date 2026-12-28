@@ -86,10 +86,10 @@ proef('Een review aanpassen en meteen verversen, ook als je aan één stuk doort
 
 proef('Lijst: in A een film erbij, in B een andere naam', { begin: A => A.ev(`await store.lists.put({id:crypto.randomUUID(),name:'Avond',items:[{id:1,t:'Een',at:1}],at:1,upd:1})`) }, async ({ A, B }) => {
   const lid = await A.ev(`return store.lists.all()[0].id`);
-  await B.ev(`await sheet({k:'lmake',lid:'${lid}',naar:'naam'});await tot(()=>$('#ln'));$('#ln').value='Zondag';$('#ln').dispatchEvent(new Event('input',{bubbles:true}))`);
+  await B.ev(`await sheet({k:'lijstNaam',lid:'${lid}',over:true});await tot(()=>$('#ln'));$('#ln').value='Zondag';$('#ln').dispatchEvent(new Event('input',{bubbles:true}))`);
   await A.ev(`await sheet({k:'lpick',id:603});click('[data-ltog="${lid}"]')`); await sleep(300);
   gelijk('wat je typte staat er nog', await B.ev(`return $('#ln').value`), 'Zondag');
-  await B.ev(`click('[data-act="lsave"]')`); await A.ev(`await tot(()=>$('#panel').textContent.includes('Zondag'))`);
+  await B.ev(`click('[data-act="lnaamKlaar"]')`); await A.ev(`await tot(()=>$('#panel').textContent.includes('Zondag'))`);
   await Promise.all([A.herlaad(), B.herlaad()]);
   for (const t of [A, B]) gelijk(t.naam, await t.ev(`return store.lists.all().map(L=>[L.name,L.items.map(x=>x.id)])`), [['Zondag', [603, 1]]]);
 });

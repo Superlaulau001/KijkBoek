@@ -13,8 +13,8 @@ export function treffers(q, gevonden) {
 }
 /** Wat er bij q te kiezen is. erin = de ids (als tekst) die er al in staan: die staan er niet tussen. → {ids, oud: nog de vorige treffers, zin: als er niets is,
  *  de sleutel van de tekst die zegt waarom} */
-export function vondsten(q, erin) {
-  const s = titelStand(q), alle = treffers(q, s.films), ids = alle.filter(id => !erin.has(String(id))); if (ids.length) return { ids, oud: !!s.oud, zin: '' };
+export function vondsten(q, erin, max) {
+  const s = titelStand(q), alle = treffers(q, s.films), ids = alle.filter(id => !erin.has(String(id))).slice(0, max); if (ids.length) return { ids, oud: !!s.oud, zin: '' };
   return { ids, oud: false, zin: alle.length ? 'lijsten.staatErAl' : !s.klaar ? 'zoeken.zoeken' : s.offline ? 'lijsten.zoekOffline' : s.fout ? 'lijsten.zoekMis' : 'lijsten.geenFilm' };
 }
 /** Een film voor een regel met tekst: {id, t, custom, onder: '2026, Ravi Adan'}. De maker staat er alleen bij als we hem al kennen; er wordt niets voor opgehaald. */

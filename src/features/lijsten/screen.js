@@ -4,12 +4,13 @@
 import { $, zetHtml, kern } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
-import { openSheet, noemVenster } from '../../core/sheets.js';
+import { openSheet, noemVenster, refreshSheet } from '../../core/sheets.js';
 import { vensterHtml } from '../../core/venster.js';
 import { kopBalk } from '../../ui/balk.js';
 import { openScherm } from '../../ui/scherm.js';
 import { svg } from '../../ui/icon.js';
 import { afficheKnop } from '../film/parts.js';
+import { zorgVoor } from '../zoeken/titels.js';
 import { alsFilm, filmsVan, gezien, itemTitle, listOf } from './logic.js';
 import { typVeld, vondstHtml } from './erbij-screen.js';
 
@@ -23,7 +24,7 @@ export const keuzeRegel = titel => ({ onder: t('lijsten.vanavond', { t: esc(tite
 export const toonAlles = () => pil('lijstAlles', '', t('lijsten.toonAlles'));
 
 /** Wat je onderin typt, en wat er dan te kiezen is. q = wat er staat, erin = de ids (als tekst) die er al in staan. */
-export function tekenErbij(q = '', erin) { const v = $('#lerbij'); if (!v) return; if (v.value !== q) v.value = q; vul('lvond', q.trim() ? vondstHtml(q, erin) : '') }
+export function tekenErbij(q = '', erin) { const v = $('#lerbij'); if (!v) return; if (v.value !== q) v.value = q; if (q.trim()) zorgVoor(q, refreshSheet); vul('lvond', q.trim() ? vondstHtml(q, erin) : '') }
 /**
  * naam = hoe de lijst heet. blok = naam voor core/venster.js. films = [{id, t, custom}] zoals ze staan. onder = de regel onder de naam, knoppen = knoppen
  * daaronder. menu = de actie van de drie puntjes. gekozen = de film van 'Kies er een': die staat vooraan. leeg en na = wat er staat als er geen films zijn, en

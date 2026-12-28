@@ -21,6 +21,7 @@ test('een nieuwe film: vooraan in items, maar achteraan als je de lijst zelf op 
   const nieuw = { id: 9, at: 50 }, erbij = (items, volg) => V.metErbij(items, volg, nieuw).map(x => x.id), gewoon = [{ id: 2, at: 40 }, { id: 1, at: 10 }];
   assert.deepEqual([erbij(gewoon, 'eerst'), erbij(gewoon, 'titel'), erbij(gewoon, 'eigen'), erbij([...gewoon].reverse(), 'jaar'), erbij([], 'eerst')], [[9, 2, 1], [9, 2, 1], [2, 1, 9], [1, 2, 9], [9]]);
   assert.deepEqual(V.opVolgorde(V.metErbij(gewoon, 'eerst', nieuw), 'eerst').map(x => x.id), [1, 2, 9], 'op je scherm staat hij hoe dan ook achteraan');
+  const later = V.metErbij([{ id: 2, at: 90 }, { id: 1, at: 10 }], 'eerst', nieuw); assert.deepEqual([later[0], V.opVolgorde(later, 'eerst').map(x => x.id)], [{ id: 9, at: 91 }, [1, 2, 9]], 'ook als de klok van je andere apparaat voorloopt');
 });
 test('slepen: een film naar een andere plek, nooit buiten de lijst', () => {
   assert.deepEqual(V.verplaats([1, 2, 3, 4], 0, 2), [2, 3, 1, 4]); assert.deepEqual(V.verplaats([1, 2, 3, 4], 3, 0), [4, 1, 2, 3]);

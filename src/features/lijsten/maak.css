@@ -1,36 +1,22 @@
-/* Een lijst maken of aanpassen (maak-screen.js): het affiche waar je op typt, acht kleuren en een rij films om uit te kiezen. --lmb = hoe breed het affiche is:
-   zo groot als er plek is, want alles moet op één scherm passen. */
-.panel.kaal:has(> .lmaak) { display: flex; flex-direction: column; padding-bottom: 0; }
-.panel:has(> .lmaak) .kopbalk { flex: none; border-bottom: 0; }
-.lmaak { --lmb: clamp(180px, (100dvh - var(--veilig-boven) - var(--veilig-onder) - 392px) * 2 / 3, 280px); flex: 1 0 auto; }
-.lmlinks { display: flex; flex-direction: column; } .lmaf { width: var(--lmb); margin: 0 auto; transition: background-color .25s; }
-#lmbeeld, .lmfilms { display: contents; }
-.lmleeg { flex: 1; display: grid; place-items: center; padding: 0 24px; color: var(--kleur-tekst-op-helder); font-size: var(--tekst-sm); line-height: 1.35; text-wrap: balance; }
+/* Een nieuwe lijst (maak-screen.js): de naam groot, je films genummerd, en op de volgende plek typ je een film. De nummers en het kruisje zijn die van rijen.css. */
+.lmaak { flex: 1 0 auto; padding: 2px 0 30px; }
+/* Een tekstvak dat meegroeit: ::after bevat dezelfde tekst en bepaalt de hoogte */
+.lnaamveld { display: grid; font: var(--gewicht-3xl) min(var(--tekst-3xl), 11vw)/1.15 var(--font-kop); letter-spacing: var(--spatie-3xl); }
+.lnaamveld textarea, .lnaamveld::after { grid-area: 1 / 1; box-sizing: border-box; min-width: 0; min-height: 48px; margin: 0; padding: 4px 0; font: inherit; letter-spacing: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lnaamveld::after { content: attr(data-naam) " "; visibility: hidden; }
+.lnaamveld textarea { display: block; width: 100%; height: 100%; border: 0; border-radius: 0; overflow: hidden; resize: none; background: none; color: var(--kleur-tekst); } .lnaamveld textarea:focus { outline: none; }
+.lnaamveld textarea::placeholder { color: var(--kleur-tekst-zacht); }
+#lmaantal { margin: 4px 0 12px; color: var(--kleur-tekst-zacht); }
 
-/* De naam: een tekstvak over een spiegel met dezelfde tekst, die de hoogte bepaalt. Typ je niet, dan zie je de spiegel, met even lange regels zoals straks op Profiel. */
-.lmaf .lmnaam { position: relative; } #lmspiegel { white-space: pre-wrap; }
-.lmnaam textarea { position: absolute; inset: 0; display: block; width: 100%; height: calc(100% + .2em); margin: 0; padding: 0; border: 0; overflow: hidden; resize: none; background: none; color: transparent; font: inherit; letter-spacing: inherit; text-align: center; text-wrap: balance; overflow-wrap: anywhere; caret-color: var(--kleur-tekst); }
-.lmnaam textarea::placeholder { color: transparent; } .lmnaam textarea:focus { color: inherit; outline: none; } .lmnaam:focus-within #lmspiegel { visibility: hidden; }
-.lmnaam textarea:focus::placeholder { color: var(--kleur-tekst-op-helder); } .lmnaam:has(textarea:placeholder-shown) #lmspiegel { color: var(--kleur-tekst-op-helder); }
-.lmander { position: absolute; right: 8px; top: 8px; min-height: var(--knop); padding: 0 14px; border-radius: 22px; background: var(--waas-2); font-weight: 600; font-size: var(--tekst-sm); }
+.lmaak { --lrnr: min(var(--tekst-3xl), 40px); --lrbreed: min(2.75rem, 54px); } .lmaak[data-cijfers="3"], .lmaak[data-cijfers="4"] { --lrnr: min(var(--tekst-xl), 24px); }
+.lmrijen { margin: 0; padding: 0; list-style: none; }
+.lmrij { display: flex; align-items: center; min-height: 78px; } .lmrij .po { flex: none; width: 44px; height: 66px; border-radius: 4px; }
+.lmrij .lvt { padding: 0 8px 0 14px; } .lmrij .lvt b { color: var(--kleur-tekst); } .lmrij .lrx { height: var(--knop); margin-right: -11px; }
+.lmin { display: flex; align-items: center; min-height: 62px; }
+.lmin input { flex: 1; min-width: 0; height: 50px; padding: 0; border: 0; border-bottom: 2px solid var(--kleur-accent); border-radius: 0; background: none; color: var(--kleur-tekst); font-weight: 600; font-size: var(--tekst-xl); } .lmin input:focus { outline: none; }
+.lmin input::placeholder { color: var(--kleur-tekst-zacht); font-weight: 400; }
+#lmuit { padding-left: var(--lrbreed); } .lmof { margin: 14px 0 2px; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); } #lmuit .lvonden:first-child { padding-top: 8px; }
 
-.lmkleuren { display: flex; justify-content: center; margin: 10px calc(4px - var(--zij)) 0; }
-.lmkleuren button { flex: 0 1 var(--knop); display: grid; place-items: center; height: var(--knop); }
-.lmkleuren i { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--kleur-rand); } .lmkleuren [aria-pressed="true"] i { box-shadow: inset 0 0 0 3px var(--kleur-tekst); }
-
-#lmkop { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-3); min-height: var(--knop); margin-top: 4px; }
-#lmkop h2 { margin: 0; font-weight: 600; font-size: var(--tekst-base); line-height: 1.2; }
-#lmkop > button { flex: none; display: flex; align-items: center; gap: 7px; min-height: var(--knop); color: var(--kleur-accent); font-weight: 600; } #lmkop > button svg { width: 20px; height: 20px; }
-.lmzoek input { height: var(--knop); padding-right: 48px; } .lmzoek > svg { width: 20px; height: 20px; } .lmzoek button { right: 0; top: 0; } .lmzoek button svg { width: 20px; height: 20px; }
-.zoekt #lmkop { margin-bottom: 8px; } .lmrij { gap: 10px; padding-top: 2px; } .lmzin { margin: 14px 0; color: var(--kleur-tekst-zacht); }
-.lmf { position: relative; flex: none; width: 98px; } .lmf .po { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: var(--radius-sm); transition: opacity .15s; }
-.lmv { position: absolute; right: 6px; bottom: 6px; display: none; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--kleur-accent); color: var(--kleur-op-accent); } .lmv svg { width: 18px; height: 18px; }
-.lmf[aria-pressed="true"] .po { opacity: .4; } .lmf[aria-pressed="true"] .lmv { display: grid; }
-
-.lmdok { position: sticky; bottom: 0; z-index: 4; flex: none; margin: 0 calc(-1 * var(--zij)); padding: 14px var(--zij) max(var(--veilig-onder), 20px); background: linear-gradient(var(--waas-0), var(--kleur-achtergrond) 14px); }
-/* Het toetsenbord is open: dan geen knop onderin, en bij het zoeken een klein affiche zonder kleuren. Zo blijven het veld en de treffers erboven in beeld. */
-html.kbd .lmdok { display: none; } html.kbd .lmaak { padding-bottom: 14px; }
-html.kbd .lmaak.zoekt { --lmb: clamp(106px, (100dvh - var(--veilig-boven) - var(--kbd) - 290px) * 2 / 3, 130px); } html.kbd .zoekt :is(.lmkleuren, .lmander) { display: none; } html.kbd .zoekt #lmkop { margin-top: 12px; }
-@media (max-height: 760px) { .lmf { width: 84px; } html.kbd .zoekt .lmlinks { display: none; } }
-@media (hover: hover) and (pointer: fine) { .lmnaam textarea:focus-visible { outline: 2px solid var(--kleur-accent); outline-offset: 1px; border-radius: 1px; } }   /* met een toetsenbord zie je zo waar je bent */
-@media (prefers-reduced-motion: reduce) { .lmaf, .lmf .po { transition: none; } }
+/* de naam van een lijst wijzigen: een klein venster over de lijst */
+.lnaam h2 { margin: 0 0 10px; color: var(--kleur-tekst-zacht); font-weight: 600; font-size: var(--tekst-sm); line-height: 1.2; }
+.lnaam .lnaamveld { padding-bottom: 6px; border-bottom: 2px solid var(--kleur-accent); } .lnaam .btn { width: 100%; margin-top: 20px; }

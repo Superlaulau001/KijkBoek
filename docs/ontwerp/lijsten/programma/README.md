@@ -91,7 +91,7 @@ Proeven die hierdoor veranderen: `test/lijsten*.test.js`, en in `tools/rooktest/
 
 - [x] 1. C1 en de plus rechtsboven, met de rij op het eerste onderdeel van Profiel
 - [x] 2. C2 met het menu, ook voor de kijklijst, en de nieuwe volgorde
-- [ ] 3. C3, een nieuwe lijst, en 'Films erbij' en 'Naam wijzigen' in dezelfde stijl
+- [x] 3. C3, een nieuwe lijst, en 'Films erbij' en 'Naam wijzigen' in dezelfde stijl
 - [ ] 4. C4, in welke lijst
 - [ ] 5. Delen in de nieuwe stijl, en code weghalen die niemand meer gebruikt (vrienden gebruiken het affiche nog)
 - [ ] 6. Telefoon, tablet, laptop, grote letters, Engels, Safari en de klikdoorloop met de echte backup

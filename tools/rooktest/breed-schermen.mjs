@@ -64,7 +64,7 @@ export const SCHERMEN = [
   ['profiel-films', deel('films')], ['profiel-dagboek', deel('dagboek')], ['profiel-lijsten', deel('lijsten')], ['profiel-kijk', `${deel('lijsten')};click('#v-profiel [data-act="kijklijst"]');await w(900)`],
   ['-profiel-terug', deel('profiel')],
   ['lijst', LIJST], ['lijst-menu', `${LIJST};click('#panel [data-act="lijstMenu"]');await w(700)`], ['lijst-rijen', `${LIJST};click('#panel [data-act="lijstMenu"]');await w(600);click('#panel [data-act="lijstRijen"]');await w(900)`],
-  ['lijst-nieuw', `${deel('lijsten')};click('#v-profiel [data-act="lmake"]');await w(900);for(const b of [...document.querySelectorAll('#panel [data-lmfilm]')].slice(0,3))b.click();await w(700)`],
+  ['lijst-nieuw', `${deel('lijsten')};click('#v-profiel [data-act="lmake"]');await w(900);for(let i=0;i<3;i++){click('#panel [data-lerbij]');await w(120)}await w(500)`], ['lijst-naam', `${LIJST};click('#panel [data-act="lijstMenu"]');await w(600);click('#panel [data-act="lren"]');await w(900)`],
   ['jaaroverzicht', `${deel('profiel')};click('#v-profiel [data-wrapped]');await w(900)`],
   ['instellingen', `${tab('profiel', 300)};click('#tset');await w(900)`], ['profiel-aanpassen', `${tab('profiel', 300)};click('.pnaam [data-act="mij"]');await w(900)`],
   // importeren: het begin zoals vanaf de quizpagina, en het eind met een gouden stoel (de zin over de stoel vooraf staat er met --vlaggen=goud)

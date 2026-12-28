@@ -23,8 +23,11 @@ export function opVolgorde(items, volg, weet) {
 
 /** Heb je deze films ooit zelf versleept? Dan staan ze niet meer op het moment waarop je ze toevoegde. */
 export const isVersleept = items => items.some((it, i) => i > 0 && (it.at || 0) > (items[i - 1].at || 0));
-/** items met een nieuwe film erbij. Sleepte je de lijst zelf op volgorde, dan komt hij achteraan; anders vooraan, want daar staat de nieuwste. */
-export const metErbij = (items, volg, it) => (volg === 'eigen' || isVersleept(items) ? [...items, it] : [it, ...items]);
+/** items met een nieuwe film erbij. Sleepte je de lijst zelf op volgorde, dan komt hij achteraan; anders vooraan, want daar staat de nieuwste. Zijn tijd is
+ *  altijd later dan die van de rest, ook als de klok van een ander apparaat voorloopt: anders stond hij straks toch ergens tussenin. */
+export function metErbij(items, volg, it) {
+  const nieuw = { ...it, at: Math.max(it.at, ...items.map(x => (x.at || 0) + 1)) }; return volg === 'eigen' || isVersleept(items) ? [...items, nieuw] : [nieuw, ...items];
+}
 
 /** Een film van plek `van` naar plek `naar` (vanaf 0), een nieuwe rij. */
 export function verplaats(rij, van, naar) {

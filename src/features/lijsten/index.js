@@ -1,4 +1,4 @@
-// Feature lijsten: eigen verzamelingen (sheets 'lpick', 'lmake', 'list').
+// Feature lijsten: eigen verzamelingen (sheets 'list', 'lpick', 'lmake', 'lijstNaam').
 // Andere features gebruiken lijstenOverzicht() en lijstenKort() uit overzicht.js en openLPick() uit actions.js.
 import { registerSheet } from '../../core/router.js';
 import { registerSheetRefresh, keepTop } from '../../core/sheets.js';
@@ -8,7 +8,7 @@ import { onBackupImport } from '../dev/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { drawList } from './screen.js';
-import { drawLMake, tekenMaken } from './maak-screen.js';
+import { drawLMake, drawNaam, tekenMaken } from './maak-screen.js';
 import { vergeetConcept } from './maak-logic.js';
 import { drawLijstMenu } from './menu.js';
 import { drawRijen, tekenRijen } from './rijen-screen.js';
@@ -31,11 +31,12 @@ import './maak-actions.js';
 addTexts('nl', nl, 'lijsten'); addTexts('en', en, 'lijsten');
 registerSheet('lpick', drawLPick);
 registerSheet('lmake', drawLMake);
+registerSheet('lijstNaam', drawNaam, { account: 'lijst' });
 registerSheet('lijstMenu', drawLijstMenu, { account: 'lijst' });
 registerSheet('lijstRijen', drawRijen, { account: 'lijst' });
 registerSheet('list', drawList, { account: 'lijst', pad: 'lijst', id: d => d.lid, van: lid => ({ k: 'list', lid }), onder: ['profiel', 'lijsten'], titel: d => listOf(d.lid)?.name, attr: 'list' });
 // nieuwe gegevens: opnieuw tekenen; bij het maken blijft het veld waarin je typt staan
-['list', 'lpick'].forEach(k => registerSheetRefresh(k, keepTop)); registerSheetRefresh('lmake', tekenMaken); registerSheetRefresh('lijstRijen', tekenRijen);
+['list', 'lpick', 'lijstNaam'].forEach(k => registerSheetRefresh(k, keepTop)); registerSheetRefresh('lmake', tekenMaken); registerSheetRefresh('lijstRijen', tekenRijen);
 bijUitloggen(vergeetConcept);
 onBackupImport(data => {
   const ls = data && Array.isArray(data.lijsten) ? data.lijsten.filter(l => l && l.id && l.name && Array.isArray(l.items)) : [];

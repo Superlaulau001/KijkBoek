@@ -11,7 +11,7 @@ function rij(id, q) {
   return `<button class="lvond" data-lerbij="${esc(id)}" aria-label="${esc(t('lijsten.zetErbij', { t: f.t }))}">${klein(f)}<span class="lvt"><b>${esc(voor)}<i>${esc(raak)}</i>${esc(na)}</b>${f.onder ? `<small>${esc(f.onder)}</small>` : ''}</span></button>`;
 }
 export const vondstRijen = (ids, q = '') => ids.map(id => rij(id, q)).join('');
-/** Alles wat er bij q te kiezen is, of waarom er niets is. */
-export function vondstHtml(q, erin) { const { ids, oud, zin } = vondsten(q, erin); return zin ? `<p class="lvniets" role="status">${t(zin)}</p>` : `<div class="lvonden${oud ? ' verouderd' : ''}">${vondstRijen(ids, q)}</div>` }
+/** Wat er bij q te kiezen is (hooguit max), of waarom er niets is. */
+export function vondstHtml(q, erin, max) { const { ids, oud, zin } = vondsten(q, erin, max); return zin ? `<p class="lvniets" role="status">${t(zin)}</p>` : `<div class="lvonden${oud ? ' verouderd' : ''}">${vondstRijen(ids, q)}</div>` }
 /** Het veld waarin je een film typt. */
 export const typVeld = tekst => `<input id="lerbij" type="text" placeholder="${tekst}" aria-label="${tekst}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">`;
