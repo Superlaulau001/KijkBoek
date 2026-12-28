@@ -74,5 +74,6 @@ export async function importBackup(text) {
   // een fout in één onderdeel (lijsten, makers, …) mag de rest niet tegenhouden: de films staan er al
   for (const f of extras) { try { const r = f(data); if (r && r.lijsten) lijsten += r.lijsten } catch (e) { console.error(e) } }
   if (!SERV.size && Array.isArray(data.diensten)) setServ(data.diensten.filter(Number.isFinite));
+  try { await store.films.putMany([]) } catch (e) { /* de films staan er al */ }   // het toestel schrijft alles op volgorde: is deze klaar, dan staan je lijsten en makers er ook
   return { ok: true, added, updated, lijsten };
 }

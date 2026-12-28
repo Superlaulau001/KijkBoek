@@ -22,6 +22,14 @@ test('een eigen film die je verwijdert gaat uit alle lijsten; de rest blijft sta
   assert.deepEqual(L.lists().map(l => [l.name, inhoud(l)]).sort(), [['A', [1]], ['B', [2]]]);
 });
 
+test("een backup terugzetten meldt pas 'klaar' als ook je lijsten en makers op het toestel staan: sluit je de app meteen, dan mis je niets", async () => {
+  const { importBackup, onBackupImport } = await import('../src/features/dev/logic.js'), { alleRecords } = await import('../src/core/store/local.js');
+  onBackupImport(data => ({ lijsten: L.mergeLists(data.lijsten) })); onBackupImport(data => { store.prefs.set('mensen', data.mensen) });   // zoals lijsten en persoon het doen: zonder te wachten
+  const r = await importBackup(JSON.stringify({ films: [film(901)], lijsten: [{ id: 'proef', name: 'Voor de proef', items: [{ id: 901, t: 'Film 901', at: 1 }] }], mensen: [{ id: 77, name: 'Een Maker' }] }));
+  const [lijsten, prefs] = (await Promise.all(['lists', 'prefs'].map(alleRecords))).map(l => JSON.stringify(l));   // meteen kijken, zonder iets af te wachten
+  assert.deepEqual([r.ok, r.lijsten], [true, 1]); assert.ok(lijsten.includes('Voor de proef'), 'de lijst'); assert.ok(prefs.includes('Een Maker'), 'de maker');
+});
+
 test('lijsten uit een backup: je eigen lijst groeit, een onbekende krijgt een nieuw id (het oude kan van een ander account zijn)', async () => {
   await store.films.putMany([film(1), film(2), film(3)]);
   const eigen = crypto.randomUUID(), vreemd = crypto.randomUUID();
