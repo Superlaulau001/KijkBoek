@@ -1,6 +1,6 @@
 # Lijsten als 'Het programma': wat er gebouwd moet worden
 
-Gekozen door Laurens op 28 december 2026, nadat 'Het affiche' (B) al in de app zat (13.54). Dit vervangt B voor je eigen lijsten. Wat er al gebouwd is staat onder [Stappen](#stappen). De opdracht voor een nieuwe chat staat in [prompt-lijsten.md](../../../prompt-lijsten.md).
+Gekozen door Laurens op 28 december 2026, nadat 'Het affiche' (B) al in de app zat (13.54). Dit vervangt B voor je eigen lijsten. **Gebouwd in 13.55**; hoe het nu in de app zit staat in [lijsten/README.md](../README.md). De opdracht voor een nieuwe chat staat in [prompt-lijsten.md](../../../prompt-lijsten.md).
 
 ## Wat Laurens wil, in zijn eigen woorden
 
@@ -95,4 +95,4 @@ Proeven die hierdoor veranderen: `test/lijsten*.test.js`, en in `tools/rooktest/
 - [x] 4. C4, in welke lijst
 - [x] 5. Delen in de nieuwe stijl, en code weghalen die niemand meer gebruikt (vrienden gebruiken het affiche nog)
 - [x] 6. Telefoon, tablet, laptop, grote letters, Engels, Safari en de klikdoorloop met de echte backup
-- [ ] 7. Documenten, nieuwe foto's en `VERSION`: [lijsten/README.md](../README.md), `stijl.md`, `ARCHITECTURE.md`, `stand-van-de-code.md`, `later.md` en `stand-voor-marketing.md`
+- [x] 7. Documenten, nieuwe foto's en `VERSION`: [lijsten/README.md](../README.md), `stijl.md`, `ARCHITECTURE.md`, `stand-van-de-code.md`, `later.md` en `stand-voor-marketing.md`

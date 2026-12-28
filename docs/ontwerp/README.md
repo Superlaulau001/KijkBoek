@@ -16,7 +16,7 @@ Het gekozen uiterlijk van de app, als bestanden om na te bouwen. Het plan staat 
 | `quiz/` | De filmquiz van de week (in de app sinds 13.35): eigen [README](quiz/README.md) met foto's uit de app. De drie ontwerpen die het niet werden, staan er ook in. |
 | `groep-beheren/` | De leden van een groep: iemand eruit halen en een ander ook beheerder maken (gekozen op 26 december 2026, in de app sinds 13.36): eigen [README](groep-beheren/README.md) met foto's uit de app. |
 | `zoeken/` | Foto's uit de app van de kop van Zoeken sinds 13.50: de titel, het veld dat omhoog schuift met de knoppen eronder, en zoeken naar makers en studio's. De regels staan in [stijl.md](../stijl.md) en [stappen/06-zoeken.md](stappen/06-zoeken.md). |
-| `lijsten/` | Je lijsten als affiches, met het menu, slepen en delen (gekozen op 28 december 2026, in de app sinds 13.52): eigen [README](lijsten/README.md) met foto's uit de app. |
+| `lijsten/` | Je lijsten als programma, met het menu, slepen en delen (gekozen op 28 december 2026, in de app sinds 13.55), en de lijsten van vrienden als affiches: eigen [README](lijsten/README.md) met foto's uit de app. |
 | `icoon/` | Het app-icoon: dertig opties en de keuze, nummer 16 (in de app sinds 13.10): eigen [README](icoon/README.md). |
 | `stappen/` | Eén bestand per bouwstap, en `vrienden-vormen.md`: de gegevens die stap 7 tot en met 11 delen. |
 
