@@ -14,6 +14,7 @@ const baan = id => `if($('#baan-${id}').hidden)click('[data-baan="${id}"]');awai
 const quizTot = (verder = '') => `{const D=await import('/src/features/quiz/demo/bron.js');globalThis.__quizNep=null;D.vergeet();await D.doeMee('demo-0',true);for(let i=0;i<3;i++)D.volgendMoment();${verder}}`;
 /** De leden van de Filmclub: daar ben jij beheerder. En het kleine venster van Sara. */
 const LEDEN = `${soc('groepen')};click('[data-groep="groep-club"]');await w(700);click('[data-groep-menu]');await w(500);click('[data-act="groepLeden"]');await w(700)`, SARA = `${LEDEN};click('[data-groep-lid="demo-sara"]');await w(700)`;
+const LIJST = `${deel('lijsten')};click('#v-profiel [data-list]');await w(900)`;
 const FILM = idVan(10), NIEUW = idVan(184), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
 /** De filmquiz in een stand van nepquiz.mjs: de kaart bij Groepen, of met naar ook de pagina. */
 const quizOp = (stand, naar = toon(`{k:'quiz'}`)) => `${soc('groepen')};${zetQuiz(stand)};await w(300);${naar}`;
@@ -62,7 +63,8 @@ export const SCHERMEN = [
   ['profiel-onder', `${tab('profiel', 300)};$('#scroller').scrollTop=820;await w(900)`],
   ['profiel-films', deel('films')], ['profiel-dagboek', deel('dagboek')], ['profiel-lijsten', deel('lijsten')], ['profiel-kijk', `${deel('lijsten')};click('#v-profiel [data-act="kijklijst"]');await w(900)`],
   ['-profiel-terug', deel('profiel')],
-  ['lijst', `${deel('lijsten')};click('#v-profiel [data-list]');await w(900)`],
+  ['lijst', LIJST], ['lijst-menu', `${LIJST};click('#panel #fknop button');await w(700)`], ['lijst-rijen', `${LIJST};click('#panel #fknop button');await w(600);click('#panel [data-act="lijstRijen"]');await w(900)`],
+  ['lijst-nieuw', `${deel('lijsten')};click('#v-profiel [data-act="lmake"]');await w(900);for(const b of [...document.querySelectorAll('#panel [data-lmfilm]')].slice(0,3))b.click();await w(700)`],
   ['jaaroverzicht', `${deel('profiel')};click('#v-profiel [data-wrapped]');await w(900)`],
   ['instellingen', `${tab('profiel', 300)};click('#tset');await w(900)`], ['profiel-aanpassen', `${tab('profiel', 300)};click('.pnaam [data-act="mij"]');await w(900)`],
   // importeren: het begin zoals vanaf de quizpagina, en het eind met een gouden stoel (de zin over de stoel vooraf staat er met --vlaggen=goud)

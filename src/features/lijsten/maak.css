@@ -32,4 +32,5 @@
 html.kbd .lmdok { display: none; } html.kbd .lmaak { padding-bottom: 14px; }
 html.kbd .lmaak.zoekt { --lmb: clamp(106px, (100dvh - var(--veilig-boven) - var(--kbd) - 290px) * 2 / 3, 130px); } html.kbd .zoekt :is(.lmkleuren, .lmander) { display: none; } html.kbd .zoekt #lmkop { margin-top: 12px; }
 @media (max-height: 760px) { .lmf { width: 84px; } html.kbd .zoekt .lmlinks { display: none; } }
+@media (hover: hover) and (pointer: fine) { .lmnaam textarea:focus-visible { outline: 2px solid var(--kleur-accent); outline-offset: 1px; border-radius: 1px; } }   /* met een toetsenbord zie je zo waar je bent */
 @media (prefers-reduced-motion: reduce) { .lmaf, .lmf .po { transition: none; } }
