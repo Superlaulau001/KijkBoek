@@ -20,8 +20,9 @@ export function naamRij() {
 
 /** Hoe hoog de foto is en hoe ver je profielfoto en je favorieten eroverheen schuiven (op), rekent style.css uit. Dat hangt af van hoeveel favorieten je hebt. */
 const ruimte = () => { const n = favFilms().length; return n >= 4 ? '' : n ? ' favdeels' : ' favgeen' };
+/** Boven je lijsten staat geen foto: daar doen de affiches het werk. */
 export function kopHtml() {
-  const beeld = kopBeeld();
+  const beeld = S.cv === 'lijsten' ? null : kopBeeld();
   return `<header class="pkop${beeld ? ' met' + ruimte() + (S.cv === 'profiel' && laatstGezien(1).length ? ' op' : '') : ''}">${beeld ? `<div class="pbeeld">${beeld.b ? pimg(beeld.b, 'w1280') : ''}</div>` : ''}</header>`;
 }
 

@@ -179,5 +179,7 @@
   --baan-11: #346178; --baan-tekst-11: #E8ECF5; --baan-balk-11: #204D64;
   --baan-12: #4B344B; --baan-tekst-12: #E8ECF5; --baan-balk-12: #382239;
   --baan-13: #52548B; --baan-tekst-13: #E8ECF5; --baan-balk-13: #404176;
+  /* het affiche van een lijst (features/lijsten): acht kleuren om uit te kiezen, met `tekst` en `tekst-op-helder` erop. De eerste is die van je kijklijst */
+  --lijst-1: #403757; --lijst-2: #17444A; --lijst-3: #784A63; --lijst-4: #346178; --lijst-5: #573038; --lijst-6: #244055; --lijst-7: #4D5C6F; --lijst-8: #59294E;
   color-scheme: dark;
 }

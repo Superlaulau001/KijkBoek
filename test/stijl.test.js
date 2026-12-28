@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AVATAR_KLEUREN } from '../src/ui/avatar.js';
 import { BANEN } from '../src/features/ontdek/makers.js';
+import { KLEUREN } from '../src/features/lijsten/affiche-logic.js';
 
 const css = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
 const waarde = naam => { const m = css.match(new RegExp(`--${naam}:\\s*(#[0-9A-Fa-f]{6})`)); assert.ok(m, '--' + naam); return m[1] };
@@ -59,10 +60,11 @@ test('lijntjes en bolletjes vallen genoeg op (minstens 3)', () => {
   assert.ok(contrast(kleur('ster-leeg'), kleur('achtergrond')) >= 2.5);   // lege ster: zichtbaar, maar duidelijk zwakker dan geel
 });
 
-test('tekst op een kleurtegel en een letter op een avatar zijn leesbaar', () => {
+test('tekst op een kleurtegel of het affiche van een lijst en een letter op een avatar zijn leesbaar', () => {
   for (const k of [1, 2, 3, 4, 5, 6, 7, 8, 'kerst', 'halloween', 'oudnieuw', 'pasen', 'valentijn'])
     assert.ok(contrast(waarde('kp-tekst-' + k), waarde('kp-' + k)) >= 4.5, 'tegel ' + k);
   for (let k = 1; k <= BANEN; k++) for (const v of ['baan-', 'baan-balk-']) assert.ok(contrast(waarde('baan-tekst-' + k), waarde(v + k)) >= 4.5, v + k);
   for (let k = 1; k <= AVATAR_KLEUREN; k++) assert.ok(contrast(waarde('avatar-tekst'), waarde('avatar-' + k)) >= 4.5, 'avatar ' + k);
   assert.ok(contrast(waarde('avatar-tekst'), kleur('jij')) >= 4.5);
+  for (let k = 1; k <= KLEUREN; k++) for (const t of ['tekst', 'tekst-op-helder']) assert.ok(contrast(kleur(t), waarde('lijst-' + k)) >= 4.5, `${t} op lijst ${k}`);
 });

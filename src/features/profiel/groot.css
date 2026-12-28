@@ -20,5 +20,4 @@
   html.groot .pcijfers .ctegels b { font-size: var(--tekst-2xl); letter-spacing: var(--spatie-2xl); font-family: var(--font-kop); } html.groot .pcijfers .ctegels li { padding: 12px; }
   html.groot .pcijfers .psterren { flex: 1; }
   html.groot .dlijst { max-width: 760px; }
-  html.groot #v-profiel .pdeel > .lgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 24px; }
 }

@@ -4,7 +4,9 @@ import { store } from '../../core/store/index.js';
 import { S, built, render } from '../../core/shell.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { META, want, hasFailed, onMetaVers, onBewaarRonde } from '../../core/tmdb/meta.js';
+import { heleKijklijst } from '../kijklijst/logic.js';
 import { lijstTitels } from './titels.js';
+import { beeldVan, kleurenVan, KIJKKLEUR } from './affiche-logic.js';
 import { keyOf, filmOf, titelVan, onFilmWeg } from '../../core/films.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
@@ -23,13 +25,24 @@ export const sameName = (name, not) => lists().find(x => x !== not && x.name.toL
 export const cleanName = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 60);
 
 export function itemTitle(it) { const d = S.docs.get(keyOf(it.id)), m = META.get(it.id); return d ? titelVan(d) : m && m.t ? m.t : it.t || filmOf(it.id).t }
-/** Wat er in een omslagvakje komt: {p} (poster), {b} (breed beeld), {laden} of {titel}. Vraagt zo nodig de TMDB-gegevens op. */
-export function coverOf(it) {
-  const m = META.get(it.id);
-  if (T.key && m && (m.p || m.b)) return { p: m.p, b: m.b };
-  if (T.key && isTmdb(it.id) && !m && !hasFailed(it.id)) { want(it.id, false); return { laden: true } }   // TMDB kent hem niet (meer): de titel
-  return { titel: itemTitle(it) };
+/** Wat we van een film weten voor het affiche: zijn beelden, 'laadt', of null. Vraagt zo nodig de TMDB-gegevens op. */
+function weet(id) {
+  if (!T.key) return null;
+  const m = META.get(id); if (m) return m;
+  if (!isTmdb(id) || hasFailed(id)) return null;   // zelf toegevoegd, of TMDB kent hem niet (meer)
+  want(id, false); return 'laadt';
 }
+const affiche = (L, kleur, al) => ({ lid: L.id, naam: L.name, aantal: L.items.length, kleur, beeld: beeldVan(L.items, L.beeld, weet, al) });
+/** Het affiche van je kijklijst: altijd dezelfde kleur, met het beeld van de film die er het langst op staat. */
+export const afficheKijklijst = () => affiche({ name: t('ui.kijklijst'), items: heleKijklijst().map(d => ({ id: d.id, at: d.watchAt || d.upd })) }, KIJKKLEUR);
+/** De affiches van je lijsten, nieuwste eerst: {lid, naam, aantal, kleur, beeld} (affiche.js). Koos je zelf geen beeld, dan krijgt elke lijst zo mogelijk een ander. */
+export function affichesVan() {
+  const ls = lists(), k = kleurenVan(ls), al = new Set(), uit = new Map(), erbij = L => { const a = affiche(L, k.get(L.id), al); if (a.beeld.breed) al.add(String(a.beeld.breed.id)); uit.set(L.id, a) };
+  for (const L of ls) if (L.beeld != null) erbij(L);
+  for (const L of [...ls].reverse()) if (!uit.has(L.id)) erbij(L);
+  return ls.map(L => uit.get(L.id));
+}
+export const afficheVan = L => affichesVan().find(a => a.lid === L.id);
 
 /** Film in of uit de lijst. Geeft true (mislukt bewaren, dan volgt een melding). */
 export function listToggle(L, id) {

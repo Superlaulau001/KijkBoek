@@ -1,0 +1,10 @@
+/* Lijsten op een groot scherm (styles/groot.css). Het aantal affiches naast elkaar deelt altijd 24: zo groot is een blok van core/venster.js. */
+@media (min-width: 700px) {
+  html.groot .lafgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 20px; } html.groot .lafgrid.vblok + .lafgrid { margin-top: 24px; }
+  html.groot .lafrij > .lafk { width: 148px; } html.groot .lkies .lafrij > .lafk { width: 186px; }
+}
+@media (min-width: 1300px) { html.groot .lafgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (hover: hover) and (pointer: fine) {
+  html.web .laf { transition: filter var(--duur-snel); } html.web .lafk:hover .laf { filter: brightness(1.12); }
+  html.web .lplus:hover span { text-decoration: underline; text-underline-offset: 3px; }
+}

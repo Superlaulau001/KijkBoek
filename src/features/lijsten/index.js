@@ -1,14 +1,18 @@
 // Feature lijsten: eigen verzamelingen (sheets 'lpick', 'lmake', 'list').
-// Andere features gebruiken listsGrid() en listCover() uit screen.js en openLPick() uit actions.js.
+// Andere features gebruiken lijstenMuur() en lijstenRij() uit affiche.js en openLPick() uit actions.js.
 import { registerSheet } from '../../core/router.js';
 import { registerSheetRefresh, keepTop } from '../../core/sheets.js';
 import { addTexts } from '../../core/i18n/index.js';
 import { onBackupImport } from '../dev/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { drawLPick, drawLMake, drawList } from './screen.js';
+import { drawLMake, drawList } from './screen.js';
+import { drawLPick } from './kies-screen.js';
 import { mergeLists, listOf } from './logic.js';
+import './affiche.css';
+import './kies.css';
 import './style.css';
+import './groot.css';
 import './actions.js';
 
 addTexts('nl', nl, 'lijsten'); addTexts('en', en, 'lijsten');

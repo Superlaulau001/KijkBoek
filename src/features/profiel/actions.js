@@ -3,7 +3,7 @@ import { $, stopScroll, focusKnop } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { show, back } from '../../core/sheets.js';
 import { S, render, markStale } from '../../core/shell.js';
-import { beginStand, zetKop } from './logic.js';
+import { beginStand, zetKop, kopBeeld } from './logic.js';
 
 let plekken = {};   // per onderdeel: hoe ver je was, zolang je op deze tab bent
 const teken = () => { markStale('profiel'); render(false) };
@@ -13,14 +13,15 @@ function grens(sc) {
   const kop = $('#v-profiel .pkop'); if (!kop) return 0;
   return Math.max(0, Math.round(kop.getBoundingClientRect().bottom + parseFloat(getComputedStyle(kop).marginBottom) - sc.getBoundingClientRect().top + sc.scrollTop - $('header.top').offsetHeight - $('#v-profiel .pbalk').offsetHeight));
 }
-/** Naar een onderdeel. Staat de kop nog in beeld, dan blijft hij staan; anders kom je terug waar je in dat onderdeel was. */
+/** Naar een onderdeel. Staat de kop nog in beeld, dan blijft hij staan; anders kom je terug waar je in dat onderdeel was. Boven je lijsten staat geen foto
+ *  (kop.js): sta je daar bovenaan, dan begint ook het volgende onderdeel bovenaan. */
 export function kiesDeel(v) {
   if (S.cv === v) return;
-  const sc = $('#scroller'), g = grens(sc), y = sc.scrollTop, vast = y >= g - 1, knop = focusKnop();
+  const sc = $('#scroller'), g = grens(sc), y = sc.scrollTop, vast = y >= g - 1 && (g > 0 || y > 0 || !kopBeeld()), knop = focusKnop();
   if (vast) plekken[S.cv] = y;
   S.cv = v; teken();
   if (knop && !knop.isConnected && !focusKnop()) $(`#v-profiel .pbalk [data-cv="${v}"]`)?.focus({ preventScroll: true });   // een knop als 'Alle lijsten' staat niet op het nieuwe onderdeel
-  stopScroll(sc, vast ? Math.max(grens(sc), plekken[v] || 0) : y);
+  stopScroll(sc, vast ? Math.max(grens(sc), plekken[v] || 0) : Math.min(y, grens(sc)));
 }
 /** Langer dan 2 minuten weg geweest: alles vanaf het begin. */
 export function opnieuw() { plekken = {}; beginStand() }
