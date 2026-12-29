@@ -134,7 +134,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 ## Uit deel B (TMDB via de server, 10 december)
 
 - Functie `tmdb` zonder supabase-js (gewone fetch naar de database en zelf de handtekening van de sessie controleren): kleinere bundel, iets snellere koude start. Alleen als metingen (Server-Timing, logboeken) laten zien dat de koude start echt een probleem blijft; de sessiecontrole zelf is gevoelige code.
-- ~~Functie `tmdb`: een rem per gebruiker, tegen misbruik met een gestolen sessie.~~ Gedaan op 28 december 2026 (`supabase/functions/tmdb/gebruikersrem.js`), nog niet op een server.
+- ~~Functie `tmdb`: een rem per gebruiker, tegen misbruik met een gestolen sessie.~~ Gedaan op 28 december 2026 (`supabase/functions/tmdb/gebruikersrem.js`), sinds 29 december op het testproject.
 - Lijsten (discover, trending) met een `Cache-Control`-header vanaf de functie, zodat de app ze zelf ook even bewaart (nu: 15 minuten in het geheugen van de app, 6 uur in `tmdb_cache`). Pas zinvol als we meten dat het nodig is (`tmdb_teller`).
 - Noodknop: eigen records houden hun TMDB-titels (`films.t`, lijstfilms, namen van makers). Staat de noodknop lang aan, dan die ook leegmaken of vervangen door 'Onbekende film'. Nu bewust niet: de knop is voor een noodgeval, en eigen gegevens wissen is lastig terug te draaien.
 - Na de noodknop blijven posters die al op het scherm staan zichtbaar tot het volgende scherm; eventueel meteen opnieuw tekenen.

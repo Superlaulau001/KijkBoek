@@ -10,7 +10,8 @@ delete from public.tmdb_teller where true; delete from cron.job_run_details wher
 insert into intern.instellingen (sleutel, waarde) values ('database_mb', '99999999');
 insert into intern.backups (nacht, begonnen_at, klaar_at, naam, bytes, sha256, rijen, migratie, slot, accounts, films)
 values (current_date, now() - interval '29 hours', now() - interval '29 hours', 'x.age', 1, repeat('a', 64), '{}', '1', 'x', 1, 1);
-insert into cron.job_run_details (jobid, status, start_time) select jobid, 'succeeded', now() - interval '3 minutes' from cron.job;
+-- runid zelf invullen (onder nul, oplopend): op de server mag postgres het volgnummer van pg_cron niet gebruiken
+insert into cron.job_run_details (runid, jobid, status, start_time) select -1000 + row_number() over (), jobid, 'succeeded', now() - interval '3 minutes' from cron.job;
 create function pg_temp.ziet(wat text) returns boolean language sql as $$ select wat = any (intern.gezond()) $$;
 
 select ok(has_function_privilege('service_role', 'public.gezond()', 'execute') and not has_function_privilege('authenticated', 'public.gezond()', 'execute')
@@ -24,11 +25,11 @@ select ok(pg_temp.ziet('backup'), 'een mislukte poging telt niet');
 update intern.backups set klaar_at = now() where fout is null;
 select ok(not pg_temp.ziet('backup'), 'er is weer een kopie');
 
-insert into cron.job_run_details (jobid, status, start_time) select min(jobid), 'failed', now() - interval '1 minute' from cron.job;
+insert into cron.job_run_details (runid, jobid, status, start_time) select -3, min(jobid), 'failed', now() - interval '1 minute' from cron.job;
 select ok(pg_temp.ziet('nachttaak'), 'een taak mislukte');
-insert into cron.job_run_details (jobid, status, start_time) select min(jobid), 'running', now() from cron.job;
+insert into cron.job_run_details (runid, jobid, status, start_time) select -2, min(jobid), 'running', now() from cron.job;
 select ok(pg_temp.ziet('nachttaak'), 'hij loopt opnieuw, maar is nog niet klaar');
-insert into cron.job_run_details (jobid, status, start_time) select min(jobid), 'succeeded', now() from cron.job;
+insert into cron.job_run_details (runid, jobid, status, start_time) select -1, min(jobid), 'succeeded', now() from cron.job;
 select ok(not pg_temp.ziet('nachttaak'), 'de volgende keer lukte het');
 update cron.job_run_details set start_time = now() - interval '2 hours' where true;
 select ok(pg_temp.ziet('nachttaak'), 'er liep al een uur niets');

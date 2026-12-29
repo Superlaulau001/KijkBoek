@@ -183,9 +183,10 @@ Eén keer, en ik zeg bij elke stap waar je moet klikken:
 **Wat er in stap 3 nog moet:**
 
 1. In de nacht van 25 december belt de database de functie voor het eerst zelf. In de ochtend komen er dan twee mails. Rond 08:00 'Fillem test: kijk even naar de backup van 24 december 2026', want door de 200 verzonnen mensen is die groter dan 8 MB, de grens die nu nog op het testproject staat. En rond 09:00 'Fillem test: de backups gaan goed'.
-2. Eén nacht expres laten mislukken, met een fout slot en een open proefmelding. De ochtend erna horen er twee mails te komen: over de backup en over de melding. Daarna het goede slot terugzetten uit `~/fillem-slot.txt`, en de proefmelding weghalen. Hiervoor is apart akkoord nodig.
-   - ⏳ **Loopt sinds 28 december, 12:58 (akkoord gegeven).** Het foute slot en één proefmelding staan op het testproject. De pogingen zijn op 29 december om 05:10, 06:10 en 07:10, de mails horen er rond 08:00 te zijn.
-   - **Daarna terugzetten:** eerst het slot, met `npx supabase secrets set --env-file ~/fillem-slot.txt --remote=ozdkidllkamoddzpiedu --yes`. Dan de melding, op het testproject: `delete from intern.meldingen where id = 'eb8c1bca-e7b7-4108-92de-9f56e50db9a5'`. Kijk de nacht erna of er weer een kopie is.
+2. ✅ Eén nacht expres laten mislukken, met een fout slot en een open proefmelding. De ochtend erna horen er twee mails te komen: over de backup en over de melding. Daarna het goede slot terugzetten uit `~/fillem-slot.txt`, en de proefmelding weghalen. Hiervoor is apart akkoord nodig.
+   - ✅ **Gelukt op 29 december.** Na drie pogingen met het foute slot kwamen allebei de mails: 'er is geen backup gemaakt' en 'er staat nog 1 melding open'.
+   - ✅ Het goede slot staat sinds 29 december terug; de vingerafdruk is gelijk aan die van `~/fillem-slot.txt`.
+   - ⏳ **Nog doen:** de proefmelding weghalen, op het testproject: `delete from intern.meldingen where id = 'eb8c1bca-e7b7-4108-92de-9f56e50db9a5'`. Zolang hij er staat, komt elke ochtend de herinnering en slagen vier databasetests daar niet. En op 30 december kijken of er weer een kopie is.
 3. ✅ Op 28 december kijken of de eerste kopie bij Cloudflare weg is. Klopt: van de zes kopieën staan alleen die van 26, 27 en 28 december er nog.
 
 **Hoe het met stap 4 staat:**
@@ -195,7 +196,7 @@ Eén keer, en ik zeg bij elke stap waar je moet klikken:
 3. **Oefening 1, verkeerde gegevens:** bij de verzonnen mensen verkeerde cijfers en namen invullen. Laurens zet de kopie ernaast, en we herstellen het met het draaiboek.
 4. **Oefening 2, alles weg:** films, lijsten, vrienden en chats van de verzonnen mensen weggooien. Laurens zet alles terug, en we lopen de rest van het draaiboek door. Alles moet daarna precies gelijk zijn aan de kopie, ook de eigen testaccounts.
 5. **Opruimen:** `delete from auth.users where email ~ '^proef[0-9]+@test\.invalid$'`. De rest gaat vanzelf mee. De ochtend na de kopie van die nacht hoort er een mail te komen dat er ineens veel minder accounts zijn.
-6. De functie `backup` opnieuw op het testproject zetten, met de grens van 16 MB.
+6. ✅ De functie `backup` staat sinds 29 december opnieuw op het testproject, met de grens van 16 MB.
 
 Na stap 6 mag de eerste tester erbij, zodra ook de mail vanaf fillem.nl werkt ([plan-website.md](plan-website.md), 'Testers erbij').
 

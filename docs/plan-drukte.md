@@ -69,14 +69,14 @@ Gerekend met de cijfers van Supabase en wat ik mat. De maandlimieten en de 500 M
 
 Dit staat al in [plan-backup.md](plan-backup.md), stap 3 tot en met 6. Wat er nog moet:
 
-1. Eén nacht op het testproject expres laten mislukken, en kijken of de mail komt.
+1. ✅ Eén nacht op het testproject expres laten mislukken, en kijken of de mail komt. Gelukt op 29 december.
 2. Samen twee keer terugzetten op het testproject: verkeerde gegevens herstellen, en alles terug na 'alles weg'.
-3. De functie `backup` daar opnieuw plaatsen. Nu staat er nog een oude versie, die te vroeg waarschuwt dat de kopie te groot wordt (8 MB in plaats van 16 MB).
+3. ✅ De functie `backup` daar opnieuw plaatsen, met de grens van 16 MB. Gedaan op 29 december.
 4. Dan het echte project. De backup is migratie 34, en migraties gaan op volgorde: 34 tot en met 44 gaan dus samen. Dat is dezelfde vraag als over de profielfoto.
 
 ### 2. Een wachter die jou mailt
 
-✅ **Gebouwd op 28 december** (migratie 49, functie `gezond`). Nog niet op een server. Daarna maakt Laurens het account bij UptimeRobot, met drie adressen en elk om de vijf minuten:
+✅ **Gebouwd op 28 december** (migratie 49, functie `gezond`). Sinds 29 december op het testproject: hij zag meteen dat de backup van die nacht ontbrak. Nog niet op het echte project. Daarna maakt Laurens het account bij UptimeRobot, met drie adressen en elk om de vijf minuten:
 
 1. `https://<project>.supabase.co/functions/v1/gezond`: de server en de database antwoorden.
 2. `https://<project>.supabase.co/functions/v1/gezond/alles`: er is niets aan de hand. Open je dit adres in je browser, dan lees je in gewone taal wat er is.
@@ -106,7 +106,7 @@ Gaat er nu iets mis op een telefoon, dan weet alleen die persoon het. Nodig is e
 
 ### 4. Veilig wijzigen en terugdraaien
 
-✅ **Gebouwd op 28 december** ([veilig-wijzigen.md](veilig-wijzigen.md), migratie 45). Nog te doen: migratie 45 op de projecten, één keer een functie terugzetten op het testproject, en bij de eerste App Store-versie het contract bewaren.
+✅ **Gebouwd op 28 december** ([veilig-wijzigen.md](veilig-wijzigen.md), migratie 45). Migratie 45 staat sinds 29 december op het testproject. Nog te doen: migratie 45 op het echte project, één keer een functie terugzetten op het testproject, en bij de eerste App Store-versie het contract bewaren.
 
 - **De afspraak vastleggen** uit [plan-website.md](plan-website.md): eerst komt het nieuwe erbij, en het oude gaat pas weg als `min_versie` omhoog is en er acht weken voorbij zijn.
 - **Dat automatisch controleren.** `npm run regels` houdt een migratie tegen die iets weghaalt of hernoemt, tenzij erbij staat vanaf welke app-versie het niet meer nodig is.
@@ -125,7 +125,7 @@ Gaat er nu iets mis op een telefoon, dan weet alleen die persoon het. Nodig is e
 
 ### 5. Groepen en Activiteiten lichter
 
-✅ **Gebouwd op 28 december** (migratie 46). Gemeten met 17 groepen: één vraag van 29 ms in plaats van 17 vragen. Nog te doen: migratie 46 op de projecten. Tot die tijd haalt de app het op de oude manier op.
+✅ **Gebouwd op 28 december** (migratie 46). Gemeten met 17 groepen: één vraag van 29 ms in plaats van 17 vragen. Migratie 46 staat sinds 29 december op het testproject. Nog te doen: het echte project. Tot die tijd haalt de app het op de oude manier op.
 
 Eén migratie. Ik heb alle drie de vragen al op de Mac nagemaakt en gemeten:
 
@@ -176,7 +176,7 @@ Gemeten over 24 uur op het echte project, met alleen jouw iPhone: 1.701 verzoeke
 - [ ] Meer nieuwe accounts per internetadres dan 30 per vijf minuten. Op een school of bij een mobiele aanbieder delen veel mensen één adres.
 - [ ] 'Leaked password protection' aan.
 - [ ] Realtime alleen met privékanalen (staat al in [plan-fase1-vervolg.md](plan-fase1-vervolg.md), deel D).
-- [x] Een rem per gebruiker op de functie `tmdb`. Gebouwd, nog niet op een server.
+- [x] Een rem per gebruiker op de functie `tmdb`. Gebouwd, sinds 29 december op het testproject.
 - [ ] Kijken of er elke dag een backup van Supabase bij komt.
 
 ### 10. Belastingstest
