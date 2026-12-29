@@ -186,7 +186,8 @@ Eén keer, en ik zeg bij elke stap waar je moet klikken:
 2. ✅ Eén nacht expres laten mislukken, met een fout slot en een open proefmelding. De ochtend erna horen er twee mails te komen: over de backup en over de melding. Daarna het goede slot terugzetten uit `~/fillem-slot.txt`, en de proefmelding weghalen. Hiervoor is apart akkoord nodig.
    - ✅ **Gelukt op 29 december.** Na drie pogingen met het foute slot kwamen allebei de mails: 'er is geen backup gemaakt' en 'er staat nog 1 melding open'.
    - ✅ Het goede slot staat sinds 29 december terug; de vingerafdruk is gelijk aan die van `~/fillem-slot.txt`.
-   - ⏳ **Nog doen:** de proefmelding weghalen, op het testproject: `delete from intern.meldingen where id = 'eb8c1bca-e7b7-4108-92de-9f56e50db9a5'`. Zolang hij er staat, komt elke ochtend de herinnering en slagen vier databasetests daar niet. En op 30 december kijken of er weer een kopie is.
+   - ✅ De proefmelding is op 29 december weggehaald. Daarna slaagden alle databasetests op het testproject.
+   - ⏳ **Nog doen:** op 30 december kijken of er weer een kopie is.
 3. ✅ Op 28 december kijken of de eerste kopie bij Cloudflare weg is. Klopt: van de zes kopieën staan alleen die van 26, 27 en 28 december er nog.
 
 **Hoe het met stap 4 staat:**
