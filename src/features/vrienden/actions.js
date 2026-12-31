@@ -42,5 +42,5 @@ opWijziging(wat => {
 });
 registerVriendenVanFilm(id => (isBezoeker() ? [] : bron().overFilm(id)).map(a => ({ id: a.wie.id, naam: a.wie.naam, r: a.r, rev: a.citaat, attr: `data-vriend="${esc(a.wie.id)}"` })));
 
-registerAttrs({ schrijf: (b, e, v) => openGesprek(v), soc: (b, e, v) => kiesDeel(v), vrJa: (b, e, v) => verzoek(v, true), vrNee: (b, e, v) => verzoek(v, false) }, { account: 'vrienden' });
+registerAttrs({ schrijf: (b, e, v) => openGesprek(v), soc: (b, e, v) => kiesDeel(v), vrJa: (b, e, v) => verzoek(v, true), vrNee: (b, e, v) => verzoek(v, false) }, { account: 'vrienden', perStuk: ['vrJa', 'vrNee'] });
 registerActions({ vrMeer: () => bron().meer() }, { account: 'vrienden' });

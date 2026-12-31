@@ -30,7 +30,7 @@ registerAttrs({
   async vrVraag(b, e, v) { const uit = await met(v, () => bron().vraag(v)); if (uit) { if (uit.r.fout) mis(uit.r.fout); else gevraagd(uit.r) } },
   vrIn: (b, e, v) => doe(v, () => bron().intrekken(v), 'ingetrokken'),
   vrDeblok: (b, e, v) => doe(v, () => bron().deblokkeer(v), 'gedeblokkeerd')
-}, { account: 'vrienden' });
+}, { account: 'vrienden', perStuk: ['vrVraag', 'vrIn', 'vrDeblok'] });
 registerActions({
   vriendenOpnieuw: () => bron().opnieuw?.(),
   chatsOpnieuw: () => bron().chatsOpnieuw?.(),
