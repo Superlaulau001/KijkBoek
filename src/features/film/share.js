@@ -1,4 +1,4 @@
-// Deelkaartje: een afbeelding (1080×1920, voor stories) met poster, titel, je cijfer en review.
+// Deelkaartje: een afbeelding (1080×1920, voor stories) met poster, titel, je cijfer en je review (niet als die alleen voor jou is).
 // Elke film kan gedeeld worden: zonder kijkbeurt komt er geen cijfer en datum op (wel 'Op mijn kijklijst' als hij daarop staat).
 // Kleuren komen uit tokens.css; het cijfer staat linksboven op het affiche, net als in de app. Het doek en het deelmenu: ui/deelkaart.js.
 import { fmtR, fmtDate } from '../../core/format.js';
@@ -9,6 +9,7 @@ import { META } from '../../core/tmdb/meta.js';
 import { latest } from '../../core/films.js';
 import { toast } from '../../core/toast.js';
 import { deelDoek, nieuwDoek, wrapText, H, W } from '../../ui/deelkaart.js';
+import { reviewsAan } from '../reviews/logic.js';
 import { STAR_P } from '../../ui/icon.js';
 
 /** Jouw cijfer linksboven op het affiche, zoals in de app. */
@@ -19,6 +20,9 @@ function cijfer(x, r, { px, py, K, vet }) {
   x.fillStyle = K('cijfer'); x.fillText(tekst, px + 24 + 20 + ster + 10, py + 24 + h / 2);
   x.fillStyle = K('ster'); x.translate(px + 24 + 20, py + 24 + (h - ster) / 2); x.scale(ster / 24, ster / 24); x.fill(new Path2D(STAR_P)); x.restore();
 }
+
+/** De tekst die op het kaartje mag. Zette je hem op 'Alleen voor mij', dan staat hij er niet op. Zonder openbare reviews valt er niets te kiezen, en komt hij gewoon mee. */
+const reviewVan = l => (!reviewsAan() || l.openbaar === true ? l.rev : '');
 
 /** Maak en deel het kaartje voor film f met record d (c = staat van het filmscherm). */
 export async function shareCard({ f, d }) {
@@ -35,7 +39,8 @@ export async function shareCard({ f, d }) {
   wrapText(x, f.t, 940, 2).forEach(ln => { x.fillText(ln, W / 2, y); y += 92 });
   const sub = [m && m.y, m && m.dir && m.dir[0] && m.dir[0][1]].filter(Boolean).join(', ');
   if (sub) { x.font = gewoon(42); x.fillStyle = K('tekst-zacht'); x.fillText(sub, W / 2, y - 14); y += 60 }
-  if (l.rev) { x.font = mens(42); x.fillStyle = K('tekst'); const lines = wrapText(x, '“' + l.rev + '”', 900, Math.max(1, Math.min(4, Math.floor((H - 200 - y) / 54)))); lines.forEach(ln => { x.fillText(ln, W / 2, y + 30); y += 54 }) }
+  const rev = reviewVan(l);
+  if (rev) { x.font = mens(42); x.fillStyle = K('tekst'); const lines = wrapText(x, '“' + rev + '”', 900, Math.max(1, Math.min(4, Math.floor((H - 200 - y) / 54)))); lines.forEach(ln => { x.fillText(ln, W / 2, y + 30); y += 54 }) }
   x.font = gewoon(38); x.fillStyle = K('tekst-zacht'); if (l.d) x.fillText(t('film.kaartGezien', { datum: fmtDate(l.d) }), W / 2, H - 150); else if (!latest(d) && d.watch) x.fillText(t('film.kaartKijklijst'), W / 2, H - 150);
   await deelDoek(doek, f.t, { klaar: 'film.kaartKlaar', nogEens: 'film.kaartNogEens', mislukt: 'film.kaartMislukt', delenMislukt: 'film.delenMislukt' });
 }

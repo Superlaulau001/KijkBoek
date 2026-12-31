@@ -4,7 +4,7 @@
 -- Draaien: npm run db:test (op het testproject). Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(16);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'a@test.invalid'),
@@ -46,6 +46,27 @@ select ok(not exists (select 1 from jsonb_array_elements(public.mijn_moderatie()
 
 set local request.jwt.claims = '{"sub":"cccccccc-0000-4000-8000-000000000003","role":"authenticated"}';
 select is(jsonb_array_length(public.mijn_moderatie()->'meldingen_over_jou'), 0, 'je eigen meldingen over een ander staan er niet in');
+
+-- Een lijst bij een privé profiel zien alleen je vrienden: heb je er één, dan weet je wie het was. Zette je je profiel daarna even op openbaar, dan stond de melding er toch in
+-- (keuring van 29 december 2026, nummer 26). Wat telt is of iedereen de lijst kon zien toen er gemeld werd.
+reset role; delete from intern.geschorst; delete from intern.verborgen;
+insert into public.vriendschappen (a, b, aangevraagd_door, status, geaccepteerd_at) values ('aaaaaaaa-0000-4000-8000-000000000001', 'cccccccc-0000-4000-8000-000000000003', 'aaaaaaaa-0000-4000-8000-000000000001', 'vrienden', now());
+insert into public.lijsten (id, user_id, name, items) values ('a1000000-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Zomer', '[]'), ('a1000000-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'Winter', '[]');
+create function pg_temp.lijsten() returns text language sql stable as $$
+  select coalesce(string_agg(x->>'gemeld', ',' order by x->>'gemeld'), '') from jsonb_array_elements(public.mijn_moderatie()->'meldingen_over_jou') x where x->>'soort' = 'lijst' $$;
+update public.profielen set openbaar = false where user_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+set local role authenticated;
+select ok(public.meld('lijst', 'a1000000-0000-4000-8000-000000000001', 'spam'), 'C, de enige vriend van A, meldt een lijst van A');
+set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-4000-8000-000000000001","role":"authenticated"}';
+select is(pg_temp.lijsten(), '', 'dat staat er niet in');
+update public.profielen set openbaar = true where user_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+select is(pg_temp.lijsten(), '', 'zet A haar profiel op openbaar, dan nog steeds niet');
+set local request.jwt.claims = '{"sub":"dddddddd-0000-4000-8000-000000000004","role":"authenticated"}';
+select ok(public.meld('lijst', 'a1000000-0000-4000-8000-000000000002', 'spam'), 'nu iedereen hem kan zien, meldt D er ook een');
+set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-4000-8000-000000000001","role":"authenticated"}';
+select is(pg_temp.lijsten(), 'Winter', 'die staat er wel in');
+update public.profielen set openbaar = false where user_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+select is(pg_temp.lijsten(), 'Winter', 'en weer privé: dan blijft dat zo');
 
 select * from finish();
 rollback;

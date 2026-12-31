@@ -44,6 +44,12 @@ test('andereAccounts: alleen accounts waarvan alles verstuurd is; lokale films e
   assert.deepEqual(uit.blijft, ['acc-3'], 'acc-3 heeft iets dat nog niet verstuurd is: helemaal laten staan');
 });
 
+test('je foto, je naam en je zin op Profiel kan de server nog niet krijgen: die houden de rest niet tegen (keuring 29 december 2026, nummer 29)', () => {
+  const r = (id, dirty, name) => ({ id, user_id: 'acc-2', dirty, name }), per = { films_v3: [r('a', 0)], logs: [], lists: [], prefs: [r('p', 1, 'profielnaam')] };
+  assert.deepEqual(andereAccounts(per, 'acc-1').weg, { films_v3: ['a'], logs: [], lists: [], prefs: ['p'] });
+  assert.deepEqual(andereAccounts({ ...per, films_v3: [r('a', 1)] }, 'acc-1').accounts, [], 'een film die nog niet verstuurd is wel'); assert.deepEqual(andereAccounts({ ...per, prefs: [r('p', 1, 'diensten')] }, 'acc-1').accounts, [], 'en je diensten ook');
+});
+
 test('kopieBijUitloggen: meteen weg als alles verstuurd is en het account genoeg heeft', () => {
   const k = { at: Date.now(), aantal: { films_v3: 2, logs: 1, lists: 0 } };
   assert.equal(kopieBijUitloggen(null, {}, 0), 'geen');
@@ -89,6 +95,15 @@ test('account op een ander toestel verwijderd: hier gaat alles weg als je de app
   assert.ok(recs().some(r => r.user_id === 'acc-1'), 'zonder internet niet: dan weten we niet of de server is teruggezet'); servers['acc-1'].zetOffline(false);
   await open();
   assert.ok(!recs().some(r => r.user_id === 'acc-1')); assert.equal(mem.get('kb-sync-acc-1-reserve'), undefined);
+});
+
+test('... ook als je een naam bij Profiel had ingevuld: die staat alleen op dit toestel, en ging eerst nooit weg', async () => {
+  await login('acc-1'); await store.films.put(film(24)); await store.prefs.set('profielnaam', 'Anna'); await store.syncNu(); assert.equal(store.status().alleenHier, 1);
+  const prefs = () => JSON.parse(mem.get('kb3-prefs') || '[]').filter(r => r.user_id === 'acc-1');
+  afmelden(); cursor('acc-1', 29); await open(); assert.ok(recs().some(r => r.user_id === 'acc-1')); assert.ok(prefs().some(r => r.name === 'profielnaam'), 'log je weer in, dan is je naam er nog');
+  cursor('acc-1', 31); await open(); assert.ok(!recs().some(r => r.user_id === 'acc-1')); assert.deepEqual(prefs(), []);
+  await login('acc-1'); await store.films.put(film(25)); await store.prefs.set('profielnaam', 'Anna'); await store.syncNu(); afmelden(); await login('acc-2');
+  assert.ok(!recs().some(r => r.user_id === 'acc-1'), 'logt er een ander in, dan meteen'); assert.deepEqual(prefs(), []); await sessie.uitloggen({ toch: true });
 });
 
 test('is de server teruggezet en staat hier iets dat hij kwijt is, dan blijft dat account staan, ook als er een ander inlogt', async () => {

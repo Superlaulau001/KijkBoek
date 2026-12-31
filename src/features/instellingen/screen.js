@@ -48,7 +48,7 @@ function mijnGegevens(desc) {
 }
 const wisTekst = desc => t('instellingen.' + (watLoopt() === 'wissen' ? 'wissenBezig' : !desc?.confirm ? 'wissen' : metAccount() ? 'wissenBevestigAccount' : 'wissenBevestig'));
 const wissen = desc => `<div class="acts">${button({ label: wisTekst(desc), act: 'wipe', variant: 'dng', attrs: bezigAttrs('wissen') })}</div>
-  ${metAccount() ? `<p class="small">${t('instellingen.wissenAccountUitleg')}</p>` : ''}`;
+  ${metAccount() ? `<p class="small">${t(flags.vrienden ? 'instellingen.wissenAccountVrienden' : 'instellingen.wissenAccountUitleg')}</p>` : ''}`;
 
 export function drawSettings(desc) {
   const gast = isBezoeker(); if (gast) getoond = JSON.stringify(overzicht());

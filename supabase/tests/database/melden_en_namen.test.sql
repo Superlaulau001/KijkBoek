@@ -190,11 +190,11 @@ select ok(public.meld('bericht', 'e0000000-0000-4000-8000-000000000001', 'haat')
 select pg_temp.als(4);
 select is(pg_temp.over_mij(), 'lijst profiel', 'dirk ziet de melding over het bericht niet: dan wist hij wie het was');
 update public.profielen set openbaar = false where user_id = pg_temp.nr(4);
-select is(pg_temp.over_mij(), 'profiel', 'bij een privé profiel ook die over zijn lijst niet');
+select is(pg_temp.over_mij(), 'lijst profiel', 'zet hij zijn profiel daarna op privé, dan blijft dat zo: toen kon iedereen zijn lijst zien (migratie 55; andersom staat in mijn_moderatie.test.sql)');
 select pg_temp.als(6);
 select lives_ok($$ select public.handel_af('bericht', 'e0000000-0000-4000-8000-000000000001', 'verbergen') $$, 'de beheerder verbergt het bericht');
 select pg_temp.als(4);
-select is(pg_temp.over_mij(), 'bericht profiel', 'nu staat het er wel in');
+select is(pg_temp.over_mij(), 'bericht lijst profiel', 'nu staat het er wel in');
 
 -- ---------- opruimen ----------
 reset role;

@@ -31,3 +31,9 @@ test('ingelogd staan het privacybeleid, de voorwaarden en het e-mailadres ondera
   for (const deel of ['data-act="poortPrivacy"', 'data-act="poortVoorwaarden"', 'mailto:' + CONTACT]) assert.equal(html.split(deel).length - 1, 1, deel);
   closeSheet();
 });
+
+test('bij Alles wissen staat wat er van je account weggaat, en wat blijft', () => {
+  const zin = () => { show({ k: 'settings' }); const m = beeld().match(/data-act="wipe"[\s\S]*?<p class="small">([^<]*)<\/p>/)?.[1]; closeSheet(); return m };
+  assert.match(zin(), /je films, cijfers, reviews en lijsten .*Je account zelf blijft bestaan\.$/); flags.vrienden = true;
+  assert.match(zin(), /je films, cijfers, reviews en lijsten .*Je account blijft bestaan, met je profiel, je vrienden en je berichten\.$/); flags.vrienden = false;
+});

@@ -6,7 +6,7 @@
 //   accounts staan: de kopie is het enige wat zegt van wie die zijn. Zonder kopie gingen ze mee met wie hier daarna inlogt.
 // - Alles gewist of account verwijderd: die films van hem ook, en dan pas de kopie.
 // - Wijzigingen die de server blijvend weigert: op verzoek weggooien, daarna haalt de sync de serverversie op.
-import { VOLGORDE, TABELLEN } from './servervorm.js';
+import { VOLGORDE, TABELLEN, wachtOpServer } from './servervorm.js';
 import { LOKAAL } from '../auth/local.js';
 import { onthoudenAccount } from '../auth/index.js';
 import { verwijderSpoor, wisSpoor } from '../auth/poortstand.js';
@@ -19,13 +19,14 @@ export const VERLATEN_DAGEN = 30;
 
 /**
  * Welke records van andere accounts (niet `huidig`, niet de lokale films) mogen weg? Een account met iets dat nog niet
- * verstuurd is (dirty), blijft helemaal staan: dat gaat mee als dat account weer inlogt. Puur.
+ * verstuurd is (dirty), blijft helemaal staan: dat gaat mee als dat account weer inlogt. Alleen je foto, je naam en je zin op Profiel tellen niet mee: die kan de
+ * server nog niet krijgen (wachtOpServer), en dan bleef alles van dat account voor altijd staan. Puur.
  * per = {store: [records]}, houd(record) = nog een reden om te blijven, opgegeven(id) = niet verstuurd telt niet meer → {weg: {store: [ids]}, accounts: [ids die weg gaan], blijft: [ids die blijven]}
  */
 export function andereAccounts(per, huidig, houd = () => false, opgegeven = () => false) {
   const ander = r => r.user_id !== huidig && r.user_id !== LOKAAL.id;
   const vuil = new Set(), alle = new Set();
-  for (const s of VOLGORDE) for (const r of per[s] || []) if (ander(r)) { alle.add(r.user_id); if ((r.dirty && !opgegeven(r.user_id)) || houd(r)) vuil.add(r.user_id) }
+  for (const s of VOLGORDE) for (const r of per[s] || []) if (ander(r)) { alle.add(r.user_id); if ((r.dirty && !wachtOpServer(s, r) && !opgegeven(r.user_id)) || houd(r)) vuil.add(r.user_id) }
   const weg = Object.fromEntries(VOLGORDE.map(s => [s, (per[s] || []).filter(r => ander(r) && !vuil.has(r.user_id)).map(r => r.id)]));
   return { weg, accounts: [...alle].filter(id => !vuil.has(id)), blijft: [...vuil] };
 }
