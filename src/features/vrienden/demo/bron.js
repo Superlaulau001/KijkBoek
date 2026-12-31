@@ -68,7 +68,7 @@ export const persoon = id => {
 export function titelVan(id) { want(id, false); return META.get(id)?.t || docOf(id)?.t || TITELS.get(id) || '' }
 
 const activiteit = a => ({ id: a.id, soort: a.soort, wie: persoon(a.wie), moment: a.moment, filmId: a.filmId, custom: false, titel: a.filmId ? titelVan(a.filmId) : '', r: a.r,
-  citaat: zeg(a.citaat), lijst: a.lijst && lijstVorm({ id: a.id, name: zeg(a.lijst.naam), items: a.lijst.films.map(id => ({ id })) }) });
+  citaat: zeg(a.citaat), lijst: a.lijst && lijstVorm({ id: a.id, name: zeg(a.lijst.naam), items: a.lijst.films.map(id => ({ id })), volg: 'eigen' }) });
 const nieuwsteEerst = (a, b) => b.moment - a.moment;
 
 /** Jouw laatste kijkbeurten (30 dagen, hooguit vijf; de allerlaatste altijd), in dezelfde vorm. */

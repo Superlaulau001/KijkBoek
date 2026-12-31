@@ -44,8 +44,11 @@ export const lijstFilms = items => (Array.isArray(items) ? items : []).filter(i 
 const VOORAAN = 4;
 /** → Lijst. items = de films die we ervan kennen; films = waar het affiche zijn beeld uit kiest: van de eerste vier alleen wat iedereen kan openen. */
 const lijstMet = (id, naam, aantal, items) => ({ id, naam, aantal, films: items.slice(0, VOORAAN).filter(f => !f.custom).map(f => f.id), items });
-/** L = een rij van lijsten_van: daar staan alle films in. */
-export function lijstVorm(L) { const items = lijstFilms(L.items); return lijstMet(L.id, L.name, items.length, items) }
+/** L = een rij van lijsten_van: daar staan alle films in, met wanneer hij ze toevoegde (at) en de volgorde die hij koos (volg, zie lijst-logic.js). */
+export function lijstVorm(L) {
+  const at = new Map((L.items || []).map(i => [Number(i?.id), i?.at || 0])), items = lijstFilms(L.items).map(f => ({ ...f, at: at.get(f.id) }));
+  return { ...lijstMet(L.id, L.name, items.length, items), volg: L.volg || null };
+}
 
 /** Een kijkdag en het moment van invullen samen: op die dag zelf ingevuld = dat moment, anders het midden van die dag. */
 const opDag = (d, at) => (!d ? at || 0 : at && iso(new Date(at)) === d ? at : Date.parse(d + 'T12:00:00'));

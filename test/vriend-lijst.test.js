@@ -52,9 +52,9 @@ test('de naam gaat door het woordfilter, en van een TMDB-film bewaren we geen ti
 });
 test('je tikt op het affiche: het staat er meteen, met de eerste films en een leeg vak voor de rest; daarna komen de films met zijn cijfers', async () => {
   await inActiviteiten(); const v = d(); laadLijst(v); const s = lijstStand(v);
-  assert.deepEqual([s.stand, s.persoon.naam, s.lijst.naam, s.lijst.aantal], ['laden', 'Milan', 'Voor als het regent', 6]); assert.deepEqual(s.films.map(f => f.id ?? f.komt), [9, EIGEN, 7, 6, true, true]);
+  assert.deepEqual([s.stand, s.persoon.naam, s.lijst.naam, s.lijst.aantal], ['laden', 'Milan', 'Voor als het regent', 6]); assert.deepEqual(s.films.map(f => f.id ?? f.komt), [true, true, 6, 7, EIGEN, 9], 'de nieuwste staan achteraan, en de rest komt ervoor');
   await wacht(); laadLijst(v); const na = lijstStand(v);
-  assert.equal(na.stand, 'ok'); assert.deepEqual(na.films.map(f => [f.id, f.r]), [[9, 84], [EIGEN, 100], [7, undefined], [6, undefined], [5, undefined], [4, undefined]]);
+  assert.equal(na.stand, 'ok'); assert.deepEqual(na.films.map(f => [f.id, f.r]), [[4, undefined], [5, undefined], [6, undefined], [7, undefined], [EIGEN, 100], [9, 84]], 'wat er al stond, blijft op zijn plek');
   assert.deepEqual(afficheVanAnder(na.lijst), afficheVanAnder(s.lijst), 'het affiche verspringt niet'); assert.equal(vragen.filter(x => x === 'lijsten_van').length, 1);
 });
 test('ook als je hem in een groep zag', async () => {
@@ -70,8 +70,18 @@ test('zijn profiel is ouder dan de lijst: dan één keer opnieuw ophalen, en pas
 });
 test('het ophalen lukt niet: het affiche en de films die we kennen blijven staan, met een fout; opnieuw proberen helpt', async () => {
   await inActiviteiten(); stuk = 'lijsten_van'; const v = d(); laadLijst(v); await wacht(); const s = lijstStand(v);
-  assert.equal(s.stand, 'fout'); assert.ok(s.fout); assert.deepEqual(s.films.map(f => f.id), [9, EIGEN, 7, 6], 'er komt nu niets meer bij, dus ook geen lege vakken');
+  assert.equal(s.stand, 'fout'); assert.ok(s.fout); assert.deepEqual(s.films.map(f => f.id), [6, 7, EIGEN, 9], 'er komt nu niets meer bij, dus ook geen lege vakken');
   stuk = null; B.laadSamen('milan', { opnieuw: true }); await wacht(); assert.equal(lijstStand(v).stand, 'ok');
+});
+test('je ziet zijn lijst in de volgorde die hij koos, met zijn cijfers', async () => {
+  for (const [id, y, titel] of [[9, 1999, 'The Negen'], [7, 2020, 'Zeven'], [6, 2001, 'Aap'], [5, 2010, 'Vijf']]) META.set(id, { t: titel, y });   // van 4 weten we niets
+  const ziet = async volg => { P.vergeetAlles(); lijsten = [lijst({ volg })]; B.laadSamen('milan'); await wacht(); return lijstStand(d()).films.map(f => f.id) };
+  await inActiviteiten();
+  assert.deepEqual(await ziet(null), [4, 5, 6, 7, EIGEN, 9], 'koos hij niets: zoals hij ze toevoegde'); assert.deepEqual(await ziet(undefined), [4, 5, 6, 7, EIGEN, 9], 'een server die het nog niet zegt');
+  assert.deepEqual(await ziet('laatst'), [9, EIGEN, 7, 6, 5, 4]); assert.deepEqual(await ziet('eigen'), [9, EIGEN, 7, 6, 5, 4], 'versleept: dan staat de rij zelf goed');
+  assert.deepEqual((await ziet('cijfer')).slice(0, 2), [EIGEN, 9], 'zijn cijfers, niet die van jou');
+  assert.deepEqual((await ziet('jaar')).slice(0, 4), [7, 5, 6, 9]); assert.deepEqual((await ziet('titel')).slice(0, 5), [6, 9, EIGEN, 5, 7], 'zonder lidwoord vooraan');
+  assert.deepEqual(await ziet('iets-nieuws'), [4, 5, 6, 7, EIGEN, 9], 'van een nieuwere app');
 });
 test('zijn lijsten: de nieuwste vooraan, net als die van jou', async () => {
   lijsten = [lijst({ id: 'a', at: 1 }), lijst({ id: 'b', at: 9 }), lijst({ id: 'c', at: 4 }), lijst({ id: 'z', at: null })]; await inActiviteiten(); B.laadSamen('milan'); await wacht();

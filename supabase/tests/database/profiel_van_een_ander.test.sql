@@ -5,7 +5,7 @@
 -- Draaien: npm run db:test (op het testproject). Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(45);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'a@test.invalid'),
@@ -42,16 +42,17 @@ insert into public.kijkbeurten (id, user_id, film_key, d, r, rev, at, deleted_at
   (gen_random_uuid(), 'aaaaaaaa-0000-4000-8000-000000000001', 'm10', '2026-11-01', 70, null, 2, null, '{}'),
   (gen_random_uuid(), 'aaaaaaaa-0000-4000-8000-000000000001', 'm10', '2026-10-01', 50, null, 3, now(), '{}'),
   (gen_random_uuid(), 'aaaaaaaa-0000-4000-8000-000000000001', 'm15', '2026-12-05', null, null, 4, null, '{}');
-insert into public.lijsten (id, user_id, name, items, at, deleted_at) values
-  ('11111111-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Regenachtige zondag', '[{"id":10,"at":1}]', 1, null),
-  ('11111111-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'Weggegooid', '[]', 2, now()),
-  ('11111111-0000-4000-8000-000000000003', 'eeeeeeee-0000-4000-8000-000000000005', 'Lijst van Els', '[]', 1, null);
+insert into public.lijsten (id, user_id, name, items, at, deleted_at, extra) values
+  ('11111111-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Regenachtige zondag', '[{"id":10,"at":1}]', 1, null, '{"volg":"jaar","geheim":"extra"}'),
+  ('11111111-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-000000000001', 'Weggegooid', '[]', 2, now(), '{}'),
+  ('11111111-0000-4000-8000-000000000003', 'eeeeeeee-0000-4000-8000-000000000005', 'Lijst van Els', '[]', 1, null, '{}');
 
 -- ---------- rechten ----------
 select ok(not has_function_privilege('anon', 'public.profiel_van(text)', 'execute'), 'anon mag geen profiel bekijken');
 select ok(not has_function_privilege('anon', 'public.films_van(text, text)', 'execute'), 'anon mag geen films bekijken');
 select ok(not has_function_privilege('anon', 'public.lijsten_van(text)', 'execute'), 'anon mag geen lijsten bekijken');
 select ok(not has_function_privilege('authenticated', 'intern.kijkrecht(uuid)', 'execute'), 'kijkrecht alleen intern');
+select ok(not has_function_privilege('anon', 'intern.lijsten_van(text)', 'execute'), 'en anon mag er ook in het schema intern niet bij');
 
 -- ---------- B, vriend van A ----------
 set local role authenticated;
@@ -70,6 +71,8 @@ select is((select t from public.films_van('film_fan') where key = 'm200000000000
 select is((select kijkbeurten from public.films_van('film_fan') where key = 'm12'), '[]'::jsonb, 'B: film zonder kijkbeurten = lege lijst');
 select is((select array_agg(name) from public.lijsten_van('film_fan')), array['Regenachtige zondag'], 'B: lijsten van A, niet de verwijderde');
 select is((select items from public.lijsten_van('film_fan')), '[{"id":10,"at":1}]'::jsonb, 'B: met de films erin');
+select is((select to_jsonb(l) ->> 'volg' from public.lijsten_van('film_fan') l), 'jaar', 'B: en in de volgorde die A koos');
+select is((select array_agg(k order by k) from public.lijsten_van('film_fan') l, jsonb_object_keys(to_jsonb(l)) k), array['at', 'id', 'items', 'name', 'upd', 'volg'], 'B: verder niets uit extra');
 
 -- ---------- D, vreemde (A is openbaar; D vroeg A, nog geen antwoord) ----------
 set local request.jwt.claims = '{"sub":"dddddddd-0000-4000-8000-000000000004","role":"authenticated"}';
@@ -103,6 +106,7 @@ set local request.jwt.claims = '{"sub":"ffffffff-0000-4000-8000-000000000006","r
 select is((select array[films_zichtbaar, kijklijst_zichtbaar] from public.profiel_van('els_prive')), array[true, true], 'F: vriend ziet alles van een privé profiel');
 select is((select watch from public.films_van('els_prive')), true, 'F: met kijklijst');
 select is((select count(*)::int from public.lijsten_van('els_prive')), 1, 'F: en de lijsten');
+select ok((select to_jsonb(l) ? 'volg' and to_jsonb(l) ->> 'volg' is null from public.lijsten_van('els_prive') l), 'F: koos Els geen volgorde, dan is dat leeg');
 
 -- ---------- pagina's: 2.500 films van D, in pagina's van 1.000 ----------
 reset role;

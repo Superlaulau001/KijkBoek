@@ -34,8 +34,9 @@ Persoon    { id, naam, gebruikersnaam, jij, vriend, prive, goud, status, beheerd
              status: 'binnen' = diegene vroeg jou, 'verstuurd' = jij vroeg diegene, 'vrienden', of niets)
 Activiteit { id, soort: 'gezien'|'wilZien'|'lijst', wie: Persoon, moment,
              filmId, custom, titel, r, citaat, lijst: Lijst }
-Lijst      { id, naam, aantal, items: [{ id, custom, titel }], films: [filmId] }   (items: de films die we ervan kennen, in Activiteiten
-             alleen de eerste vier; films: wat iedereen kan openen van die eerste vier, daar komt het beeld van het affiche uit)
+Lijst      { id, naam, aantal, items: [{ id, custom, titel }], films: [filmId], volg }   (items: de films die we ervan kennen, in Activiteiten
+             alleen de eerste vier, en de nieuwste vooraan; films: wat iedereen kan openen van die eerste vier, daar komt het beeld van
+             het affiche uit; volg: de volgorde die hij koos, alleen in `samen`. lijst-logic.js zet de films daarmee op volgorde)
 GesprekRij { id, soort: 'twee'|'groep'|'quiz'|'fillem', met: Persoon, groep: Groep, moment, ongelezen, las, gedempt,
              laatste: { van: Persoon, tekst, filmId, stem, kaart, verwijderd, verborgen },
              quiz: { id, genre, maandag, openOp, sluitOp } }   (bij de quizgroep en bij Fillem)

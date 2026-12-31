@@ -80,7 +80,7 @@
       return [{ ...p, bio: ['Milan', 'Vera'].includes(p.weergavenaam) ? 'Kijkt het liefst op de eerste rij.' : '', openbaar: !prive, relatie: rel(naam)?.status || 'geen', films_zichtbaar: v || !prive, kijklijst_zichtbaar: v }];
     },
     films_van: ({ naam, na }) => filmsVan(naam).filter(f => !na || f.key > na).slice(0, 1000),
-    lijsten_van: ({ naam }) => doen.filter(x => x.a.films && x.p.gebruikersnaam === naam).map(x => ({ id: uuid(1000 + x.i), name: x.a.nl, items: x.a.films.map(k => ({ id: film(k), at: x.ms })), at: x.ms, upd: x.ms })),
+    lijsten_van: ({ naam }) => doen.filter(x => x.a.films && x.p.gebruikersnaam === naam).map(x => ({ id: uuid(1000 + x.i), name: x.a.nl, items: x.a.films.map(k => ({ id: film(k), at: x.ms })), at: x.ms, upd: x.ms, volg: x.a.volg || null })),
     activiteit({ voor_id, aantal }) { const l = activiteit(), i = voor_id ? l.findIndex(a => a.id === voor_id) + 1 : 0; return l.slice(i, i + (N.per || aantal)) },
     reviews_van_film: ({ film_key, vrienden }) => (vrienden ? activiteit().filter(a => a.film_key === film_key && a.rev).map(a => ({ id: a.id, gebruikersnaam: a.gebruikersnaam, weergavenaam: a.weergavenaam, r: a.r, rev: a.rev, d: a.d, created_at: a.moment })) : []),
     gesprekken: () => db.gesprekken.filter(g => g.naam || g.b.length).map(g => (g.naam ? groepRij(g) : gesprekRij(g))).sort((a, b) => (a.laatste_moment < b.laatste_moment ? 1 : -1)),
