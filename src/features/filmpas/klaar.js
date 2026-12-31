@@ -23,10 +23,10 @@ export function drawPasKlaar() {
     <div class="fprijen">${deelRij()}${instelRij({ icoon: 'download', tekst: tk('letterboxd'), attr: 'data-act="lbStart"' })}</div><div class="fpruimte"></div>
     ${doeKnop({ tekst: tk('naar', { app: APP_NAME }), stand: 'rust', act: 'back' })}</div>`, { kaal: true, smal: true });
 }
-/** Vanuit de inlogpoort (features/account/poort.js): de pagina staat er meteen. erna = {pas, vraag, knop}: zo worden die van de vorige stap die van hier. Daarna komen
- *  de twee regels erbij. De focus gaat naar de titel: zo hoort VoiceOver dat het gelukt is. */
+/** Vanuit de inlogpoort (features/account/poort.js): de pagina staat er meteen. erna = {pas, vraag, knop}: zo worden die van de vorige stap die van hier, en de titel
+ *  schuift met de pas mee. Daarna komen de twee regels erbij. De focus gaat naar de titel: zo hoort VoiceOver dat het gelukt is. */
 export function toonKlaar(erna) {
   show({ k: 'pasKlaar' }, { meteen: true }); const vak = $('#panel .fpklaar'); if (!vak) return; const h1 = $('h1', vak);
-  erna.pas($('.pas', vak)); erna.vraag(h1); erna.knop($('.doe', vak)); h1.focus({ preventScroll: true });
-  naElkaar(vak.querySelectorAll('.iuitleg, .fprijen .irij'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }], { stap: 55, duur: DUUR.film, wacht: 185 });
+  const w = DUUR.pasWacht; erna.pas($('.pas', vak), [h1]); erna.vraag(h1, w); erna.knop($('.doe', vak), w); h1.focus({ preventScroll: true });
+  naElkaar(vak.querySelectorAll('.iuitleg, .fprijen .irij'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }], { stap: 55, duur: DUUR.film, wacht: w + 185 });
 }

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import './hulp/browser.js';
 import { kleurKeuze, pas, pasFilm, pasKleur, PAS_KLEUREN } from '../src/ui/pas.js';
 import { onthoudPas } from '../src/ui/beweeg/pas.js';
+import { DUUR } from '../src/ui/beweeg/stappen.js';
 import { mijnKleur, uitBackup, zetKleur } from '../src/features/filmpas/logic.js';
 import { store } from '../src/core/store/index.js';
 import { PASKLEUR_MAX } from '../src/core/store/servervorm.js';
@@ -37,7 +38,7 @@ test('een lange naam krijgt kleinere letters: de opmaak weet hoe breed hij ongev
 
 test('open: je code en vier plekken; een lege plek is een knop met een plus', () => {
   const films = [pasFilm({ beeld: '<b class="po"></b>', naam: 'Maanpost', attr: 'data-film="eigen:1"' }), pasFilm({ naam: 'Kies een favoriete film', attr: 'data-act="kies"' }), pasFilm({ beeld: '<b class="po"></b>', naam: 'Perron "5a"' }), pasFilm()];
-  const html = pas({ naam: 'Noor', code: 'KX4P-7TQM', films }); assert.match(html, /class="pas vol"/); assert.match(html, /class="pascode">KX4P-7TQM</);
+  const html = pas({ naam: 'Noor', code: 'KX4P-7TQM', films }); assert.match(html, /class="pas vol"/); assert.match(html, /class="pascode"><span class="vo">Jouw code <\/span>KX4P-7TQM</);
   assert.match(films[0], /^<button type="button" class="pasfilm" data-film="eigen:1" aria-label="Maanpost"><b class="po"><\/b><\/button>$/); assert.match(films[1], /aria-label="Kies een favoriete film"><svg/);
   assert.match(films[2], /^<span class="pasfilm" role="img" aria-label="Perron &quot;5a&quot;">/); assert.match(films[3], /^<span class="pasfilm" aria-hidden="true"><\/span>$/);
 });
@@ -75,4 +76,19 @@ test('de kleur zit in je download, en komt uit een backup terug als je er hier n
 test('openklappen gebeurt alleen als de pas er al stond en langer wordt', () => {
   assert.doesNotThrow(() => onthoudPas(null)(null)); assert.doesNotThrow(() => onthoudPas({ offsetHeight: 0 })({ offsetHeight: 300 }));
   const gelijk = { offsetHeight: 212, querySelector: () => ({ offsetTop: 166 }), querySelectorAll: () => assert.fail('er mag niets bewegen') }; onthoudPas({ offsetHeight: 212 })(gelijk);
+});
+
+test('openklappen: hij blijft eerst nog even dicht, en wat eronder staat schuift met zijn onderrand mee', () => {
+  const doet = {}, { createElement, documentElement } = document, plek = top => ({ getBoundingClientRect: () => ({ left: 20, top }) });
+  const el = (naam, meer) => ({ className: naam, style: {}, setAttribute() {}, append() {}, remove() {}, cloneNode: () => el('kopie'), offsetTop: 292, animate(stappen, { duration }) { doet[this.className] = { stappen, duration }; return { finished: Promise.resolve() } }, ...meer });
+  document.createElement = () => el(''); document.documentElement = { ...documentElement, animate() {} };
+  try {
+    const titel = el('titel'), films = [1, 2, 3, 4].map(n => el('film' + n)), open = el('pas', { offsetHeight: 338, ...plek(101), querySelector: () => el('voet'), querySelectorAll: () => films });
+    onthoudPas({ offsetHeight: 212, ...plek(94) })(open, [titel]);   // de stap ervóór was 7 gerold
+    const van = naam => doet[naam].stappen.map(s => s.transform), dicht = DUUR.pasWacht / (DUUR.pas + DUUR.pasWacht);
+    assert.deepEqual(van('pas'), ['translate(0px, -7px)', 'translate(0px, -7px)', 'translate(0px, 0px)']); assert.deepEqual(van('bw-pas'), ['translate(0px, -126px)', 'translate(0px, -126px)', 'translate(0px, 0px)']);
+    assert.deepEqual(van('titel'), ['translate(0px, -133px)', 'translate(0px, -133px)', 'translate(0px, 0px)'], 'de titel begint dus waar hij in de stap ervóór stond');
+    for (const naam of ['pas', 'bw-pas', 'titel']) { assert.equal(doet[naam].duration, DUUR.pas + DUUR.pasWacht); assert.deepEqual(doet[naam].stappen.map(s => s.offset), [0, dicht, 1]) }
+    const komt = films.map(f => doet[f.className].stappen[1].offset * doet[f.className].duration); assert.ok(komt[0] > DUUR.pasWacht, 'de films komen als de pas al opengaat'); assert.deepEqual(komt.map(Math.round), [...komt].sort((a, b) => a - b).map(Math.round));
+  } finally { Object.assign(document, { createElement, documentElement }) }
 });

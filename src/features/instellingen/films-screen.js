@@ -8,10 +8,10 @@ import { bezigAttrs, overzicht, settingsParts, watLoopt } from './logic.js';
 import { vanJou, watWeg } from './opnieuw.js';
 
 const tk = (k, v) => t('instellingen.' + k, v);
-/** '212 films, 340 keer gekeken, 58 films op je kijklijst en 14 lijsten.' Wat je niet hebt, staat er niet bij. */
+/** '212 films, 340 keer gekeken, 58 films op je kijklijst en 14 lijsten.' Wat je niet hebt, staat er niet bij. Zette je alleen nog films op je pas: '4 favoriete films.' */
 export function telling() {
   const o = overzicht(), delen = [['aantalFilms', o.gezien], ['telGekeken', o.logs], ['telKijklijst', o.watch], ['telLijsten', o.lijsten]].filter(([, n]) => n).map(([k, n]) => tk(k, { n }));
-  return delen.length ? lijstTekst(delen) + '.' : tk('telLeeg');
+  return delen.length ? lijstTekst(delen) + '.' : o.favorieten ? tk('telFavorieten', { n: o.favorieten }) : tk('telLeeg');
 }
 
 const pagina = desc => `${settingsParts('stand', desc) || instelStand({ af: true, titel: tk('opDitToestel'), regels: [telling()] })}${instelLijn}

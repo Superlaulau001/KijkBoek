@@ -28,7 +28,7 @@ Object.assign(document.querySelector('#sheet').classList, { contains: k => k ===
 Object.assign(document, { timeline: { get currentTime() { return klok } }, addEventListener: (soort, fn) => { (oren[soort] ||= []).push(fn) }, createElement: () => vakje('vloer', () => [HOOG, HOOG]) });
 Object.assign(document.body, { append() {}, getBoundingClientRect: () => ({ top: 0, bottom: HOOG, height: HOOG }) });
 Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: HOOG }, innerWidth: 390, innerHeight: HOOG, getComputedStyle: () => ({}), addEventListener: (soort, fn) => { (oren[soort] ||= []).push(fn) }, Capacitor: { isNativePlatform: () => true } });
-const { beginWeer, toonVeld } = await import('../src/core/toetsenbord.js');
+const { beginWeer, naarVeld, toonVeld } = await import('../src/core/toetsenbord.js');
 
 /** Wat de schil zegt. vertrok = zo laat vertrok het echt (ms op onze klok), of leeg: het gaat zo komen. */
 const schil = (hoog, vertrok) => oren.toetsenbord.forEach(f => f({ detail: { hoog, duur: .38, begin: vertrok === undefined ? 0 : 5e12 + vertrok } }));
@@ -74,6 +74,16 @@ test('een volgende stap terwijl je typt: die begint bovenaan, en de pas glijdt n
   klok += 1000; const was = r(); plekNaam = 371; beginWeer(rolvak, was); assert.equal(r(), 371 + 50 + 12 - (HOOG - 396));
   assert.deepEqual([glijdt('pas').slice(0, 2), glijdt('stap').slice(0, 2), glijdt('vraag'), glijdt('knop')], [[r() - was, 0], [r() - was, 0], undefined, undefined], 'als één geheel');
   klok += 1000; tik(null); schil(0); assert.equal(r(), 0, 'gaat het toetsenbord weg, dan staat alles weer zoals het begon');
+});
+
+test('hoort bij het nieuwe veld een lager toetsenbord (cijfers), dan rolt de pagina net zoveel minder. Wordt het later een keer lager, dan blijft ze staan', () => {
+  klok += 1000; plekNaam = 513; tik(naam); schil(396); klok += 1000; plekNaam = 453; beginWeer(rolvak, r()); const letters = r(); assert.equal(letters, 453 + 50 + 12 - (HOOG - 396));
+  klok += 30; schil(370); assert.equal(r(), letters - 26, 'je veld staat weer net boven het toetsenbord'); klok += 1000; schil(396); assert.equal(r(), letters, 'weer letters: iets verder');
+  klok += 1500; schil(370); assert.equal(r(), letters, 'je veld was al te zien, dus er hoeft niets te veranderen'); klok += 1000; tik(null); schil(0); assert.equal(r(), 0, 'en daarna staat alles weer zoals het begon');
+});
+
+test('de app gaat zelf naar het volgende veld: met het toetsenbord open rolt alleen onze eigen code, anders de browser', () => {
+  const hoe = [], ander = { focus: o => hoe.push(o.preventScroll) }; naarVeld(ander); tik(veld); schil(396); naarVeld(ander); klok += 1000; tik(null); schil(0); naarVeld(ander); assert.deepEqual(hoe, [false, true, false]);
 });
 
 test('een zoekveld wil ook zien wat het vindt: het komt net onder de kop, ook als de browser het al te ver rolde', () => {

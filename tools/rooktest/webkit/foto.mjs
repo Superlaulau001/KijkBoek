@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { nepServer } from '../../../test/hulp/nepserver.js';
 import { HULP, LAURA, MENSEN, antwoordVan, sessieVan } from '../tabbladen-chrome.mjs';
-import { MATEN, SCHERMEN, dicht } from '../breed-schermen.mjs';
+import { MATEN, MET_PROFIEL, MET_VRIENDEN, SCHERMEN, dicht } from '../breed-schermen.mjs';
 import { nepBibliotheek, nepLijst } from '../nepfilms.mjs';
 import { nepQuiz } from '../nepquiz.mjs';
 
@@ -51,7 +51,7 @@ try {
     const [breed, hoog] = MATEN[maat], poort = await luik(), dag = new Date().toLocaleDateString('sv-SE');
     const stappen = uitgelogd ? [[`${pre}await w(900);${STIL};return 1`, `${uit}/${maat}-uitgelogd.png`]]
       : [[`${pre}const r=await (await import('/src/features/dev/logic.js')).importBackup(${JSON.stringify(JSON.stringify(nepBibliotheek(dag)))});if(!r.ok)throw new Error(r.reden);return 1`], ['herlaad'],
-        ...SCHERMEN.filter(([n]) => !alleen.length || alleen.includes(n.replace(/^-/, ''))).map(([naam, code]) => [`${pre}${naam === 'filters' || naam.startsWith('-') ? '' : dicht};${code};${STIL};return 1`, ...(naam.startsWith('-') ? [] : [`${uit}/${maat}-${naam}.png`])])];
+        ...SCHERMEN.filter(([n]) => (alleen.length ? alleen.includes(n.replace(/^-/, '')) : ![...MET_PROFIEL, ...MET_VRIENDEN].includes(n))).map(([naam, code]) => [`${pre}${naam === 'filters' || naam.startsWith('-') ? '' : dicht};${code};${STIL};return 1`, ...(naam.startsWith('-') ? [] : [`${uit}/${maat}-${naam}.png`])])];
     writeFileSync(`${map}/${maat}.json`, JSON.stringify(stappen));
     const p = spawn(map + '/foto', [poort.hier, map + '/init.js', `${map}/${maat}.json`, String(breed), String(hoog)]); let tekst = ''; p.stdout.on('data', d => { tekst += d });
     const code = await new Promise(r => p.on('exit', r)); poort.stop(); if (tekst || code) { mis++; console.log(`${maat}: ${tekst.trim() || 'stopte met ' + code}`) }

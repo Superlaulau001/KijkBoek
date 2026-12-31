@@ -22,9 +22,6 @@
 .pmlink { position: relative; color: var(--kleur-accent); font-weight: 600; font-size: inherit; } .pmlink::after { content: ''; position: absolute; inset: -12px -4px; }
 .pmwissel, .pmklein { margin: 0; color: var(--kleur-tekst-zacht); text-wrap: pretty; } .pmwissel { margin-bottom: 8px; font-size: var(--tekst-sm); line-height: 44px; text-align: center; } .pmklein { margin-bottom: 12px; font-size: var(--tekst-xs); } .pmklein .pmlink { font-weight: inherit; }
 
-/* Je geboortedatum */
-.pmdatum { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 10px; margin-top: 16px; } .pmdatum .iveld { margin: 0; } .pmdatum input { padding: 0; text-align: center; }
-
 /* Het toetsenbord staat open: het vak loopt door tot erachter, maar houdt daar zijn onderkant vrij. Het glijden ernaartoe doet core/toetsenbord.js */
 .pmaak { --kbd: var(--toets, 0px); } html.kbd .poort.metpas { top: var(--kbtop, 0px); padding-bottom: 0; } html.kbd .pmrol { padding-bottom: var(--kbd); } html.kbd .pmin { padding-bottom: 12px; }
 

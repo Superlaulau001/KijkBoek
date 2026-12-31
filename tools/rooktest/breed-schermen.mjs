@@ -70,6 +70,8 @@ export const SCHERMEN = [
   ['jaaroverzicht', `${deel('profiel')};click('#v-profiel [data-wrapped]');await w(900)`],
   ['instellingen', `${tab('profiel', 300)};click('#tset');await w(900)`], ['profiel-aanpassen', `${tab('profiel', 300)};click('.pnaam [data-act="mij"]');await w(900)`],
   ...['zichtbaar', 'meldingen', 'diensten', 'taal', 'code', 'films', 'account', 'over', 'beheer'].map(id => ['instel-' + id, INSTEL(id)]),
+  // je filmpas: het formulier zolang je er geen hebt, de pas zelf, een film uitzoeken, en het laatste scherm van een nieuw account
+  ['filmpas-maken', INSTEL('filmpas')], ['filmpas', INSTEL('filmpas')], ['filmpas-film', `${INSTEL('filmpas')};${toon(`{k:'pasFilm'}`)}`], ['filmpas-klaar', toon(`{k:'pasKlaar'}`)],
   // importeren: het begin zoals vanaf de quizpagina, en het eind met een gouden stoel (de zin over de stoel vooraf staat er met --vlaggen=goud)
   ['import-begin', toon(`{k:'lbStart',over:true}`)], ['import-klaar', toon(`{k:'lb',st:{res:{films:214,herkend:209,logs:231,from:'2019',to:'2026',revs:12,watch:48,own:5,goud:'gelukt'}}}`)],
   ['vrienden', `${soc('act')};await w(700)`], ['vrienden-chat', soc('chat')], ['vrienden-groepen', soc('groepen')],
@@ -105,6 +107,8 @@ export const SCHERMEN = [
   ...Object.keys(STANDEN).filter(naam => naam !== 'ophalen').map(naam => ['spel-' + naam, `await (await import('/tools/rooktest/quizstanden.mjs')).toon('${naam}')`]), ['-spel-weg', `(await import('/tools/rooktest/quizstanden.mjs')).weg()`]
 ];
 
+/** Deze schermen zijn er alleen met een profiel op de server (naam in klaarzetten), en 'Jouw code' ook alleen als Vrienden echt aan staat. Het formulier voor een pas is er juist zonder. */
+export const MET_PROFIEL = ['instel-zichtbaar', 'instel-meldingen', 'filmpas', 'filmpas-film', 'filmpas-klaar'], MET_VRIENDEN = ['instel-code'], ZONDER_PROFIEL = ['filmpas-maken'];
 /** Een tabblad in een maat zetten. o = uit opstelling() (tabbladen-chrome.mjs). */
 export async function zetMaat({ A }, maat) {
   const [breed, hoog, vinger] = MATEN[maat];

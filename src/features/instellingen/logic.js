@@ -42,6 +42,7 @@ export function overzicht() {
     gezien: docs.filter(d => d.logs.length).length,
     logs: docs.reduce((s, d) => s + d.logs.length, 0),
     watch: docs.filter(d => d.watch).length,
+    favorieten: docs.filter(d => d.fav).length,
     lijsten: store.lists.all().length,
     reserve: store.status().opslag === 'reserve',
     scherm: screenInfo()

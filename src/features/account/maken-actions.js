@@ -5,9 +5,11 @@ import { $ } from '../../core/dom.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
 import { registerLaag } from '../../core/router.js';
+import { naarVeld } from '../../core/toetsenbord.js';
 import { toast, zeg } from '../../core/toast.js';
 import { leegCode, zetCode } from '../../ui/codevak.js';
-import { typSchoon, zetGoed } from '../../ui/invulveld.js';
+import { naarVak, typDatum, wisTerug } from '../../ui/datumvak.js';
+import { typSchoon, volgendVeld, zetGoed } from '../../ui/invulveld.js';
 import { kiesKleur } from '../../ui/pas.js';
 import { kiesKnop } from '../../ui/beweeg/vak.js';
 import { alsGebruikersnaam } from '../../core/gedeeld/naam.js';
@@ -33,12 +35,12 @@ function totDan() {
 }
 /** Er mist nog iets: het veld zegt zelf wat, en je kunt het meteen invullen. */
 function toonMist([naam, mist]) {
-  feedback('fout'); $('#p-' + naam).focus(); if (naam === 'code') return zetFout('codevorm');
+  feedback('fout'); naarVeld($('#p-' + naam)); if (naam === 'code') return zetFout('codevorm');
   zetMist(naam, mist, true); zeg($('#p-' + naam).getAttribute('aria-label'));
 }
 function toonDatumMist(soort) {
   const veld = DATUM.find(k => (soort === 'fout' ? k === 'dag' : k === 'jaar' ? C.jaar.length < 4 : !C[k]));
-  feedback('fout'); $('#p-' + veld).focus(); if (soort === 'fout') $('#p-dag').select(); zetFout(soort === 'fout' ? 'datum' : 'datumMist');
+  feedback('fout'); naarVak($('#p-' + veld), soort === 'fout'); zetFout(soort === 'fout' ? 'datum' : 'datumMist');
 }
 
 /** De hoofdknop, of 'Ga' op het toetsenbord. */
@@ -56,7 +58,7 @@ export async function verder() {
   if (r.klaar) { feedback('fout'); C.fout = r.fout; return naarScherm('naam') }
   if (r.naar) naarScherm(r.naar); if (!r.fout) return;
   feedback('fout'); if (andereNaam(r.fout)) { C.fout = r.fout; return naarScherm('naam') }
-  zetFout(r.fout); if (r.fout === 'code') { leegCode($('#p-code')); $('#p-code').focus() }
+  zetFout(r.fout); if (r.fout === 'code') { leegCode($('#p-code')); naarVeld($('#p-code')) }
 }
 
 // ---------- typen ----------
@@ -68,11 +70,9 @@ function kijkOfVrij() {
     const mist = naamMist(status); zetGoed(el, status === 'ok'); zetMist('gebruikersnaam', mist, !!mist && status !== 'bezig');
   });
 }
-function typDatum(k, veld, wis) {
-  const vol = veld.maxLength, w = veld.value.replace(/\D/g, '').slice(0, vol); if (veld.value !== w) veld.value = w;
-  C[k] = w; C.oud = false; toonLeeftijd();
-  if (k === 'jaar') { if (w.length === vol && metVinger() && ['goed', 'jong'].includes(leeftijd())) veld.blur(); return }   // het toetsenbord weg: eronder staat nog een keuze
-  if (!wis && (w.length === vol || +w > (k === 'dag' ? 3 : 1))) { const n = $('#p-' + DATUM[DATUM.indexOf(k) + 1]); n.focus(); n.select() }   // een dag begint nooit met een 4
+function datum(w, veld, wis) {
+  const { klaar, ...nu } = typDatum(veld, C, { wis, vinger: metVinger() }); Object.assign(C, nu, { oud: false }); toonLeeftijd();
+  if (klaar && metVinger() && ['goed', 'jong'].includes(leeftijd())) document.activeElement?.blur();   // het toetsenbord weg: eronder staat nog een keuze
 }
 const TYP = {
   naam(w) {
@@ -88,10 +88,18 @@ const TYP = {
     if (w && !VELD.wachtwoord.goed(w)) zetMist('wachtwoord', VELD.wachtwoord.mist(w));   // hoe ver je bent, terwijl je typt
   },
   code(w, veld) {   // het laatste cijfer verstuurt hem vanzelf
-    if (!zetCode(veld).vol) return; const ww = $('#p-wachtwoord'); if (!ww || VELD.wachtwoord.goed(ww.value)) verder(); else ww.focus();
+    if (!zetCode(veld).vol) return; const ww = $('#p-wachtwoord'); if (!ww || VELD.wachtwoord.goed(ww.value)) verder(); else naarVeld(ww);
   },
-  ...Object.fromEntries(DATUM.map(k => [k, (w, veld, wis) => typDatum(k, veld, wis)]))
+  dag: datum, maand: datum, jaar: datum
 };
+
+/** 'Volgende' op het toetsenbord gaat naar het volgende veld, zonder te klagen over wat je daar nog moet invullen. In het laatste veld verstuurt het, en ook als er in dit
+ *  veld nog iets mist: dan zie je wat. Alleen na je gebruikersnaam gaat op een telefoon het toetsenbord weg, want eronder kies je nog een kleur. */
+function volgend(e) {
+  const veld = e.target, n = volgendVeld(veld);
+  if (!(VELD[veld.name] ? VELD[veld.name].goed(veld.value) : veld.value) || (!n && (P.scherm !== 'registreren' || !metVinger()))) return;
+  e.preventDefault(); if (!n) return veld.blur(); naarVeld(n); if (!metVinger()) n.select();
+}
 
 if (flags.accounts) {
   $('#poort').addEventListener('input', e => {
@@ -99,10 +107,9 @@ if (flags.accounts) {
     if (!DATUM.includes(k)) zetFout(null);   // die ging over wat er eerst stond
     TYP[k](veld.value, veld, /^delete/.test(e.inputType || ''));
   });
-  // een leeg vakje nog verder wissen: terug naar het vorige
   $('#poort').addEventListener('keydown', e => {
-    const i = DATUM.indexOf(e.target.name); if (e.key !== 'Backspace' || i < 1 || e.target.value || !inMaken()) return;
-    e.preventDefault(); $('#p-' + DATUM[i - 1]).focus();
+    if (!inMaken() || e.isComposing || !TYP[e.target.name]) return; if (e.key === 'Enter') return volgend(e);
+    if (e.key === 'Backspace' && DATUM.includes(e.target.name) && wisTerug(e.target)) e.preventDefault();
   });
   // dezelfde knoppen staan bij je pas in Instellingen (features/filmpas)
   registerAttrs({

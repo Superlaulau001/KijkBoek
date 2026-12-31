@@ -19,7 +19,7 @@ Gebouwd (december 2026). Uitgewerkt plan: [plan-fase1.md](plan-fase1.md); wat er
 
 | Onderdeel | Waar |
 | --- | --- |
-| Verplicht account bij de eerste start: Sign in with Apple + e-mail, vinkje 16+ | `core/auth/supabase.js`, `features/account` (inlogpoort), flag `accounts` |
+| Verplicht account bij de eerste start: Sign in with Apple + e-mail, vanaf 16 jaar (sinds 13.59 met je geboortedatum, die we niet bewaren) | `core/auth/supabase.js`, `features/account` (inlogpoort), flag `accounts` |
 | Automatische achtergrond-sync van de eigen gegevens; lokale opslag is alleen cache | `core/store/server.js`, `core/store/sync.js` (push `dirty`, pull `updated_at` > cursor; wat het laatst bij de server aankomt, wint) |
 | Lokale gegevens bij de eerste login overzetten, zonder verlies | `core/store/adopt.js` |
 | 'Mijn gegevens downloaden' (AVG) | `features/instellingen` via `store.exportAll()` |

@@ -22,13 +22,13 @@ const verschijnt = (el, duur, wacht = 0) => an(el, [WEG, HIER], duur, { wacht: w
 /** Iets dat er net bij gekomen is, komt tevoorschijn als een teken. wacht = zo lang (ms) zie je het nog niet: de pagina schuift eerst nog in beeld. */
 export const verschijn = (el, wacht = 0) => { if (el && mag()) verschijnt(el, DUUR.teken, wacht) };
 
-/** Vóór het tekenen: const erna = onthoudTeken(knop). Erna: erna(knop), dezelfde knop of de nieuwe op die plek. Bleef het teken gelijk, dan gebeurt er niets.
- *  vak = de plek voor het teken (selector), als er ook wel eens geen teken staat. */
+/** Vóór het tekenen: const erna = onthoudTeken(knop). Erna: erna(knop, wacht), dezelfde knop of de nieuwe op die plek. Bleef het teken gelijk, dan gebeurt er niets.
+ *  vak = de plek voor het teken (selector), als er ook wel eens geen teken staat. wacht = zo lang (ms) zie je eerst het oude nog. */
 export function onthoudTeken(knop, { duur = DUUR.teken, vak } = {}) {
   if (!mag() || !knop) return niets; const el = teken(knop), gemeten = el && stukVan(el, knop), oud = gemeten?.b ? gemeten : null; if (!oud && !vak) return niets;
-  return nieuw => {
+  return (nieuw, wacht) => {
     const svg = teken(nieuw), plek = vak ? nieuw?.querySelector(vak) : svg?.parentElement; if (!plek || svg?.innerHTML === oud?.vorm) return;
-    if (oud) lostOp(oud, nieuw, plek, duur); if (svg) verschijnt(svg, duur);
+    if (oud) lostOp(oud, nieuw, plek, duur, wacht); if (svg) verschijnt(svg, duur, wacht);
   };
 }
 /** Vóór het tekenen van een knop die van kleur verandert: de oude kleur vloeit weg. De knop heeft isolation: isolate. */

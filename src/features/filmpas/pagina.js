@@ -21,8 +21,8 @@ const metVorm = d => !!d.bezig || ['maken', 'naam'].includes(pasStand());
 
 function kaart() {
   const mis = nogOpenbaar() ? tp('pagina.nogOpen') : profielStand().stand === 'fout' ? tp('pagina.geenInternet') : '';
-  return `${openPas()}${kleurKeuze(mijnKleur())}<p class="iuitleg fpzin">${tp('pagina.films')}${mis ? ` <span role="status">${esc(mis)}</span>` : ''}</p>${instelLijn}
-    ${deelRij()}${instelRij({ icoon: 'pen', tekst: tp('pagina.naam'), attr: 'data-act="profielBewerken"' })}`;
+  return `<div class="fpkaart">${openPas()}${kleurKeuze(mijnKleur())}<p class="iuitleg fpzin">${tp('pagina.films')}${mis ? ` <span role="status">${esc(mis)}</span>` : ''}</p>${instelLijn}
+    ${deelRij()}${instelRij({ icoon: 'pen', tekst: tp('pagina.naam'), attr: 'data-act="profielBewerken"' })}</div>`;
 }
 /** Je account is er, alleen je pas nog niet. Zolang de app het probeert blijft deze pagina staan, ook als je pas er intussen al is: hij klapt pas open als alles klaar is. */
 function onderweg(d) {

@@ -1,4 +1,4 @@
-/* Velden waar je iets invult (ui/invulveld.js en ui/codevak.js). Alleen tokens uit tokens.css. */
+/* Velden waar je iets invult (ui/invulveld.js, ui/codevak.js en ui/datumvak.js). Alleen tokens uit tokens.css. */
 .iveld { margin-top: 14px; } .iveld > label { display: block; width: fit-content; max-width: 100%; margin-bottom: 7px; font-weight: 600; font-size: var(--tekst-sm); }
 /* Het tekstveld is het hele vak: waar je ook tikt, je typt. Wat ernaast staat ligt eroverheen. */
 .ivak { position: relative; --bw-gat: var(--kleur-vlak-2); }
@@ -14,6 +14,10 @@
 .cvakjes i { display: grid; place-items: center; height: 56px; border: 2px solid transparent; border-radius: var(--radius-lg); background: var(--kleur-vlak-2); font-style: normal; font-weight: var(--gewicht-2xl); font-size: var(--tekst-2xl); line-height: 1; } .cvakjes i.nu { border-color: var(--kleur-rand); } .cvak:focus-within i.nu { border-color: var(--kleur-accent); }
 .cvak input { position: absolute; inset: 0; width: 100%; height: 56px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-lg); outline: 0; -webkit-appearance: none; appearance: none; background: none; color: transparent; caret-color: transparent; font: inherit; font-size: var(--tekst-base); }
 .cvak input::selection { background: transparent; }
+
+/* Een datum in drie vakjes. nu = hier komen je cijfers, terwijl het toetsenbord nog bij een ander vakje hoort (elders) */
+.idatum { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 10px; margin-top: 16px; } .idatum .iveld { margin: 0; } .idatum input { padding: 0; text-align: center; }
+.idatum .elders input:focus { box-shadow: none; caret-color: transparent; } .idatum .nu input { box-shadow: 0 0 0 2px var(--kleur-accent); }
 
 /* Een half venster met velden */
 .invul > h3.mq { margin: 6px 0; font-weight: var(--gewicht-2xl); font-size: var(--tekst-2xl); line-height: 1.15; letter-spacing: var(--spatie-2xl); }

@@ -67,6 +67,7 @@ Alle kleuren staan als rol in `src/styles/tokens.css`. Gebruik de rol, niet de k
 | `zaal-…`, `zaaltje-…` | zie `tokens.css` | de rest van die zaal |
 | `loge-…`, `strook-…` | zie `tokens.css` | alleen de bioscoopzaal van Fillem's Cinema: de knoppen, teksten en namen, en de aftelstrook vlak voor de film |
 | `lijst-1` t/m `lijst-8` | zie `tokens.css` | alleen het affiche van de lijst van een vriend, met `tekst` en `tekst-op-helder` erop. `lijst-1` was die van je eigen kijklijst en is nu vrij |
+| `pas-1` t/m `pas-7` | zie `tokens.css` | alleen de filmpas: zeven van die lijstkleuren. Met `pas-vak` (een lege plek voor een film) en `pas-zacht` (wat je nog niet invulde) |
 | `schaduw` | zie `tokens.css` | alleen onder iets dat boven het scherm zweeft: de ronde knop van een film, een film die je versleept, en een poster die op een affiche ligt |
 | `avond-…`, `waas-…` | zie `tokens.css` | verlopen over een foto. Maak ze niet dunner: `titelbeeld.mjs` en `breed-proef.mjs` meten of witte letters leesbaar blijven |
 | `zaal-goud`, `-dicht` | #8B6120, #62471A | alleen een gouden stoel. Tik je hem aan, dan houdt hij dezelfde stof en krijgt hij een lichte rand |
@@ -83,20 +84,26 @@ Gekozen door Laurens op 31 december 2026, uit dertig voorbeelden die je kon afsp
 
 | Wat je ziet | Waar | Code in `ui/beweeg` |
 | --- | --- | --- |
-| Een teken wordt een ander teken | de plus op een poster (vinkje), 'Zet op kijklijst' bij een zegel en in een gesprek, filters en kruisje bij Zoeken, rechtsboven op Profiel | `onthoudTeken` in `teken.js` |
+| Een teken wordt een ander teken | de plus op een poster (vinkje), 'Zet op kijklijst' bij een zegel en in een gesprek, filters en kruisje bij Zoeken, rechtsboven op Profiel, het oog op je filmpas (slot) en het oog bij een wachtwoord | `onthoudTeken` in `teken.js` |
 | Een knop wordt een andere knop | de ronde knop bij een film (ligt het menu erover, dan zodra dat weggaat) | `onthoudGezicht` in `teken.js` |
 | Een getal draait door | het aantal films van een lijst, de teller van Snel raten | `onthoudGetal` in `teken.js` |
-| Een woord wordt een ander woord | de titel op Vrienden, inloggen en opslaan ('Even inloggen…'), 'Vraag' en 'Intrekken' | `onthoudWoord`, `onthoudKnop` in `woord.js`; een knop die vertelt hoe ver hij is: `ui/doeknop.js` |
-| Het gekozen vak gaat naar je nieuwe keuze | de delen van Profiel en Vrienden, de keuzes bij Zoeken, in Instellingen en bij een review | `onthoudVak`, `kiesKnop` in `vak.js` |
-| De streep bij de open tab gaat mee, een schakelaar gaat om | de tabbalk (en het menu links op een groot scherm), de meldingen van de quiz | `onthoudStreep`, `schakel` in `vak.js` |
+| Een woord wordt een ander woord | de titel op Vrienden en van een pagina in Instellingen, inloggen en opslaan ('Even inloggen…'), 'Vraag' en 'Intrekken', de vraag bij elke stap van een nieuw account, wat er boven een veld nog mist, en in Instellingen het woord achter een regel als je terugkomt | `onthoudWoord`, `onthoudKnop`, `tekenWoorden` in `woord.js`; een knop die vertelt hoe ver hij is: `ui/doeknop.js` |
+| Het gekozen vak gaat naar je nieuwe keuze | de delen van Profiel en Vrienden, de keuzes bij Zoeken en bij een review, een pil met keuzes (`ui/pil.js`), en de ring om de kleur van je filmpas (`kiesKleur` in `ui/pas.js`) | `onthoudVak`, `kiesKnop` in `vak.js` |
+| De streep bij de open tab gaat mee, een schakelaar gaat om | de tabbalk (en het menu links op een groot scherm), de meldingen van de quiz. De streep boven een nieuw account loopt door naar de volgende stap (`features/account/maken-screen.js`) | `onthoudStreep`, `schakel` in `vak.js` |
 | Dingen komen vlak na elkaar | het menu van een film, de pen in Chat (`features/chat/pen.js`), een nieuw vel op maandag (`features/start/neerleggen.js`), de uitslag van een import | `naElkaar` in `basis.js` |
-| Een ring wordt een vinkje | een import, een vriend accepteren (`features/vrienden/verzoek.js`), vrienden aanvinken | `ring.js` |
+| Een ring wordt een vinkje | een import, een vriend accepteren (`features/vrienden/verzoek.js`), vrienden aanvinken, een veld dat klopt (`ui/invulveld.js`), een keuze in Instellingen (`ui/instelrij.js`) | `ring.js` |
 | Iets vliegt in een boog | een affiche naar Profiel als je hem op je kijklijst zet (`features/film/vlucht.js`), een vriend naar zijn stoel (`features/groepen/plaatsnemen.js`) | `vlieg` in `boog.js` |
 | Een gloed langs de rand van het scherm | je films laden na het inloggen (`core/onderweg.js`), 'Raad een film aan' | `gloed` in `gloed.js` |
 | Een loep wordt een zoekveld | je films op Profiel, je gesprekken op Vrienden | `zoekveld.js`, via `ui/loep.js` |
+| Je filmpas klapt open | als je account klaar is, en in Instellingen als je pas er net is. Wat eronder staat schuift mee, en daarna komen de vier films vlak na elkaar | `onthoudPas` in `pas.js` |
 | Je veld gaat mee met het toetsenbord | elk venster met een tekstveld en de inlogschermen. De pagina zelf blijft staan: alleen wat achter het toetsenbord zou verdwijnen gaat mee omhoog, en later weer omlaag (gevraagd door Laurens op 31 december 2026) | `toetsStappen` in `stappen.js`; dit gaat overal vanzelf (`core/toetsenbord.js`) |
 
-Komt er een toetsenbord bij, vraag daar dan pas om als de pagina op zijn plek staat: op een iPhone breekt `focus()` een pagina die nog soepel naar boven rolt halverwege af, en dan verspringt hij (`typ` in `ui/loep.js`).
+Gemeten op een iPhone, en makkelijk te vergeten:
+
+- **Een toetsenbord dat erbij komt:** vraag daar pas om als de pagina op zijn plek staat. `focus()` breekt een pagina die nog soepel naar boven rolt halverwege af, en dan verspringt hij (`typ` in `ui/loep.js`).
+- **Zelf naar een ander veld gaan** ('volgende' op het toetsenbord, of een veld dat niet klopt): gebruik `naarVeld(veld)` uit `core/toetsenbord.js`, geen `focus()`. Anders rolt de browser ook nog een stuk, en schiet de pagina door.
+- **Snel doortypen:** gaat de focus naar een ander veld, dan wisselt iOS even van toetsenbord en telt een tik van dat moment niet. Laat iemand die snel typt daarom niet halverwege van veld wisselen (`ui/datumvak.js`).
+- **Een beweging op een heel nieuw scherm** begint voor de telefoon al 60 tot 100 ms voordat jij iets ziet. Daarom blijft de pas eerst 0,16 seconde dicht (`DUUR.pasWacht`). Dat wachten zit in de stappen van de beweging zelf, nooit in een `delay`.
 
 ### Bij iets nieuws
 
@@ -151,3 +158,15 @@ Gebruik deze in plaats van zelf iets te maken. De foto laat zien hoe het eruit h
 | Een kaartje van papier, met een scheurrand | `kaartHtml` in `features/quizprijs/kaart-screen.js` | [11-kaartje](ontwerp/quiz/foto/11-kaartje.webp) |
 | Vel met postzegels, stempel | `velHtml`, `zetZegels`, `stempel` in `features/start/vel.js` | [2-vel](ontwerp/start/foto/2-vel.webp) |
 | Een zegel los van het vel | `features/start/zegel.js` | [3-zegel](ontwerp/start/foto/3-zegel.webp), [4-zegel-gezien](ontwerp/start/foto/4-zegel-gezien.webp) |
+| Een regel met een icoon, en rechts wat er gekozen is | `instelRij` in `ui/instelrij.js` | [1a](ontwerp/account-en-instellingen/foto/1a-Instellingen.webp) |
+| Eén antwoord kiezen, of er een paar aanvinken | `keuzeLijst` en `vinkRij` in `ui/instelrij.js` | [1b](ontwerp/account-en-instellingen/foto/1b-Wie-ziet-je-films.webp), [1d](ontwerp/account-en-instellingen/foto/1d-Streamingdiensten.webp) |
+| Een schakelaar | `schakelRij` in `ui/instelrij.js` | [1c](ontwerp/account-en-instellingen/foto/1c-Meldingen.webp) |
+| Of iets al veilig is, met een ring of een vinkje | `instelStand` in `ui/instelrij.js` | [1e](ontwerp/account-en-instellingen/foto/1e-Films-en-gegevens.webp) |
+| Een half venster voor iets dat niet terug kan: wat weggaat, wat blijft, en een tweede tik | `bevestigVenster` in `ui/bevestig.js` | [1g](ontwerp/account-en-instellingen/foto/1g-Opnieuw-beginnen.webp) |
+| Een invulveld: de naam erboven, en een rondje dat een vinkje wordt. Wat er mist komt op de plek van de naam | `invulVeld`, `zetGoed`, `zetVeldNaam` in `ui/invulveld.js`; een half venster met zulke velden: `invulVenster` | [C2](ontwerp/account-en-instellingen/foto/C2-Naam.webp), [C4](ontwerp/account-en-instellingen/foto/C4-Inloggen.webp) |
+| Vakjes voor de code uit je mail | `codeVak` in `ui/codevak.js` | [C5](ontwerp/account-en-instellingen/foto/C5-Code.webp), in het echt acht vakjes |
+| Een datum in drie vakjes | `datumVak` in `ui/datumvak.js` | [C3](ontwerp/account-en-instellingen/foto/C3-Geboren.webp) |
+| Een pil met een paar keuzes, en eronder wat je keuze betekent | `pilKeuze` in `ui/pil.js` | [C3](ontwerp/account-en-instellingen/foto/C3-Geboren.webp) |
+| Een knop die vertelt hoe ver hij is | `doeKnop`, `zetDoe`, `zetKlaar` in `ui/doeknop.js` | [C4](ontwerp/account-en-instellingen/foto/C4-Inloggen.webp) |
+| De filmpas, dicht en open, en de zeven kleuren | `pas`, `pasFilm`, `kleurKeuze` in `ui/pas.js`. Een lange naam krijgt kleinere letters, en anders twee regels (`ui/breedte.js` schat hoe breed hij is) | [C2](ontwerp/account-en-instellingen/foto/C2-Naam.webp), [C6](ontwerp/account-en-instellingen/foto/C6-Klaar.webp) |
+| Een account maken in stappen: de pas en de streep blijven staan, wat eronder staat wisselt | `features/account/maken-screen.js` | [C1](ontwerp/account-en-instellingen/foto/C1-Leeg.webp) |

@@ -19,6 +19,9 @@ export function zetGoed(input, goed) {
   if (goed) afRing(ring, { kort: true }); else openRing(ring);
 }
 
+/** Het veld hierna in hetzelfde formulier, of niets: daar gaat 'Volgende' op het toetsenbord heen. */
+export function volgendVeld(input) { const velden = [...input.form.querySelectorAll('input:not([hidden])')]; return velden[velden.indexOf(input) + 1] }
+
 /** Tekst die al tijdens het typen wordt opgeschoond (een gebruikersnaam). De cursor blijft waar je typt. → wat er nu staat */
 export function typSchoon(input, schoon) {
   const w = input.value, nu = schoon(w), na = schoon(w.slice(0, input.selectionStart ?? w.length)).length;

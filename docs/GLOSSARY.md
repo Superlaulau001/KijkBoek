@@ -33,9 +33,9 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Naambalk**: de smalle balk bovenaan Start met alleen de naam van de app; die blijft ook staan. De twee l'en daarin zijn het **pauzeteken**. Op de andere hoofdpagina's staat op die plek de **titel** van de pagina: Ontdekken, Zoeken, Activiteiten.
 - **Getallen**: de statistieken op je Profiel (aantal films, gemiddeld cijfer, enz.).
 - **Filmfoto**: de brede foto uit een van je films, bovenaan je Profiel.
-- **Profielfoto**: je eigen foto, in het rondje onder de filmfoto. Alleen jij ziet hem. Bij anderen sta je met een letter in een kleur: je **avatar**.
+- **Profielfoto**: je eigen foto, in het rondje onder de filmfoto, en ook op je filmpas. Alleen jij ziet hem, behalve als je je pas deelt. Bij anderen sta je met een letter in een kleur: je **avatar**.
 - **Zin**: wat je over jezelf schrijft onder je profielfoto, hooguit 40 tekens. Alleen jij ziet hem. Niet je **bio**: die hoort bij je profiel voor vrienden (fase 2).
-- **Favoriete Fillems**: je vier favoriete films, op je Profiel.
+- **Favoriete Fillems**: je vier favoriete films, op je Profiel. Het zijn dezelfde als op je filmpas.
 - **Recent**: de vier films die je het laatst zag, op je Profiel onder je favorieten.
 
 ## Ontdekken
@@ -91,7 +91,8 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Stemming**: een vraag in een groepschat welke film jullie kijken, met twee of drie films. Alleen in het voorbeeld.
 - **Filmmaatje**: iemand met een vergelijkbare smaak, berekend uit alleen jullie eigen sterren. Geen vriend en
   niet om elkaar te ontmoeten. Alleen als je het zelf aanzet.
-- **Openbaar / privé profiel**: openbaar = iedereen met de app ziet je films en cijfers; privé = alleen je vrienden.
+- **Openbaar / privé profiel**: openbaar = iedereen met de app ziet je films en cijfers; privé = alleen je vrienden. In de app heet
+  die keuze **Wie ziet je films**: 'Iedereen' of 'Alleen vrienden'.
 
 ## De filmquiz
 
@@ -115,7 +116,13 @@ Alleen begrippen; waar iets in de code staat, zie [ARCHITECTURE.md](ARCHITECTURE
 - **Maatje**: het figuurtje van de app (de klapper of de spoel). Het heet **Mizo**. In teksten in de app heet het
   "maatje" of bij naam (Mizo), nooit "mascotte". Staat sinds 13.12 uit (`flags.mascotte`); de code blijft bewaard.
 - **Account**: je inlog met e-mail en wachtwoord. Je films staan daardoor veilig en op elke telefoon.
-- **Alles wissen**: je films, cijfers, lijsten en voorkeuren weg, om opnieuw te beginnen. Je account blijft bestaan.
+- **Filmpas** (kort: **pas**): de kaart met je naam, je gebruikersnaam, een kleur en je vier favoriete films. Hij vult zich terwijl je een
+  account maakt, en staat daarna achter je naam bovenaan Instellingen. Wie al een account had, kan er een maken maar hoeft dat niet. Niet
+  het **invulkaartje** van de quiz.
+- **Code**: twee verschillende dingen. De code uit je mail (acht cijfers) bij een nieuw account of een nieuw wachtwoord, en **jouw code** op
+  je filmpas, waarmee vrienden je kunnen toevoegen (fase 2).
+- **Opnieuw beginnen** (tot 13.58: 'Alles wissen'): je films, cijfers en lijsten weg. Je account blijft bestaan, met wat over jou gaat: je naam, je
+  foto, je pas en je streamingdiensten.
 - **Account verwijderen**: alles weg, ook het account zelf. Daarna kun je niet meer inloggen.
 - **Mijn gegevens downloaden**: een bestand met alles wat de app over je bewaart (AVG).
 - **Backup**: alleen voor de ontwikkelaar tijdens het bouwen. Gebruikers maken nooit zelf een backup; hun gegevens

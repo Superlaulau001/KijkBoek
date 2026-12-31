@@ -37,7 +37,7 @@ export const pasFilm = ({ beeld = '', naam = '', attr = '' } = {}) => (attr ? `<
 export const pas = ({ naam = '', gebruikersnaam = '', kleur = 1, open = true, sinds = '', code = '', foto = '', films, alleenBeeld = false }) => `<div class="pas${films ? ' vol' : ''}" style="--pas:${vlak(kleur)}" ${alleenBeeld ? 'aria-hidden="true"' : `role="group" aria-label="${t('ui.pas.naam')}"`}>
   <i class="pasgat" aria-hidden="true"></i><div class="paskop"><span class="pasmerk" role="img" aria-label="${APP_NAME}">${MERK}</span>${open == null ? '' : `<span class="pasoog" role="img" aria-label="${ziet(open)}">${svg(open ? 'oog' : 'slot')}</span>`}</div>
   <div class="paswie">${foto ? rondeFoto(foto) : alsNaam(naam) ? avatar(alsNaam(naam), '', { maat: 66, jij: true }) : niemand()}<div>${naamRegel(alsNaam(naam))}${regel('pasgnaam', alsGebruiker(gebruikersnaam), leegGebruiker())}</div></div>
-  ${films ? `<div class="pasfilms">${films.join('')}</div>` : ''}<div class="pasvoet"><span>${sinds ? t('ui.pas.sinds', { d: fmtDate(sinds) }) : ''}</span>${code ? `<span class="pascode">${esc(code)}</span>` : ''}</div><i class="pasgat onder" aria-hidden="true"></i></div>`;
+  ${films ? `<div class="pasfilms">${films.join('')}</div>` : ''}<div class="pasvoet"><span>${sinds ? t('ui.pas.sinds', { d: fmtDate(sinds) }) : ''}</span>${code ? `<span class="pascode"><span class="vo">${t('ui.pas.code')} </span>${esc(code)}</span>` : ''}</div><i class="pasgat onder" aria-hidden="true"></i></div>`;
 
 function zetRegel(el, tekst, leeg) { el.textContent = tekst || leeg; el.classList.toggle('leeg', !tekst) }
 /** Je letter, of een poppetje zolang je nog geen naam hebt. */

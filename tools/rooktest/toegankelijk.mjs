@@ -5,7 +5,7 @@
 // bent? Is tekst leesbaar op zijn achtergrond (contrast 4,5, of 3 bij grote letters)? --letters toont ook tekst op een plaatje: dat kan hij niet meten.
 // Exit 1 als er iets mis is. Wat deze proef niet kan: horen of het ook prettig klinkt. Loop daarom vóór de lancering zelf een keer met VoiceOver door de app.
 import { LAURA, MENSEN, sessieVan, sleep, startChrome } from './tabbladen-chrome.mjs';
-import { SCHERMEN, klaarzetten, naarScherm, stil, zetMaat } from './breed-schermen.mjs';
+import { MET_PROFIEL, MET_VRIENDEN, SCHERMEN, klaarzetten, naarScherm, stil, zetMaat } from './breed-schermen.mjs';
 import { nepLeden } from './nepleden.mjs';
 import { naarStap } from './pasmaken.mjs';
 import { idVan } from './nepfilms.mjs';
@@ -26,8 +26,8 @@ const rondkijken = kies([['bezoek-welkom', `await w(1700)`], ['bezoek-start', `$
   ['bezoek-film', FILM], ['bezoek-menu', `${FILM};await openMenu();await w(600)`], ['bezoek-vraag', `${FILM};await openMenu();click('#panel [data-act="watch"]');await w(700)`], ['bezoek-inloggen', `${FILM};await openMenu();click('#panel [data-act="watch"]');await w(500);click('#panel [data-naar-poort="inloggen"]');await w(500)`],
   ['bezoek-vrienden', tab('sociaal')], ['bezoek-profiel', tab('profiel')], ['bezoek-instellingen', `${tab('profiel')};click('#v-profiel [data-act="settings"]');await w(800)`]]);
 const naarBezoek = ({ A }, [, code]) => A.ev(`${code};return 1`);
-/** Deze pagina's van Instellingen zijn er alleen als je een profiel op de server hebt en Vrienden echt aan staat, of (Meldingen) als het toestel meldingen kan geven: dat doet klaarzetten na als er een naam is. */
-const ECHT = [{ naam: 'vrienden', aan: true }, { naam: 'vriendenDemo', aan: false }], ZONDER_DEMO = ['instel-zichtbaar', 'instel-code'], ALS_LID = [...ZONDER_DEMO, 'instel-meldingen'];
+/** Met Vrienden echt aan staan er op 'Wie ziet je films' ook de mensen die je blokkeerde. */
+const ECHT = [{ naam: 'vrienden', aan: true }, { naam: 'vriendenDemo', aan: false }], ZONDER_DEMO = ['instel-zichtbaar', ...MET_VRIENDEN], ALS_LID = [...MET_PROFIEL, ...MET_VRIENDEN];
 const lid = vlaggen => ({ account: LAURA, naam: 'Laura', vlaggen, leden: nepLeden({ profielen: { [LAURA.id]: { gebruikersnaam: 'laura', weergavenaam: 'Laura', bio: null, openbaar: true, code: 'kx4p7tqm', reviews_gevraagd: false, created_at: '2026-12-31T10:00:00Z' } }, geblokkeerd: [{ gebruikersnaam: 'mees', weergavenaam: 'Mees' }], mensen: MENSEN, sessieVan }) });
 
 const NAAM_NODIG = new Set(['button', 'link', 'textbox', 'searchbox', 'checkbox', 'radio', 'switch', 'slider', 'combobox', 'listbox', 'option', 'tab', 'menuitem', 'spinbutton', 'image', 'img', 'dialog', 'heading', 'Iframe']);
@@ -95,7 +95,7 @@ async function toetsen({ A }, nog = 2) {
 
 const { opstelling, sluit } = await startChrome(url, {}), t0 = Date.now(); let fout = 0;
 const lijn = (s, regels) => console.log(`${regels.length ? 'MIS ' : 'goed'}  ${s}${regels.map(r => '\n        ' + r).join('')}`);
-const GROEPEN = [[{ account: true }, schermen.filter(([n]) => !ALS_LID.includes(n)), naarScherm], [lid(ECHT), schermen.filter(([n]) => ZONDER_DEMO.includes(n)), naarScherm], [lid([]), schermen.filter(([n]) => n === 'instel-meldingen'), naarScherm], [{ uitgelogd: true }, uitgelogd, naarPoort], [{ bezoeker: true }, rondkijken, naarBezoek]];
+const GROEPEN = [[{ account: true }, schermen.filter(([n]) => !ALS_LID.includes(n)), naarScherm], [lid(ECHT), schermen.filter(([n]) => ZONDER_DEMO.includes(n)), naarScherm], [lid([]), schermen.filter(([n]) => MET_PROFIEL.includes(n)), naarScherm], [{ uitgelogd: true }, uitgelogd, naarPoort], [{ bezoeker: true }, rondkijken, naarBezoek]];
 await Promise.all(maten.flatMap(maat => GROEPEN.map(async ([wie, rij, naar]) => {
   if (!rij.length) return;
   const o = await opstelling({ ...wie, een: true, films: true }); await o.A.doe('Accessibility.enable'); await o.A.doe('DOM.enable');

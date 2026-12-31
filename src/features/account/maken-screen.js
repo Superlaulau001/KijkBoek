@@ -8,6 +8,7 @@ import { WEERGAVE_MAX } from '../../core/gedeeld/naam.js';
 import { t } from '../../core/i18n/index.js';
 import { beginWeer } from '../../core/toetsenbord.js';
 import { codeVak } from '../../ui/codevak.js';
+import { datumVak } from '../../ui/datumvak.js';
 import { doeTekst, onthoudDoe, zetDoe } from '../../ui/doeknop.js';
 import { svg } from '../../ui/icon.js';
 import { invulVeld, zetGoed, zetVeldNaam } from '../../ui/invulveld.js';
@@ -22,7 +23,7 @@ import { andereNaam, leeftijd, MIN_LEEFTIJD, VELD, welkomOp } from './maken-logi
 import { C } from './maken-stand.js';
 import { MIN_WACHTWOORD, P } from './logic.js';
 
-const w = (sleutel, extra) => t('account.pas.' + sleutel, extra), DATUM = { dag: 2, maand: 2, jaar: 4 };
+const w = (sleutel, extra) => t('account.pas.' + sleutel, extra);
 /** Hoe ver de streep bovenaan is. De code hoort nog bij de derde stap. */
 const NR = { registreren: 1, geboren: 2, gegevens: 3, code: 3, naam: 3 };
 /** Voor een vinger, zonder muis: dan komt het toetsenbord over het scherm. */
@@ -40,13 +41,13 @@ const INVOER = {
   // wat je al koos zet vulIn() erin: een wachtwoord hoort niet in de html
   wachtwoord: () => ({ type: 'password', leeg: w('leeg.wachtwoord', { n: MIN_WACHTWOORD }), knop: oogKnop(), attrs: { autocomplete: 'new-password', autocapitalize: 'none' } })
 };
+/** Wat er op de Enter-toets van je telefoon staat. Wat hij doet: volgend in maken-actions.js. */
+const TOETS = { gebruikersnaam: 'done', wachtwoord: 'go' };
 function veld(naam) {
   const { leeg = w('leeg.' + naam), attrs, ...rest } = INVOER[naam]();
-  return invulVeld({ id: 'p-' + naam, naam: w('veld.' + naam), leeg, goed: P.scherm !== 'naam' && VELD[naam].goed(rest.waarde || ''), ...rest, attrs: { name: naam, spellcheck: 'false', enterkeyhint: 'next', ...attrs } });
+  return invulVeld({ id: 'p-' + naam, naam: w('veld.' + naam), leeg, goed: P.scherm !== 'naam' && VELD[naam].goed(rest.waarde || ''), ...rest, attrs: { name: naam, spellcheck: 'false', enterkeyhint: P.scherm === 'naam' ? 'go' : TOETS[naam] || 'next', ...attrs } });
 }
-/** De browser mag je geboortedatum niet onthouden. */
-const datum = () => `<div class="pmdatum">${Object.entries(DATUM).map(([k, max]) => invulVeld({ id: 'p-' + k, naam: w('veld.' + k), leeg: w('leeg.' + k), waarde: C[k], ring: false,
-  attrs: { name: k, inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', maxlength: max, enterkeyhint: 'next' } })).join('')}</div>`;
+const perDeel = soort => ({ dag: w(soort + '.dag'), maand: w(soort + '.maand'), jaar: w(soort + '.jaar') });
 
 /** Wat er mis is of gelukt is, direct onder de velden waar het over gaat. */
 const melding = () => '<p class="pmfout" id="p-fout" role="alert" hidden></p><p class="pmuitleg" id="p-melding" role="status" hidden></p>';
@@ -58,7 +59,7 @@ const code = () => `${codeVak({ id: 'p-code', naam: w('veld.code'), aantal: CODE
 /** Per scherm: de velden, wat er klein onder de vraag staat, en wat er vlak boven de knop staat. */
 const STAP = {
   registreren: { velden: () => veld('naam') + veld('gebruikersnaam') + kleurKeuze(C.kleur) + melding(), onder: () => `<p class="pmwissel">${t('account.alWel')} ${linkje('data-poort="inloggen"', t('account.inloggen'))}</p>` },
-  geboren: { uitleg: () => w('uitleg.geboren'), velden: () => datum() + melding() + wieKeuze('p-wie', C.openbaar) },
+  geboren: { uitleg: () => w('uitleg.geboren'), velden: () => datumVak({ id: 'p-', naam: perDeel('veld'), leeg: perDeel('leeg'), waarde: C }) + melding() + wieKeuze('p-wie', C.openbaar) },
   gegevens: { uitleg: () => w('uitleg.gegevens'), velden: () => veld('email') + veld('wachtwoord') + melding(),
     onder: () => `<p class="pmklein">${w('akkoord', { voorwaarden: linkje('data-act="poortVoorwaarden"', w('voorwaarden')), privacy: linkje('data-act="poortPrivacy"', t('account.privacyLink')) })}</p>` },
   code: { uitleg: () => t('account.codeNaar', { email: esc(P.email) }), velden: code, onder: () => `<p class="pmklein">${w('geenMail', { inloggen: linkje('data-poort="inloggen"', w('logIn')) })}</p>` },

@@ -18,18 +18,18 @@ const knop = d => ({ tekst: w(KNOP[d.k][d.bezig ? 1 : 0]), stand: d.bezig ? 'bez
 
 /** Je adres erbij, onzichtbaar: zo weet je wachtwoordbeheerder van welk account dit wachtwoord is. */
 const vanWie = () => `<input type="text" name="username" autocomplete="username" value="${esc(nuAdres())}" hidden>`;
-const wachtwoord = (veld, naam, soort) => invulVeld({ id: 'wz-' + veld, naam: w(naam), type: 'password', attrs: { name: veld, autocomplete: soort } });
+const wachtwoord = (veld, naam, soort, toets = 'go') => invulVeld({ id: 'wz-' + veld, naam: w(naam), type: 'password', attrs: { name: veld, autocomplete: soort, enterkeyhint: toets } });
 const venster = (d, wat) => openSheet(invulVenster({ id: 'wz', fout: foutTekst(d.fout), knop: knop(d), ...wat }));
 
 /** desc: {bezig, fout} */
 export const drawWachtwoord = d => venster(d, {
   titel: t('account.kop.nieuw'), uitleg: `${t('account.wachtwoordEis', { n: MIN_WACHTWOORD })} ${w('toestellen')}`,
-  velden: vanWie() + wachtwoord('nu', 'nu', 'current-password') + wachtwoord('nieuw', 'nieuw', 'new-password')
+  velden: vanWie() + wachtwoord('nu', 'nu', 'current-password', 'next') + wachtwoord('nieuw', 'nieuw', 'new-password')
 });
 /** Hier vragen we ook je wachtwoord: met een ander adres kun je een account overnemen, dus een open telefoon alleen is niet genoeg. */
 export const drawAdres = d => venster(d, {
   titel: t('account.anderAdres'), uitleg: w('adresUitleg', { email: nuAdres() }),
-  velden: invulVeld({ id: 'wz-email', naam: w('adres'), type: 'email', leeg: t('account.adresLeeg'), attrs: { name: 'email', autocomplete: 'email', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false' } }) + wachtwoord('nu', 'jouw', 'current-password')
+  velden: invulVeld({ id: 'wz-email', naam: w('adres'), type: 'email', leeg: t('account.adresLeeg'), attrs: { name: 'email', autocomplete: 'email', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'next' } }) + wachtwoord('nu', 'jouw', 'current-password')
 });
 /** desc: {adres: waar de code naartoe ging, vraagt: het oude adres als de server ook die code wil} */
 export const drawAdresCode = d => venster(d, {

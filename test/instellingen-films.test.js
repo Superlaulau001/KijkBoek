@@ -39,6 +39,7 @@ beforeEach(async () => { elders = 0; server.zetOffline(false); server.weiger(nul
 
 test('je films en gegevens: wat er staat, en dat het veilig op je account staat. Wat je niet hebt, noemt hij niet', async () => {
   pagina('films'); assert.match(kaal(), /Alles staat veilig op je account\|Er staat nog niets in\./);
+  await film(8, { rating: null, logs: [], fav: 1 }); await store.syncNu(); S.keepTop(); assert.match(kaal(), /Alles staat veilig op je account\|1 favoriete film\.\|/, 'je zette er een op je pas, en verder nog niets');
   await film(1); await store.syncNu(); pagina('films'); assert.match(kaal(), /Alles staat veilig op je account\|1 film en 1 keer gekeken\.\|/);
   await vul(); pagina('films'); assert.match(kaal(), /\|3 films, 3 keer gekeken, 1 film op je kijklijst en 1 lijst\.\|/);
   assert.deepEqual([...html().matchAll(/data-act="(\w+)"/g)].map(m => m[1]).filter(a => !['back', 'close'].includes(a)), ['lbStart', 'mijnGegevens', 'opnieuwBeginnen']);

@@ -189,6 +189,22 @@ node tools/rooktest/mij.mjs http://localhost:5173/                    # ongeveer
 node tools/rooktest/mij.mjs http://localhost:5173/ --foto=<map>       # zet elk scherm op de foto
 ```
 
+### Instellingen, en een nieuw account met je filmpas
+
+`instellingen.mjs` opent elke regel van Instellingen: klopt wat er rechts staat, komt je keuze op de server aan, en wat zegt de app als dat mislukt? Ook 'Opnieuw beginnen', 'Account verwijderen', en je wachtwoord en e-mailadres veranderen. `filmpas.mjs` maakt een account, van de eerste letter tot de pas die openklapt, met alles wat onderweg mis kan gaan: een bezette naam, te jong, een snelle dubbeltik, de app die sluit terwijl je in je mail kijkt, en een server die niet meewerkt. En een account van vóór de filmpas: daar mag niets aan veranderen. Doe ze na een wijziging in `features/instellingen`, `features/account`, `features/filmpas`, `features/mijnprofiel`, `core/auth` of `core/sessie.js`.
+
+```sh
+node tools/rooktest/instellingen.mjs http://localhost:5173/               # ongeveer een minuut
+node tools/rooktest/filmpas.mjs http://localhost:5173/                    # drie kwart minuut
+node tools/rooktest/filmpas.mjs http://localhost:5173/ --foto=<map>       # zet elke stap op de foto; kan bij allebei
+```
+
+- De server is nagebootst (`nepleden.mjs`), met dezelfde regels als de echte: er gaat geen mail uit, en er komt geen account bij. De code uit de mail is altijd dezelfde (`CODE`).
+- Moet een andere proef eerst een account maken, gebruik dan `naarStap` uit `pasmaken.mjs`: die tikt de stappen in zoals iemand dat doet.
+- Foto's van Instellingen en de pas op andere maten: `breed.mjs … --naam="Noor Visser" --alleen=instellingen,instel-account,filmpas`. Met `--naam=` heeft het verzonnen account een pas; zonder zie je `filmpas-maken`, het formulier voor wie er nog geen heeft.
+- Of alles past op een kleine telefoon, ook met grote letters, in het Engels en met lange namen: dat doet `smal.mjs` hieronder.
+- De bewegingen zelf (klapt de pas zichtbaar open?) zie je alleen in de iOS-simulator, zoals bij het toetsenbord onderaan.
+
 ### Het titelbeeld van Ontdek
 
 Op een groot scherm staat de naam van de maker over een foto heen. `titelbeeld.mjs` meet op tien maten of de letters genoeg afsteken en of alles past: met het voorbeeld, en met het moeilijkste geval, een spierwitte foto met korte, lange en staartige namen en een te lang citaat. `toegankelijk.mjs` slaat zulke tekst over, want er ligt een plaatje onder. (Voor de knoppen in de foto bovenaan Profiel meet `breed-proef.mjs` het: `--alleen=profiel:`.) Doe dit na een wijziging in `foto.js` of `groot.css` van Ontdek, of in de kleuren van de foto (`--avond-…` en `--foto-…` in `tokens.css`).
@@ -214,7 +230,7 @@ node tools/rooktest/smal.mjs http://localhost:5173/
 `toegankelijk.mjs` loopt alle schermen na op een laptop en een telefoon (met `--maat=tablet` op een tablet), ook de welkomstpagina, het inlogscherm en wat je ziet als je rondkijkt zonder account (`bezoek-…`). Heeft elke knop, elk veld en elk plaatje een naam? Heeft het scherm een kop, en een open venster een naam? Kom je met Tab overal, en zie je waar je bent? Steekt de tekst genoeg af? Doe dit na een nieuw scherm of een andere kleur.
 
 ```sh
-node tools/rooktest/toegankelijk.mjs http://localhost:5173/                              # ongeveer 80 seconden
+node tools/rooktest/toegankelijk.mjs http://localhost:5173/                              # ongeveer 8 minuten, voor alle schermen
 node tools/rooktest/toegankelijk.mjs http://localhost:5173/ --maat=laptop --alleen=film  # één scherm
 ```
 

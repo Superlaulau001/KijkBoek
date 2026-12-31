@@ -14,10 +14,10 @@ export const doeTekst = (tekst, stand = 'rust') => `<span class="dteken">${TEKEN
 /** Zo'n knop als html, zoals button(). Zolang hij niet in rust is doet een tik niets. */
 export const doeKnop = ({ tekst, stand, act, attrs = '' }) => `<button class="btn pri doe"${act ? ` data-act="${act}"` : ''}${stand === 'rust' ? '' : ' disabled'}${stand === 'bezig' ? ' aria-busy="true"' : ''}${attrs}>${doeTekst(tekst, stand)}</button>`;
 
-/** Vóór het tekenen: const erna = onthoudDoe(knop). Erna: erna(de knop zoals hij nu is). → een belofte: het woord staat er */
+/** Vóór het tekenen: const erna = onthoudDoe(knop). Erna: erna(de knop zoals hij nu is, zo lang (ms) eerst nog de oude). → een belofte: het woord staat er */
 export function onthoudDoe(knop) {
   const woord = onthoudWoord(knop?.querySelector('.dwoord')), teken = onthoudTeken(knop, { duur: DUUR.doeTeken, vak: '.dteken' });
-  return nieuw => { teken(nieuw); return woord(nieuw?.querySelector('.dwoord')) };
+  return (nieuw, wacht) => { teken(nieuw, wacht); return woord(nieuw?.querySelector('.dwoord'), wacht) };
 }
 /** De knop zelf aanpassen, zonder dat het scherm eromheen opnieuw getekend wordt. */
 export function zetDoe(knop, tekst, stand) { const erna = onthoudDoe(knop); knop.innerHTML = doeTekst(tekst, stand); return erna(knop) }

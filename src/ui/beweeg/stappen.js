@@ -13,7 +13,9 @@ export const DUUR = {
   sluit: 380, regel: 420, leesRegel: 450,   // een ring die sluit, de regel die daarna verandert, en hoe lang je die nog kunt lezen
   toets: 383,   // even lang als het toetsenbord van iOS
   terug: 420,          // zo lang nadat je terugging: dan staat de lijst stil, en wordt het oude woord achter een regel het nieuwe
-  pas: 460, pasStap: 45, film: 330,   // de filmpas die openklapt, en de vier films die daarna een voor een komen
+  // de filmpas die openklapt, en de vier films die daarna een voor een komen. Hij blijft eerst nog heel even dicht: een heel nieuw scherm tekenen kost een iPhone een
+  // paar beeldjes, en zonder dat wachten was hij al ruim half open voor je iets zag (gemeten op iOS 27)
+  pas: 460, pasWacht: 160, pasStap: 45, film: 330,
   doeTeken: 280, lees: 140, kleur: 200   // een knop die vertelt hoe ver hij is: het teken, hoe lang hij blijft staan als het gelukt is, en een kleur die wegvloeit
 };
 

@@ -11,6 +11,7 @@ import { opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { back, keepTop, show, topS } from '../../core/sheets.js';
 import { markStale, render } from '../../core/shell.js';
 import { toast, zeg } from '../../core/toast.js';
+import { naarVeld } from '../../core/toetsenbord.js';
 import { zodraLos } from '../../core/vinger.js';
 import { onthoudPas } from '../../ui/beweeg/pas.js';
 import { DUUR } from '../../ui/beweeg/stappen.js';
@@ -34,8 +35,8 @@ const tp = (k, v) => t('filmpas.' + k, v);
 const kaart = () => $('#panel .pas');
 /** De pagina met het formulier 'Maak je filmpas' (desc), als die nu open staat. */
 const vorm = () => (topS()?.nu && $('#panel #fp') ? topS() : null);
-/** De pas wordt een open pas: de pagina wordt opnieuw getekend, en de kaart klapt open. */
-function klapOpen(teken) { const erna = onthoudPas(kaart()); teken(); erna(kaart()) }
+/** De pas wordt een open pas: de pagina wordt opnieuw getekend, en de kaart klapt open. Wat eronder staat schuift mee. */
+function klapOpen(teken) { const erna = onthoudPas(kaart()); teken(); erna(kaart(), document.querySelectorAll('#panel .fppas ~ *')) }
 
 // ---------- je vier films ----------
 /** Je favorieten staan ook op Profiel: die tab wordt straks opnieuw getekend. */
@@ -69,7 +70,7 @@ const TYP = {
   gebruikersnaam(d, veld) { zetGebruikersnaam(typSchoon(veld, alsGebruikersnaam), d.nu); opVorm({ gebruikersnaam: d.nu.gebruikersnaam }); kijkOfVrij(d) }
 };
 /** Er mist nog iets, of deze naam mag niet: het veld zegt zelf wat, en je kunt het meteen invullen. */
-function toonMist(naam) { feedback('fout'); const el = $('#fp-' + naam); el.focus(); zeg(el.getAttribute('aria-label')) }
+function toonMist(naam) { feedback('fout'); const el = $('#fp-' + naam); naarVeld(el); zeg(el.getAttribute('aria-label')) }
 async function maakPas(d) {
   if (d.bezig) return; const { naam, gebruikersnaam, kleur, openbaar } = d.nu, mist = eersteMist({ naam, gebruikersnaam });
   if (mist) { zetVormMist(d, ...mist, true); return toonMist(mist[0]) }
@@ -107,7 +108,7 @@ if (flags.filmpas) {
   // 'Volgende' op het toetsenbord: naar je gebruikersnaam. Daarna gaat het toetsenbord weg, want eronder kies je nog een kleur. Op een laptop is Enter gewoon versturen.
   $('#panel').addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.isComposing || !vorm() || !TYP[e.target.name]) return;
-    if (e.target.name === 'naam') { e.preventDefault(); $('#fp-gebruikersnaam').focus() } else if (!metMuis()) { e.preventDefault(); e.target.blur() }
+    if (e.target.name === 'naam') { e.preventDefault(); naarVeld($('#fp-gebruikersnaam')) } else if (!metMuis()) { e.preventDefault(); e.target.blur() }
   });
   opOnline(alsnog); opVoorgrond(alsnog);
 }

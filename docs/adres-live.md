@@ -42,4 +42,5 @@ Claude vraagt vóór elke stap met een 🔒 of het mag.
 2. 🔒 Naar het testproject (`npx supabase config push`). Kijk eerst met `config diff` of er alleen dit verandert.
 3. Proberen met een testaccount en een adres waar je zelf bij kunt: de code, het bericht op het oude adres, en daarna opnieuw inloggen met het nieuwe.
 4. 🔒 Naar het echte project.
-5. `adresWijzigen` op `true` in `src/flags.js`, met een nieuwe versie. Het kan ook zonder nieuwe versie: een rij in de tabel `app_vlaggen`, met als `waarde` de versie waarin dit venster voor het eerst zit (13.57). Oudere apps doen er dan niets mee.
+5. `adresWijzigen` op `true` in `src/flags.js`, met een nieuwe versie. Het kan ook zonder nieuwe versie: een rij in de tabel `app_vlaggen`, met als `waarde` de versie waarin dit venster voor het eerst zit (13.59). Oudere apps doen er dan niets mee.
+6. `public/privacy.html` (nl en en), onder 'Jouw rechten': daar staat nu nog dat je ons mailt voor een ander e-mailadres.

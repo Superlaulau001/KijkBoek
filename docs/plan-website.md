@@ -153,7 +153,7 @@ Na stap 4 heb je een werkende website voor jezelf. Stap 5 en 6 maken hem mooi op
 | `/profiel/dagboek`, `/films`, `/lijsten`, `/kijklijst` | de onderdelen van Profiel |
 | `/vrienden/chat`, `/groepen`, `/ongelezen` | de onderdelen van Vrienden |
 | `/film/550`, `/persoon/525`, `/lijst/…`, `/gesprek/…`, `/groep/…` | één film, maker, lijst, gesprek of groep |
-| `/instellingen`, `/logboek/2026`, `/jaar/2026`, `/vellen`, `/maker-van-de-week` | instellingen, je logboek en jaaroverzicht, vorige vellen postzegels, de maker van de week |
+| `/instellingen`, `/logboek/2026`, `/jaar/2026`, `/vellen`, `/maker-van-de-week` | instellingen (en elke pagina erachter, zoals `/instellingen/account`), je logboek en jaaroverzicht, vorige vellen postzegels, de maker van de week |
 | `/privacy`, `/voorwaarden`, `/contact`, later jouw extra pagina's | gewone pagina's, zonder de app (stap 4 en 7) |
 
 **Zo werkt het:**

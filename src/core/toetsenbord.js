@@ -21,13 +21,19 @@ let hoog = 0;         // zo hoog is het toetsenbord, of wordt het
 let ruimte = 0;       // zoveel daarvan houdt het vak vrij: 0 als je op een tab typt, want daar staat het veld bovenaan
 let vak = null;       // het vak waarin je typt, en dat zelf rolt
 let rol = null;       // {van, naar}: zo ver rolde het vak om je veld te laten zien. Gaat het toetsenbord weg, dan rolt het terug
+let net = 0;          // tot dan is dat rollen nog vers. Een ander veld heeft vaak ook een ander toetsenbord (cijfers, of geen suggesties), en dat zegt iOS net iets later
 let lopend = [], vloer = { van: 0, naar: 0, begin: 0 }, straks = 0, streepje = null;   // streepje: na deze beweging komt het terug in je veld
-let eigen = null;     // op de website: het veld dat we nu zelf de focus geven
+let eigen = null;     // het veld dat we nu zelf de focus geven: dan rolt de browser niet
 // Zoveel ms na de aankondiging vertrekt het toetsenbord. Dat verschilt per toestel (4 tot 90), dus we rekenen op net zo lang als de vorige keer. Horen we daarna hoe laat het
 // echt vertrok, dan gaan we daar gelijk mee lopen. De eerste keer wachten we op dat bericht: iOS moet het toetsenbord dan nog laden (vlak na installeren via Xcode duurt dat
 // soms seconden), en zou de pagina intussen vertrekken, dan sprong ze.
 const aanloop = { op: 3000, neer: 3000 };
 let gok = 0;          // toen kwam de aankondiging waar alles nu op rekent. 0 = we weten hoe laat het echt vertrok
+
+/** Een ander veld, of een ander scherm terwijl je typt. Dat houdt de telefoon even bezig, en hoort er een lager toetsenbord bij, dan zegt iOS dat pas net daarna. Daarom
+ *  begint het glijden een tiende seconde later: komt dat bericht, dan verandert alleen waar het heen gaat. Zo zie je ook het begin, en gaat het in één keer goed. */
+const zo = () => (vanaf = performance.now() + 100);
+let vanaf = 0;
 
 const rand = el => el.getBoundingClientRect(), bodem = () => rand(document.body).bottom;
 /** Een venster, een account maken met je filmpas (.pmrol), of een ander inlogscherm: dat laatste laten we op de website aan de browser over. */
@@ -93,14 +99,17 @@ export function toonVeld() {
   const bij = Math.min(parseFloat(getComputedStyle(veld).scrollMarginBottom) || 0, Math.max(0, onder - boven - r.height - 24));   // nooit meer dan er past: je veld zelf gaat voor
   const n = rolNodig({ top: r.top - op, bottom: r.bottom - op + bij }, boven, onder); if (!n) return;
   const van = rol && Math.abs(vak.scrollTop - rol.naar) < 2 ? rol.van : vak.scrollTop;
-  vak.scrollTop += n; rol = ruimte ? { van, naar: vak.scrollTop } : null;
+  vak.scrollTop += n; rol = ruimte ? { van, naar: vak.scrollTop } : null; net = performance.now() + 1000;
 }
+
+/** De app gaat zelf naar een ander veld. Is het toetsenbord er al, dan rollen we precies ver genoeg; deed de browser dat daarna ook nog, dan schoot de pagina door. */
+export function naarVeld(veld) { eigen = hoog ? veld : null; veld.focus({ preventScroll: hoog > 0 }); eigen = null }
 
 /** Er staat een ander scherm in dit vak, en je typt misschien meteen verder. Het begint bovenaan, of zover gerold als je veld nodig heeft. van = zo ver was het
  *  gerold: wat er al stond, glijdt vandaar naar zijn nieuwe plek. */
 export function beginWeer(rolvak, van) {
   stop(); rol = null; rolvak.scrollTop = 0; toonVeld(); const ver = rolvak.scrollTop - van;
-  if (Math.abs(ver) > 1 && mag()) for (const el of rolvak.children) ga(el, ver, 0, performance.now());
+  if (Math.abs(ver) > 1 && mag()) { const begin = zo(); for (const el of rolvak.children) ga(el, ver, 0, begin) }
 }
 
 /** Het vak heeft geen ruimte voor het toetsenbord meer nodig. */
@@ -118,13 +127,13 @@ function zet(nieuw, sinds = null) {
     stop(); html.style.setProperty('--toets', echt + 'px');
     if (weg) { venster.style.setProperty('--toets', ruimte + 'px'); clearTimeout(straks); straks = setTimeout(vrij, 360) }
     else if (om) {
-      const terug = !moet && rol && Math.abs(y - rol.naar) < 2 ? rol.van : null;   // zelf intussen gerold: dan blijf je daar
+      // Terug naar waar het stond: het toetsenbord gaat weg, of het blijkt lager dan waar we net voor rolden (dan hoefde het minder ver). Zelf intussen gerold: dan blijf je daar.
+      const terug = (!moet || (moet < ruimte && performance.now() < net)) && rol && Math.abs(y - rol.naar) < 2 ? rol.van : null;
       if (moet) { clearTimeout(straks); venster.style.removeProperty('--toets'); html.classList.add('kbd'); ruimte = moet } else vrij();
       if (vak.id === 'panel' && topS()?.onder) vak.scrollTop = vak.scrollHeight - vak.clientHeight - onder;   // een gesprek: wat onderaan te lezen was, blijft onderaan te lezen
-      else if (moet) toonVeld();
-      else if (terug !== null) vak.scrollTop = terug;
+      else { if (terug !== null) { vak.scrollTop = terug; rol = null } if (moet) toonVeld() }
     }
-    if (glij) { const begin = sinds ?? performance.now(); glijd(was, begin); verbergStreepje() }
+    if (glij) { const begin = sinds ?? Math.max(performance.now(), vanaf); glijd(was, begin); verbergStreepje() }
     glijdVloer(moet, glij ? sinds : null);
   } finally { klaar() }
 }
@@ -134,7 +143,7 @@ onWissel(() => queueMicrotask(() => { if (ruimte && vak.id === 'panel' && !typVa
 // Een ander veld, terwijl het toetsenbord er al is. Koos de browser het zelf (het pijltje boven het toetsenbord), dan rolt hij er op de website ook zelf heen: daarna pas, en zonder te glijden.
 document.addEventListener('focusin', e => {
   const weer = sinds => { if (hoog && typVak()) zet(hoog, sinds) };
-  if (app || e.target === eigen) weer(performance.now()); else setTimeout(weer, 50);
+  if (app || e.target === eigen) weer(zo()); else setTimeout(weer, 50);
 });
 if (app) {
   // Eerst de aankondiging (zonder begin), en als het echt vertrokken is nog eens, met hoe laat dat was. iOS zegt allebei soms dubbel.

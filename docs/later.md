@@ -5,7 +5,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 ## Ontwerpfase
 
 - **Wensen van Laurens (10 december, tijdens de accounttest):**
-  - De instellingen-pagina helemaal opnieuw ontwerpen (nu een lange lijst; ook het blok 'Account'). 'Alles wissen' en 'Account verwijderen' zijn nu twee rode knoppen en daardoor verwarrend: duidelijk scheiden (bijv. 'Opnieuw beginnen' en helemaal onderaan apart 'Account verwijderen').
+  - ~~De instellingen-pagina helemaal opnieuw ontwerpen (nu een lange lijst; ook het blok 'Account'). 'Alles wissen' en 'Account verwijderen' zijn nu twee rode knoppen en daardoor verwarrend: duidelijk scheiden (bijv. 'Opnieuw beginnen' en helemaal onderaan apart 'Account verwijderen').~~ Gedaan (31 december 2026, 13.59).
   - Startpagina bij de eerste keer openen (nog geen films beoordeeld): meteen aanbevelingen tonen, zonder dat je eerst iets hoeft te beoordelen (bijv. populair, nieuw en de curated NL-lijsten; filmgegevens straks via de server, fase 1 stap 7–8).
   - De mascotte wijst bij die eerste keer naar die knop ("hier kun je snel raten"); zie [mascotte.md](mascotte.md).
 - Capacitor-plugins: `@capacitor/keyboard` en `@capacitor/splash-screen` zijn niet nodig: `OpeningViewController` vertelt de pagina zelf over het toetsenbord (13.58) en houdt het opstartscherm vast (13.13). `@capacitor/status-bar` staat er al (altijd lichte tekst, en tik op de statusbalk: `core/bovenaan.js`).
@@ -18,8 +18,8 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 ## Nieuw ontwerp (22 december 2026)
 
-- **Ontwerp gekozen, nog te bouwen (31 december 2026):** een nieuw account en Instellingen, zie [ontwerp/account-en-instellingen](ontwerp/account-en-instellingen/README.md).
-- **Nog geen eigen ontwerp:** Instellingen, inloggen en snel raten. Ze hebben de nieuwe kleuren, letters en koppen, maar dezelfde indeling als eerst. Bij Instellingen speelt ook de wens van 10 december ('Ontwerpfase'): 'Alles wissen' en 'Account verwijderen' duidelijk scheiden.
+- ~~**Ontwerp gekozen, nog te bouwen (31 december 2026):** een nieuw account en Instellingen, zie [ontwerp/account-en-instellingen](ontwerp/account-en-instellingen/README.md).~~ Gebouwd (31 december 2026, 13.59). Wat er nog open staat: 'Filmpas en Instellingen' onderaan.
+- **Nog geen eigen ontwerp:** inloggen (met 'Wachtwoord vergeten') en snel raten. Ze hebben de nieuwe kleuren, letters en koppen, maar dezelfde indeling als eerst.
 - **Persoon:** het werk van een maker als affiches in plaats van rijen. **Logboek:** per maand, zoals het Dagboek op Profiel.
 - ~~**Iemand uit een groep halen en een tweede beheerder maken**: de server kan het al, maar er is nog geen knop.~~ Gedaan (26 december, 13.36): zie [ontwerp/groep-beheren/README.md](ontwerp/groep-beheren/README.md). Wat nog niet kan:
   - **Een beheerder weer gewoon lid maken.** De server heeft daar nog niets voor, en de app zegt het er ook bij ('Dit kun je niet terugdraaien'). Nodig: een migratie, en een keuze van Laurens: mag dat ook bij wie de groep maakte?
@@ -156,7 +156,7 @@ tabbladen tegelijk, de terugknop en de voorwaarden van TMDB zaten er nog niet in
   Oplossing: bij het ophalen ook samenvoegen met `drieweg.js`. Dan moet het toestel per record onthouden hoe het was bij de vorige sync.
   Al wel opgelost (keuring van 29 december): een toestel dat nog nooit iets ophaalde haalt eerst op en voegt dan samen (`eerstHalen` in `core/store/sync.js`), en kozen twee toestellen samen een vijfde favoriet, dan gaat de laatst gekozen er weer af.
 - ~~**De schakelaar Trillen** in Instellingen staat er ook op de website, terwijl een laptop en Safari niet kunnen trillen. Verbergen als `navigator.vibrate` ontbreekt helpt in Safari; Chrome op een laptop zegt dat hij het kan, maar doet niets.~~ Vervallen: die schakelaar staat niet meer in Instellingen, en Safari wordt niet meer om trillen gevraagd.
-- **Het grootste JavaScript-bestand is 904 kB** (331 kB ingepakt, op 31 december; op 23 december was het nog 575 en 208). Het meeste zit in de teksten (nl en en samen 187 kB), de opslag, de quiz, Vrienden en Zoeken. Voor een eerste bezoek aan de website kan dat kleiner: schermen die je niet meteen ziet (Snel raten, de import, de deelkaart, Instellingen) pas laden als je ze opent. In de iOS-app maakt het niets uit.
+- **Het grootste JavaScript-bestand is 983 kB** (359 kB ingepakt, in 13.59; vóór de filmpas en de nieuwe Instellingen 904 en 331, op 23 december 575 en 208). Het meeste zit in de teksten (nl en en samen 187 kB), de opslag, de quiz, Vrienden en Zoeken. Voor een eerste bezoek aan de website kan dat kleiner: schermen die je niet meteen ziet (Snel raten, de import, Instellingen, een account maken) pas laden als je ze opent. In de iOS-app maakt het niets uit.
 - ~~**Ontdek op een laptop** is nu de telefoon in het midden.~~ Gedaan (13.20): een eigen ontwerp voor tablet en laptop, zie [ontwerp/website](ontwerp/website/README.md#ontdek-a).
 - **De foto bovenaan Profiel op een groot scherm** (13.21), drie kleine dingen:
   - ~~Komt je naam erin te staan (`flags.vrienden`), dan wordt de foto op een laptop ongeveer 490 punten hoog.~~ Vervallen: je naam staat sinds 13.41 in de kop.
@@ -307,6 +307,7 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 - `smal.mjs` ("Kleine knoppen in Instellingen, op de Kijklijst…") ging op 25 december één van de drie keer mis: bij een willekeurige film van de Kijklijst was 'Andere kiezen' op een scherm van 320 breed 37 punten hoog te raken in plaats van 44. Waarschijnlijk hangt het af van welke film hij pakt (het raakvlak van de maker erboven). Laat de proef alle films van de Kijklijst nalopen, dan weet je bij welke.
 - Bij `npm test` ging op 25 december één test over het verwijderen van je account mis ('mislukt' in plaats van 'onzeker', `account-weg` of `account`), toen de Mac heel druk was; meteen daarna weer goed. De tests wachten daar 60 milliseconden tot je bent ingelogd.
 - `quizbeheer.mjs` ("kaartjes kiezen, weghalen en sturen met de toetsen") ging op 31 december één keer mis toen er zes proeven tegelijk draaiden: na het kiezen stond je op 'Haal kaartje 3 weg' in plaats van op 'Stuur'. Meteen daarna weer goed. Niet uitgezocht of het aan de proef ligt of aan de app.
+- `lijsten.mjs` ("Een nieuwe lijst: de plus, de naam…") ging op 31 december één keer mis op een drukke Mac: tussen kijken en tikken kwam het antwoord van de server binnen, en stond er een andere film onder het veld. Los daarna drie keer goed. Iemand die net op dat moment tikt, kan dus ook de verkeerde film kiezen. Beter: laat de eerste film staan zolang je vinger erop is.
 
 ## Filmquiz: later (25 december 2026)
 
@@ -336,6 +337,14 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 
 - Wie de app al had in de opslag van vóór versie 3 (alleen als webapp, dus alleen Laurens' testopstellingen) houdt na 'Alles wissen' een onzichtbaar archief op het toestel (`core/store/local.js`).
 - Website: wie rondkijkt, een account maakt en de pagina ververst voor de code is ingevuld, staat weer als bezoeker in de app. Eén tik op 'Inloggen' brengt het codescherm terug (`core/sessie.js`, `begin`).
+
+## Filmpas en Instellingen (31 december 2026, 13.59)
+
+- **`flags.pasSync` aanzetten** zodra migratie 58 (`20261231200000_paskleur.sql`) op het echte project staat. Dat kan ook op afstand, via `app_vlaggen`. Tot dan staat de kleur van je pas alleen op je toestel. `RELEASE=1 npm run regels` houdt een App Store-build tegen zolang hij uit staat.
+- **`flags.adresWijzigen` aanzetten** zodra de mail met de code op de server staat: [adres-live.md](adres-live.md).
+- **De twee noodremmen opruimen.** Bevallen het nieuwe account en Instellingen, haal dan na een paar versies `flags.filmpas` en `flags.instellingenLijst` weg, met wat er alleen nog voor het oude scherm staat: `features/instellingen/screen.js`, het venster `services`, het oude formulier in `features/account/screen.js`, en de slots `rijen` en `acties` van `registerSettingsPart`.
+- **Al tijdens het typen horen dat een gebruikersnaam bezet is.** Nu hoor je dat meteen na de code uit je mail (keuze van Laurens). Eerder kan alleen met een migratie: de server geeft dat antwoord nu alleen aan wie is ingelogd. Er hoort dan ook een rem bij, anders kan iemand er namen mee verzamelen.
+- **De tabbalk op de kleinste telefoon** (320 breed): de knoppen zijn 50 hoog in een vak van 48, dus ze steken 2 punten uit. Je ziet er niets van. Was al zo vóór dit ontwerp.
 
 ## Bewegingen (31 december 2026)
 

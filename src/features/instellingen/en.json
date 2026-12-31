@@ -75,6 +75,7 @@
   "telGekeken": { "one": "1 viewing", "other": "{n} viewings" },
   "telKijklijst": { "one": "1 film on your watchlist", "other": "{n} films on your watchlist" },
   "telLijsten": { "one": "1 list", "other": "{n} lists" },
+  "telFavorieten": { "one": "1 favourite film.", "other": "{n} favourite films." },
   "telLeeg": "There's nothing in here yet.",
   "opnieuwKop": "Start over",
   "opnieuwOnder": "Erases your films and lists. Your account stays",

@@ -9,9 +9,10 @@ import { t } from '../../core/i18n/index.js';
 import { registerSheet } from '../../core/router.js';
 import { show, sluit, topS } from '../../core/sheets.js';
 import { toast, zeg } from '../../core/toast.js';
+import { naarVeld } from '../../core/toetsenbord.js';
 import { leegCode, zetCode } from '../../ui/codevak.js';
 import { zetDoe, zetKlaar } from '../../ui/doeknop.js';
-import { zetGoed, zetInvulFout } from '../../ui/invulveld.js';
+import { volgendVeld, zetGoed, zetInvulFout } from '../../ui/invulveld.js';
 import { tekenWoorden } from '../../ui/beweeg/woord.js';
 import { stuurAdresOpnieuw, VENSTERS, verstuur } from './wijzig-logic.js';
 import { drawAdres, drawAdresCode, drawWachtwoord, formulier, foutTekst, KNOP, waarden } from './wijzig-screen.js';
@@ -33,7 +34,7 @@ const KLAAR = {
 };
 async function versturen(d) {
   if (d.bezig) return; const v = waarden(), mis = VENSTERS[d.k].mis(v);
-  if (mis) { zegFout(d, mis[1]); feedback('fout'); return $('#wz-' + mis[0])?.focus() }
+  if (mis) { zegFout(d, mis[1]); feedback('fout'); const el = $('#wz-' + mis[0]); return el && naarVeld(el) }
   zegFout(d, null); zetBezig(d, true); const r = await verstuur(d, v), hier = open() === d;
   if (!hier) {   // je sloot het venster intussen. Wat ervan kwam moet je wel weten
     d.bezig = false; if (r.fout) { feedback('fout'); return toast(foutTekst(r.fout)) }
@@ -41,7 +42,7 @@ async function versturen(d) {
   }
   if (r.fout) {
     feedback('fout'); zetBezig(d, false); zegFout(d, r.fout); const veld = { oud: 'nu', zelfde: 'nieuw', bezet: 'email', code: 'code' }[r.fout], el = veld && $('#wz-' + veld);
-    if (veld === 'code') { leegCode(el); el.focus() } else if (el) { zetGoed(el, false); if (metMuis()) { el.focus(); el.select() } } return;
+    if (veld === 'code') { leegCode(el); naarVeld(el) } else if (el) { zetGoed(el, false); if (metMuis()) { el.focus(); el.select() } } return;
   }
   if (r.vraagt) { Object.assign(d, { bezig: false, fout: null, vraagt: r.vraagt }); return drawAdresCode(d) }
   const gezien = await zetKlaar(formulier().querySelector('.doe'), w(KNOP[d.k][2])); d.bezig = false; if (topS() !== d) return;
@@ -60,6 +61,9 @@ if (flags.accounts) {
     }
   }, { account: { wachtwoordAnders: 'profiel', adresAnders: 'profiel', adresOpnieuw: 'profiel' } });
   $('#panel').addEventListener('submit', e => { const d = open(); if (!d || e.target.id !== 'wz') return; e.preventDefault(); versturen(d) });
+  $('#panel').addEventListener('keydown', e => {   // 'Volgende' op het toetsenbord: naar het volgende veld. In het laatste verstuurt het
+    const n = e.key === 'Enter' && !e.isComposing && open() && e.target.closest('#wz') && e.target.value && volgendVeld(e.target); if (n) { e.preventDefault(); naarVeld(n) }
+  });
   const rondjes = d => { for (const [veld, goed] of Object.entries(VENSTERS[d.k].goed)) { const el = $('#wz-' + veld); zetGoed(el, goed(el.value)) } };
   $('#panel').addEventListener('input', e => {
     const d = open(); if (!d || !e.target.closest?.('#wz')) return;
