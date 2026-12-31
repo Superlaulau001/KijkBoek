@@ -6,6 +6,8 @@ import { META, want, hasFailed } from '../../core/tmdb/meta.js';
 import { search } from '../../core/eigenzoeken.js';
 import { favs, milestones, saveDoc, titelVan } from '../../core/films.js';
 import { bekendProfiel, mijnWeergavenaam } from '../../core/gedeeld/profiel.js';
+import { flags } from '../../flags.js';
+import { aan as profielAan, laadAlsNodig as laadProfielAlsNodig } from '../mijnprofiel/logic.js';
 import { echtAan, laadAlsNodig } from '../vrienden/echt-logic.js';
 import { ververs } from '../vrienden/kijkt.js';
 import { statsVan, gesorteerd, jarenVan, verdeling } from './reken.js';
@@ -38,13 +40,14 @@ export const zoekMijnFilms = (q, films = myFilms()) => (q ? search(q, films, tit
 export const years = (docs = eigen()) => jarenVan(docs);
 export const recentMilestones = () => milestones().slice(0, 5);
 
-/** Heb je een profiel dat vrienden zien, dan komt je naam daarvandaan. Anders vul je hem hier zelf in (mij-logic.js). */
-export const vriendenNaam = () => (echtAan() && mijnWeergavenaam()) || '';
-/** Vul je je naam hier in? Niet als je een profiel voor vrienden hebt, en ook niet zolang we dat nog niet weten (aan het laden, of een storing): misschien heb je er al een. */
-export const naamHier = () => !echtAan() || bekendProfiel() === null;
+/** Heb je een profiel (een filmpas), dan komt je naam daarvandaan: zo zien anderen je ook. Anders vul je hem hier zelf in (mij-logic.js). */
+export const vriendenNaam = () => (profielAan() && mijnWeergavenaam()) || '';
+/** Vul je je naam hier in? Niet als je een profiel hebt, en met vrienden ook niet zolang we dat nog niet weten (aan het laden, of een storing): misschien heb je er al
+ *  een. Zonder vrienden alleen als je er de vorige keer een had: een account van vóór de filmpas houdt zijn eigen naam, ook zonder internet. */
+export const naamHier = () => !profielAan() || bekendProfiel() === null || (!flags.vrienden && bekendProfiel() === undefined && !mijnWeergavenaam());
 /** Hoe je heet, of ''. klaar() als er later iets binnenkomt. */
 export function wieBenIk(klaar) {
-  if (echtAan()) laadAlsNodig(klaar, ververs());
+  if (echtAan()) laadAlsNodig(klaar, ververs()); else if (profielAan()) laadProfielAlsNodig(klaar);
   return vriendenNaam() || mijnNaam();
 }
 

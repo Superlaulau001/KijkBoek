@@ -1,6 +1,7 @@
 // Mijn profiel: het blok 'Profiel' in Instellingen en de sheets 'profielMaken' en 'profielBewerken'.
 // Alleen tekenen; wat de knoppen doen staat in index.js.
 import { CONTACT } from '../../app.config.js';
+import { flags } from '../../flags.js';
 import { openScherm } from '../../ui/scherm.js';
 import { sectieKop } from '../../ui/balk.js';
 import { $ } from '../../core/dom.js';
@@ -26,7 +27,7 @@ export function zonderProfiel(s, herteken, klasse = 'small') {
 
 /** Het blok 'Profiel' in Instellingen (slot 'acties'). */
 export function profielBlok(desc) {
-  if (!aan()) return '';
+  if (!flags.vrienden || !aan()) return '';
   const s = profielStand(); ververs();
   const kop = sectieKop(t('mijnprofiel.kop')); if (s.stand !== 'ok') return kop + zonderProfiel(s, hertekenInstellingen);
   const p = s.profiel, open = !!p.openbaar;
@@ -49,6 +50,8 @@ export function profielBlok(desc) {
 const veld = (naam, waarde, extra) =>
   `<label class="lab" for="pf-${naam}">${t('mijnprofiel.' + naam)}</label><input class="field" id="pf-${naam}" name="${naam}" value="${esc(waarde ?? '')}" ${extra}>`;
 
+/** 'Over jou' staat op je profiel voor vrienden. Zolang dat er niet is, leest niemand het. */
+const metBio = () => flags.vrienden;
 /** Formulier voor maken en bewerken. bewerken: met bio en de uitleg over 30 dagen. */
 function formulier(desc, { titel, sub, p, bewerken }) {
   const naam = desc.naam ?? p?.gebruikersnaam ?? '', weergave = desc.weergave ?? p?.weergavenaam ?? '', bio = desc.bio ?? p?.bio ?? '';
@@ -58,7 +61,7 @@ function formulier(desc, { titel, sub, p, bewerken }) {
   ${bewerken ? `<p class="small">${t('mijnprofiel.naamWijzigUitleg')}</p>` : ''}
   ${veld('weergavenaam', weergave, `autocomplete="nickname" maxlength="${WEERGAVE_MAX}"`)}
   ${bewerken ? '' : `<p class="small">${t('mijnprofiel.openbaarUitleg')} ${t('mijnprofiel.makenKan')}</p>`}
-  ${bewerken ? `<label class="lab" for="pf-bio">${t('mijnprofiel.bio')}</label><textarea class="field" id="pf-bio" name="bio" rows="3" maxlength="${BIO_MAX}" placeholder="${esc(t('mijnprofiel.bioPlaats'))}">${esc(bio)}</textarea>` : ''}
+  ${bewerken && metBio() ? `<label class="lab" for="pf-bio">${t('mijnprofiel.bio')}</label><textarea class="field" id="pf-bio" name="bio" rows="3" maxlength="${BIO_MAX}" placeholder="${esc(t('mijnprofiel.bioPlaats'))}">${esc(bio)}</textarea>` : ''}
   <p class="poort-fout" id="pf-fout" role="alert"${desc.fout ? '' : ' hidden'}>${desc.fout ? foutTekst(desc) : ''}</p>
   <div class="acts">${doeKnop({ tekst: t('mijnprofiel.' + (desc.bezig ? (bewerken ? 'opslaanBezig' : 'makenBezig') : bewerken ? 'opslaan' : 'maken')), stand: desc.bezig ? 'bezig' : 'rust', act: 'profielOpslaan' })}</div>`, { smal: true });
 }
@@ -77,9 +80,9 @@ export function volgProfiel(desc) {
   for (const [veld, waarde] of Object.entries(desc.begin)) { const el = $('#pf-' + veld); if (el && !getypt(desc, veld) && el.value !== waarde) el.value = waarde }
 }
 
-/** Wat er nu in het formulier staat. */
+/** Wat er nu in het formulier staat. Zonder veld voor je bio: bio undefined, dus daar verandert niets aan. */
 export const formulierWaarden = () => ({
-  gebruikersnaam: $('#pf-gebruikersnaam')?.value ?? '', weergavenaam: $('#pf-weergavenaam')?.value ?? '', bio: $('#pf-bio')?.value ?? ''
+  gebruikersnaam: $('#pf-gebruikersnaam')?.value ?? '', weergavenaam: $('#pf-weergavenaam')?.value ?? '', bio: $('#pf-bio')?.value ?? (metBio() ? '' : undefined)
 });
 
 /** De rode melding onderaan weg, zonder opnieuw te tekenen. */

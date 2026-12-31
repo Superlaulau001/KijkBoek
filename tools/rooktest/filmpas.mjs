@@ -1,8 +1,9 @@
-// Je filmpas (flags.filmpas) in een echte Chrome: een account maken in drie stappen, de code uit je mail, en alles wat onderweg mis kan gaan.
+// Je filmpas (flags.filmpas) in een echte Chrome: een account maken in drie stappen, de code uit je mail, en alles wat onderweg mis kan gaan. Daarna de pas zelf: je vier
+// films, delen, je kleur en je naam, en een account van vóór de filmpas dat er een maakt.
 // node tools/rooktest/filmpas.mjs <url van een dev-server> [--alleen=<deel van de naam>] [--foto=<map>]     Exit 1 als een proef mislukt.
 // Nagebootste Supabase en TMDB met verzonnen films en mensen (nepleden.mjs): er gaat niets naar buiten, en ook geen mail.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { SAM, sessieVan, sleep, startChrome, NAAR_INLOGGEN } from './tabbladen-chrome.mjs';
+import { LAURA, MENSEN, SAM, sessieVan, sleep, startChrome } from './tabbladen-chrome.mjs';
 import { zetMaat } from './breed-schermen.mjs';
 import { CODE, nepLeden } from './nepleden.mjs';
 import { NOOR, TYPEN, naarStap } from './pasmaken.mjs';
@@ -12,7 +13,7 @@ const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--')), o
 if (!url) { console.log('Gebruik: node tools/rooktest/filmpas.mjs http://localhost:5173/'); process.exit(1) }
 if (foto) mkdirSync(foto, { recursive: true });
 const { opstelling, sluit } = await startChrome(url);
-setTimeout(() => { console.log('\nTOTALE TIMEOUT (150 s), gestopt.'); sluit().then(() => process.exit(1)) }, 150e3).unref();
+setTimeout(() => { console.log('\nTOTALE TIMEOUT (200 s), gestopt.'); sluit().then(() => process.exit(1)) }, 200e3).unref();
 
 async function tot(t, wat, code, moet) { let nu; for (let i = 0; i < 140; i++) { nu = await t.ev(code); if (JSON.stringify(nu) === JSON.stringify(moet)) return; await sleep(50) } gelijk(wat, nu, moet) }
 const plaat = async (t, naam) => { if (!foto) return; await sleep(500); const { data } = await t.doe('Page.captureScreenshot', { format: 'png' }); writeFileSync(`${foto}/${naam}.png`, Buffer.from(data, 'base64')) };
@@ -24,6 +25,17 @@ function server(anders) {
 const MAKEN = `await tot(()=>!$('#poort').hidden&&$('#poort .welkom')&&!$('#intro'),12000);click('#poort [data-poort="registreren"]');await tot(()=>$('#p-gebruikersnaam'));`;
 /** Welke vraag er staat (zonder de letters die er nog naartoe onderweg zijn), en wat er op de pas staat: naam, gebruikersnaam, kleur, en of het een slotje is. */
 const VRAAG = `return $('#poort').hidden?'binnen':$('#p-vraag')?.firstChild.data??$('#poort h2')?.textContent`, PAS = `const p=$('#poort .pas');return [p.querySelector('.pasnaam').firstChild.data,p.querySelector('.pasgnaam').firstChild.data,p.style.getPropertyValue('--pas'),!!p.querySelector('.pasoog').innerHTML.match(/rect/)]`;
+/** Wat er op de pas in de app staat: naam, gebruikersnaam, kleur, een slotje (null = dat weten we niet), en de vier films ('' = een lege plek; null = hij staat dicht). */
+const KAART = `const p=$('#panel .pas');return p&&[p.querySelector('.pasnaam').firstChild.data,p.querySelector('.pasgnaam').firstChild.data,p.style.getPropertyValue('--pas'),p.querySelector('.pasoog')?!!p.querySelector('.pasoog').innerHTML.match(/rect/):null,p.querySelector('.pasfilm')?[...p.querySelectorAll('.pasfilm')].map(b=>b.dataset.pasFilm?b.getAttribute('aria-label').replace(', weghalen',''):''):null]`;
+const TITEL = `return $('#panel h1')?.textContent`, TOAST = `return $('#toast').textContent`, LEEG = ['', '', '', ''], ONTHOUDEN = `return (await import('/src/core/store/index.js')).store.films.all().map(d=>[d.t,d.rating??0,d.logs.length,!!d.fav]).sort()`;
+/** Een film op de pas zetten: op een plus tikken, typen, en de eerste kiezen. */
+const zetFilm = async (t, zoek) => { await klik(t, '#panel [data-act="pasKies"]'); await t.ev(`await tot(()=>$('#fp-zoek'));await w(350);$('#fp-zoek').focus()`); await letters(t, zoek); await t.ev(`await tot(()=>$('#fp-films .fpgevonden:not(.verouderd) [data-pas-nieuw]'),6000)`); await sleep(340); await klik(t, '#fp-films [data-pas-nieuw]'); await t.ev(`await tot(()=>!$('#fp-zoek'));await w(500)`) };
+/** Laura is al ingelogd. Zo komt ze bij haar pas: Instellingen, en dan op haar naam. */
+const naarPas = async t => { await t.ev(`__kb.navigate('tab',{id:'profiel'});await tot(()=>$('#tset'))`); await klik(t, '#tset'); await op(t, '/instellingen', 'settings'); await sleep(500); await klik(t, '#panel .inaam'); await op(t, '/instellingen/filmpas', 'settings instelling:filmpas'); await sleep(450) };
+const onderNaam = `const b=$('#panel .inaam');return b&&[b.querySelector('b').textContent.replace(/\\u2060/g,''),b.querySelector('small')?.textContent??'']`;
+const INGELOGD = { opties: { uitgelogd: false, account: true }, maat: 'telefoon' }, EIGEN = { [LAURA.id]: { gebruikersnaam: 'laura', weergavenaam: 'Laura', bio: 'Kijkt alles', openbaar: true, code: 'kx4p7tqm', created_at: '2026-12-31T10:00:00Z' } };
+/** Films die ze al had, met een naam die ze zelf invulde: van vóór de filmpas. */
+const ALHAD = `const F=await import('/src/core/films.js');for(const [id,t,r,fav] of [[880001,'De kaasdief',90,1],[880013,'Maanpost',80],[880015,'Tot de vos komt',100]]){const d=F.docFor({id,t});d.logs=[{d:'2026-12-01',r}];d.rating=r;if(fav)d.fav=1;await F.saveDoc(d)};await (await import('/src/features/profiel/mij-logic.js')).zetWoorden({naam:'Laura de Wit'})`;
 const BINNEN = `await tot(()=>$('#poort').hidden,9000)`, OPSLAG = `return JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)])`, FOUT = `const f=$('#p-fout');return f.hidden?'':f.textContent`, FOCUS = `return document.activeElement?.id||''`;
 const label = veld => `return [$('label[for="p-${veld}"]').firstChild.data,$('label[for="p-${veld}"]').classList.contains('mis'),document.activeElement.id==='p-${veld}']`;
 const wis = async (t, n = 1) => { for (let i = 0; i < n; i++) for (const type of ['rawKeyDown', 'keyUp']) await t.doe('Input.dispatchKeyEvent', { type, key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 }) };
@@ -40,7 +52,8 @@ proef('De hele weg, met alleen het toetsenbord: de pas vult zich terwijl je typt
   await klik(A, '[data-wieziet="vrienden"]'); await tot(A, 'een slotje op de pas', PAS, ['Noor Visser', '@noorvisser', 'var(--pas-4)', true]); await A.ev(`$('#p-jaar').focus()`); await enter(A); await tot(A, 'stap 3', VRAAG, 'Hoe log je in?');
   await letters(A, 'Noor@Voorbeeld.example'); await toets(A, 'Tab'); await letters(A, 'film1234'); gelijk('nog niets verstuurd', leden.log, []); await enter(A); await tot(A, 'de code', VRAAG, 'Check je mail'); gelijk('je ziet waar hij heen ging', await A.ev(`return $('#poort .pmin > .pmuitleg').textContent`), 'We stuurden een code naar noor@voorbeeld.example.');
   const opslag = await A.ev(OPSLAG); if (/film1234|1998/.test(opslag)) throw new Error('je wachtwoord of je geboortedatum staat op het toestel: ' + opslag);
-  await letters(A, CODE); await A.ev(BINNEN); gelijk('de pas op de server', (({ gebruikersnaam, weergavenaam, openbaar }) => [gebruikersnaam, weergavenaam, openbaar])(leden.profielen[SAM.id]), ['noorvisser', 'Noor Visser', false]);
+  await letters(A, CODE); await A.ev(BINNEN); gelijk('je pas is klaar, en VoiceOver leest dat voor', await A.ev(`return [$('#panel h1').firstChild.data!==undefined&&document.activeElement===$('#panel .fpklaar h1'),$('#panel .pas').classList.contains('vol')]`), [true, true]);
+  await tot(A, 'alles staat erop', KAART, ['Noor Visser', '@noorvisser', 'var(--pas-4)', true, LEEG]); await toets(A, 'Escape'); await A.ev(`await tot(()=>$('#sheet').hidden)`); gelijk('de pas op de server', (({ gebruikersnaam, weergavenaam, openbaar }) => [gebruikersnaam, weergavenaam, openbaar])(leden.profielen[SAM.id]), ['noorvisser', 'Noor Visser', false]);
   gelijk('in de app', await A.ev(`const {mijnKleur}=await import('/src/features/filmpas/logic.js'),{mijnNaam}=await import('/src/features/profiel/mij-logic.js');return [mijnNaam(),mijnKleur(),location.pathname]`), ['Noor Visser', 4, '/']);
   // van je leeftijd hoort de server alleen dat je 16 bent
   gelijk('bij je account', Object.keys(leden.mensen[0].data), ['leeftijd16_op']); const alles = leden.gestuurd.map(g => g.join(' ')).join('\n'); if (/1998|geboren/.test(alles)) throw new Error('je geboortedatum ging naar de server: ' + alles);
@@ -78,6 +91,9 @@ proef('Je gebruikersnaam is bezet: dat hoor je meteen na de code, en je kiest ee
 proef('Je kiest die andere naam liever later: je bent gewoon binnen, en je pas wacht op je', async ({ A, wereld: { leden } }) => {
   await A.ev(MAKEN + naarStap('code', { gebruikersnaam: 'noor' })); await A.ev(TYPEN + `typ('#p-code','${CODE}')`); await tot(A, 'de vraag', VRAAG, 'Kies een andere gebruikersnaam'); await A.ev(`click('#poort [data-act="pasLater"]')`); await A.ev(BINNEN); gelijk('nog geen profiel', leden.profielen[SAM.id], undefined);
   await A.herlaad(); await sleep(1500); gelijk('de app vraagt niet steeds om dezelfde naam', leden.log.filter(l => l === 'POST rpc/maak_profiel').length, 1); gelijk('hij wacht', await A.ev(`return (await import('/src/features/filmpas/maken.js')).pasWacht()?.fout`), 'naam-bezet');
+  // op je naam in Instellingen maak je hem af: wat je al koos staat er nog
+  await naarPas(A); await tot(A, 'de pagina', TITEL, 'Maak je filmpas af'); await tot(A, 'met wat je al koos', KAART, ['Noor Visser', '@noor', 'var(--pas-4)', false, null]); gelijk('en waarom', await A.ev(`return $('label[for="fp-gebruikersnaam"]').firstChild.data`), '@noor is al bezet'); await plaat(A, 'afmaken');
+  await A.ev(`$('#fp-gebruikersnaam').select()`); await letters(A, 'noor_v'); await sleep(340); await klik(A, '#panel #fp .doe'); await tot(A, 'je pas', KAART, ['Noor Visser', '@noor_v', 'var(--pas-4)', false, LEEG]); gelijk('op de server', leden.profielen[SAM.id].gebruikersnaam, 'noor_v');
 });
 
 proef('De app gaat dicht terwijl je in je mail kijkt: verder waar je was, met je pas', async ({ A, wereld: { leden } }) => {
@@ -114,8 +130,50 @@ proef('Terug: met de pijl, met de knop van de browser en met Escape, één stap 
 
 proef('Met Verminder beweging beweegt er niets, en werkt alles hetzelfde', async ({ A, wereld: { leden } }) => {
   await A.doe('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); await A.herlaad(); await A.ev(MAKEN + `window.__beweegt=[];const an=Element.prototype.animate;Element.prototype.animate=function(k,o){window.__beweegt.push(this.className||this.tagName);return an.call(this,k,o)}`);
-  await A.ev(naarStap('binnen')); gelijk('bewegingen', await A.ev(`return window.__beweegt`), []); gelijk('de pas', leden.profielen[SAM.id].gebruikersnaam, 'noorvisser');
+  await A.ev(naarStap('binnen') + `await tot(()=>$('#panel .fpklaar'));await w(300)`); gelijk('bewegingen', await A.ev(`return window.__beweegt`), []); gelijk('de pas', leden.profielen[SAM.id].gebruikersnaam, 'noorvisser');
+  await zetFilm(A, 'maanpost'); await sleep(340); await klik(A, '#panel [data-pas-film]'); await tot(A, 'eraf', TOAST, 'Maanpost is geen favoriet meer'); await klik(A, '#panel .doe'); await op(A, '/'); await naarPas(A); await klik(A, '#panel [data-paskleur="2"]'); await sleep(200); gelijk('ook daarna niet', await A.ev(`return window.__beweegt`), []);
 });
+
+// ---------- je pas als hij er is ----------
+proef('Je pas is klaar: vier films erop, er weer een af, delen, en met de knop ben je op Start', async ({ A, wereld: { leden } }) => {
+  await A.ev(MAKEN + naarStap('binnen')); await tot(A, 'de titel', `return $('#panel h1')?.textContent`, 'Je pas is klaar'); await plaat(A, 'klaar'); gelijk('in beeld zonder te rollen', await A.ev(`return [$('#panel').scrollHeight<=$('#panel').clientHeight,innerHeight-$('#panel .doe').getBoundingClientRect().bottom>=20]`), [true, true]);
+  await zetFilm(A, 'maanpost'); gelijk('erop', (await A.ev(KAART))[4], ['Maanpost', '', '', '']); for (const f of ['kaasdief', 'perron', 'vos']) await zetFilm(A, f); gelijk('vier', (await A.ev(KAART))[4], ['Maanpost', 'De kaasdief', 'Perron 5a', 'Tot de vos komt']);
+  gelijk('de uitleg', await A.ev(`return $('#panel .iuitleg').textContent`), 'Je vier favorieten staan erop. Je pas vind je terug in Instellingen.'); await plaat(A, 'vier');
+  await A.ev(`navigator.canShare=()=>false;click('#panel [data-act="pasDeel"]');await tot(()=>window.__lastCard,9000)`); await tot(A, 'gedeeld', TOAST, 'Plaatje klaar'); gelijk('een plaatje', await A.ev(`const b=await createImageBitmap(window.__lastCard);return [b.width,b.height]`), [1080, 1920]);
+  await sleep(340); await klik(A, '#panel [data-pas-film]'); await tot(A, 'eraf', TOAST, 'Maanpost is geen favoriet meer'); gelijk('de rest schuift op', (await A.ev(KAART))[4], ['De kaasdief', 'Perron 5a', 'Tot de vos komt', '']); gelijk('en laat niets achter', (await A.ev(ONTHOUDEN)).map(f => f[0]), ['De kaasdief', 'Perron 5a', 'Tot de vos komt']);
+  await klik(A, '#panel [data-act="lbStart"]'); await tot(A, 'Letterboxd', `return (await import('/src/core/sheets.js')).topS()?.k`, 'lbStart'); await sleep(500); await toets(A, 'Escape'); await tot(A, 'en terug', `return (await import('/src/core/sheets.js')).topS()?.k`, 'pasKlaar'); await sleep(500);
+  await klik(A, '#panel .doe'); await op(A, '/'); await A.ev(`await tot(()=>$('#sheet').hidden)`); gelijk('op Profiel dezelfde favorieten', await A.ev(`const {favs,titelVan}=await import('/src/core/films.js');return favs().map(titelVan)`), ['De kaasdief', 'Perron 5a', 'Tot de vos komt']);
+  await A.herlaad(); await sleep(700); gelijk('je ziet dit scherm maar één keer', await A.ev(`return $('#sheet').hidden`), true); gelijk('de server', leden.log.filter(l => l === 'POST rpc/maak_profiel').length, 1);
+}, { maat: 'telefoon' });
+
+proef('Een account van vóór de filmpas: er verandert niets, en op je naam in Instellingen maak je er een', async ({ A, wereld: { leden } }) => {
+  await A.ev(ALHAD); const had = await A.ev(ONTHOUDEN); await A.herlaad(); await sleep(900); gelijk('de app maakt er niet vanzelf een', leden.log.filter(l => /profiel/.test(l) && !/^GET/.test(l)), []);
+  await A.ev(`__kb.navigate('tab',{id:'profiel'});await tot(()=>$('#tset'))`); await klik(A, '#tset'); await tot(A, 'bovenaan Instellingen', onderNaam, ['Laura de Wit', 'Maak je filmpas']); gelijk('zonder profiel valt er niets te kiezen', await A.ev(`return !!$('#panel [data-instel="zichtbaar"]')`), false);
+  await sleep(400); await klik(A, '#panel .inaam'); await tot(A, 'de pagina', TITEL, 'Maak je filmpas'); await tot(A, 'je naam staat er al', KAART, ['Laura de Wit', '@lauradewit', 'var(--pas-1)', false, null]); await sleep(450); await plaat(A, 'maak');
+  const naam = `return [$('label[for="fp-gebruikersnaam"]').firstChild.data,$('label[for="fp-gebruikersnaam"]').classList.contains('mis')]`; await A.ev(`$('#fp-gebruikersnaam').select()`); await letters(A, 'Noor'); await tot(A, 'bezet', naam, ['@noor is al bezet', true]); gelijk('kleine letters', await A.ev(`return $('#fp-gebruikersnaam').value`), 'noor');
+  await klik(A, '#fp .doe'); await sleep(500); gelijk('dan kan het niet', [await A.ev(TITEL), leden.profielen[LAURA.id], await A.ev(FOCUS)], ['Maak je filmpas', undefined, 'fp-gebruikersnaam']); await A.ev(`$('#fp-gebruikersnaam').select()`); await letters(A, 'laura_dw'); await tot(A, 'vrij', naam, ['Gebruikersnaam', false]);
+  await sleep(340); await klik(A, '#panel [data-paskleur="6"]'); await sleep(340); await klik(A, '#panel [data-wieziet="vrienden"]'); await tot(A, 'de pas doet mee', KAART, ['Laura de Wit', '@laura_dw', 'var(--pas-6)', true, null]); await sleep(340); await klik(A, '#panel #fp .doe'); await tot(A, 'je pas', TITEL, 'Je filmpas');
+  await tot(A, 'met je favoriet er al op', KAART, ['Laura de Wit', '@laura_dw', 'var(--pas-6)', true, ['De kaasdief', '', '', '']]); await plaat(A, 'gemaakt'); gelijk('de server', (({ gebruikersnaam, weergavenaam, openbaar }) => [gebruikersnaam, weergavenaam, openbaar])(leden.profielen[LAURA.id]), ['laura_dw', 'Laura de Wit', false]);
+  await klik(A, '#panel [data-act="back"]'); await tot(A, 'terug op de lijst', onderNaam, ['Laura de Wit', '@laura_dw']); gelijk('wie ziet je films', await A.ev(`return $('#panel [data-instel="zichtbaar"] .irwaarde').textContent`), 'Alleen vrienden'); gelijk('je films, sterren en favorieten', await A.ev(ONTHOUDEN), had);
+}, { ...INGELOGD, leden: { mensen: MENSEN } });
+
+proef('Je pas in Instellingen: een andere kleur, een andere naam, en de pagina heeft een eigen adres', async ({ A, wereld: { leden } }) => {
+  await naarPas(A); await tot(A, 'je pas', KAART, ['Laura', '@laura', 'var(--pas-1)', false, LEEG]); await klik(A, '#panel [data-paskleur="3"]'); await tot(A, 'de kleur', KAART, ['Laura', '@laura', 'var(--pas-3)', false, LEEG]); await sleep(300); await A.herlaad(); await op(A, '/instellingen/filmpas', 'settings instelling:filmpas');
+  await tot(A, 'na verversen', KAART, ['Laura', '@laura', 'var(--pas-3)', false, LEEG]); await sleep(400); await klik(A, '#panel [data-act="profielBewerken"]'); await A.ev(`await tot(()=>$('#pf-weergavenaam'));await w(450)`); gelijk('zonder een zin over jezelf: die leest nu niemand', await A.ev(`return !!$('#pf-bio')`), false);
+  await A.ev(`$('#pf-weergavenaam').select()`); await letters(A, 'Laura Smit'); await klik(A, '#panel [data-act="profielOpslaan"]'); await tot(A, 'op je pas', KAART, ['Laura Smit', '@laura', 'var(--pas-3)', false, LEEG]); gelijk('de server, en je zin staat er nog', [leden.profielen[LAURA.id].weergavenaam, leden.profielen[LAURA.id].bio], ['Laura Smit', 'Kijkt alles']);
+  gelijk('in de app heet je ook zo', await A.ev(`return (await import('/src/features/profiel/mij-logic.js')).mijnNaam()`), 'Laura Smit'); await A.ev(`await w(500);history.back()`); await tot(A, 'op de lijst', onderNaam, ['Laura Smit', '@laura']); await sleep(400); await klik(A, '#panel .inpen'); await op(A, '/instellingen', 'settings mij'); await A.ev(`await tot(()=>$('#panel [data-act="profielBewerken"]'))`);
+}, { ...INGELOGD, leden: { mensen: MENSEN, profielen: EIGEN } });
+
+proef('De server werkt niet mee: dat staat er, Nu proberen helpt, en anders komt je pas vanzelf', async ({ A, wereld: { leden } }) => {
+  await A.ev(ALHAD); await naarPas(A); await tot(A, 'het formulier', TITEL, 'Maak je filmpas'); leden.mis = r => (r === 'POST rpc/maak_profiel' ? [500, { message: 'stuk' }] : null); await klik(A, '#panel #fp .doe'); const wacht = `return [/^\\s*Je filmpas komt eraan/.test($('#panel .fpwacht')?.textContent),$('#panel [data-act="pasNu"] .dwoord')?.firstChild.data]`;
+  await tot(A, 'hij wacht', wacht, [true, 'Nu proberen']); await plaat(A, 'wacht'); await sleep(400); await klik(A, '#panel [data-act="pasNu"]'); await tot(A, 'nog steeds stuk', TOAST, 'Er ging iets mis. Probeer het nog eens.'); await tot(A, 'hij wacht nog', wacht, [true, 'Nu proberen']);
+  leden.mis = () => null; await sleep(400); await klik(A, '#panel [data-act="pasNu"]'); await tot(A, 'gelukt', KAART, ['Laura de Wit', '@lauradewit', 'var(--pas-1)', false, ['De kaasdief', '', '', '']]); gelijk('één profiel', leden.profielen[LAURA.id].gebruikersnaam, 'lauradewit');
+}, { ...INGELOGD, leden: { mensen: MENSEN } });
+
+proef('Zonder internet: je pas maken wacht, en zodra het er weer is klapt hij vanzelf open', async ({ A, wereld: { leden } }) => {
+  await A.ev(ALHAD); await naarPas(A); await tot(A, 'het formulier', TITEL, 'Maak je filmpas'); leden.mis = r => (/profiel/.test(r) ? [503, { message: 'weg' }] : null); await klik(A, '#panel #fp .doe'); await A.ev(`await tot(()=>$('#panel .fpwacht'),9000)`);
+  leden.mis = () => null; await A.ev(`for(const s of ['offline','online'])window.dispatchEvent(new Event(s))`); await tot(A, 'vanzelf', KAART, ['Laura de Wit', '@lauradewit', 'var(--pas-1)', false, ['De kaasdief', '', '', '']]); gelijk('titel', await A.ev(TITEL), 'Je filmpas');
+}, { ...INGELOGD, leden: { mensen: MENSEN } });
 
 const rij = proeven.filter(p => p.naam.toLowerCase().includes(alleen)), t0 = Date.now(); let mis = 0;
 async function doe(p) {

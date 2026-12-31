@@ -1,13 +1,14 @@
 // Profiel: de rij bovenaan (Instellingen, je naam, drie puntjes), de brede foto eronder, en het venster om een andere foto te kiezen.
+import { flags } from '../../flags.js';
 import { esc } from '../../core/format.js';
 import { titelVan } from '../../core/films.js';
-import { bekendProfiel } from '../../core/gedeeld/profiel.js';
 import { isBezoeker } from '../../core/bezoek.js';
 import { openSheet } from '../../core/sheets.js';
 import { S, render, markStale } from '../../core/shell.js';
 import { t } from '../../core/i18n/index.js';
 import { avatar, rondeFoto } from '../../ui/avatar.js';
 import { svg } from '../../ui/icon.js';
+import { mijnGebruikersnaam, pasStand } from '../filmpas/stand.js';
 import { hertekenInstellingen } from '../instellingen/open.js';
 import { pimg, phHtml } from '../film/parts.js';
 import { laatstGezien } from '../dagboek/logic.js';
@@ -25,12 +26,16 @@ export function naamRij() {
   ${rechts()}</div>`;
 }
 
-/** Bovenaan Instellingen: je foto (of je letter), je naam en je gebruikersnaam. Een tik opent 'Profiel aanpassen'. */
+/** Onder je naam in Instellingen: je gebruikersnaam. Heb je nog geen filmpas, of is hij nog niet klaar, dan staat dat er. */
+const PAS = { maken: 'maak.titel', naam: 'maak.af', wacht: 'wacht.titel' };
+const onderNaam = stand => (PAS[stand] ? `<small class="inpas">${t('filmpas.' + PAS[stand])}</small>` : mijnGebruikersnaam() ? `<small>@${esc(mijnGebruikersnaam())}</small>` : '');
+/** Bovenaan Instellingen: je foto (of je letter) met je naam. Een tik daarop opent je filmpas (features/filmpas), de pen opent 'Profiel aanpassen'. */
 export function instelKop() {
   if (isBezoeker()) return '';
-  const naam = wieBenIk(hertekenInstellingen), foto = mijnFoto(), wie = bekendProfiel()?.gebruikersnaam;
-  return `<div class="irgroep"><button class="inaam" data-act="mij">${foto || !naam ? rondeFoto(foto) : avatar(naam, '', { maat: 60, jij: true })}
-    <span class="irtekst"><b>${naam || !naamHier() ? esc(naam) : t('profiel.mij.naamLeeg')}</b>${wie ? `<small>@${esc(wie)}</small>` : ''}</span><span class="vo">${t('profiel.mij.titel')}</span><span class="iricoon">${svg('pen')}</span></button></div>`;
+  const naam = wieBenIk(hertekenInstellingen), foto = mijnFoto(), stand = pasStand(), wie = naam || !naamHier() ? esc(naam) : t('profiel.mij.naamLeeg'), beeld = foto || !naam ? rondeFoto(foto) : avatar(naam, '', { maat: 60, jij: true });
+  if (!flags.filmpas || !stand) return `<div class="irgroep"><button class="inaam" data-act="mij">${beeld}<span class="irtekst"><b>${wie}</b></span><span class="vo">${t('profiel.mij.titel')}</span><span class="inpen">${svg('pen')}</span></button></div>`;
+  return `<div class="irgroep inaamrij"><button class="inaam" data-instel="filmpas">${beeld}<span class="irtekst"><b>${wie}&NoBreak;${svg('chev', 2.4)}</b>${onderNaam(stand)}</span>${PAS[stand] ? '' : `<span class="vo">${t('ui.pas.naam')}</span>`}</button>
+    <button class="inpen" data-act="mij" aria-label="${t('profiel.mij.titel')}">${svg('pen')}</button></div>`;
 }
 
 /** Hoe hoog de foto is en hoe ver je profielfoto en je favorieten eroverheen schuiven (op), rekent style.css uit. Dat hangt af van hoeveel favorieten je hebt. */

@@ -139,8 +139,11 @@ function navAnim(dir) {
 /** Waar een scherm begint: bovenaan, of onderaan als het zelf desc.onder zet (een gesprek). */
 const plek = (d, y) => y ?? (d.onder ? $('#panel').scrollHeight : 0);
 
-/** Toon een sheet. replace = vervang het bovenste; fresh = begin een nieuwe stapel. */
-export function show(desc, { replace = false, fresh = false } = {}) {
+/** Het venster staat er in één keer, zonder omhoog te schuiven. */
+function staatEr() { wortel()?.add('direct'); $('#sheet').classList.add('open'); setTimeout(() => wortel()?.remove('direct'), 400) }
+
+/** Toon een sheet. replace = vervang het bovenste; fresh = begin een nieuwe stapel; meteen = zonder beweging: er lag net nog iets over het hele scherm (de inlogpoort). */
+export function show(desc, { replace = false, fresh = false, meteen = false } = {}) {
   if (uitLijst && topS() && isNaast() && naastLijst(desc)) { if (zelfdeScherm(topS(), desc)) return; fresh = true }
   showHooks.forEach(f => f());
   const was = [...stack], push = !fresh && !replace && !$('#sheet').hidden && stack.length > 0;
@@ -150,7 +153,7 @@ export function show(desc, { replace = false, fresh = false } = {}) {
   stack.push(desc);
   if (!lukt(desc)) { stack = was; return }   // dan blijft staan wat er stond
   stopScroll($('#panel'), plek(desc));
-  if (push) navAnim('navin');
+  if (meteen) staatEr(); else if (push) navAnim('navin');
 }
 
 /** Eén sheet terug (of sluiten als het de laatste was). */

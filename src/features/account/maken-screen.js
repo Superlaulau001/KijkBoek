@@ -14,8 +14,10 @@ import { invulVeld, zetGoed, zetVeldNaam } from '../../ui/invulveld.js';
 import { kleurKeuze, pas, zetPas } from '../../ui/pas.js';
 import { an, mag, naElkaar } from '../../ui/beweeg/basis.js';
 import { DUUR, VAART } from '../../ui/beweeg/stappen.js';
+import { onthoudPas } from '../../ui/beweeg/pas.js';
 import { onthoudKleur, onthoudTeken } from '../../ui/beweeg/teken.js';
 import { onthoudWoord, tekenWoorden } from '../../ui/beweeg/woord.js';
+import { wieKeuze, zetWieUitleg } from '../filmpas/wie.js';
 import { andereNaam, leeftijd, MIN_LEEFTIJD, VELD, welkomOp } from './maken-logic.js';
 import { C } from './maken-stand.js';
 import { MIN_WACHTWOORD, P } from './logic.js';
@@ -45,10 +47,7 @@ function veld(naam) {
 /** De browser mag je geboortedatum niet onthouden. */
 const datum = () => `<div class="pmdatum">${Object.entries(DATUM).map(([k, max]) => invulVeld({ id: 'p-' + k, naam: w('veld.' + k), leeg: w('leeg.' + k), waarde: C[k], ring: false,
   attrs: { name: k, inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', maxlength: max, enterkeyhint: 'next' } })).join('')}</div>`;
-const wie = () => `<div class="pmwie"><span id="p-wie">${w('wie')}</span><div class="pmpil keuzerij" role="group" aria-labelledby="p-wie">${[['iedereen', true], ['vrienden', false]].map(([k, open]) =>
-  `<button type="button" class="${open === C.openbaar ? 'on' : ''}" data-wieziet="${k}" aria-pressed="${open === C.openbaar}"><span class="ktekst">${w('ziet.' + k)}</span></button>`).join('')}</div>
-  <p class="pmuitleg" id="p-wieuit">${wieUitleg()}</p></div>`;
-const wieUitleg = () => w('zietUitleg.' + (C.openbaar ? 'iedereen' : 'vrienden'));
+
 /** Wat er mis is of gelukt is, direct onder de velden waar het over gaat. */
 const melding = () => '<p class="pmfout" id="p-fout" role="alert" hidden></p><p class="pmuitleg" id="p-melding" role="status" hidden></p>';
 /** Is de app intussen opnieuw geopend, dan is je wachtwoord er niet meer. Dat vragen we dan nog een keer. */
@@ -59,7 +58,7 @@ const code = () => `${codeVak({ id: 'p-code', naam: w('veld.code'), aantal: CODE
 /** Per scherm: de velden, wat er klein onder de vraag staat, en wat er vlak boven de knop staat. */
 const STAP = {
   registreren: { velden: () => veld('naam') + veld('gebruikersnaam') + kleurKeuze(C.kleur) + melding(), onder: () => `<p class="pmwissel">${t('account.alWel')} ${linkje('data-poort="inloggen"', t('account.inloggen'))}</p>` },
-  geboren: { uitleg: () => w('uitleg.geboren'), velden: () => datum() + melding() + wie() },
+  geboren: { uitleg: () => w('uitleg.geboren'), velden: () => datum() + melding() + wieKeuze('p-wie', C.openbaar) },
   gegevens: { uitleg: () => w('uitleg.gegevens'), velden: () => veld('email') + veld('wachtwoord') + melding(),
     onder: () => `<p class="pmklein">${w('akkoord', { voorwaarden: linkje('data-act="poortVoorwaarden"', w('voorwaarden')), privacy: linkje('data-act="poortPrivacy"', t('account.privacyLink')) })}</p>` },
   code: { uitleg: () => t('account.codeNaar', { email: esc(P.email) }), velden: code, onder: () => `<p class="pmklein">${w('geenMail', { inloggen: linkje('data-poort="inloggen"', w('logIn')) })}</p>` },
@@ -109,6 +108,9 @@ export function tekenMaken(el) {
   oud?.remove(); beginWeer(f.querySelector('.pmrol'), y); vraag?.(stap.querySelector('h1')); knop?.(stap.querySelector('#p-knop')); komt(stap);
 }
 
+/** Vóór 'Je pas is klaar' (features/filmpas/klaar.js): wat er van deze stap blijft staan of overgaat. Elk is een functie die straks het nieuwe element krijgt. */
+export const onthoudStap = () => ({ pas: onthoudPas($('#poort .pas')), vraag: onthoudWoord($('#p-vraag')), knop: onthoudDoe($('#p-knop')) });
+
 // ---------- bijwerken terwijl je typt of kiest ----------
 /** Wat er op de pas staat: {naam, gebruikersnaam, kleur, open}, alleen wat er verandert. */
 export const zetOpPas = wat => zetPas($('#poort .pas'), wat);
@@ -121,7 +123,7 @@ export function toonLeeftijd() {
   if (k.classList.contains('grijs') === te) return;
   const erna = onthoudKnop(k); k.classList.toggle('grijs', te); k.innerHTML = doeTekst(knopTekst()); erna(k);
 }
-export function zetWie() { const p = $('#p-wieuit'); tekenWoorden(() => [p], () => { p.textContent = wieUitleg() }); zetOpPas({ open: C.openbaar }) }
+export function zetWie() { zetWieUitleg('p-wie', C.openbaar); zetOpPas({ open: C.openbaar }) }
 /** Je wachtwoord laten zien, of juist weer niet. */
 export function wisselOog(knop) {
   const veld = $('#p-wachtwoord'), toon = veld.type === 'password', erna = onthoudTeken(knop); veld.type = toon ? 'text' : 'password';

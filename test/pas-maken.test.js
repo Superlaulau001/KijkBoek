@@ -3,33 +3,19 @@
 import { mem } from './hulp/browser.js';
 import { test, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { begin, bezet, client, nep, wat, weg } from './hulp/neppas.js';
 import { nepServer } from './hulp/nepserver.js';
 
 Object.assign(globalThis, { window: globalThis, BroadcastChannel: undefined, addEventListener() {}, removeEventListener() {} });
 globalThis.fetch = async () => { throw new TypeError('geen netwerk in een test') };
 const { flags } = await import('../src/flags.js'); Object.assign(flags, { accounts: true, filmpas: true, overzetten: false });
-const { store } = await import('../src/core/store/index.js'), sessie = await import('../src/core/sessie.js'), auth = await import('../src/core/auth/supabase.js'), { onthoud } = await import('../src/core/auth/index.js');
+const { store } = await import('../src/core/store/index.js'), sessie = await import('../src/core/sessie.js'), auth = await import('../src/core/auth/supabase.js'), { onthoud, vergeet } = await import('../src/core/auth/index.js');
 const { bekendProfiel, vergeetProfiel } = await import('../src/core/gedeeld/profiel.js'), { store: { prefs } } = { store };
 const L = await import('../src/features/account/logic.js'), M = await import('../src/features/account/maken-logic.js'), { C, leegPas, neemPas, omTeOnthouden } = await import('../src/features/account/maken-stand.js');
 const { ANDERE_NAAM, bewaarPas, maakAf, pasWacht } = await import('../src/features/filmpas/maken.js'), { mijnKleur, zetKleur } = await import('../src/features/filmpas/logic.js'), { mijnNaam, zetWoorden } = await import('../src/features/profiel/mij-logic.js');
 
 const NU = new Date(2026, 11, 31), P = L.P, NOOR = { naam: 'Noor Visser', gebruikersnaam: 'noorvisser', kleur: 4, openbaar: true }, limiet = { code: 'over_email_send_rate_limit', status: 429, message: 'For security purposes, you can only request this after 50 seconds.' };
-/** Een server met inloggen en profielen. stuk(wat) → een fout, of niets. */
-const nep = { gevraagd: [], profiel: null, stuk: () => null, sessie: null };
-const zeg = (wat, ...rest) => { nep.gevraagd.push([wat, ...rest]); return nep.stuk(wat) ?? null };
-const alsSessie = email => (nep.sessie = { user: { id: 'acc-1', email }, access_token: 'a', refresh_token: 'r' });
-const client = {
-  auth: {
-    signUp: async v => { const error = zeg('signUp', v); return { data: error ? {} : { user: { id: 'acc-1' }, session: null }, error } },
-    verifyOtp: async v => { const error = zeg('code', v); return { data: error ? {} : { session: alsSessie(v.email) }, error } }, updateUser: async v => ({ data: {}, error: zeg('zet', v) }),
-    signInWithPassword: async v => { const error = zeg('in', v); return { data: error ? {} : { session: alsSessie(v.email) }, error } }, resend: async () => ({ error: zeg('opnieuw') }), resetPasswordForEmail: async () => ({ error: zeg('vergeten') }),
-    signOut: async () => ({ error: null }), getSession: async () => ({ data: { session: nep.sessie } }), setSession: async () => ({ data: { session: nep.sessie }, error: null }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), getUser: async () => ({ data: { user: { id: 'acc-1' } }, error: null })
-  },
-  rpc: async (naam, v) => { const error = zeg(naam, v) || (naam === 'maak_profiel' && nep.profiel ? { code: 'P0001', message: 'al-profiel' } : null); if (error) return { data: null, error }; if (naam === 'maak_profiel') nep.profiel = { ...v, openbaar: true, code: 'kx4p7tqm' }; return { data: { ...nep.profiel }, error: null } },
-  from: () => ({ select: () => ({ maybeSingle: async () => ({ data: nep.profiel && { ...nep.profiel }, error: zeg('lees') }) }),
-    update: w => ({ eq: () => ({ select: () => ({ maybeSingle: async () => { const error = zeg('wijzig', w); if (!error) Object.assign(nep.profiel, w); return { data: error ? null : { ...nep.profiel }, error } } }) }) }) })
-};
-const wat = () => nep.gevraagd.map(g => g[0]), opToestel = () => [...mem.entries()].map(e => e.join(' ')).join('\n'), bezet = { code: 'P0001', message: 'naam-bezet' }, weg = { message: 'Failed to fetch' };
+const opToestel = () => [...mem.entries()].map(e => e.join(' ')).join('\n');
 /** Alsof je de eerste twee stappen net invulde. */
 const vul = (w = {}) => Object.assign(C, { naam: 'Noor Visser', gebruikersnaam: 'noorvisser', kleur: 4, dag: '14', maand: '3', jaar: '1998', oud: true }, w);
 const V = { email: ' Noor@Test.invalid ', wachtwoord: 'film1234' };
@@ -38,7 +24,7 @@ async function aanvragen(w) { vul(w); const r = await M.stuur('gegevens', V); Ob
 
 before(async () => { await store.init(); await sessie.startSessie({ laad: async () => auth, server: () => nepServer({ user_id: 'acc-1' }) }) });
 beforeEach(async () => {
-  Object.assign(nep, { gevraagd: [], profiel: null, stuk: () => null, sessie: null }); auth.zetClientVoorTest(client); vergeetProfiel(); onthoud(null); for (const k of [...mem.keys()]) if (/^kb-(poort|soc)/.test(k)) mem.delete(k);
+  begin(); auth.zetClientVoorTest(client); vergeetProfiel(); vergeet(); for (const k of [...mem.keys()]) if (/^kb-(poort|soc)/.test(k)) mem.delete(k);
   leegPas(); Object.assign(P, { scherm: 'inloggen', basis: 'inloggen', email: '', wachtwoord: '', codeGoed: false, bezig: false }); await prefs.set('paskleur', null); await zetWoorden({ naam: '' });
 });
 
@@ -89,7 +75,7 @@ test('de pas is alleen voor het account dat je net aanvroeg: log je in met een o
   await aanvragen(); L.kiesScherm('inloggen'); nep.gevraagd = []; assert.deepEqual(await L.verstuur('inloggen', { email: 'oud@test.invalid', wachtwoord: 'film1234' }), { klaar: true });
   assert.deepEqual([wat(), pasWacht(), nep.profiel, mijnKleur()], [['in'], null, null, 1]);
   // en ook niet als dat oude account hetzelfde adres heeft: dan kwam er geen code, en kies je 'Wachtwoord vergeten'
-  onthoud(null); await aanvragen(); L.kiesScherm('vergeten'); P.email = 'noor@test.invalid'; const r = await L.verstuur('vergeten', { email: 'noor@test.invalid' }); L.kiesScherm(r.naar); assert.equal(L.inMaken(), false);
+  vergeet(); await aanvragen(); L.kiesScherm('vergeten'); P.email = 'noor@test.invalid'; const r = await L.verstuur('vergeten', { email: 'noor@test.invalid' }); L.kiesScherm(r.naar); assert.equal(L.inMaken(), false);
   nep.gevraagd = []; assert.deepEqual(await L.verstuur('nieuw', { code: '12345678', wachtwoord: 'nieuw2026' }), { klaar: true }); assert.ok(!wat().includes('maak_profiel')); assert.equal(pasWacht(), null);
 });
 

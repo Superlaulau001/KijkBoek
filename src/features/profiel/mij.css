@@ -22,6 +22,9 @@
 .mijschuif { display: flex; align-items: center; gap: var(--ruimte-4); min-height: var(--knop); margin-top: var(--ruimte-3); font-weight: 600; font-size: var(--tekst-sm); }
 .mijschuif input { flex: 1; min-width: 0; height: var(--knop); margin: 0; accent-color: var(--kleur-accent); }
 
-/* bovenaan Instellingen: wie je bent, met een pen */
+/* bovenaan Instellingen: wie je bent (daarachter zit je filmpas), met een pen */
 .inaam { --rondfoto: 60px; display: flex; align-items: center; gap: var(--ruimte-4); width: 100%; min-height: 78px; padding-bottom: 2px; text-align: left; } .inaam > :first-child { flex: none; }
-.inaam b { display: block; font-weight: 700; font-size: var(--tekst-kop); line-height: 1.2; overflow-wrap: anywhere; } .inaam small { margin-top: 2px; } .inaam .iricoon svg { width: 24px; height: 24px; }
+.inaam b { display: block; font-weight: 700; font-size: var(--tekst-kop); line-height: 1.2; overflow-wrap: anywhere; } .inaam b svg { display: inline-block; width: 19px; height: 19px; margin-left: 5px; color: var(--kleur-rand); vertical-align: -2px; }
+.inaam small { margin-top: 2px; } .inaam .inpas { color: var(--kleur-accent); font-weight: 600; }
+.inaamrij { display: flex; align-items: center; } .inaamrij > .inaam { flex: 1; min-width: 0; }
+.inpen { flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop); margin-right: -10px; color: var(--kleur-accent); } .inpen svg { width: 24px; height: 24px; }

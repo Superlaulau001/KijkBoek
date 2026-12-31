@@ -5,10 +5,10 @@
 import { cap, esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { META } from '../../core/tmdb/meta.js';
+import { breedte } from '../../ui/breedte.js';
 import { svg } from '../../ui/icon.js';
 import { bigPoster, laadtNog, phHtml } from '../film/parts.js';
 import { quizAan } from '../quiz/bron.js';
-import { breedte } from '../start/vel.js';
 import { conceptVan, isBegonnen, verzending } from './concept.js';
 import { foutTekst } from './fouten.js';
 import { dagVoluit, filmTitel, heeftKaartjes, houdBij, isNieuwste, isTeLaat, kaartStand, totDag } from './logic.js';

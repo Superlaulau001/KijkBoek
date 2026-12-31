@@ -1,0 +1,37 @@
+{
+  "kies": "Choose a favourite film",
+  "weghalen": "{titel}, remove",
+  "geenFavoriet": "{titel} is no longer a favourite",
+  "deel": "Share your pass with friends",
+  "klaar": {
+    "titel": "Your pass is ready",
+    "uitleg": "Add four favourite films. You can also do this later.",
+    "vol": "Your four favourites are on it. You'll find your pass in Settings.",
+    "letterboxd": "Bring your films from Letterboxd",
+    "naar": "Go to {app}",
+    "later": "Your account is ready. The app will finish your film pass by itself."
+  },
+  "pagina": {
+    "films": "The four films are your favourites from Profile.",
+    "naam": "Name and username",
+    "nogOpen": "Everyone can still see your films. As soon as it can, the app will set them to 'Friends only'.",
+    "geenInternet": "You'll see your code again once you're online."
+  },
+  "maak": {
+    "titel": "Make your film pass",
+    "af": "Finish your film pass",
+    "uitleg": "A name, a colour and your four favourite films. Your films, stars and lists stay as they are.",
+    "bezig": "Making your film pass…"
+  },
+  "wacht": {
+    "titel": "Your film pass is on its way",
+    "uitleg": "We couldn't put your pass on your account yet. The app will try again by itself.",
+    "nu": "Try now",
+    "bezig": "Trying…"
+  },
+  "kiezer": {
+    "sterren": "Your highest ratings",
+    "leeg": "Search for a film you love.",
+    "dubbel": "That film is already on your pass."
+  }
+}

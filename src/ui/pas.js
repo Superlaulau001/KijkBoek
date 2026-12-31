@@ -5,6 +5,7 @@ import { APP_NAME } from '../app.config.js';
 import { esc, fmtDate } from '../core/format.js';
 import { t } from '../core/i18n/index.js';
 import { avatar, eersteLetter, rondeFoto } from './avatar.js';
+import { breedte } from './breedte.js';
 import { svg } from './icon.js';
 import { an, mag } from './beweeg/basis.js';
 import { DUUR, rekStappen } from './beweeg/stappen.js';
@@ -19,7 +20,10 @@ const vlak = kleur => `var(--pas-${pasKleur(kleur)})`;
 const MERK = APP_NAME.replace('ll', '<i>l</i><i>l</i>');
 const ziet = open => t(open ? 'ui.pas.iedereen' : 'ui.pas.vrienden');
 const niemand = () => `<span class="av m66 leeg" aria-hidden="true">${svg('profiel', 1.7)}</span>`;
-const regel = (klasse, tekst, leeg) => `<span class="${klasse}${tekst ? '' : ' leeg'}">${esc(tekst || leeg)}</span>`;
+/** --b: ongeveer zo breed is je naam, met wat speling. pas.css kiest er de maat bij: een lange naam krijgt kleinere letters, en is dat niet genoeg, dan twee regels. */
+const ruim = tekst => (breedte(tekst) * 1.08).toFixed(1);
+const regel = (klasse, tekst, leeg, stijl = '') => `<span class="${klasse}${tekst ? '' : ' leeg'}"${stijl}>${esc(tekst || leeg)}</span>`;
+const naamRegel = naam => regel('pasnaam', naam, t('ui.pas.leegNaam'), ` style="--b:${ruim(naam || t('ui.pas.leegNaam'))}"`);
 const alsNaam = naam => (naam || '').trim(), alsGebruiker = naam => (naam ? '@' + naam : ''), leegGebruiker = () => '@' + t('ui.pas.leegGebruikersnaam');
 
 /** Eén van de vier plekken op een open pas. beeld = het affiche (html), of niets: dan een plus. attr = kant-en-klare attributen van de knop; zonder is het alleen beeld. */
@@ -27,12 +31,12 @@ export const pasFilm = ({ beeld = '', naam = '', attr = '' } = {}) => (attr ? `<
   : `<span class="pasfilm"${naam ? ` role="img" aria-label="${esc(naam)}"` : ' aria-hidden="true"'}>${beeld}</span>`);
 
 /**
- * kleur = 1 tot en met 7; open = iedereen ziet je films (anders alleen je vrienden); sinds = 'JJJJ-MM-DD'; code = zoals je hem toont; foto = data-URL.
+ * kleur = 1 tot en met 7; open = iedereen ziet je films, anders alleen je vrienden (null: dat weten we nu niet); sinds = 'JJJJ-MM-DD'; code = zoals je hem toont; foto = data-URL.
  * films = vier keer pasFilm(): dan staat de pas open. alleenBeeld = hij herhaalt wat er al in de velden staat, dus VoiceOver slaat hem over.
  */
 export const pas = ({ naam = '', gebruikersnaam = '', kleur = 1, open = true, sinds = '', code = '', foto = '', films, alleenBeeld = false }) => `<div class="pas${films ? ' vol' : ''}" style="--pas:${vlak(kleur)}" ${alleenBeeld ? 'aria-hidden="true"' : `role="group" aria-label="${t('ui.pas.naam')}"`}>
-  <i class="pasgat" aria-hidden="true"></i><div class="paskop"><span class="pasmerk" role="img" aria-label="${APP_NAME}">${MERK}</span><span class="pasoog" role="img" aria-label="${ziet(open)}">${svg(open ? 'oog' : 'slot')}</span></div>
-  <div class="paswie">${foto ? rondeFoto(foto) : alsNaam(naam) ? avatar(alsNaam(naam), '', { maat: 66, jij: true }) : niemand()}<div>${regel('pasnaam', alsNaam(naam), t('ui.pas.leegNaam'))}${regel('pasgnaam', alsGebruiker(gebruikersnaam), leegGebruiker())}</div></div>
+  <i class="pasgat" aria-hidden="true"></i><div class="paskop"><span class="pasmerk" role="img" aria-label="${APP_NAME}">${MERK}</span>${open == null ? '' : `<span class="pasoog" role="img" aria-label="${ziet(open)}">${svg(open ? 'oog' : 'slot')}</span>`}</div>
+  <div class="paswie">${foto ? rondeFoto(foto) : alsNaam(naam) ? avatar(alsNaam(naam), '', { maat: 66, jij: true }) : niemand()}<div>${naamRegel(alsNaam(naam))}${regel('pasgnaam', alsGebruiker(gebruikersnaam), leegGebruiker())}</div></div>
   ${films ? `<div class="pasfilms">${films.join('')}</div>` : ''}<div class="pasvoet"><span>${sinds ? t('ui.pas.sinds', { d: fmtDate(sinds) }) : ''}</span>${code ? `<span class="pascode">${esc(code)}</span>` : ''}</div><i class="pasgat onder" aria-hidden="true"></i></div>`;
 
 function zetRegel(el, tekst, leeg) { el.textContent = tekst || leeg; el.classList.toggle('leeg', !tekst) }
@@ -45,7 +49,7 @@ function zetLetter(av, naam) {
 /** De pas bijwerken terwijl je typt of kiest, zonder hem opnieuw te tekenen. Wat je niet meegeeft, blijft zoals het is. */
 export function zetPas(el, { naam, gebruikersnaam, kleur, open }) {
   const stuk = s => el.querySelector(s);
-  if (naam !== undefined) { zetRegel(stuk('.pasnaam'), alsNaam(naam), t('ui.pas.leegNaam')); const av = stuk('.av'); if (av) zetLetter(av, alsNaam(naam)) }
+  if (naam !== undefined) { const el = stuk('.pasnaam'), av = stuk('.av'); zetRegel(el, alsNaam(naam), t('ui.pas.leegNaam')); el.style.setProperty('--b', ruim(el.textContent)); if (av) zetLetter(av, alsNaam(naam)) }
   if (gebruikersnaam !== undefined) zetRegel(stuk('.pasgnaam'), alsGebruiker(gebruikersnaam), leegGebruiker());
   if (kleur !== undefined) el.style.setProperty('--pas', vlak(kleur));
   if (open !== undefined) { const oog = stuk('.pasoog'), erna = onthoudTeken(oog); oog.innerHTML = svg(open ? 'oog' : 'slot'); oog.setAttribute('aria-label', ziet(open)); erna(oog) }

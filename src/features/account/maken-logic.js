@@ -1,7 +1,7 @@
 // Een account maken met je filmpas: klopt wat je invulde, en wat er dan naar de server gaat. De server hoort van je leeftijd alleen dat je 16 bent, nooit je
 // geboortedatum. Wat je invulde staat in maken-stand.js; geen schermen hier: maken-screen.js tekent, maken-actions.js koppelt.
 import { ANDERE_NAAM, maakAf } from '../filmpas/maken.js';
-import { NAAM_MAX, naamVormGoed, weergaveGoed } from '../../core/gedeeld/naam.js';
+import { alsGebruikersnaam, naamVormGoed, weergaveGoed } from '../../core/gedeeld/naam.js';
 import { emailGoed, codeGoed, MAX_WACHTWOORD, MIN_WACHTWOORD, P, verstuur, wachtwoordMis } from './logic.js';
 import { C, hoortErbij, opDePas, vergeetDatum } from './maken-stand.js';
 
@@ -21,12 +21,12 @@ export const VELD = {
 /** Het eerste veld dat nog niet klopt: [veld, wat er mist], of null. v = {veld: wat erin staat} */
 export function eersteMist(v) { const veld = Object.keys(v).find(k => VELD[k] && !VELD[k].goed(v[k])); return veld ? [veld, VELD[veld].mist(v[veld])] : null }
 
-/** Zo wordt een naam een gebruikersnaam: kleine letters zonder accenten en spaties. */
-export const alsGebruikersnaam = naam => naam.toLowerCase().normalize('NFD').replace(/[^a-z0-9_]/g, '').slice(0, NAAM_MAX);
-/** Je typt je naam. Je gebruikersnaam volgt, tot je die zelf kiest. */
-export function zetNaam(naam) { C.naam = naam; if (!C.zelf) C.gebruikersnaam = alsGebruikersnaam(naam) }
+/** Je typt je naam. Je gebruikersnaam volgt, tot je die zelf kiest. c = wat je tot nu toe invulde (bij een pas maken in Instellingen: features/filmpas/vorm.js). */
+export function zetNaam(naam, c = C) { c.naam = naam; if (!c.zelf) c.gebruikersnaam = alsGebruikersnaam(naam) }
 /** Je kiest zelf een gebruikersnaam. Maak je het veld leeg, dan volgt hij je naam weer. */
-export function zetGebruikersnaam(tekst) { C.gebruikersnaam = alsGebruikersnaam(tekst); C.zelf = !!C.gebruikersnaam }
+export function zetGebruikersnaam(tekst, c = C) { c.gebruikersnaam = alsGebruikersnaam(tekst); c.zelf = !!c.gebruikersnaam }
+/** Wat de server van je gebruikersnaam vindt (controleerNaam in features/mijnprofiel) → wat er boven het veld komt te staan (account.pas.mist), of null: hij is vrij. */
+export const naamMist = status => { const k = { bezig: 'bezig', 'naam-bezet': 'bezet', 'naam-niet-toegestaan': 'magNiet' }[status]; return k ? { k } : null };
 
 /** Je geboortedatum → 'leeg' (nog niet alles), 'fout' (die dag bestaat niet), 'jong' of 'goed'. Vroegen we het al, dan is niets invullen ook goed. */
 export function leeftijd({ dag, maand, jaar, oud } = C, nu = new Date()) {

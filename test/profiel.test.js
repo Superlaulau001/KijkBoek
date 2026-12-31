@@ -121,11 +121,13 @@ test('downloaden (AVG): ook je oude gebruikersnaam, en hoe iemand heette toen je
   kolommen = false; g = await P.mijnSocialeGegevens(bron); assert.deepEqual([g.fout, g.profiel, g.geblokkeerd.length], [undefined, { gebruikersnaam: 'anna_k' }, 2], 'een server die dit nog niet bewaart');
 });
 
-test('mijnprofiel: aan alleen met de vlag en een account', () => {
+test('mijnprofiel: aan met een account, als vrienden of de filmpas aan staat', () => {
+  const pas = flags.filmpas; flags.filmpas = false;
   flags.vrienden = false; assert.equal(L.aan(), false);
   flags.vrienden = true; assert.equal(L.aan(), true);
+  flags.vrienden = false; flags.filmpas = true; assert.equal(L.aan(), true, 'op je filmpas staan je naam en je gebruikersnaam: die horen bij je profiel');
   mem.delete('kb-account'); assert.equal(L.aan(), false);
-  mem.set('kb-account', JSON.stringify({ id: 'acc-a' })); flags.vrienden = false;
+  mem.set('kb-account', JSON.stringify({ id: 'acc-a' })); flags.filmpas = pas;
 });
 
 test('mijnprofiel: naam controleren tijdens het typen (alleen het laatste antwoord telt)', async () => {

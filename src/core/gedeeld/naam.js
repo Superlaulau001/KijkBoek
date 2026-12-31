@@ -7,6 +7,9 @@ const NAAM_VORM = /^[a-z0-9_]{3,20}$/;
 /** Zoals de server hem opslaat: zonder spaties eromheen, zonder @ vooraan, in kleine letters. */
 export const normaliseerNaam = s => String(s ?? '').trim().replace(/^@/, '').toLowerCase();
 
+/** Zo wordt wat je typt een gebruikersnaam: kleine letters, zonder accenten en spaties. */
+export const alsGebruikersnaam = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[^a-z0-9_]/g, '').slice(0, NAAM_MAX);
+
 /** Klopt de vorm (3–20 tekens: a–z, 0–9 en _)? Of hij vrij en toegestaan is, weet alleen de server. */
 export const naamVormGoed = s => NAAM_VORM.test(normaliseerNaam(s));
 

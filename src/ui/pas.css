@@ -5,9 +5,10 @@
 /* De naam van de app met het pauzeteken, zoals bovenaan Start (ui.css, .naambalk), een maat kleiner */
 .pasmerk { font-weight: 700; font-size: var(--tekst-kop); line-height: 1; white-space: nowrap; }
 .pasmerk i { display: inline-block; width: .231em; height: .708em; margin-left: .092em; overflow: hidden; border-radius: 1px; background: var(--kleur-accent); color: transparent; } .pasmerk i + i { margin: 0 .117em 0 .154em; }
-.paswie { display: flex; align-items: center; gap: 14px; min-height: 66px; margin-top: 18px; --rondfoto: 66px; } .paswie > div { flex: 1; min-width: 0; } .paswie .av { transition: background-color var(--duur-normaal) linear; }
+.paswie { display: flex; align-items: center; gap: 14px; min-height: 66px; margin-top: 18px; --rondfoto: 66px; } .paswie > div { flex: 1; min-width: 0; margin: -2px 0; container-type: inline-size; } .paswie .av { transition: background-color var(--duur-normaal) linear; }
 .pas .av.leeg { background: var(--kleur-pas-vak); color: var(--kleur-tekst); } .pas .av.leeg svg { width: 32px; height: 32px; }
-.pasnaam, .pasgnaam { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pasnaam { font-weight: var(--gewicht-2xl); font-size: var(--tekst-2xl); line-height: 1.2; } .pasgnaam { font-size: var(--tekst-sm); line-height: 1.35; } .paswie .leeg { color: var(--kleur-pas-zacht); }
+.pasnaam { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: var(--gewicht-2xl); font-size: clamp(var(--tekst-xl), 100cqw / var(--b), var(--tekst-2xl)); line-height: 1.2; }   /* --b: pas.js. Twee regels passen net zo hoog als je foto, dus de pas wordt er niet langer van */
+.pasgnaam { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tekst-sm); line-height: 1.35; } .paswie .leeg { color: var(--kleur-pas-zacht); }
 .pasvoet { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin-top: 25px; font-size: var(--tekst-xs); line-height: 1.385; } .pascode { font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
 .pasfilms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 0 26px; } .pas.vol .pasvoet { margin-top: 0; }
 .pasfilm { position: relative; display: grid; place-items: center; aspect-ratio: 2 / 3; overflow: hidden; border-radius: var(--radius-sm); background: var(--kleur-pas-vak); color: var(--kleur-tekst); } .pasfilm > svg { width: 26px; height: 26px; }

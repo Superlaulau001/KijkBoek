@@ -17,15 +17,22 @@ test('leeg: hij zegt zacht wat er komt te staan, met een poppetje in plaats van 
   const html = pas({ sinds: '2026-12-31', alleenBeeld: true }); assert.match(kaal(html), /Je naam @gebruikersnaam Sinds 31 december 2026$/);
   assert.match(html, /class="pasnaam leeg"/); assert.match(html, /class="pasgnaam leeg"/); assert.match(html, /class="av m66 leeg"/); assert.doesNotMatch(html, /pascode|pasfilms/);
   assert.match(html, /<div class="pas"[^>]*aria-hidden="true"/, 'hij herhaalt alleen de velden eronder');
-  assert.match(pas({ naam: '   ' }), /class="pasnaam leeg">Je naam</, 'alleen spaties is nog geen naam');
+  assert.match(pas({ naam: '   ' }), /class="pasnaam leeg"[^>]*>Je naam</, 'alleen spaties is nog geen naam');
 });
 
 test('ingevuld: je naam, je gebruikersnaam en je letter, en niets wat je typt wordt opmaak', () => {
   const html = pas({ naam: ' Noor <b>Visser</b> ', gebruikersnaam: 'noorvisser', kleur: 4, open: false });
-  assert.match(html, /class="pasnaam">Noor &lt;b&gt;Visser&lt;\/b&gt;</); assert.match(html, /class="pasgnaam">@noorvisser</); assert.match(html, /class="av m66 jij"/); assert.match(html, /--pas:var\(--pas-4\)/);
+  assert.match(html, /class="pasnaam"[^>]*>Noor &lt;b&gt;Visser&lt;\/b&gt;</); assert.match(html, /class="pasgnaam">@noorvisser</); assert.match(html, /class="av m66 jij"/); assert.match(html, /--pas:var\(--pas-4\)/);
   assert.match(html, /role="group" aria-label="Je filmpas"/); assert.match(html, /class="pasoog" role="img" aria-label="Alleen voor vrienden"/); assert.match(pas({ open: true }), /aria-label="Te zien voor iedereen"/);
   assert.match(html, new RegExp(`class="pasmerk" role="img" aria-label="${APP_NAME}"`), 'de twee blokjes in de naam lees je niet voor');
   assert.match(pas({ naam: 'Noor', foto: 'data:image/png;base64,AAAA' }), /class="rondfoto"/); assert.doesNotMatch(pas({ naam: 'Noor', foto: 'data:image/png;base64,AAAA' }), /class="av /, 'met een foto geen letter');
+});
+
+test('een lange naam krijgt kleinere letters: de opmaak weet hoe breed hij ongeveer is', () => {
+  const breed = naam => +pas({ naam }).match(/class="pasnaam[^>]*--b:([\d.]+)/)[1]; assert.ok(breed('') > 0, 'ook als er nog niets staat');
+  // 234 = de ruimte naast je foto op een iPhone (390 breed); 28 en 20 = --tekst-2xl en --tekst-xl
+  const maat = naam => Math.max(20, Math.min(28, 234 / breed(naam))); assert.equal(maat('Noor Visser'), 28); assert.equal(maat('Laurens Oegema'), 28);
+  assert.ok(maat('Christiaan de Vries') < 28 && maat('Christiaan de Vries') > 20); assert.equal(maat('Wilhelmina van den Heuvel'), 20, 'en dan op twee regels');
 });
 
 test('open: je code en vier plekken; een lege plek is een knop met een plus', () => {

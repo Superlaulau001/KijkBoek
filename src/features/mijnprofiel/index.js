@@ -1,5 +1,5 @@
-// Feature mijnprofiel (fase 2, blok S1, flags.vrienden): je profiel voor het sociale deel. Het blok 'Profiel' in
-// Instellingen (gebruikersnaam, openbaar/alleen vrienden, je code) en de sheets 'profielMaken' en 'profielBewerken'.
+// Feature mijnprofiel (fase 2, blok S1): je profiel, voor vrienden (flags.vrienden) en voor je filmpas (flags.filmpas). 'Wie ziet je films' en 'Jouw code' in
+// Instellingen, en de sheets 'profielMaken' en 'profielBewerken'.
 // De gegevens zelf: core/gedeeld/profiel.js. Niet te verwarren met de tab Profiel (features/profiel, je getallen).
 import { APP_NAME } from '../../app.config.js';
 import { $ } from '../../core/dom.js';
@@ -19,20 +19,21 @@ import { registerInstelling } from '../instellingen/lijst.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { laadOpnieuw, ververs, controleerNaam, maak, bewaar, beginVan, watGetypt, huidigProfiel, zetOpenbaar, vernieuwCode, haalCode, vergeetMijnProfiel } from './logic.js';
+import { herkans, laadOpnieuw, ververs, controleerNaam, maak, bewaar, beginVan, watGetypt, huidigProfiel, zetOpenbaar, vernieuwCode, haalCode, vergeetMijnProfiel } from './logic.js';
 import { bijUitloggen } from '../../core/sessie.js';
-import { opVoorgrond } from '../../core/levensloop.js';
+import { opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { zodraLos } from '../../core/vinger.js';
 import { opProfiel } from '../../core/gedeeld/profiel.js';
 import { profielBlok, drawProfielMaken, drawProfielBewerken, volgProfiel, foutTekst as waarom, formulierWaarden, zetNaamStatus, zetFoutWeg } from './screen.js';
 import { codeRegel, zichtbaarRegel } from './instelling-screen.js';
 import { hertekenInstellingen, inInstellingen } from '../instellingen/open.js';
+import { zetWoorden } from '../profiel/mij-logic.js';
 
 addTexts('nl', nl, 'mijnprofiel'); addTexts('en', en, 'mijnprofiel');
 bijUitloggen(vergeetMijnProfiel);
 registerSheet('profielMaken', drawProfielMaken);
 registerSheet('profielBewerken', drawProfielBewerken);
-registerSettingsPart('acties', profielBlok);   // toont niets zolang flags.vrienden uit staat (zie logic.aan)
+registerSettingsPart('acties', profielBlok);   // toont niets zolang flags.vrienden uit staat
 registerInstelling(zichtbaarRegel); registerInstelling(codeRegel);
 
 const foutTekst = (fout, deels) => waarom({ fout, deels });
@@ -46,7 +47,9 @@ let kiest = false;   // je zette net openbaar of prive aan, of vroeg een nieuwe 
 /** Wat er van je profiel open staat, volgt. Staat het formulier er al, dan niet opnieuw tekenen: alleen de velden waar je niet aan kwam. */
 const volg = () => { const d = topS(); if (d?.k !== 'profielBewerken') { if (!kiest) hertekenInstellingen() } else if (d.begin) volgProfiel(d); else keepTop() };
 opProfiel(() => zodraLos(() => { overalBij(); volg() }));   // opgehaald, zelf gewijzigd, of op een ander toestel veranderd
-opVoorgrond(() => { if (inInstellingen() || topS()?.k === 'profielBewerken') ververs() });   // terug in de app: misschien was je net op je andere toestel bezig
+const kijkt = () => inInstellingen() || topS()?.k === 'profielBewerken', weer = () => { if (kijkt()) herkans(() => zodraLos(volg)) };
+opVoorgrond(() => { if (kijkt()) ververs(); weer() });   // terug in de app: misschien was je net op je andere toestel bezig
+opOnline(weer);
 
 /** Op de pagina 'Jouw code' gaat het oude woord over in het nieuwe: de code zelf, en wat de knop eronder zegt. */
 const codeWoorden = () => [$('#panel .icode span'), $('#panel .irlink[data-act="profielCode"] span')];
@@ -64,6 +67,7 @@ registerActions({
     Object.assign(d, watGetypt(w, begin), { fout: null, deels: false, bezig: true }); teken();
     const r = d.k === 'profielMaken' ? await maak(w) : await bewaar(w, begin);
     if (r.deels) d.begin = beginVan(huidigProfiel());   // je naam en bio staan er al: die hoeven straks niet nog eens
+    if (r.deels || (r.ok && !r.al)) await zetWoorden({ naam: w.weergavenaam }).catch(e => console.warn('Je naam op dit toestel bijwerken mislukt:', e));   // hier en op je account heet je hetzelfde
     if (topS() !== d) {   // intussen ging je terug. Dat het niet lukte moet je wel weten; lukte het, dan vroegen Vrienden en de quizpagina je er nog om
       d.bezig = false;
       if (r.fout) { feedback('fout'); toast(foutTekst(r.fout, r.deels)) } else { overalBij(); refreshSheet(); hertekenInstellingen() }

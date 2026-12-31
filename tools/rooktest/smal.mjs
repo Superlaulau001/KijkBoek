@@ -2,9 +2,10 @@
 // Hoe het eruitziet staat op de foto's van breed.mjs; hier gaat het om wat er misgaat zonder dat je het op een gewone foto ziet.
 // node tools/rooktest/smal.mjs <url van een dev-server> [--alleen=<deel van de naam>] [--samen=<hoeveel proeven tegelijk>]
 // Nagebootste Supabase en TMDB met verzonnen films: er gaat niets naar buiten. Duurt ongeveer een halve minuut. Exit 1 als een proef mislukt.
-import { startChrome, sleep, NAAR_INLOGGEN } from './tabbladen-chrome.mjs';
+import { startChrome, sleep, MENSEN, NAAR_INLOGGEN, SAM, sessieVan } from './tabbladen-chrome.mjs';
 import { SCHERMEN, klaarzetten, naarScherm } from './breed-schermen.mjs';
-import { naarStap } from './pasmaken.mjs';
+import { nepLeden } from './nepleden.mjs';
+import { naarStap, TYPEN } from './pasmaken.mjs';
 import { gelijk } from './plek.mjs';
 
 const args = process.argv.slice(2), [url] = args.filter(a => !a.startsWith('--')), optie = (n, anders) => (args.find(a => a.startsWith(`--${n}=`)) || '').split('=')[1] || anders;
@@ -68,6 +69,8 @@ proef('Het codescherm van de inlogpoort past, ook met een lang e-mailadres', asy
 const raak = (t, sel) => t.ev(`${STIL}const uit=[];for(const e of document.querySelectorAll(${JSON.stringify(sel)})){if(!e.checkVisibility())continue;e.scrollIntoView({block:'center'});await w(30);
   const q=e.getBoundingClientRect(),is=(x,y)=>{const o=document.elementFromPoint(x,y);return !!o&&(o===e||e.contains(o))},x=q.left+Math.min(q.width/2,40),y=q.top+q.height/2;let hoog=1,mis=0;for(let i=1;i<60&&is(x,y-i);i++)hoog++;for(let i=1;i<60&&is(x,y+i);i++)hoog++;
   for(let a=q.left+1;a<q.right-1;a+=4)for(let b=q.top+1;b<q.bottom-1;b+=2)if(!is(a,b))mis++;uit.push([e.textContent.trim().slice(0,30),hoog,mis])}return uit`);
+/** Wat er in dit vak buiten beeld valt, of dat het opzij schuift. */
+const past = rol => `const r=$('${rol}'),mis=[];if(r.scrollWidth>r.clientWidth+1)mis.push('schuift opzij');for(const e of r.closest('#poort,#panel').querySelectorAll(':is(h1,p,label,button,.ivak,.cvak,.pas,.pasnaam,.pasgnaam):not([hidden])')){const q=e.getBoundingClientRect();if(e.checkVisibility()&&(q.left<-.5||q.right>innerWidth+.5))mis.push('buiten beeld: '+(e.id||e.className||e.textContent))}return mis`;
 /** Minstens `hoog` punten om op te tikken, en geen punt van de knop opent iets anders. De eigen regel is 44 (docs/stijl.md); 43 = een half punt afronding.
  *  Tekent het scherm zich net opnieuw (er komen filmgegevens binnen), dan is de gemeten knop al vervangen: dan nog eens. Een echte fout blijft staan. */
 async function goedTeRaken(t, wat, sel, hoog = 43) {
@@ -133,12 +136,32 @@ proef('Een account maken met je filmpas: alles past, ook met grote letters, en i
     if (i) await A.ev(naarStap(s, lang, stappen[i - 1]));
     for (const [m, letters] of [[TELEFOONS[0], 100], [TELEFOONS[2], 100], [TELEFOONS[2], 130]]) {
       await maat(A, m, letters); const waar = `${s} op ${m[0]} breed, letters ${letters}%`;
-      gelijk(waar, await A.ev(`const r=$('.pmrol'),mis=[];if(r.scrollWidth>r.clientWidth+1)mis.push('schuift opzij');for(const e of document.querySelectorAll('#poort :is(h1,p,label,button,.ivak,.cvak):not([hidden])')){const q=e.getBoundingClientRect();if(e.checkVisibility()&&(q.left<-.5||q.right>innerWidth+.5))mis.push('buiten beeld: '+(e.id||e.className||e.textContent))}return mis`), []);
-      await goedTeRaken(A, waar, '#poort :is(.pmterug, .pmwissel .pmlink, .ivlinks button)'); await hoogGenoeg(A, waar, '#poort :is(#p-knop, .pmpil button, [data-paskleur], [data-act="pasOog"])'); if (s === 'gegevens' || s === 'code') await goedTeRaken(A, `in de kleine zin, ${waar}`, '#poort .pmklein .pmlink', 36);
+      gelijk(waar, await A.ev(past('.pmrol')), []);
+      await goedTeRaken(A, waar, '#poort :is(.pmterug, .pmwissel .pmlink, .ivlinks button)'); await hoogGenoeg(A, waar, '#poort :is(#p-knop, .pil button, [data-paskleur], [data-act="pasOog"])'); if (s === 'gegevens' || s === 'code') await goedTeRaken(A, `in de kleine zin, ${waar}`, '#poort .pmklein .pmlink', 36);
     }
     await maat(A, TELEFOONS[0]);
   }
 }, { account: false, uitgelogd: true });
+
+const lang = { naam: 'Wilhelmina van den Heuvel', gebruikersnaam: 'wilhelminavandenheuv' }, VENSTERS = [[TELEFOONS[0], 100], [TELEFOONS[2], 100], [TELEFOONS[2], 130]];
+/** Op drie maten: valt er niets buiten beeld, en zijn de knoppen goed te raken? Met gewone letters staat je naam er ook helemaal. */
+async function opElkeMaat(t, wat, knoppen) {
+  for (const [m, letters] of VENSTERS) {
+    await maat(t, m, letters); await t.ev(`await w(120);${STIL}`); const waar = `${wat} op ${m[0]} breed, letters ${letters}%`; gelijk(waar, await t.ev(past('#panel')), []); await hoogGenoeg(t, waar, knoppen);
+    if (letters === 100) gelijk(waar + ', de naam op de pas is afgekapt', await t.ev(`const n=$('#panel .pasnaam');return !!n&&(n.scrollHeight>n.clientHeight+1||n.scrollWidth>n.clientWidth+1)`), false);
+  }
+  await maat(t, TELEFOONS[0]);
+}
+proef('Je filmpas is klaar, een film kiezen, en de pas in Instellingen: alles past, ook met grote letters', async ({ A }) => {
+  await A.ev(NAAR_INLOGGEN + `click('#poort [data-poort="registreren"]')`); await A.ev(naarStap('binnen', lang) + `await tot(()=>$('#panel .fpklaar'))`); await opElkeMaat(A, 'klaar', '#panel :is(.pasfilm, .irij, .doe)');
+  await A.ev(`click('#panel [data-act="pasKies"]');await tot(()=>$('#fp-zoek'));await w(400)`); await A.ev(TYPEN + `typ('#fp-zoek','de');await tot(()=>$('#fp-films [data-pas-nieuw]'),6000)`); await opElkeMaat(A, 'kiezen', '#panel :is([data-act="back"], [data-pas-nieuw])');
+  await A.ev(`const S=await import('/src/core/sheets.js');S.back();await w(450);S.back();await w(450);S.show({k:'settings'});await tot(()=>$('#panel .inaam'));await w(450)`); await opElkeMaat(A, 'je naam bovenaan', '#panel :is(.inaam, .inpen)'); await goedTeRaken(A, 'de naam en de pen', '#panel .inpen');
+  await A.ev(`click('#panel .inaam');await tot(()=>$('#panel .pas.vol'));await w(450)`); await opElkeMaat(A, 'je pas in Instellingen', '#panel :is(.pasfilm, [data-paskleur], .irij)');
+}, { account: false, uitgelogd: true, leden: nepLeden({ sessieVan, nieuwMens: email => ({ id: SAM.id, email }) }) });
+proef('Een pas maken met een account dat er al is: alles past, ook met grote letters', async ({ A }) => {
+  await A.ev(`(await import('/src/core/sheets.js')).show({k:'settings'});await tot(()=>$('#panel .inaam'));await w(450);click('#panel .inaam');await tot(()=>$('#fp'));await w(450)`); await opElkeMaat(A, 'leeg', '#panel :is([data-paskleur], .pil button, .doe)');
+  await A.ev(TYPEN + `typ('#fp-naam','${lang.naam}');typ('#fp-gebruikersnaam','${lang.gebruikersnaam}');await w(700)`); await opElkeMaat(A, 'ingevuld', '#panel :is([data-paskleur], .pil button, .doe)');
+}, { leden: nepLeden({ mensen: MENSEN, sessieVan }) });
 
 proef('Zoeken: rol je door de resultaten, dan zakt het toetsenbord en blijft je zoekwoord staan', async ({ A }) => {
   const stand = `return [document.activeElement.id,$('#q').value]`; await maat(A, TELEFOONS[0]); await naar(A, 'zoeken'); await A.ev(`$('.ztijd').scrollIntoView({block:'center'});$('#q').focus({preventScroll:true});await w(100)`);

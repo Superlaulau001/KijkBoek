@@ -7,15 +7,17 @@ import { t } from '../../core/i18n/index.js';
 import { registerLaag } from '../../core/router.js';
 import { toast, zeg } from '../../core/toast.js';
 import { leegCode, zetCode } from '../../ui/codevak.js';
-import { zetGoed } from '../../ui/invulveld.js';
+import { typSchoon, zetGoed } from '../../ui/invulveld.js';
 import { kiesKleur } from '../../ui/pas.js';
 import { kiesKnop } from '../../ui/beweeg/vak.js';
+import { alsGebruikersnaam } from '../../core/gedeeld/naam.js';
+import { kiestKleur, kiestWie } from '../filmpas/actions.js';
 import { controleerNaam } from '../mijnprofiel/logic.js';
 import { inMaken, P } from './logic.js';
-import { alsGebruikersnaam, andereNaam, eersteMist, leeftijd, stuur, VELD, zetGebruikersnaam, zetNaam } from './maken-logic.js';
+import { andereNaam, eersteMist, leeftijd, naamMist, stuur, VELD, zetGebruikersnaam, zetNaam } from './maken-logic.js';
 import { metVinger, toonLeeftijd, wisselOog, zetMist, zetOpnieuw, zetOpPas, zetWie } from './maken-screen.js';
 import { C, leegPas } from './maken-stand.js';
-import { gaBinnen, naarApp, naarScherm, vraag } from './poort.js';
+import { gaBinnen, naarApp, naarKlaar, naarScherm, vraag } from './poort.js';
 import { formulier, zetFout, zetMelding } from './screen.js';
 
 const VORIGE = { geboren: 'registreren', gegevens: 'geboren', code: 'gegevens' }, DATUM = ['dag', 'maand', 'jaar'];
@@ -49,7 +51,8 @@ export async function verder() {
   const mist = eersteMist(v); if (mist) return toonMist(mist);
   if (scherm === 'registreren') return naarScherm('geboren');
   const r = await vraag(() => stuur(scherm, v), true); if (!r) return;
-  Object.assign(P, r.zet); if (r.klaar && !andereNaam(r.fout)) return gaBinnen();   // geen internet meer? Dan maakt de app je pas later af (features/filmpas)
+  Object.assign(P, r.zet); if (r.klaar && !r.fout) return naarKlaar();
+  if (r.klaar && !andereNaam(r.fout)) { await gaBinnen(); return toast(t('filmpas.klaar.later')) }   // geen internet meer? Dan maakt de app je pas later af (features/filmpas)
   if (r.klaar) { feedback('fout'); C.fout = r.fout; return naarScherm('naam') }
   if (r.naar) naarScherm(r.naar); if (!r.fout) return;
   feedback('fout'); if (andereNaam(r.fout)) { C.fout = r.fout; return naarScherm('naam') }
@@ -62,7 +65,7 @@ const rondje = (naam, waarde) => { zetGoed($('#p-' + naam), VELD[naam].goed(waar
 function kijkOfVrij() {
   controleerNaam(C.gebruikersnaam, status => {
     const el = $('#p-gebruikersnaam'); if (!el || P.scherm !== 'naam') return;
-    const mist = { bezig: 'bezig', 'naam-bezet': 'bezet', 'naam-niet-toegestaan': 'magNiet' }[status]; zetGoed(el, status === 'ok'); zetMist('gebruikersnaam', mist && { k: mist }, !!mist && mist !== 'bezig');
+    const mist = naamMist(status); zetGoed(el, status === 'ok'); zetMist('gebruikersnaam', mist, !!mist && status !== 'bezig');
   });
 }
 function typDatum(k, veld, wis) {
@@ -77,9 +80,7 @@ const TYP = {
     zetOpPas({ naam: C.naam, gebruikersnaam: C.gebruikersnaam });
   },
   gebruikersnaam(w, veld) {
-    const na = alsGebruikersnaam(w.slice(0, veld.selectionStart ?? w.length)).length; zetGebruikersnaam(w);
-    if (w !== C.gebruikersnaam) { veld.value = C.gebruikersnaam; veld.setSelectionRange(na, na) }   // de cursor blijft waar je typt
-    zetOpPas({ gebruikersnaam: C.gebruikersnaam }); if (P.scherm === 'naam') kijkOfVrij(); else rondje('gebruikersnaam', C.gebruikersnaam);
+    zetGebruikersnaam(typSchoon(veld, alsGebruikersnaam)); zetOpPas({ gebruikersnaam: C.gebruikersnaam }); if (P.scherm === 'naam') kijkOfVrij(); else rondje('gebruikersnaam', C.gebruikersnaam);
   },
   email(w) { rondje('email', w) },
   wachtwoord(w) {
@@ -103,9 +104,10 @@ if (flags.accounts) {
     const i = DATUM.indexOf(e.target.name); if (e.key !== 'Backspace' || i < 1 || e.target.value || !inMaken()) return;
     e.preventDefault(); $('#p-' + DATUM[i - 1]).focus();
   });
+  // dezelfde knoppen staan bij je pas in Instellingen (features/filmpas)
   registerAttrs({
-    paskleur: b => { C.kleur = kiesKleur(b); zetOpPas({ kleur: C.kleur }) },
-    wieziet: (b, e, v) => { C.openbaar = v === 'iedereen'; kiesKnop(b); zetWie() }
+    paskleur: b => { const kleur = kiesKleur(b); if (!inMaken()) return kiestKleur(kleur); C.kleur = kleur; zetOpPas({ kleur }) },
+    wieziet: (b, e, v) => { const open = v === 'iedereen'; kiesKnop(b); if (!inMaken()) return kiestWie(open); C.openbaar = open; zetWie() }
   });
   registerActions({ pasTerug: terug, pasLater: gaBinnen, pasOog: wisselOog });
 }

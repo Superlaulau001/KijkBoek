@@ -1,0 +1,37 @@
+{
+  "kies": "Kies een favoriete film",
+  "weghalen": "{titel}, weghalen",
+  "geenFavoriet": "{titel} is geen favoriet meer",
+  "deel": "Deel je pas met vrienden",
+  "klaar": {
+    "titel": "Je pas is klaar",
+    "uitleg": "Zet er vier favoriete films op. Dat kan ook later.",
+    "vol": "Je vier favorieten staan erop. Je pas vind je terug in Instellingen.",
+    "letterboxd": "Neem je films mee van Letterboxd",
+    "naar": "Naar {app}",
+    "later": "Je account is er. Je filmpas maakt de app vanzelf af."
+  },
+  "pagina": {
+    "films": "De vier films zijn je favorieten van Profiel.",
+    "naam": "Naam en gebruikersnaam",
+    "nogOpen": "Iedereen ziet je films nu nog. Zodra het lukt, zet de app ze vanzelf op ‘Alleen vrienden’.",
+    "geenInternet": "Je code zie je weer zodra er internet is."
+  },
+  "maak": {
+    "titel": "Maak je filmpas",
+    "af": "Maak je filmpas af",
+    "uitleg": "Een naam, een kleur en je vier favoriete films. Je films, sterren en lijsten blijven zoals ze zijn.",
+    "bezig": "Je filmpas maken…"
+  },
+  "wacht": {
+    "titel": "Je filmpas komt eraan",
+    "uitleg": "Het lukte nog niet om je pas op je account te zetten. De app probeert het vanzelf opnieuw.",
+    "nu": "Nu proberen",
+    "bezig": "Even proberen…"
+  },
+  "kiezer": {
+    "sterren": "Je hoogste cijfers",
+    "leeg": "Zoek een film waar je van houdt.",
+    "dubbel": "Die film staat al op je pas."
+  }
+}

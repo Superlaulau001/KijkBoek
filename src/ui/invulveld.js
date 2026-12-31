@@ -19,6 +19,12 @@ export function zetGoed(input, goed) {
   if (goed) afRing(ring, { kort: true }); else openRing(ring);
 }
 
+/** Tekst die al tijdens het typen wordt opgeschoond (een gebruikersnaam). De cursor blijft waar je typt. → wat er nu staat */
+export function typSchoon(input, schoon) {
+  const w = input.value, nu = schoon(w), na = schoon(w.slice(0, input.selectionStart ?? w.length)).length;
+  if (w !== nu) { input.value = nu; input.setSelectionRange(na, na) } return nu;
+}
+
 /** Wat er nog mist komt in de plaats van de naam boven het veld ('Nog 3 tekens'). Leeg = weer gewoon de naam. fout = je wilde al verder, dus nu valt het op. VoiceOver
  *  noemt altijd ook de naam zelf. */
 export function zetVeldNaam(input, naam, mist = '', fout = false) {

@@ -1,0 +1,16 @@
+/* Je filmpas: 'Je pas is klaar', de pagina achter je naam in Instellingen, en een film kiezen. De pas zelf: ui/pas.css. Alleen tokens uit tokens.css. */
+/* 376 = zo breed is de pas op de inlogpoort hooguit (features/account/maken.css). Hij blijft daar staan, dus hier is hij niet breder */
+.fppas { width: 100%; max-width: 376px; margin: 0 auto; } .fppas + .paskleuren { max-width: 388px; margin-inline: auto; }
+
+/* 'Je pas is klaar'. De pas staat waar hij in de stappen ervóór stond: onder een kop van 48 en 6 ruimte */
+.panel.kaal:has(> .fpklaar) { display: flex; flex-direction: column; padding-bottom: 0; }
+.fpklaar { display: flex; flex-direction: column; flex: 1 0 auto; box-sizing: border-box; width: 100%; max-width: 376px; margin: 0 auto; padding: calc(var(--veilig-boven) + 54px) 0 max(var(--veilig-onder), 20px); }
+.fpklaar h1 { width: fit-content; margin: 20px 0 0; font-weight: var(--gewicht-2xl); font-size: var(--tekst-2xl); line-height: 1.15; letter-spacing: var(--spatie-2xl); outline: 0; } .fpklaar > .iuitleg { margin-top: 6px; }
+.fprijen { margin-top: 8px; } .fprijen .irij { min-height: 54px; } .fprijen .irij + .irij { border-top: 1px solid var(--kleur-lijn); }
+.fpruimte { flex: 1 0 20px; } .fpklaar > .btn { flex: none; margin: 0; }
+
+/* Je pas maken, of wachten tot hij op je account staat */
+.fpvorm { max-width: 376px; margin: 0 auto; } .fpvorm .iuitleg { margin-top: 16px; } .fpvorm > .doe { margin-top: 28px; }
+.fpwacht { max-width: 376px; margin: 18px auto 0; }
+.fpzin { margin: 12px 0 14px; } .fpgevonden { margin-top: var(--ruimte-4); }
+@media (min-width: 700px) { html.groot .fpklaar { flex: none; min-height: min(100%, 44rem); margin: auto; } }

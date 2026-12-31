@@ -24,11 +24,6 @@
 
 /* Je geboortedatum */
 .pmdatum { display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 10px; margin-top: 16px; } .pmdatum .iveld { margin: 0; } .pmdatum input { padding: 0; text-align: center; }
-/* Wie ziet je films? */
-.pmwie { margin-top: 24px; } .pmwie > span { display: block; margin-bottom: 7px; font-weight: 600; font-size: var(--tekst-sm); } .pmwie .pmuitleg { margin-top: 9px; }
-.pmpil { position: relative; display: grid; grid-template-columns: 1fr 1fr; box-sizing: border-box; min-height: var(--knop); padding: 4px; border-radius: var(--radius-rond); background: var(--kleur-vlak); }
-.pmpil button { position: relative; min-height: 36px; border-radius: var(--radius-rond); color: var(--kleur-tekst-zacht); font-weight: 600; font-size: var(--tekst-sm); } .pmpil button::after { content: ''; position: absolute; inset: -4px 0; }
-.pmpil button.on { background: var(--kleur-helder); color: var(--kleur-tekst-op-helder); }
 
 /* Het toetsenbord staat open: het vak loopt door tot erachter, maar houdt daar zijn onderkant vrij. Het glijden ernaartoe doet core/toetsenbord.js */
 .pmaak { --kbd: var(--toets, 0px); } html.kbd .poort.metpas { top: var(--kbtop, 0px); padding-bottom: 0; } html.kbd .pmrol { padding-bottom: var(--kbd); } html.kbd .pmin { padding-bottom: 12px; }
