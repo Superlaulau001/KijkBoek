@@ -6,10 +6,10 @@ import { show, back, naar, belowTop, topS, registerSheetRefresh } from '../../co
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
-import { isVoorgrond } from '../../core/levensloop.js';
+import { isVoorgrond, opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { toggleWatchId } from '../film/logic.js';
 import { watchMsg } from '../film/parts.js';
-import { zoekTitel } from '../zoeken/titels.js';
+import { opnieuw, zoekTitel, zorgVoor } from '../zoeken/titels.js';
 import { bron, opWijziging } from '../vrienden/bron.js';
 import { laadFout } from '../vrienden/stand.js';
 import { zetConcept, voegConceptToe } from './concept.js';
@@ -90,6 +90,7 @@ registerActions({
   nieuwGesprek: () => show({ k: 'nieuwGesprek' }),
   stuurBericht: verstuur, gesprekOnder: naarOnder,
   filmKiezen: () => show({ k: 'filmKies' }),
+  filmsWeer() { const d = open('filmKies'); if (d) opnieuw(d.q, bijFilms(d)) },
   filmWeg() { const d = open('gesprek'); if (d) { d.film = null; zetVoet(d) } },
   beginOver() {
     const d = open('gesprek'), wie = d && bron().gesprek(d.id).info?.met, f = wie && bron().laatsteFilm(wie.id); if (!f) return;
@@ -108,8 +109,11 @@ document.addEventListener('input', e => {
   const id = e.target?.id, d = topS(); if (!d) return;
   if (id === 'ch-tekst' && d.k === 'gesprek') { zetConcept(d.id, e.target.value); zetVoet(d) }
   if (id === 'n-zoek') { d.q = e.target.value; if (metAnderen(d)) bron().zoekMensen(d.q); zetNieuw(d) }
-  if (id === 'fk-zoek') { d.q = e.target.value; zoekTitel(d.q, () => { if (topS() === d) zetFilmKies(d) }); zetFilmKies(d) }
+  if (id === 'fk-zoek') { d.q = e.target.value; zoekTitel(d.q, bijFilms(d)); zetFilmKies(d) }
 });
+/** Een film zoeken: er is een antwoord, of het lukte niet. Weer internet of terug in de app: wat toen niet lukte, gaat vanzelf nog eens. */
+const bijFilms = d => () => { if (topS() === d) zetFilmKies(d) }, filmsAlsnog = () => { const d = open('filmKies'); if (d?.q) { zorgVoor(d.q, bijFilms(d)); zetFilmKies(d) } };
+opOnline(filmsAlsnog); opVoorgrond(filmsAlsnog);
 // Een kaart van Fillem aantikken, naast de knoppen erin: de tijd.
 document.addEventListener('click', e => { const k = e.target.closest?.('.gbkaart'); if (k && !e.target.closest('button,a,[data-act]')) tikBericht(k.querySelector('.gbtik').dataset.bericht) });
 // Enter = versturen (Shift+Enter = nieuwe regel).

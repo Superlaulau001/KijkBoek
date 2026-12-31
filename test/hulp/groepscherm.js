@@ -3,8 +3,8 @@
 import './browser.js';
 import assert from 'node:assert/strict';
 
-const oren = {}, paneel = document.querySelector('#panel'); document.addEventListener = (soort, fn) => { (oren[soort] ||= []).push(fn) };
-Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener() {} });
+const oren = {}, vanScherm = {}, paneel = document.querySelector('#panel'); document.addEventListener = (soort, fn) => { (oren[soort] ||= []).push(fn) };
+Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener: (soort, fn) => { (vanScherm[soort] ||= []).push(fn) } });
 /** Een vak waar core/sheets.js de pagina in zet zolang er een klein venster overheen ligt. */
 const vak = () => ({ childNodes: [], style: {}, classList: { remove() {} }, setAttribute() {}, removeAttribute() {}, remove() {}, append() { this.childNodes = [{ html: paneel.innerHTML }] } });
 document.createElement = vak; document.querySelector('#sheet').prepend = () => {};
@@ -39,5 +39,9 @@ export async function tikOp(attr, waarde) {
   const html = attr.replace(/[A-Z]/g, x => '-' + x.toLowerCase()); assert.ok(beeld().includes(`data-${html}="${waarde}"`), `geen knop ${attr} ${waarde}: ${tekst()}`);
   handle({ dataset: { [attr]: waarde }, getAttribute: () => null }); await rust();
 }
+/** Het internet valt weg of komt terug, zoals het toestel dat meldt. */
+export async function internet(aan) { Object.defineProperty(navigator, 'onLine', { value: aan, configurable: true }); for (const f of vanScherm[aan ? 'online' : 'offline'] || []) f({}); await rust() }
+/** De app gaat naar de achtergrond, of komt weer voorop. */
+export async function zien(aan) { document.visibilityState = aan ? 'visible' : 'hidden'; for (const f of oren.visibilitychange || []) f({}); await rust() }
 /** Typen in een veld. → wat er daarna in dat veld staat */
 export async function typ(id, value) { const target = { id, value }; for (const f of oren.input) f({ target }); await rust(); return target.value }

@@ -29,18 +29,22 @@ if(!app){
 }
 /* ============ schermhoogte: iOS rekent die in beginscherm-apps soms te kort ============ */
 /* ============ toetsenbord: iOS schuift de app niet mee, dus meten we zelf hoe hoog het toetsenbord is ============ */
+/** Hoe het nu is, als je in een venster typt: {kbd: zoveel ligt er achter het toetsenbord, top: zo ver schoof iOS het scherm omhoog}. Anders null. */
+function kbNu(){
+  const vv=window.visualViewport,veld=document.activeElement;
+  if(!vv||DEV||!veld||!/^(INPUT|TEXTAREA)$/.test(veld.tagName)||!veld.closest('#panel'))return null;
+  const bord=document.body.getBoundingClientRect().height-vv.height*(vv.scale||1);   // zo hoog is het toetsenbord (ingezoomd telt niet mee)
+  return bord>=40?{kbd:Math.max(0,Math.round(bord-vv.offsetTop)),top:Math.max(0,Math.round(vv.offsetTop))}:null;
+}
+let kbWas=null;
 const kbFit=gemeten('toetsenbord',function(){
   const vv=window.visualViewport;if(!vv)return;
-  const html=document.documentElement;
-  const full=document.body.getBoundingClientRect().height;
-  const bord=full-vv.height*(vv.scale||1);   // zo hoog is het toetsenbord (ingezoomd telt niet mee); offsetTop is hoe ver iOS het scherm omhoog schoof
-  const typing=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)&&document.activeElement.closest('#panel');
-  const open=bord>=40&&!!typing&&!(typeof DEV!=='undefined'&&DEV);
+  const html=document.documentElement,open=kbWas=kbNu();
   // een gesprek (desc.onder) dat onderaan stond, blijft onderaan: anders verdwijnen de laatste berichten achter het toetsenbord
   const p=document.querySelector('#panel'),volg=!!topS()?.onder&&p.scrollHeight-p.scrollTop-p.clientHeight<40;
-  html.style.setProperty('--kbd',(open?Math.max(0,Math.round(bord-vv.offsetTop)):0)+'px');html.classList.toggle('kbd',open);
+  html.style.setProperty('--kbd',(open?open.kbd:0)+'px');html.classList.toggle('kbd',!!open);
   // iOS schuift bij het openen het hele scherm omhoog. Terugzetten; lukt dat niet, dan begint het venster lager (.sheet), zodat de kop in beeld blijft.
-  html.style.setProperty('--kbtop',(open?Math.max(0,Math.round(vv.offsetTop)):0)+'px');
+  html.style.setProperty('--kbtop',(open?open.top:0)+'px');
   if(volg)p.scrollTop=p.scrollHeight;
   if(open){if(window.scrollY||vv.offsetTop>0)window.scrollTo(0,0);
     clearTimeout(kbFitT);kbFitT=setTimeout(toonVak,60)}
@@ -54,7 +58,13 @@ function toonVak(){
   p.scrollTop+=rolNodig({top:r.top-nog,bottom:r.bottom-nog},v.top-nog,Math.min(v.bottom-nog,vv.offsetTop+vv.height));
 }
 if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visualViewport.addEventListener('scroll',kbFit)}
-document.addEventListener('focusin',()=>setTimeout(kbFit,50));
+/** iOS meldt niet altijd dat er iets veranderde. Kwam de balk met de pijltjes en het vinkje er later bij, dan lag het schrijfvak daarachter tot je het toetsenbord dichtdeed
+ *  (29 dec 2026, één keer gezien in de simulator). Daarom kijken we na het openen nog een paar keer, en bij elke letter. Klopt het al, dan verandert er niets: anders
+ *  sprong het venster terug naar je schrijfvak terwijl je erdoor rolt. */
+const NOG_EENS=[300,700,1500];
+const kbNog=()=>{const nu=kbNu();if(nu?.kbd!==kbWas?.kbd||nu?.top!==kbWas?.top)kbFit()};
+document.addEventListener('focusin',()=>{setTimeout(kbFit,50);NOG_EENS.forEach(ms=>setTimeout(kbNog,ms))});
+document.addEventListener('input',kbNog);
 document.addEventListener('focusout',()=>setTimeout(kbFit,80));
 function fitApp(){
   if(!vastScherm())return;
