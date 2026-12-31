@@ -35,6 +35,7 @@
   "acteur": "Acteur",
   "favVol": "Je hebt al 4 favorieten. Haal er eerst een weg.",
   "favTeVeel": "Je had op twee toestellen samen meer dan 4 favorieten. {titel} is er geen meer.",
+  "favTeVeelEerste": "Je had op twee toestellen samen meer dan 4 favorieten. De eerste 4 staan er nog.",
   "mijlpaal": "Mijlpaal: {m}",
   "melding": { "bijgewerkt": "Cijfer bijgewerkt", "vanKijklijst": "Opgeslagen, en van je kijklijst gehaald", "opgeslagen": "Opgeslagen in je dagboek", "datum": "Datum bijgewerkt", "review": "Review opgeslagen", "openbaar": "Je review is nu openbaar", "prive": "Je review is nu alleen voor jou" },
   "kijkbeurtWeg": "Kijkbeurt verwijderd",

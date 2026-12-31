@@ -13,8 +13,8 @@ import { drawFilm, drawPoster, refreshFilm } from './screen.js';
 import { drawMenu, werkMenuBij } from './menu.js';
 import './menu-actions.js';
 import { drawReviews, preloadReviews } from './reviews.js';
-import { cur, titelBekend, bestaatNiet, eldersVeranderd, hooguitVier } from './logic.js';
-import { docOf, titelVan } from '../../core/films.js';
+import { cur, titelBekend, bestaatNiet, eldersVeranderd, favTeVeel } from './logic.js';
+import { docOf } from '../../core/films.js';
 import { store } from '../../core/store/index.js';
 import { toast } from '../../core/toast.js';
 import { drawAdd } from './add.js';
@@ -36,6 +36,6 @@ registerSheetRefresh('film', d => (bestaatNiet(d.cur) ? drawTop() : refreshFilm(
 registerSheetRefresh('filmMenu', d => { if (eldersVeranderd(d.cur) && !d.cur.bezig && !veegt()) werkMenuBij(d.cur) });
 registerRoute('film', ({ id }) => openFilm(id));
 initStars();
-store.subscribe(e => { const [d] = e.type === 'sync' && e.heel ? hooguitVier() : []; if (d) toast(t('film.favTeVeel', { titel: titelVan(d) })) });
+store.subscribe(e => { const tekst = favTeVeel(e); if (tekst) toast(tekst) });
 // welke films nu in de bioscoop draaien (voor de kaartjesknop): na het opstarten, en weer als de app voorop komt (nieuwe dag)
 opRustigMoment(laadBioscoop); opVoorgrond(laadBioscoop);

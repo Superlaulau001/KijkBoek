@@ -6,7 +6,7 @@ import { beschrijving } from '../../core/tmdb/map.js';
 import { t, lang } from '../../core/i18n/index.js';
 import { topS } from '../../core/sheets.js';
 import { store, REVIEW_MAX } from '../../core/store/index.js';
-import { filmOf, docOf, docFor, werkkopie, recompute, saveDoc, verwijderFilm, favs, MAX_FAVS, milestones } from '../../core/films.js';
+import { filmOf, docOf, docFor, werkkopie, recompute, saveDoc, verwijderFilm, favs, MAX_FAVS, milestones, titelVan } from '../../core/films.js';
 import { eigenReviews } from './reviewbronnen.js';
 import { volgConcept, parkeerConcept, vergeetConcept, conceptVan, alOpgeslagen } from './concept.js';
 import { verderop } from './tijdlijn.js';
@@ -158,6 +158,12 @@ export function hooguitVier() {
   const teVeel = favs().slice(MAX_FAVS); teVeel.forEach(d => { d.fav = undefined });
   if (teVeel.length) store.films.putMany(teVeel, { leegWeg: true }).catch(e => console.warn('Te veel favorieten:', e));
   return teVeel;
+}
+/** Een seintje van de opslag: waren het na een hele ronde meer dan vier favorieten, dan wat de app daarover zegt, anders ''. Van een ander toestel weten we de titel
+ *  soms nog niet. */
+export function favTeVeel(e) {
+  const weg = e.heel ? hooguitVier() : [], titel = weg.length === 1 && titelVan(weg[0]);
+  return !weg.length ? '' : titel ? t('film.favTeVeel', { titel }) : t('film.favTeVeelEerste');
 }
 
 /** Kijkbeurt i verwijderen. Geeft true als het bewaard is. */

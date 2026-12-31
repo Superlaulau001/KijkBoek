@@ -35,6 +35,7 @@
   "acteur": "Actor",
   "favVol": "You already have 4 favourites. Remove one first.",
   "favTeVeel": "Two devices together had more than 4 favourites. {titel} is no longer one.",
+  "favTeVeelEerste": "Two devices together had more than 4 favourites. Your first 4 are still there.",
   "mijlpaal": "Milestone: {m}",
   "melding": { "bijgewerkt": "Rating updated", "vanKijklijst": "Saved, and removed from your watchlist", "opgeslagen": "Saved to your diary", "datum": "Date updated", "review": "Review saved", "openbaar": "Your review is now public", "prive": "Your review is now only for you" },
   "kijkbeurtWeg": "Viewing deleted",
