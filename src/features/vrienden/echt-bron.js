@@ -124,7 +124,7 @@ export function laatsteFilm(id) {
   return d ? { filmId: d.id, titel: d.titel || activiteitVan({ soort: 'kijkbeurt', filmId: d.id }).titel } : null;
 }
 export const overFilm = filmId => vriendenOnder('m' + filmId, film).map(r => reviewVan(r, filmId));
-export { groepen, groep, laadGroep, meerGroep, maakGroep, voegToe, hernoem, haalWeg, maakBeheerder, demp, verlaat, groepenOpnieuw } from '../groepen/echt-bron.js';
+export { groepen, groep, laadGroep, meerGroep, maakGroep, nogTeMaken, voegToe, hernoem, haalWeg, maakBeheerder, demp, verlaat, groepenOpnieuw } from '../groepen/echt-bron.js';
 
 // ---------- mensen zoeken ----------
 export const ZOEK_VANAF = 3;

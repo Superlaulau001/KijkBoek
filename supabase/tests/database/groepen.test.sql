@@ -8,7 +8,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> groepen; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(135);
+select plan(138);
 
 create function pg_temp.nr(n int) returns uuid language sql immutable as $$ select ('a0000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.als(n int) returns void language sql as $$
@@ -163,8 +163,8 @@ select is((select string_agg(gesprek::text, ',') from public.groepen_laatste(arr
 select is((select count(*)::int from public.groepen_laatste('{}')) + (select count(*)::int from public.groepen_laatste(null)), 0, 'zonder groepen: niets');
 select is((select string_agg(gebruikersnaam || ':' || soort || ':' || n, ',' order by gebruikersnaam, soort) from
   (select gebruikersnaam, soort, count(*) as n from public.groep_activiteit(pg_temp.film(), aantal => 50) group by 1, 2) x),
-  'anna_groep:kijkbeurt:2,anna_groep:kijklijst:1,bob_groep:kijkbeurt:2,bob_groep:kijklijst:1,bob_groep:lijst:1,carla_groep:kijkbeurt:2,carla_groep:kijklijst:1,carla_groep:lijst:1,dirk_groep:kijkbeurt:2,dirk_groep:lijst:1',
-  'activiteit: vriend alles, open profiel geen kijklijst, privé niets');
+  'anna_groep:kijkbeurt:2,bob_groep:kijkbeurt:2,bob_groep:kijklijst:1,bob_groep:lijst:1,carla_groep:kijkbeurt:2,carla_groep:kijklijst:1,carla_groep:lijst:1,dirk_groep:kijkbeurt:2,dirk_groep:lijst:1',
+  'activiteit: vriend alles, open profiel geen kijklijst, privé niets, en van jezelf alleen wat je zag');
 select is((select string_agg(distinct rev, ',' order by rev) from public.groep_activiteit(pg_temp.film(), aantal => 50)),
   'openbaar van 1,openbaar van 2,openbaar van 3,openbaar van 4', 'activiteit: alleen openbare tekst');
 select is((select count(*)::int from public.groep_activiteit(pg_temp.film(), aantal => 3)), 3, 'activiteit per pagina');
@@ -172,6 +172,21 @@ select is((with p as (select * from public.groep_activiteit(pg_temp.film(), aant
   q as (select a.id from l, public.groep_activiteit(pg_temp.film(), l.moment, l.id, 5) a)
   select count(*)::int from q where id in (select id from p)), 0, 'de volgende pagina heeft niets dubbel');
 select is((select string_agg(distinct gebruikersnaam, ',' order by gebruikersnaam) from public.activiteit(aantal => 50)), 'bob_groep,carla_groep', 'activiteit op de tab blijft alleen van vrienden');
+-- Een avond veertig films op je kijklijst en een nieuwe lijst: dat verdringt niet wat de anderen deden (keuring van 29 december 2026, nummer 17).
+reset role;
+insert into public.films (id, user_id, key, film_id, watch, watch_at)
+select ('e0000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid, pg_temp.nr(1), 'm' || (500 + n), 500 + n, true, (extract(epoch from now()) * 1000)::bigint - n * 1000 from generate_series(1, 40) n;
+insert into public.lijsten (id, user_id, name, items) values ('e0000000-0000-4000-8000-000000000099', pg_temp.nr(1), 'Van mij', '[{"id":1}]');
+set local role authenticated;
+select pg_temp.als(1);
+select is((select string_agg(distinct soort, ',') from public.groep_activiteit(pg_temp.film(), aantal => 50) where gebruikersnaam = 'anna_groep'), 'kijkbeurt', 'van jezelf geen kijklijst en geen lijsten');
+select ok(exists (select 1 from public.groep_activiteit(pg_temp.film(), aantal => 5) where gebruikersnaam <> 'anna_groep'), 'dus op de eerste pagina staat wat de anderen deden');
+select pg_temp.als(2);
+select is((select count(*)::int from public.groep_activiteit(pg_temp.film(), aantal => 50) where id::text like 'e0000000-%'), 41, 'een vriend ziet die van jou wel');
+reset role;
+delete from public.films where id::text like 'e0000000-%'; delete from public.lijsten where id::text like 'e0000000-%';
+set local role authenticated;
+select pg_temp.als(1);
 
 -- ---------- beheerder of niet ----------
 select pg_temp.als(2);

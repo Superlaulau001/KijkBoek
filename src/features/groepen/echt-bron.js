@@ -16,7 +16,8 @@ export const VERS_MS = 60_000;
 /** Van zoveel groepen (nieuwste eerst) staat de laatste film op de kaart; daarna haalt een groep hem pas op als je hem opent. */
 const KAARTEN_MET_FILM = 20;
 
-const leeg = van => ({ van, kan: undefined, g: new Map() });
+/** gevraagd: elke groep die je hier maakte, met alle namen die je ervoor vroeg. maakt: de laatste waar (nog) geen antwoord op kwam. Zie maakGroep. */
+const leeg = van => ({ van, kan: undefined, g: new Map(), gevraagd: new Map(), maakt: null });
 let st = leeg(null), klaar = () => {};
 const wie = () => onthoudenAccount()?.id || null;
 function stand() { if (st.van !== wie()) st = leeg(wie()); return st }
@@ -34,7 +35,7 @@ export function groepenAan() {
  *  nr: telt op bij elk lid dat jij hier verandert; een antwoord dat toen al onderweg was, is dan oud. */
 function van(id) {
   const s = stand();
-  if (!s.g.has(id)) s.g.set(id, { leden: null, zaal: null, laatste: null, items: [], meer: false, fout: null, weg: false, ledenOp: 0, zaalOp: 0, laadt: false, loopt: null, nogEens: false, laadtMeer: false, nr: 0 });
+  if (!s.g.has(id)) s.g.set(id, { leden: null, zaal: null, laatste: null, items: [], meer: false, fout: null, weg: false, ledenOp: 0, zaalOp: 0, laadt: false, loopt: null, nogEens: false, laadtMeer: false, nr: 0, misItems: false });
   return s.g.get(id);
 }
 const vers = op => Date.now() - op < VERS_MS;
@@ -72,7 +73,7 @@ async function haalGroep(id, g, s) {
       const [l, z, a] = await Promise.all([G.haalLeden(id), laadZaal(id), vanafBoven(o => G.haalGroepActiviteit(id, o), g.items.length)]);
       if (stand() !== s) return;
       if (nr !== g.nr) continue;   // intussen haalde je iemand weg: hierin zit hij nog. De volgende ronde staat al klaar (metLid)
-      g.fout = [l, z, a].map(r => r?.fout).find(Boolean) || null; g.weg = l.fout === 'niet-gevonden';
+      g.fout = [l, z, a].map(r => r?.fout).find(Boolean) || null; g.weg = l.fout === 'niet-gevonden'; g.misItems = !!a.fout;
       if (!l.fout) g.leden = l.leden;
       if (!a.fout) Object.assign(g, metRest(a.items, a.meer, g));
       g.laadt = g.nogEens; klaar();
@@ -128,7 +129,9 @@ export function groep(id) {
   if (g.weg || (s.stand === 'ok' && !s.oud && !x && !g.laadt)) return { stand: 'weg', ...niets, was: was(id) };
   if (!x || !g.leden) return { stand: !g.laadt && (g.fout || s.stand === 'fout') ? 'fout' : 'laden', fout: g.fout || s.fout, ...niets };
   const films = new Map(g.zaal?.map(a => item(g, a)).map(a => [a.wie.id, a])), zaal = zaalVan(g.leden.map(lid), p => films.get(p.id));   // één keer opzoeken: er kunnen 250 mensen in zitten
-  return { stand: 'ok', groep: groepVan(x), zaal, items: itemsVan(g), meer: g.meer };
+  const items = itemsVan(g), waarom = g.laadt ? 'laden' : g.fout || 'onbekend';
+  if (!g.zaal) for (const s of zaal) if (!s.prive) s.mis = waarom;   // nooit opgehaald: dan weten we niet of iemand iets logde
+  return { stand: 'ok', groep: groepVan(x), zaal, items, meer: g.meer, ...(g.misItems && !g.items.length && { itemsMis: waarom }) };
 }
 /** De rij van een groep in de lijst met gesprekken; het laatste bericht is van wie de server zegt. */
 export const groepRij = x => rijVan(x, null, { groep: groepVan(x), van: x.laatste && zender(x.laatste) });
@@ -142,7 +145,34 @@ async function vernieuw(id) { await Promise.all([C.laadGesprekken({ opnieuw: tru
 const isOud = r => r.fout === 'niet-gevonden' || r.fout === 'geen-beheerder';
 /** Na een verandering: eerst alles opnieuw, en dan pas klaar. */
 async function daarna(id, werk) { const r = await werk; if (!r.fout || isOud(r)) await vernieuw(id); return r }
-export async function maakGroep({ id, naam, leden }) { const r = await G.maakGroep({ id: id || crypto.randomUUID(), naam: naam.trim(), leden }); return r.fout ? r : daarna(r.id, r) }
+/** Bij deze fouten kan het toch gelukt zijn, of nog lukken: het antwoord kwam niet aan. */
+const MISSCHIEN = new Set(['offline', 'server', 'onbekend']);
+/**
+ * Een groep maken. Kwam er op een eerdere poging geen antwoord, dan kan de groep er al zijn, of er nog aankomen. Daarom hoort het id bij de groep en niet bij één keer
+ * proberen: hetzelfde id geeft op de server nooit een tweede groep. Hij geeft dan de groep zoals die al was, en die maken we gelijk aan wat je nu koos.
+ */
+export async function maakGroep({ id = crypto.randomUUID(), naam: ruw, leden }) {
+  const s = stand(), naam = ruw.trim(), eerder = s.gevraagd.get(id);
+  s.gevraagd.set(id, { namen: new Set([...(eerder?.namen || []), naam]), leden: new Set([...(eerder?.leden || []), ...leden]) }); s.maakt = { id, naam, leden };
+  let r = await G.maakGroep({ id, naam, leden }); if (stand() !== s) return r;
+  if (!r.fout && eerder) r = await maakGelijk(id, naam, leden, eerder);
+  if (r.fout && (eerder || MISSCHIEN.has(r.fout))) { C.laadGesprekken({ opnieuw: true }).then(() => klaar()); return r }   // is hij er toch, dan staat hij zo in je lijst
+  if (s.maakt?.id === id) s.maakt = null;
+  if (!r.fout) await vernieuw(id);
+  return r.fout ? r : { ok: true, id };
+}
+async function maakGelijk(id, naam, leden, eerder) {
+  const l = await G.haalLeden(id); if (l.fout) return l;
+  const erin = new Set(l.leden.map(p => p.gebruikersnaam)), bij = leden.filter(n => !erin.has(n)), eruit = [...eerder.leden].filter(n => erin.has(n) && !leden.includes(n));   // alleen wie jij er zelf in zette
+  const doen = [...eruit.map(n => () => G.haalWeg(id, n)), ...(bij.length ? [() => G.voegToe(id, bij)] : []), ...([...eerder.namen].some(n => n !== naam) ? [() => G.hernoemGroep(id, naam)] : [])];
+  for (const stap of doen) { const r = await stap(); if (r.fout) return r }
+  return { ok: true };
+}
+/** De groep waar nog geen antwoord op kwam: 'Nieuwe groep' gaat daarmee verder, als dezelfde groep. Staat hij intussen in je lijst, dan is hij er, en begin je weer leeg. */
+export function nogTeMaken() {
+  const s = stand(), m = s.maakt; if (m && rijen().some(x => x.id === m.id)) s.maakt = null;
+  return s.maakt && { nieuwId: m.id, naam: m.naam, leden: [...m.leden] };
+}
 export const voegToe = (id, namen) => daarna(id, G.voegToe(id, namen));
 export const hernoem = (id, naam) => daarna(id, G.hernoemGroep(id, naam.trim()));
 /** Iets met één lid. Zegt de server ja, dan klopt het hier meteen, en verversen gaat vanzelf: is het internet traag of weg, dan zie je toch wat je deed. Zegt hij

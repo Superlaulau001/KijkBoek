@@ -5,6 +5,7 @@ import { t, fmtMoment } from '../../core/i18n/index.js';
 import { docOf } from '../../core/films.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 import { avatar } from '../../ui/avatar.js';
+import { button } from '../../ui/button.js';
 import { svg } from '../../ui/icon.js';
 import { cijferTekst } from '../../ui/stars.js';
 import { breedBeeld, addwBtn } from '../film/parts.js';
@@ -21,7 +22,10 @@ export const titelBij = a => a.titel ? (a.custom && !a.wie.jij ? maskeer(a.titel
 /** Kun je de film openen? Een zelf toegevoegde film van een ander bestaat alleen daar. */
 export const opent = a => !a.custom || a.wie.jij;
 
+/** Ophalen lukte niet, of het loopt nog: dat staat er, met een knop. mis = 'laden' of de soort fout. */
+export const misHtml = mis => (mis === 'laden' ? `<p role="status">${t('ui.laden')}</p>` : `<p role="status">${tk('fout.' + mis)}</p>${button({ label: t('vrienden.echt.opnieuw'), act: 'groepOpnieuw' })}`);
 function doek(s) {
+  if (s?.mis) return `<div class="gdoek dicht mis">${misHtml(s.mis)}</div>`;
   const f = s?.film, tekst = s?.prive ? tk('prive', { naam: s.wie.naam }) : s && !f ? tk(s.wie.jij ? 'jijNiets' : 'niets', { naam: s.wie.naam }) : '';
   if (!f) return `<div class="gdoek dicht"><p>${esc(tekst)}</p></div>`;
   const zin = f.citaat && (s.wie.jij ? f.citaat : maskeer(f.citaat)), titel = titelBij(f);

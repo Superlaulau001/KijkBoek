@@ -3,6 +3,7 @@
 .gdoek { position: relative; display: block; width: 100%; height: 204px; overflow: hidden; } .gdoek > .po { display: block; width: 100%; height: 204px; border-radius: 0; }
 .gzin { position: absolute; inset: auto 24px 12px; text-align: center; font-size: var(--tekst-base); line-height: 1.55; } .gzin q { padding: 3px 9px 5px; background: var(--doek-vlak); color: var(--kleur-ander); -webkit-box-decoration-break: clone; box-decoration-break: clone; overflow-wrap: anywhere; }
 .gdoek.dicht { display: grid; place-items: center; padding: 0 24px; background: repeating-linear-gradient(90deg, var(--zaal-stoel-dicht) 0, var(--zaal-stoel) 13px, var(--zaal-stoel-dicht) 26px, var(--kleur-vlak) 34px, var(--zaal-stoel-dicht) 39px); }
+.gdoek.mis { align-content: center; row-gap: var(--ruimte-3); }
 .gdoek.dicht p { margin: 0; padding: 7px 14px 9px; background: var(--kleur-achtergrond); font-size: var(--tekst-base); text-align: center; }
 .gwand { padding-top: 11px; background: linear-gradient(var(--zaal-wand) 0, var(--kleur-achtergrond) 250px); }
 .gregel { display: flex; align-items: center; gap: 6px; min-height: 50px; padding: 0 20px; }
@@ -48,7 +49,7 @@
 .gact .gawat { margin-top: 2px; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); line-height: 1.35; } .gawat b { color: var(--kleur-tekst); font-weight: 500; overflow-wrap: anywhere; } .gawat .ct { margin-left: 4px; vertical-align: -1px; } .gawat .ct svg { width: 14px; height: 14px; } .galijst { display: block; }
 .gact .citaat { margin-top: 3px; font-size: var(--tekst-base); line-height: 1.35; overflow-wrap: anywhere; }
 .gaposter { flex: none; align-self: flex-start; } .gaposter > .po { width: 46px; height: 69px; border-radius: 4px; }
-.gameer { padding: 14px 20px 0; }
+.gameer { padding: 14px 20px 0; } .gamis { padding: 4px 20px 0; color: var(--kleur-tekst-zacht); } .gamis p { margin: 0 0 var(--ruimte-3); }
 
 /* Een nieuwe groep */
 .gmaak { flex: none; height: var(--knop); margin-right: 6px; padding: 0 16px; border-radius: 8px; background: var(--kleur-accent); color: var(--kleur-achtergrond); font-weight: 600; font-size: var(--tekst-base); } .gmaak[aria-disabled="true"] { background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); }

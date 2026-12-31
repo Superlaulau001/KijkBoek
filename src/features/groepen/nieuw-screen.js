@@ -11,6 +11,7 @@ import { kopBalk, sectieKop } from '../../ui/balk.js';
 import { svg } from '../../ui/icon.js';
 import { bron } from '../vrienden/bron.js';
 import { ikPersoon } from '../vrienden/ik.js';
+import { laadFout, standHtml } from '../vrienden/stand.js';
 import { meldKnop } from '../melden/screen.js';
 import { magMaken, NAAM_MAX } from './logic.js';
 import { drawZonderGroep } from './weg-screen.js';
@@ -20,6 +21,12 @@ const tk = (k, v) => t('groepen.' + k, v);
 const naamVeld = (id, waarde) => `<input class="gnaam" id="${id}" type="text" maxlength="${NAAM_MAX}" placeholder="${tk('naam')}" aria-label="${tk('naam')}" value="${esc(waarde || '')}" autocomplete="off" enterkeyhint="done">`;
 const kies = d => { const al = new Set(d.groep ? bron().groep(d.groep).groep?.leden.map(p => p.id) : []); return bron().vrienden().lijst.filter(p => !al.has(p.id)) };
 const kan = d => (d.groep ? d.leden.length > 0 : magMaken(d.naam, d.leden));
+/** Wie er nog bij kan; al = wie er een vinkje krijgt. Zijn je vrienden er nog niet, dan staat er waarom: anders lijkt het of je er geen hebt. */
+function wieHtml(d, al = []) {
+  const lijst = kies(d), rij = p => `<li><button class="nrij" role="checkbox" data-lid="${esc(p.id)}" aria-checked="${al.includes(p.id)}">${avatar(p.naam, p.id, { maat: 46 })}<span><b>${esc(p.naam)}</b></span><i class="gvink">${svg('check', 3)}</i></button></li>`;
+  if (lijst.length) return `<ul class="nlijst">${lijst.map(rij).join('')}</ul>`;
+  return standHtml(bron().vrienden(), laadFout, 'vriendenOpnieuw') || `<p class="nleeg">${tk(d.groep ? 'iedereenErin' : 'geenVrienden')}</p>`;
+}
 
 function zaalHtml(d) {
   const alle = bron().vrienden().lijst, wie = [...(d.groep ? [] : [ikPersoon()]), ...d.leden.map(id => alle.find(p => p.id === id)).filter(Boolean)];
@@ -31,13 +38,15 @@ export function zetNieuweGroep(d) {
   zetHtml(z, zaalHtml(d)); $('.gmaak').setAttribute('aria-disabled', String(!kan(d)));
   document.querySelectorAll('[data-lid]').forEach(b => b.setAttribute('aria-checked', String(d.leden.includes(b.dataset.lid))));
 }
+/** Je vrienden kwamen binnen, of er veranderde iets: alleen de lijst. Je naam en je keuzes blijven staan; de vinkjes komen er los bij, zodat een lijst met dezelfde mensen
+ *  niet opnieuw getekend wordt. */
+export function zetWie(d) { const el = $('#g-wie'); if (!el) return; zetHtml(el, wieHtml(d)); zetNieuweGroep(d) }
 export function drawNieuweGroep(d) {
   const s = d.groep ? bron().groep(d.groep) : null; if (s && !s.groep) return drawZonderGroep(s);
   d.leden ??= [];
-  const lijst = kies(d), rij = p => `<li><button class="nrij" role="checkbox" data-lid="${esc(p.id)}" aria-checked="${d.leden.includes(p.id)}">${avatar(p.naam, p.id, { maat: 46 })}<span><b>${esc(p.naam)}</b></span><i class="gvink">${svg('check', 3)}</i></button></li>`;
   openSheet(`${kopBalk({ titel: d.groep ? tk('erbij') : tk('nieuw'), rechts: `<button class="gmaak" data-act="groepMaak" aria-disabled="${!kan(d)}">${tk(d.groep ? 'toevoegen' : 'maken')}</button>` })}
     <div class="groep gnieuwvak">${d.groep ? '' : `<div class="gnaamvak">${naamVeld('g-naam', d.naam)}</div>`}<div class="gnieuwzaal" id="g-nieuwzaal" role="group" aria-live="polite" aria-label="${tk('inZaal')}">${zaalHtml(d)}</div>
-    <div class="gkies">${d.groep ? '' : sectieKop(tk('erbij'))}${lijst.length ? `<ul class="nlijst">${lijst.map(rij).join('')}</ul>` : `<p class="nleeg">${tk(d.groep ? 'iedereenErin' : 'geenVrienden')}</p>`}</div></div>`, { kaal: true, tabs: true, smal: true });
+    <div class="gkies">${d.groep ? '' : sectieKop(tk('erbij'))}<div id="g-wie">${wieHtml(d, d.leden)}</div></div></div>`, { kaal: true, tabs: true, smal: true });
 }
 
 const doeRij = (icoon, attr, tekst, rechts = '') => `<button class="nrij" ${attr}><span class="nteken">${svg(icoon, 2)}</span><span><b>${tekst}</b></span>${rechts}</button>`;

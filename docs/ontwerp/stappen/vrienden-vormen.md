@@ -22,7 +22,7 @@ Eén afspraak voor alle schermen van Vrienden, zodat de voorbeeldversie en de ec
 | `samen(persoonId)` | `{ stand, persoon, sinds, ander: [film], kijklijst: [filmId] of null, lijsten: [Lijst], reviews, fout, laadt }` (lijsten: de nieuwste eerst; `laadt`: er is al iets, en er komt een verse versie aan) |
 | `lijstBekend(lijstId)` | De `Lijst` die je net in Activiteiten of in een groep zag, of `null`. Zo staat het affiche er al terwijl de rest nog laadt. Alleen in de echte bron |
 | `groepen()` | `{ stand, lijst: [Groep] }` |
-| `groep(id)` | `{ stand, groep: Groep, zaal: [Stoel], items: [Activiteit], meer, was }` (`was`: de groep waar je net nog in zat, alleen als `stand` `weg` is) |
+| `groep(id)` | `{ stand, groep: Groep, zaal: [Stoel], items: [Activiteit], meer, was, itemsMis }` (`was`: de groep waar je net nog in zat, alleen als `stand` `weg` is. `itemsMis`: de activiteit ophalen lukte nog nooit: `laden` of de soort fout; alleen als dat zo is) |
 | `overFilm(filmId)` | `[Activiteit]` van vrienden, voor het filmscherm |
 
 `stand` is `laden`, `ok`, `fout` of `weg`. Doen: `zoekMensen(q)` (begin van de gebruikersnaam, vanaf drie letters; leeg wist de uitkomst; het antwoord komt in `anderen()`), `vraag(persoonId)`, `intrekken(persoonId)`, `stuur(gesprekId, { tekst, filmId })`, `gelezen(gesprekId)`, `openMet(persoonId)` (geeft het gesprek-id), `accepteer`, `weiger`, `stem(gesprekId, berichtId, filmId)`, `maakGroep({ naam, leden })`, `voegToe(groepId, ids)`, `haalWeg(groepId, persoonId)`, `maakBeheerder(groepId, persoonId)`, `demp`, `verlaat`. Alles wat doen is, geeft `{ ok }` of `{ fout }`. Na elke verandering roept de bron `opWijziging` aan; de tab en het open venster tekenen dan alleen hun eigen stuk opnieuw.
@@ -44,7 +44,7 @@ GesprekRij { id, soort: 'twee'|'groep'|'quiz'|'fillem', met: Persoon, groep: Gro
 Bericht    { id, nr, van: Persoon, tekst, filmId, stem, kaart, moment, status, fout, verwijderd, verborgen }
 Stem       { vraag, opties: [{ filmId, stemmen: [Persoon] }] }
 Groep      { id, naam, leden: [Persoon], beheerder, laatste: Activiteit, ongelezen, gedempt }
-Stoel      { wie: Persoon, film: Activiteit | null, prive }
+Stoel      { wie: Persoon, film: Activiteit | null, prive, mis }   // mis: de zaal ophalen lukte nog nooit, dus of iemand iets logde weten we niet: 'laden' of de soort fout; alleen als dat zo is
 ```
 
 - `moment` is altijd een tijd in milliseconden. `r` is 10 tot 100.

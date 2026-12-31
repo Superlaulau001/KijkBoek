@@ -11,7 +11,8 @@ const server = nepServer({ user_id: 'acc-1' });
 const beurt = key => [...server.tabellen.kijkbeurten.values()].find(r => r.film_key === key), hier = key => store.films.get(key).logs[0];
 const opTelefoon = (key, mee) => server.stuur('kijkbeurten', [{ ...beurt(key), ...mee, ...('openbaar' in mee ? { openbaar_zelf: true } : {}) }]);
 const ronde = async () => { await store.syncNu(); await new Promise(r => setTimeout(r, 5)) };
-const pasAan = async (key, mee) => { const d = store.films.kopie(store.films.get(key)); Object.assign(d.logs[0], mee); if (mee.r) d.rating = mee.r; await store.films.put(d) };
+/** Eerst een tel wachten: de opslag herkent een nieuwe versie aan de tijd, en geen mens verandert twee dingen in dezelfde milliseconde. */
+const pasAan = async (key, mee) => { await new Promise(r => setTimeout(r, 2)); const d = store.films.kopie(store.films.get(key)); Object.assign(d.logs[0], mee); if (mee.r) d.rating = mee.r; await store.films.put(d) };
 const nieuw = (id, openbaar) => store.films.put({ key: 'm' + id, id, t: 'Film ' + id, custom: false, rating: 70, watch: false, logs: [{ d: '2026-12-01', r: 70, rev: 'mijn tekst', at: id, openbaar, openbaarGekozen: true }] });
 
 let stop;

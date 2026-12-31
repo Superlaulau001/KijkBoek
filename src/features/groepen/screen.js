@@ -17,7 +17,7 @@ import { naarLijst } from '../vrienden/alles-screen.js';
 import { bron } from '../vrienden/bron.js';
 import { ledenTekst } from './leden.js';
 import { drawZonderGroep } from './weg-screen.js';
-import { zaalHtml, naamBij, titelBij, teOpenen } from './zaal.js';
+import { zaalHtml, naamBij, titelBij, teOpenen, misHtml } from './zaal.js';
 
 const tk = (k, v) => t('groepen.' + k, v), PER = 20;
 
@@ -34,6 +34,13 @@ function activiteit(a) {
     <div><p class="gakop"><b>${naam}</b><span>${fmtMoment(a.gezienOp ?? a.moment)}</span></p><p class="gawat">${wat}</p>${a.citaat ? `<p class="citaat">${esc(p.jij ? a.citaat : maskeer(a.citaat))}</p>` : ''}</div>${posters(a)}</li>`;
 }
 
+/** Wat iedereen deed. Staat er op de eerste pagina niets dat je hier ziet, dan blijft 'Meer' staan. Lukte het ophalen niet, dan staat dat er, behalve als de zaal
+ *  erboven het al zegt. */
+function activiteiten(s, n) {
+  const mis = s.itemsMis && !s.zaal.some(x => x.mis), meer = s.items.length > n || s.meer; if (!s.items.length && !meer && !mis) return '';
+  return `<div class="gakopvak">${sectieKop(tk('activiteit'))}</div>${mis ? `<div class="gamis">${misHtml(s.itemsMis)}</div>` : `<ul class="gact">${s.items.slice(0, n).map(activiteit).join('')}</ul>`}${
+    meer ? `<div class="gameer">${button({ label: t('vrienden.meer'), act: 'groepMeer' })}</div>` : ''}`;
+}
 export function drawGroep(d) {
   const s = bron().groep(d.id), g = s.groep; if (!g) return drawZonderGroep(s);
   const naam = maskeer(g.naam), chat = g.gesprek && bron().gesprek(g.gesprek).info, n = d.n || PER;
@@ -41,7 +48,7 @@ export function drawGroep(d) {
   openSheet(`${kopBalk({ teken: groepsTeken(g.leden, 44), titel: esc(naam), onder: esc(ledenTekst(g.leden, g.aantal)), rechts: { attr: `data-groep-menu="${esc(g.id)}"`, label: esc(tk('meer', { naam })) } })}
     <div class="groep">${zaalHtml(s.zaal, d.gekozen, naam)}
     ${chat ? `<div class="gchatvak"><button class="gchat" data-act="groepChat">${svg('quote', 2.1)}<span><b>${tk('chat')}</b><small>${regelVan(chat)}</small></span>${teller(g.ongelezen, g.gedempt)}</button></div>` : ''}
-    ${s.items.length ? `<div class="gakopvak">${sectieKop(tk('activiteit'))}</div><ul class="gact">${s.items.slice(0, n).map(activiteit).join('')}</ul>${s.items.length > n || s.meer ? `<div class="gameer">${button({ label: t('vrienden.meer'), act: 'groepMeer' })}</div>` : ''}` : ''}</div>`, { kaal: true, tabs: true, smal: true });
+    ${activiteiten(s, n)}</div>`, { kaal: true, tabs: true, smal: true });
   const z = $('#g-zaal'); if (!z) return;
   z.scrollTop = d.rol || 0; z.addEventListener('scroll', () => { d.rol = z.scrollTop }, { passive: true });
 }

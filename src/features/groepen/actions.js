@@ -7,18 +7,22 @@ import { t } from '../../core/i18n/index.js';
 import { $ } from '../../core/dom.js';
 import { bron, opWijziging } from '../vrienden/bron.js';
 import { kiesStoel } from './zaal.js';
-import { zetNieuweGroep } from './nieuw-screen.js';
+import { zetNieuweGroep, zetWie } from './nieuw-screen.js';
 import { magMaken, LEDEN_MAX } from './logic.js';
 
 const open = k => { const d = topS(); return d && d.k === k ? d : null };
 /** Het lukte niet: waarom, in een zin. */
 export const mis = f => { feedback('fout'); toast(t('groepen.fout.' + f, { n: LEDEN_MAX })) };
 
-// In het echt komen leden, films en berichten later binnen: het open scherm opnieuw tekenen. Typ je een naam of kies je wie erbij komt, dan alleen als jij er niet meer in zit.
+// In het echt komen leden, films en berichten later binnen: het open scherm opnieuw tekenen. Typ je een naam of kies je wie erbij komt, dan alleen als jij er niet meer in zit;
+// en als er iets aan je vrienden veranderde (wat = 'persoon'), alleen de lijst met wie erbij kan.
 opWijziging(wat => {
-  const d = topS(), id = d?.groep || d?.id; if (wat || !d || bron().voorbeeld) return;
-  if (d.k === 'groep' || (d.k === 'groepMenu' && !d.hernoem) || ((d.k === 'groepMenu' || (d.k === 'nieuweGroep' && d.groep)) && !bron().groep(id).groep)) keepTop();
+  const d = topS(), id = d?.groep || d?.id; if (!d || bron().voorbeeld || (wat && wat !== 'persoon')) return;
+  const eruit = () => !bron().groep(id).groep; if (d.k === 'nieuweGroep' && !(d.groep && eruit())) return zetWie(d);
+  if (!wat && (d.k === 'groep' || d.k === 'nieuweGroep' || (d.k === 'groepMenu' && (!d.hernoem || eruit())))) keepTop();
 });
+/** Wat er in 'Nieuwe groep' staat. */
+const inhoud = d => JSON.stringify([d.naam?.trim(), d.leden]), kan = d => (d.groep ? d.leden.length > 0 : magMaken(d.naam, d.leden));
 
 registerAttrs({
   groep: (b, e, v) => naar({ k: 'groep', id: v }),
@@ -32,15 +36,17 @@ registerAttrs({
   }
 }, { account: 'vrienden' });
 registerActions({
-  nieuweGroep: () => show({ k: 'nieuweGroep' }),
+  nieuweGroep: () => show({ k: 'nieuweGroep', ...bron().nogTeMaken?.() }),
   groepPlus() { const d = topS(); if (d) show({ k: 'nieuweGroep', groep: d.id }) },
   groepChat() { const d = open('groep'), id = d && bron().groep(d.id).groep?.gesprek; if (id) naar({ k: 'gesprek', id }) },
   groepMeer() { const d = open('groep'); if (!d) return; d.n = (d.n || 20) + 20; bron().meerGroep?.(d.id, d.n); keepTop() },
   groepOpnieuw: () => { const d = open('groep') || open('groepMenu') || open('groepLeden'); if (d) { bron().laadGroep?.(d.id); keepTop() } },
   async groepMaak() {
-    const d = open('nieuweGroep'); if (!d || d.bezig || !(d.groep ? d.leden.length : magMaken(d.naam, d.leden))) return;
-    d.bezig = true; d.nieuwId ??= crypto.randomUUID();   // nog eens proberen maakt geen tweede groep
-    const r = await (d.groep ? bron().voegToe(d.groep, d.leden) : bron().maakGroep({ id: d.nieuwId, naam: d.naam.trim(), leden: d.leden })); d.bezig = false;
+    const d = open('nieuweGroep'); if (!d || d.bezig || !kan(d)) return;
+    d.bezig = true; d.nieuwId ??= crypto.randomUUID(); let r, wat;   // nog eens proberen maakt geen tweede groep
+    do { wat = inhoud(d); r = await (d.groep ? bron().voegToe(d.groep, d.leden) : bron().maakGroep({ id: d.nieuwId, naam: d.naam, leden: d.leden })) }
+    while (!r.fout && topS() === d && inhoud(d) !== wat && kan(d));   // koos je intussen nog iemand, dan hoort die er ook in
+    d.bezig = false;
     if (r.fout) return mis(r.fout);
     feedback('gelukt'); if (topS() !== d) return;
     if (d.groep) back(); else show({ k: 'groep', id: r.id }, { fresh: true });
