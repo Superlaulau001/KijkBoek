@@ -92,8 +92,8 @@ function zetStreep(d, s) {
 }
 function berichtenHtml(d, s, knip) {
   const mis = s.stand === 'weg' ? `<p class="vstand" role="status">${s.dicht ? tk('groepDicht') : s.eruit ? t('groepen.eruit') : foutTekst('niet-gevonden')}</p>` : standHtml(s, laadFout, 'gesprekOpnieuw');
-  // nog niet geladen of geen verbinding: dan staat wat jij typte er wel al onder
-  if (mis) return mis + (s.stand !== 'weg' && s.berichten.length ? regelsHtml(regels(s.berichten, null), { groep: !!s.info?.groep, open: d.open, gelezen: null, foutTekst, gesprek: d.id, dicht: !s.kanSturen }) : '');
+  // nog niet geladen, geen verbinding, of het gesprek is weg: dan staat wat jij typte er wel onder
+  if (mis) return mis + (s.berichten.length ? regelsHtml(regels(s.berichten, null), { groep: !!s.info?.groep, open: d.open, gelezen: null, foutTekst: s.stand === 'weg' ? () => foutTekst('anders') : foutTekst, gesprek: d.id, dicht: !s.kanSturen }) : '');
   const regel = regelHtml(s.info);
   if (!s.berichten.length) return regel + leegGesprek(s.info);
   const i = begin(d, s.berichten, knip), meer = i || s.meer ? button({ label: s.laadtMeer ? tk('laden') : tk('ouder'), act: 'gesprekMeer', attrs: s.laadtMeer ? { disabled: 'disabled' } : {} }) : '';
@@ -103,10 +103,12 @@ function berichtenHtml(d, s, knip) {
 /** De film die klaarstaat om mee te sturen, boven het tekstvak. */
 const klaarHtml = d => (d.film ? `<div class="gklaar">${bigPoster(d.film.id, d.film.titel, 'w154')}<b>${esc(d.film.titel)}</b><button data-act="filmWeg" aria-label="${esc(tk('filmWeg', { t: d.film.titel }))}">${svg('x', 2.2)}</button></div>` : '');
 const nieuwKnop = `<button class="gomlaag" data-act="gesprekOnder" hidden>${svg('down', 2.4)}<span></span></button>`;
+/** Je kunt hier niet meer schrijven, maar je was al aan het typen: dat blijft staan, dan kun je het nog kopiëren. */
+const restHtml = d => { const tekst = conceptVan(d.id).trim(); return tekst ? `<p class="grest"><span class="vo">${tk('fout.anders')} </span>${esc(tekst)}</p>` : '' };
 /** kan: true = invoervak, null = er is geen gesprek (meer), en anders alleen lezen: 'geschorst', of 'dicht' (jullie zijn geen vrienden meer, of er is iemand geblokkeerd). */
 function voetHtml(d, kan) {
-  if (kan === null) return '<div class="gvoet"></div>';
-  if (kan !== true) return `<div class="gvoet">${nieuwKnop}<p class="gdicht">${tk(kan)}</p></div>`;
+  if (kan === null) return `<div class="gvoet">${restHtml(d)}</div>`;
+  if (kan !== true) return `<div class="gvoet">${nieuwKnop}${restHtml(d)}<p class="gdicht">${tk(kan)}</p></div>`;
   return `<div class="gvoet">${nieuwKnop}<div id="g-klaar">${klaarHtml(d)}</div><div class="ginvoer">
   <button class="gplus" data-act="filmKiezen" aria-label="${tk('filmSturen')}">${svg('filmplus', 2)}</button>
   <textarea id="ch-tekst" rows="1" maxlength="${MAX_TEKENS}" enterkeyhint="send" placeholder="${tk('plaats')}" aria-label="${tk('plaats')}">${esc(conceptVan(d.id))}</textarea>

@@ -18,8 +18,8 @@ import { drawZonderGroep } from './weg-screen.js';
 import { naamBij, teOpenen } from './zaal.js';
 
 const tk = (k, v) => t('groepen.' + k, v);
-/** Onder de titel: van welke groep, en hoeveel het er zijn. Een lange naam wordt korter, het aantal staat er altijd. */
-const onder = g => `<span class="nvan">${tk('ledenVan', { naam: `<span>${esc(maskeer(g.naam))}</span>`, wie: tk('mensen', { n: g.leden.length }) })}</span>`;
+/** Onder de titel: hoeveel het er zijn, en van welke groep. Een lange naam wordt korter; het aantal staat vooraan, dus altijd in beeld. */
+const onder = g => tk('ledenVan', { naam: esc(maskeer(g.naam)), wie: tk('mensen', { n: g.leden.length }) });
 
 /** Een beheerder krijgt met een tik het kleine venster, een ander gaat meteen naar het profiel. Bij jezelf valt niets te doen. */
 function rij(p, baas) {

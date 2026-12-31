@@ -12,7 +12,8 @@ const { zetClientVoorTest } = await import('../src/core/auth/supabase.js'), { la
 const { addTexts } = await import('../src/core/i18n/index.js'); addTexts('nl', (await import('../src/features/chat/nl.json', { with: { type: 'json' } })).default, 'chat');   // niet chat/index.js: die gaat live, en dan stopt de test niet
 await import('../src/features/groepen/index.js'); await import('../src/features/chat/gesprek-actions.js');
 const B = await import('../src/features/vrienden/echt-bron.js'), C = await import('../src/features/chat/logic.js');
-const { vergeetGroepen } = await import('../src/features/groepen/echt-bron.js');
+const { vergeetGroepen } = await import('../src/features/groepen/echt-bron.js'), { zetConcept } = await import('../src/features/chat/concept.js');
+const { chatDeel } = await import('../src/features/chat/lijst-screen.js'), { groepenDeel } = await import('../src/features/groepen/kaart-screen.js');
 
 const CLUB = '22222222-0000-4000-8000-000000000001', DAG = '2026-12-20T10:00:00.000000+00:00', EVIL = '<img src=x onerror=alert(1)>';
 const NAAM = { anna: 'Anna', milan: 'Milan', wout: 'Wout', vera: 'Vera', gemeen: EVIL }, m = n => ({ gebruikersnaam: n, weergavenaam: NAAM[n] });
@@ -46,7 +47,7 @@ test('een trage server: de knop zegt dat hij bezig is, nog eens tikken doet niet
   await naarLeden(); let ja; wachtOp.haal_weg = new Promise(r => { ja = r }); await vraag('vera', 'lidWeg');
   assert.match(tekst(), /Vera ziet de groep .* Bezig…$/); assert.match(beeld(), /data-act="lidWeg"[^>]*disabled/); await druk('lidWeg'); await druk('lidWeg'); assert.equal(TEL('haal_weg'), 1);
   assert.equal(B.groep(CLUB).groep.aantal, 4); assert.equal(melding(), ''); ja(); await rust(200);
-  assert.equal(melding(), 'Vera is uit de groep gehaald'); assert.deepEqual([topS().k, namen()], ['groepLeden', ['Jij', 'Milan', 'Wout']]); assert.match(tekst(), /^Leden Filmclub, 3 mensen/);
+  assert.equal(melding(), 'Vera is uit de groep gehaald'); assert.deepEqual([topS().k, namen()], ['groepLeden', ['Jij', 'Milan', 'Wout']]); assert.match(tekst(), /^Leden 3 mensen in Filmclub/);
   back(); assert.match(tekst(), /^Filmclub 3 mensen Leden 3/); back(); assert.equal(B.groepen().lijst[0].aantal, 3);
 });
 
@@ -104,6 +105,20 @@ test('je hebt de groepschat open en wordt eruit gehaald: de naam blijft staan, z
   assert.equal(deel('.gvoet').outerHTML, '<div class="gvoet"></div>'); assert.deepEqual(B.gesprekken().lijst, []); closeSheet();
   show({ k: 'gesprek', id: CLUB }, { fresh: true }); assert.equal(tekst(), EERUIT); assert.doesNotMatch(beeld(), /ch-tekst|data-groep-menu/);
   leden = ['anna', 'milan']; await C.laadGesprekken({ opnieuw: true }); await rust(); closeSheet(); show({ k: 'gesprek', id: CLUB }, { fresh: true }); assert.match(beeld(), /id="ch-tekst"/, 'zet iemand je er weer in, dan gaat het gewoon verder');
+});
+
+// Keuring 29 december 2026, onder 'Kleinigheden': je zag alleen nog dat je er niet meer in zat, en wat je typte was weg
+test('wat je al typte, en wat er net niet meer in mocht, blijft staan als je eruit gehaald wordt: dan kun je het nog kopiëren', async () => {
+  B.gesprekken(); await rust(); show({ k: 'gesprek', id: CLUB }, { fresh: true }); await rust(); zetConcept(CLUB, 'Zullen we <b>vrijdag</b>?'); await jijEruit();
+  let voet = deel('.gvoet').outerHTML; assert.match(voet, /<p class="grest">.*Zullen we &lt;b&gt;vrijdag&lt;\/b&gt;\?<\/p>/s); assert.doesNotMatch(voet, /textarea|stuurBericht/); closeSheet(); zetConcept(CLUB, '');
+  leden = ['anna', 'milan']; await C.laadGesprekken({ opnieuw: true }); await rust(); show({ k: 'gesprek', id: CLUB }, { fresh: true }); await rust();   // je bent er weer in, en nu merk je het pas bij het versturen
+  leden = ['milan']; stuk = { stuur: 'niet-gevonden' }; await B.stuur(CLUB, { tekst: 'Tot vrijdag dan!' }); await rust(200);
+  assert.match(tekst(deel('#ch-berichten').innerHTML), /^Je zit niet meer in deze groep\. .*Tot vrijdag dan! .*Niet verstuurd\. Verwijderen$/); assert.doesNotMatch(deel('#ch-berichten').innerHTML, /data-bericht-opnieuw/, 'dat lukt toch niet'); voet = deel('.gvoet').outerHTML; assert.equal(voet, '<div class="gvoet"></div>');
+});
+
+test('een gedempte groep herken je: in de lijst met gesprekken en op zijn kaart', async () => {
+  const teken = html => (html.match(/class="vstil"/g) || []).length; B.gesprekken(); await rust(); assert.deepEqual([teken(chatDeel()), teken(groepenDeel())], [0, 0]);
+  await B.demp(CLUB, true); assert.deepEqual([teken(chatDeel()), teken(groepenDeel())], [1, 1]); for (const html of [chatDeel(), groepenDeel()]) assert.match(tekst(html), /Filmclub.* gedempt/, 'en VoiceOver zegt het');
 });
 
 test('je staat op de groep, in het menu, bij de leden, of bij één lid en wordt eruit gehaald: overal dezelfde zin', async () => {

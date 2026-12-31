@@ -86,7 +86,9 @@ export function gesprek(id) {
   if ((inGroep && !g && weet) || (s.stand === 'fout' && s.fout === 'niet-gevonden')) {
     // de kop blijft staan, dan weet je welke groep het was. Die van de quiz brengt je ook als de quiz is afgezegd nog naar de quizpagina
     const info = inGroep ? rij({ ...i, id, ongelezen: 0, laatste: null }) : null, quiz = info?.soort === 'quiz';
-    return { stand: 'weg', info, kanSturen: false, berichten: [], dicht: quiz ? info.groep.naam : null, eruit: !!info && !quiz };
+    // wat jij net nog wilde sturen blijft staan, dan kun je het nog kopiëren
+    const nog = s.berichten.filter(b => b.vanMij && b.volgnr == null).map(b => berichtVan(b, inGroep ? zender(i, b) : persoonVan({}), kijkVan));
+    return { stand: 'weg', info, kanSturen: false, berichten: nog, dicht: quiz ? info.groep.naam : null, eruit: !!info && !quiz };
   }
   const ander = i && !inGroep && met(i), nieuw = weet ? 0 : null;   // staat hij niet in de lijst, dan is er nog niets geschreven
   // een lijst van de vorige keer weet niet tot waar je intussen las
@@ -107,7 +109,7 @@ export const meerBerichten = id => C.meerBerichten(id);
 /** Alles van iemand, met de stand 'prive' erbij. Haalt niets op: zie laadSamen. */
 export function samen(id) {
   const s = P.profielVanStand(id), pr = s.profiel, p = { ...persoon(id), prive: !!pr && !pr.films_zichtbaar };
-  const basis = { persoon: p, bio: pr?.bio || '', sinds: p.vriend && L.persoon(id).sinds ? Date.parse(L.persoon(id).sinds) : null, relatie: p.status };
+  const basis = { persoon: p, bio: pr?.bio || '', sinds: p.vriend && s.stand !== 'weg' && L.persoon(id).sinds ? Date.parse(L.persoon(id).sinds) : null, relatie: p.status };
   if (s.stand !== 'ok') return { ...basis, stand: s.stand, fout: s.fout };
   if (p.prive) return { ...basis, stand: 'prive' };
   if (!s.compleet) return { ...basis, stand: s.fout ? 'fout' : 'laden', fout: s.fout };

@@ -18,6 +18,9 @@ export const tekstVan = b => (b.van.jij || b.van.fillem ? b.tekst : maskeer(b.te
 /** Hoeveel je nog niet las. Boven de 99 doet het precieze aantal er niet meer toe: in een volle quizgroep zijn het er zo duizend. */
 export const teller = (n, stil = false) => (n ? `<span class="vteller${stil ? ' stil' : ''}"><span class="vo">${tk('ongelezen', { n: n > 99 ? '99+' : n })}</span><span aria-hidden="true">${n > 99 ? '99+' : n}</span></span>` : '');
 
+/** Een groep die je dempte: daar krijg je geen meldingen van. */
+export const stilTeken = aan => (aan ? `<span class="vstil">${svg('mute', 2)}<span class="vo">${tk('gedempt')}</span></span>` : '');
+
 /** Eén regel over het laatste bericht: 'Sara: Ik neem popcorn mee', 'Jij: …', 'Stuurde Flow' of de vraag van een stemming. In een groep staat er een naam voor,
  *  maar alleen het eerste woord: een lange naam zou het bericht zelf uit de regel duwen. */
 export function voorproef(b, inGroep) {
@@ -36,7 +39,7 @@ const naamVan = l => (l.groep ? maskeer(l.groep.naam) : l.met.naam);
 function rijHtml(l) {
   const f = l.film, stil = isStil(l), nieuw = l.ongelezen && !stil;
   return `<li><button class="vrij${nieuw ? ' nieuw' : ''}" data-gesprek="${esc(l.id)}">${l.groep ? groepsTeken(l.groep.leden, 54) : gezicht(l.met, 54)}
-    <span class="vrt"><span class="vrk"><b>${esc(naamVan(l))}</b><span>${fmtKort(l.moment)}</span></span><span class="vrl">${regelVan(l)}${teller(l.ongelezen, stil)}</span></span>
+    <span class="vrt"><span class="vrk"><b>${esc(naamVan(l))}</b>${stilTeken(l.gedempt)}<span>${fmtKort(l.moment)}</span></span><span class="vrl">${regelVan(l)}${teller(l.ongelezen, stil)}</span></span>
     ${f ? `<span class="vrp">${poster(f.id, 'w92', f.titel) || phHtml(f.titel, true)}<span class="vo">${esc(tk('over', { t: f.titel }))}</span></span>` : ''}</button></li>`;
 }
 /** Wie jou vroeg: tik = zijn profiel, met rechts nee en ja. */

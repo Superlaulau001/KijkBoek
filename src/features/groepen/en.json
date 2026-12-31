@@ -37,7 +37,7 @@
   "iedereenErin": "All your friends are already in this group.",
   "vol": "A group fits {n} people.",
   "leden": "Members",
-  "ledenVan": "{naam}, {wie}",
+  "ledenVan": "{wie} in {naam}",
   "zoek": "Find someone",
   "beheerder": "admin",
   "bezig": "Working…",

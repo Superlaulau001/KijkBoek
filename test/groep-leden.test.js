@@ -23,7 +23,7 @@ test('het menu: de leden staan achter een eigen knop, met erbij hoeveel het er z
 });
 
 test('een kleine groep waar je geen beheerder bent: geen zoekveld, geen letters, en een tik is het profiel', async () => {
-  await naarLeden(ZONDAG); assert.match(tekst(), /^Leden Zondagfilm, 4 mensen Jij Milan/); assert.doesNotMatch(beeld(), /gl-zoek/);
+  await naarLeden(ZONDAG); assert.match(tekst(), /^Leden 4 mensen in Zondagfilm Jij Milan/); assert.doesNotMatch(beeld(), /gl-zoek/);
   assert.deepEqual(rijen(), [['Jij', '', ''], ['Milan', '@milan.kijkt beheerder', 'vriend'], ['Jip', '@jip.kijkt', 'vriend'], ['Sara', '@sara.kijkt', 'vriend']]);
 });
 
@@ -52,7 +52,7 @@ test('iemand uit de groep halen: eerst de uitleg, een dubbeltik telt niet, en da
   assert.match(tekst(), /Sara ziet de groep en de groepschat dan niet meer, en krijgt hier geen bericht van\. Ja, eruit halen$/); assert.deepEqual(knoppen(), [['Ja, eruit halen', 'lidWeg']]); assert.match(beeld(), /aria-describedby="gl-uitleg"/);
   denk(100); await druk('lidWeg'); assert.ok(lid(CLUB, 'Sara'), 'een dubbeltik is geen ja'); denk(); await druk('lidWeg'); assert.equal(lid(CLUB, 'Sara'), undefined);
   assert.equal(document.querySelector('#toast').textContent, 'Sara is uit de groep gehaald'); assert.deepEqual(stapel().map(d => d.k), ['groep', 'groepMenu', 'groepLeden'], 'terug op de lijst');
-  assert.match(tekst(), /^Leden Filmclub, 22 mensen/); assert.ok(!rijen().some(r => r[0] === 'Sara')); back(); assert.match(tekst(), /^Filmclub 22 mensen Leden 22/); back(); assert.match(tekst(), /^Filmclub 22 mensen/);
+  assert.match(tekst(), /^Leden 22 mensen in Filmclub/); assert.ok(!rijen().some(r => r[0] === 'Sara')); back(); assert.match(tekst(), /^Filmclub 22 mensen Leden 22/); back(); assert.match(tekst(), /^Filmclub 22 mensen/);
   assert.equal(B.groepen().lijst.find(g => g.id === CLUB).aantal, 22);
 });
 
@@ -69,7 +69,7 @@ test('de ene vraag is geen ja op de andere, en sluit je het venster, dan begint 
 });
 
 test('in het Engels, en iemand die er intussen niet meer is', async () => {
-  setSetting('taal', 'en'); await naarLeden(CLUB); assert.match(tekst(), /^Members Film club, 23 people You admin/); await tikOp('groepLid', 'demo-sara'); assert.deepEqual(knoppen().map(k => k[0]), ['View profile', 'Make admin', 'Remove from group']);
+  setSetting('taal', 'en'); await naarLeden(CLUB); assert.match(tekst(), /^Members 23 people in Film club You admin/); await tikOp('groepLid', 'demo-sara'); assert.deepEqual(knoppen().map(k => k[0]), ['View profile', 'Make admin', 'Remove from group']);
   await druk('lidBeheerder'); assert.match(tekst(), /Sara will also be able to change the name and remove people from the group, including you\. You can't undo this\. Yes, make admin$/); back();
   await tikOp('groepLid', 'demo-sara'); show({ k: 'profiel' }); B.haalWeg(CLUB, 'demo-sara'); back(); await rust();
   assert.equal(tekst(), 'Sara Sara is no longer in this group.'); assert.deepEqual(knoppen(), []);
