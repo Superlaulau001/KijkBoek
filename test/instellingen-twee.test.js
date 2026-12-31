@@ -12,6 +12,9 @@ const { store } = await import('../src/core/store/index.js'); await import('../s
 await import('../src/features/instellingen/index.js');
 const { show, closeSheet } = await import('../src/core/sheets.js'), { t } = await import('../src/core/i18n/index.js');
 const { cacheSet } = await import('../src/core/cache.js'), { provKey } = await import('../src/core/diensten.js'), { flags } = await import('../src/flags.js');
+const { handle } = await import('../src/core/actions.js');
+/** De knop van een dienst die nog uit staat. Een tik past alleen die knop aan, niet het hele scherm. */
+const knop = (nr, vinkje) => ({ dataset: { svc: String(nr) }, matches: () => vinkje, getAttribute: () => 'false', setAttribute() {}, querySelector: () => ({ classList: { add() {} } }), classList: { toggle: () => true } });
 const beeld = () => document.querySelector('#panel').innerHTML, server = nepServer({ user_id: 'acc-1', start: Date.now(), loopt: true }), id = crypto.randomUUID();
 let stop = () => {}; after(() => { closeSheet(); return stop() });   // ook als een test mislukt: anders houdt de sync hem open
 /** Op het andere toestel kies je deze diensten, en dit toestel haalt dat op. */
@@ -33,4 +36,10 @@ for (const s of SCHERMEN) test(`${s.waar}, waar je ze kiest: wat aan staat`, asy
   flags.instellingenLijst = s.lijst; await daar([8, 337]); cacheSet(provKey(), { at: Date.now(), l: [[8, 'Netflix', '', 1], [337, 'Disney Plus', '', 2], [119, 'Prime', '', 3]] });
   const aan = () => (beeld().match(/<button[^>]*data-svc="\d+"[^>]*>/g) || []).filter(b => /aria-(pressed|checked)="true"/.test(b)).map(b => +/data-svc="(\d+)"/.exec(b)[1]);
   show(s.diensten); assert.deepEqual(aan(), [8, 337]); await daar([8]); assert.deepEqual(aan(), [8]); await daar([8, 119]); assert.deepEqual(aan(), [8, 119]); closeSheet();
+});
+
+for (const s of SCHERMEN) test(`${s.waar}: je tikt een dienst aan, en op je andere toestel gaat hij weer uit`, async () => {
+  flags.instellingenLijst = s.lijst; await daar([8]); show(s.diensten); const p = document.querySelector('#panel'), stond = p.innerHTML;
+  p.innerHTML = 'zoals je tik het achterliet'; handle(knop(119, s.lijst), {}); await store.syncNu(); assert.deepEqual(store.prefs.get('diensten'), [8, 119]);
+  await daar([8]); assert.equal(p.innerHTML, stond, 'het vinkje staat er weer zoals het bewaard is'); closeSheet();
 });
