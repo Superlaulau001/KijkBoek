@@ -42,6 +42,9 @@
     "niet-bevestigd": "Please confirm your email address first.",
     "code": "That code is wrong or has expired. Ask for a new one.",
     "zelfde": "Choose a different password than your old one.",
+    "oud": "That's not your current password. Forgotten it? Log out and choose 'Forgot password?'.",
+    "zelfdeAdres": "This is already your email address.",
+    "bezet": "That address already belongs to another account.",
     "gesloten": "Creating new accounts isn't possible right now.",
     "te-vaak": "Too many tries. Wait a few minutes.",
     "net-gestuurd": "A code was just sent. You can ask for a new one in a minute.",
@@ -110,5 +113,14 @@
   "stand": { "veilig": "Everything is safe in your account", "films": "Your films are safe in your account", "wacht": { "one": "1 change isn't in your account yet", "other": "{n} changes aren't in your account yet" }, "wachtUitleg": { "one": "It goes there by itself once you have internet.", "other": "They go there by themselves once you have internet." } },
   "eerstDownloaden": "Download my data first",
   "bewaard": "Saved",
-  "weg": { "onder": "Your account and everything in it", "vraag": "Delete your account?", "films": "All your films, stars and lists", "uitleg": "This can't be undone. You can make a new account afterwards. Also remove the app from your other devices: until then a copy stays there." }
+  "weg": { "onder": "Your account and everything in it", "vraag": "Delete your account?", "films": "All your films, stars and lists", "uitleg": "This can't be undone. You can make a new account afterwards. Also remove the app from your other devices: until then a copy stays there." },
+  "adresLeeg": "name@example.com",
+  "codeNaar": "We sent a code to {email}.",
+  "wijzig": {
+    "wachtwoord": "Change password", "toestellen": "You'll have to log in again on your other devices.", "nu": "Your current password", "nieuw": "New password", "jouw": "Your password",
+    "opslaan": "Save", "opslaanBezig": "Saving…", "opgeslagen": "Saved", "wachtwoordKlaar": "Your password has been changed.",
+    "adres": "New email address", "adresUitleg": "We'll send a code to your new address. Until you enter it, {email} keeps working.",
+    "stuurCode": "Send the code", "stuurCodeBezig": "Sending code…", "verstuurd": "Sent", "codeOok": "Now enter the code we sent to {email}.",
+    "verder": "Continue", "verderBezig": "Checking code…", "veranderd": "Changed", "adresKlaar": "Your email address is now {email}.", "opnieuwGestuurd": "Sent again"
+  }
 }

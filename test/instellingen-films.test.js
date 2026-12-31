@@ -83,7 +83,7 @@ test('lukt wissen niet, dan is er niets weg. Is het niet zeker en blijkt het lat
 });
 
 test('account: je adres, en onderaan verwijderen, met een eigen venster dat eerst vraagt', async () => {
-  pagina('account'); assert.match(kaal(), /Account\|E-mailadres\|noor@test\.invalid\|Account verwijderen\|Je account en alles wat erin staat$/); assert.doesNotMatch(html(), /opnieuwBeginnen|data-act="wipe"/, 'opnieuw beginnen staat op een andere pagina');
+  pagina('account'); assert.match(kaal(), /Account\|E-mailadres\|noor@test\.invalid\|Wachtwoord veranderen\|Account verwijderen\|Je account en alles wat erin staat$/); assert.doesNotMatch(html(), /opnieuwBeginnen|data-act="wipe"/, 'opnieuw beginnen staat op een andere pagina');
   dispatch('accountWeg'); assert.match(kaal(), /Account verwijderen\?\|Dit gaat weg\|Je account en je vrienden\|Al je films, sterren en lijsten\|Dit kan niet terug\. Je kunt daarna wel een nieuw account maken\./); assert.doesNotMatch(kaal(), /Dit blijft/);
   dispatch('accountVerwijderen'); assert.match(kaal(), /\|Tik nog een keer\|/); await wacht(20); assert.deepEqual(verwijderd, []); await wacht(650); dispatch('accountVerwijderen'); await wacht(30);
   assert.deepEqual(verwijderd, ['acc-1']); assert.equal(S.topS().k, 'accountWeg', 'mislukt: je blijft waar je was'); assert.match(kaal(), /\|Account verwijderen\|/); assert.equal($('#toast').textContent, t('account.verwijderFout.mislukt'));

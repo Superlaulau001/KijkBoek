@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { APP_NAME, CONTACT } from '../src/app.config.js';
 import { achtergrondUit } from '../tools/ios-native.mjs';
 import { SERVER_VOORKEUREN } from '../src/core/store/servervorm.js';
+import { CODE_CIJFERS } from '../src/core/auth/project.js';
 
 const lees = (p, soort = 'utf8') => readFileSync(new URL('../' + p, import.meta.url), soort);
 
@@ -22,6 +23,10 @@ test('het privacybeleid, de voorwaarden en de inlogmails noemen dezelfde naam, e
     const kopjes = taal => html.split(`<article data-lang="${taal}">`)[1].split('</article>')[0].match(/<h[123]>|<li>|<tr>/g).join(''); assert.equal(kopjes('nl'), kopjes('en'), p);
   }
   for (const s of [`"sender_name": "${APP_NAME}"`, `"subject": "Your ${APP_NAME} code"`, `"subject": "Your new ${APP_NAME} password"`]) assert.ok(mail.includes(s), s);
+});
+
+test('de vakjes voor de code uit de mail: net zoveel als de server cijfers stuurt', () => {
+  assert.equal(CODE_CIJFERS, +lees('supabase/config.jsonc').match(/"email": \{[\s\S]*?"otp_length": (\d+)/)[1]);
 });
 
 const taal = t => lees('public/privacy.html').split(`<article data-lang="${t}">`)[1].split('</article>')[0];

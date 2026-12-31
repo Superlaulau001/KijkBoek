@@ -42,6 +42,9 @@
     "niet-bevestigd": "Bevestig eerst je e-mailadres.",
     "code": "Die code klopt niet of is verlopen. Vraag een nieuwe aan.",
     "zelfde": "Kies een ander wachtwoord dan je oude.",
+    "oud": "Dat is niet je wachtwoord van nu. Weet je het niet meer? Log uit en kies 'Wachtwoord vergeten?'.",
+    "zelfdeAdres": "Dit is al je e-mailadres.",
+    "bezet": "Dat adres hoort al bij een ander account.",
     "gesloten": "Nieuwe accounts maken kan nu even niet.",
     "te-vaak": "Even te vaak geprobeerd. Wacht een paar minuten.",
     "net-gestuurd": "Er is net een code gestuurd. Over een minuut kun je een nieuwe vragen.",
@@ -110,5 +113,14 @@
   "stand": { "veilig": "Alles staat veilig op je account", "films": "Je films staan veilig op je account", "wacht": { "one": "1 wijziging staat nog niet op je account", "other": "{n} wijzigingen staan nog niet op je account" }, "wachtUitleg": { "one": "Die gaat vanzelf mee zodra je internet hebt.", "other": "Die gaan vanzelf mee zodra je internet hebt." } },
   "eerstDownloaden": "Eerst mijn gegevens downloaden",
   "bewaard": "Bewaard",
-  "weg": { "onder": "Je account en alles wat erin staat", "vraag": "Account verwijderen?", "films": "Al je films, sterren en lijsten", "uitleg": "Dit kan niet terug. Je kunt daarna wel een nieuw account maken. Haal de app ook van je andere toestellen: tot dan blijft daar een kopie staan." }
+  "weg": { "onder": "Je account en alles wat erin staat", "vraag": "Account verwijderen?", "films": "Al je films, sterren en lijsten", "uitleg": "Dit kan niet terug. Je kunt daarna wel een nieuw account maken. Haal de app ook van je andere toestellen: tot dan blijft daar een kopie staan." },
+  "adresLeeg": "naam@voorbeeld.nl",
+  "codeNaar": "We stuurden een code naar {email}.",
+  "wijzig": {
+    "wachtwoord": "Wachtwoord veranderen", "toestellen": "Op je andere toestellen log je daarna opnieuw in.", "nu": "Je wachtwoord van nu", "nieuw": "Nieuw wachtwoord", "jouw": "Je wachtwoord",
+    "opslaan": "Opslaan", "opslaanBezig": "Opslaan…", "opgeslagen": "Opgeslagen", "wachtwoordKlaar": "Je wachtwoord is veranderd.",
+    "adres": "Nieuw e-mailadres", "adresUitleg": "We sturen een code naar je nieuwe adres. Tot je die invult, blijft {email} gewoon werken.",
+    "stuurCode": "Stuur de code", "stuurCodeBezig": "Code versturen…", "verstuurd": "Verstuurd", "codeOok": "Nu nog de code die we naar {email} stuurden.",
+    "verder": "Verder", "verderBezig": "Code controleren…", "veranderd": "Veranderd", "adresKlaar": "Je e-mailadres is nu {email}.", "opnieuwGestuurd": "Opnieuw gestuurd"
+  }
 }

@@ -39,8 +39,7 @@ export const HERLAAD = { ms: 5000 };
 const poort = []; let poortStaat = false;
 /** De inlogpoort tonen als er niemand is ingelogd. fn({bewust, kwijt, bezig, bericht, scherm}) tekent hem (features/account). bewust = je logde zelf uit; kwijt =
  *  je was ingelogd, maar de sessie is weg; bezig = 'uitloggen' of 'verwijderen' loopt nog, het formulier komt zo; bericht = 'verwijderd', 'misschienVerwijderd' of
- *  een andere tekst van features/account die erbij moet staan;
- *  scherm = je kijkt rond zonder account en koos zelf voor dit scherm: je kunt ook weer terug. */
+ *  een andere tekst van features/account die erbij moet staan; scherm = je kijkt rond zonder account en koos zelf voor dit scherm: je kunt ook weer terug. */
 export const opPoort = fn => { poort.push(fn); };
 const toonPoort = (wat = {}) => { poortStaat = true; poort.forEach(f => f(wat)) };
 /** Iemand die rondkijkt wil inloggen of een account maken: 'inloggen' of 'registreren'. */
@@ -127,6 +126,7 @@ function afgemeld({ bericht } = {}) {
 async function sessieKlopt(account) {
   const s = await binnenTijd(sb.sessieVan(), SESSIE_WACHT.ms);
   if (s === false) return false;
+  if (s?.email && s.id === account.id && account.email && s.email !== account.email) onthoud(s);   // je veranderde je adres op een ander toestel
   return !(s && typeof s === 'object' && s.id && s.id !== account.id);
 }
 
@@ -187,6 +187,8 @@ export async function naInloggen(account) {
   stuurWachtend();   // raakte je je sessie kwijt, dan stond er misschien nog iets op dit toestel. Daar hoef je niet op te wachten
 }
 
+/** Je koos een ander e-mailadres, en de code ervan klopte. */
+export const zetAdres = email => { if (dit) onthoud({ id: dit, email }) };
 /** Het ingelogde account ({id, email}) of null. */
 export const ingelogd = () => (flags.accounts ? onthoudenAccount() : null);
 

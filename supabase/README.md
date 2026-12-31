@@ -7,7 +7,7 @@ De database en de serverfuncties van Fillem. Achtergrond: [docs/ARCHITECTURE.md]
 | `migrations/` | Alle wijzigingen aan de database, op volgorde. Alleen zo verandert hij, nooit door te klikken in het dashboard. |
 | `tests/database/` | Tests van de database (pgTAP): wie mag wat zien en veranderen. |
 | `functions/` | De serverfuncties: `tmdb` (filmgegevens), `account-verwijderen`, `meldingen-mail`, `ontdek-opruimen` en `backup` (elke nacht een versleutelde kopie, [docs/plan-backup.md](../docs/plan-backup.md)). |
-| `templates/` | De mails met een code. |
+| `templates/` | De mails met een code. `adres.html` en `adres-veranderd.html` staan nog niet op de server: [docs/adres-live.md](../docs/adres-live.md). |
 | `config.jsonc` | De instellingen van het project. |
 
 - **Eerst op je eigen Mac proberen:** `node tools/db-lokaal.mjs <map>` draait alle migraties en databasetests, zonder iets online te veranderen (welke map: zie bovenin dat bestand). Draai na een nieuwe migratie ook `node tools/backup-proef.mjs <map>`: is een backup van deze versie nog terug te zetten?

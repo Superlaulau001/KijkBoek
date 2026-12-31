@@ -28,5 +28,8 @@ function devProject() {
 
 /** Het project van de app: het echte project (sinds A4, 10 december). Tests (rls:test, db:test) blijven op PROJECTEN.test. */
 export const SUPABASE = devProject() || PROJECTEN.echt;
+/** Zoveel cijfers heeft een code in de mail: otp_length in supabase/config.jsonc (test/config.test.js vergelijkt ze). Zet je dat ooit anders, dan werkt een oude app
+ *  gewoon door: die neemt elke code van 6 tot 10 cijfers aan, je moet er dan alleen zelf op de knop tikken. */
+export const CODE_CIJFERS = 8;
 /** Praat de app (op de testserver) met het testproject? */
 export const opTestproject = SUPABASE === PROJECTEN.test;

@@ -32,17 +32,20 @@ export function beginPoort(basis = 'inloggen', loopt = '', scherm = basis) {
   else if (w && METCODE.includes(w.scherm)) { P.scherm = w.scherm; P.email = w.email } else P.scherm = scherm;
 }
 
+/** Ziet dit eruit als een e-mailadres, en als een code uit de mail? */
+export const emailGoed = email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((email || '').trim());
+export const codeGoed = code => /^[0-9]{6,10}$/.test((code || '').replace(/\s/g, ''));
+/** Wat er aan een nieuw wachtwoord schort: 'zwak', 'lang' of null (het is goed). */
+export function wachtwoordMis(w = '') {
+  if (w.length < MIN_WACHTWOORD || !/[a-z]/i.test(w) || !/[0-9]/.test(w)) return 'zwak';
+  return new TextEncoder().encode(w).length > MAX_WACHTWOORD ? 'lang' : null;
+}
 /** Controles vóór we iets naar de server sturen (de server controleert daarna nog eens). → foutsoort of null */
 export function controleer(scherm, v) {
-  const email = (v.email || '').trim();
-  if (['inloggen', 'registreren', 'vergeten'].includes(scherm) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'email';
+  if (['inloggen', 'registreren', 'vergeten'].includes(scherm) && !emailGoed(v.email)) return 'email';
   if (scherm === 'inloggen' && !v.wachtwoord) return 'leeg';
-  if ((scherm === 'code' || (scherm === 'nieuw' && !v.codeGoed)) && !/^[0-9]{6,10}$/.test((v.code || '').replace(/\s/g, ''))) return 'codevorm';
-  if (scherm === 'registreren' || scherm === 'nieuw' || (scherm === 'code' && v.wachtwoord !== undefined)) {
-    const w = v.wachtwoord || '';
-    if (w.length < MIN_WACHTWOORD || !/[a-z]/i.test(w) || !/[0-9]/.test(w)) return 'zwak';
-    if (new TextEncoder().encode(w).length > MAX_WACHTWOORD) return 'lang';
-  }
+  if ((scherm === 'code' || (scherm === 'nieuw' && !v.codeGoed)) && !codeGoed(v.code)) return 'codevorm';
+  if (scherm === 'registreren' || scherm === 'nieuw' || (scherm === 'code' && v.wachtwoord !== undefined)) { const mis = wachtwoordMis(v.wachtwoord); if (mis) return mis }
   if (scherm === 'registreren' && !v.leeftijd16) return 'leeftijd';
   return null;
 }

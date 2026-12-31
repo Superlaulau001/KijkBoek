@@ -1,7 +1,7 @@
 // Een nagebootste server voor alles rond je account en je profiel: een account maken met de code uit de mail, inloggen, je wachtwoord en e-mailadres veranderen
 // (Supabase Auth), en je profiel met je gebruikersnaam (migratie 7). Hij bewaakt dezelfde regels als de echte, en onthoudt wat er gevraagd is. Voor de
 // browserproeven (tabbladen-chrome.mjs, opstelling({leden})). Er gaat niets naar buiten, dus ook geen mail: de code is altijd CODE.
-export const CODE = '123456';
+export const CODE = '12345678';
 const VORM = /^[a-z0-9_]{3,20}$/, ABC = 'abcdefghjkmnpqrstuvwxyz23456789', RESERVE = ['admin', 'fillem', 'kijkboek', 'help'];
 const LEEG = [204, { type: 'application/json', body: Buffer.from('') }];   // gelukt, en er valt niets te vertellen
 const fout = (bericht, code = 'P0001') => [400, { code, message: bericht }], authFout = (code, bericht = code, status = 400) => [status, { code: status, error_code: code, msg: bericht }];
@@ -10,8 +10,8 @@ const fout = (bericht, code = 'P0001') => [400, { code, message: bericht }], aut
  * profielen: {[id]: {gebruikersnaam, weergavenaam, openbaar, code}}. bezet: namen van anderen. geblokkeerd: [{gebruikersnaam, weergavenaam}] (van iedereen).
  * mensen: [{id, email, wachtwoord}]. sessieVan(mens) maakt de sessie, en nieuwMens(email) het account van iemand die zich aanmeldt → {id, email}.
  */
-export function nepLeden({ profielen = {}, bezet = [], geblokkeerd = [], mensen = [], sessieVan, nieuwMens } = {}) {
-  let teller = 0;
+export function nepLeden({ profielen = {}, bezet = [], geblokkeerd = [], mensen = [], sessieVan: maakSessie, nieuwMens } = {}) {
+  let teller = 0; const sessieVan = ({ wachtwoord, bevestigd, nieuweEmail, data, ...m }) => maakSessie(m);   // wat de echte server ook nooit meestuurt
   const s = {
     profielen: structuredClone(profielen), bezet: new Set(bezet), geblokkeerd: [...geblokkeerd], mensen: mensen.map(m => ({ bevestigd: true, wachtwoord: 'geheim123', ...m })), log: [], mails: [],
     stuk: null,   // fn('POST rpc/maak_profiel') → [status, gegevens] als het verzoek mis moet gaan, of niets

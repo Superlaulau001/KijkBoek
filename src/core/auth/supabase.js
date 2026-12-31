@@ -118,6 +118,7 @@ export function foutSoort(e) {
   if (code === 'validation_failed' && /password/.test(bericht)) return 'lang';   // boven de 72 tekens
   if (code === 'email_address_invalid' || code === 'validation_failed') return 'email';
   if (code === 'signup_disabled') return 'gesloten';
+  if (code === 'email_exists') return 'bezet';   // een ander account heeft dit adres al
   if (code === 'same_password') return 'zelfde';
   if (/only request this after/.test(bericht)) return 'net-gestuurd';   // hooguit één mail per minuut: er is er net een onderweg
   if (e.status === 429 || /^over_/.test(code)) return 'te-vaak';
@@ -188,6 +189,31 @@ export const stuurOpnieuw = email => mailen(async () => uit(await geefClient().a
 /** Wachtwoord vergeten: stuurt een code. Supabase zegt niet of het adres bestaat. */
 export const vraagCode = email => mailen(async () => uit(await geefClient().auth.resetPasswordForEmail(email)));
 
+let misschien = null;   // het nieuwe wachtwoord van de vorige poging, als het antwoord daarop kwijtraakte: dan staat het misschien al
+/** Opnieuw inloggen met het account dat er al is: klopt je wachtwoord? De server wil het ook zelf, voor een ander wachtwoord (secure_password_change). Het adres
+ *  vragen we eerst op: misschien veranderde je dat op een ander toestel. Lukt het niet, dan blijf je gewoon ingelogd. → {ok} of {fout}, met 'oud' als het niet klopt */
+async function nogEensIn(wachtwoord) {
+  const { auth } = geefClient(), u = await auth.getUser(), email = u.data?.user?.email; if (!email) return { fout: foutSoort(u.error) || 'onbekend' };
+  const r = uit(await auth.signInWithPassword({ email, password: wachtwoord })); return r.fout === 'gegevens' ? { fout: 'oud' } : r;
+}
+/** Een ander wachtwoord. Je andere toestellen logt de server daarna uit, dit toestel niet: dat heeft net een verse sessie. → {ok} of {fout} */
+export const wijzigWachtwoord = (nu, nieuw) => veilig(async () => {
+  let r = await nogEensIn(nu);
+  if (r.fout === 'oud' && misschien === nieuw) { r = await nogEensIn(nieuw); if (r.ok) { misschien = null; return r } }   // de vorige poging was toch gelukt
+  if (r.fout) return r;
+  r = await veilig(async () => uit(await geefClient().auth.updateUser({ password: nieuw }))); misschien = ['offline', 'server'].includes(r.fout) ? nieuw : null; return r;
+});
+/** Een ander e-mailadres: er gaat een code naar het nieuwe. Tot die is ingevuld verandert er niets. Zonder wachtwoord: dezelfde mail nog eens. → {ok} of {fout} */
+export const vraagAdres = (email, wachtwoord) => veilig(async () => {
+  const r = wachtwoord === undefined ? { ok: true } : await nogEensIn(wachtwoord);
+  return r.fout ? r : mailen(async () => uit(await geefClient().auth.updateUser({ email })));
+});
+/** De code uit die mail. → {ok, account}, {ok, nog: true} als de server ook de code wil die naar je oude adres ging (double_confirm_changes), of {fout} */
+export const bevestigAdres = (email, code) => veilig(async () => {
+  const r = await geefClient().auth.verifyOtp({ email, token: code, type: 'email_change' }), account = wie(r.data?.session);
+  return uit(r, account ? { account } : { nog: true });
+});
+
 /**
  * Uitloggen op dit toestel (andere toestellen blijven ingelogd). Lukt ook offline: de sessie gaat dan alleen lokaal weg. Is de sessie verlopen en
  * is er geen internet, dan probeert supabase-js hem eerst een halve minuut te verversen. Daar wachten we niet op: dan halen we hem zelf weg.
@@ -231,12 +257,12 @@ export async function accountInfo() {
   } catch (e) { return null }
 }
 
-/** Heeft Supabase een sessie, en van wie? → {id} | false (zeker geen sessie) | null (onbekend: offline met een verlopen
+/** Heeft Supabase een sessie, en van wie? → {id, email} | false (zeker geen sessie) | null (onbekend: offline met een verlopen
  *  sessie, of een fout). Alleen 'zeker geen' mag naar de inlogpoort. */
 export async function sessieVan() {
   try {
     const { data, error } = await geefClient().auth.getSession();
-    if (data && data.session) return { id: data.session.user ? data.session.user.id : null };
+    if (data && data.session) return { id: data.session.user?.id ?? null, email: data.session.user?.email };
     return error ? null : false;
   } catch (e) { return null }
 }
