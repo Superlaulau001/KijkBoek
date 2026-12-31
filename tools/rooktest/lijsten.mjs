@@ -25,7 +25,9 @@ const midden = async (t, sel) => {
 const druk = (t, soort, x, y) => (t.vinger
   ? t.doe('Input.dispatchTouchEvent', { type: { neer: 'touchStart', gaat: 'touchMove', op: 'touchEnd', weg: 'touchCancel' }[soort], touchPoints: soort === 'op' || soort === 'weg' ? [] : [{ x, y }] })
   : t.doe('Input.dispatchMouseEvent', { type: { neer: 'mousePressed', gaat: 'mouseMoved', op: 'mouseReleased' }[soort], x, y, button: 'left', buttons: soort === 'op' ? 0 : 1, clickCount: 1 }));
-async function tik(t, sel) { const [x, y] = await midden(t, sel); await druk(t, 'neer', x, y); await druk(t, 'op', x, y) }
+/** Een mens ziet pas na een paar tienden dat er iets anders staat. Sneller op dezelfde plek tikken telt voor de app als een dubbeltik (core/actions.js, VERSCHOVEN). */
+const MENS = 320;
+async function tik(t, sel) { const [x, y] = await midden(t, sel); await sleep(Math.max(0, MENS - (Date.now() - (t.getikt || 0)))); await druk(t, 'neer', x, y); await druk(t, 'op', x, y); t.getikt = Date.now() }
 const toets = async (t, key, code) => { for (const type of ['rawKeyDown', 'keyUp']) await t.doe('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code }) };
 const typ = (t, tekst) => t.doe('Input.insertText', { text: tekst });
 

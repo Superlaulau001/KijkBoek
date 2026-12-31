@@ -185,8 +185,8 @@ const eigenId = () => (laatsteEigen = Math.max(Date.now(), laatsteEigen + 1));  
 
 const wie = () => store.status().gebruiker;
 /** Een import: de films uit het bestand, voor wie, hoeveel er al bewaard zijn en wat elk deel opleverde (zo gaat hij na een pauze verder).
- *  begin: wanneer je het bestand koos; stop: hij hoeft niet meer (uitgelogd of alles gewist, zie actions.js). */
-export const nieuweImport = (list, begin = Date.now()) => ({ list, begin, voor: wie(), klaar: 0, delen: [], eigen: null, stop: false });
+ *  begin: hoe het was toen je het bestand koos (store.wisMerk); stop: hij hoeft niet meer (uitgelogd of alles gewist, zie actions.js). */
+export const nieuweImport = (list, begin = store.wisMerk()) => ({ list, begin, voor: wie(), klaar: 0, delen: [], eigen: null, stop: false });
 
 /** Met een account haalt een import eerst op wat er op de server staat. Anders zag hij niet dat een film er al was: elke kijkbeurt kwam er dubbel bij, en je
  *  hartjes waren weg. Op een nieuw toestel (of na opnieuw installeren) wachten we tot je films er zijn. Stonden ze hier al, dan deed je misschien net dezelfde
@@ -206,7 +206,7 @@ async function eerstJeFilms() {
  * → null als de import gestopt is, je intussen ergens anders alles wiste of er iemand anders is ingelogd: dan wordt er niets meer bewaard.
  */
 export async function importeer(imp, onStep, onWacht) {
-  const weg = () => imp.stop || wie() !== imp.voor || Date.parse(store.gewistOp()) > imp.begin;
+  const weg = () => imp.stop || wie() !== imp.voor || store.gewistNa(imp.begin);
   await eerstJeFilms(); if (weg()) return null;
   imp.eigen = imp.eigen || eigenFilms();
   while (imp.klaar < imp.list.length) {

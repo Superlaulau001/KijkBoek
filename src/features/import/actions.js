@@ -15,8 +15,8 @@ import { store } from '../../core/store/index.js';
 import { zetStap } from './screen.js';
 
 /** imp: de lopende of gepauzeerde import (logic.js nieuweImport); pauze: wacht op verbinding; wacht: het zoeken lukt even niet; fout: waarom het niet lukte, een
- *  sleutel uit nl.json (gedeeld met screen.js); begin: wanneer je het bestand koos */
-const st = { busy: false, done: 0, total: 0, res: null, imp: null, pauze: false, wacht: false, fout: '', begin: 0 };
+ *  sleutel uit nl.json (gedeeld met screen.js); begin: hoe het was toen je het bestand koos (store.wisMerk) */
+const st = { busy: false, done: 0, total: 0, res: null, imp: null, pauze: false, wacht: false, fout: '', begin: null };
 /** Gepauzeerd: na zoveel ms vanzelf opnieuw proberen (en meteen als het toestel weer online komt), hooguit zo vaak. */
 export const PAUZE = { opnieuw: 30e3, keer: 30 };
 let pauzeT = 0, pauzes = 0, beurt = 0, afOnline = () => {};   // afOnline: weer afmelden bij 'internet terug'; beurt: welke import de laatste is
@@ -44,7 +44,7 @@ async function importLetterboxd(fileList) {
   if (st.busy) { toast(t('import.bezig')); return }
   if (flags.tmdbUit) { toast(t('import.nuNiet')); return }   // noodknop: anders werd elke film een eigen film, zonder poster
   stopImport(); const mijn = beurt;
-  Object.assign(st, { busy: true, done: 0, total: 0, res: null, begin: Date.now() });
+  Object.assign(st, { busy: true, done: 0, total: 0, res: null, begin: store.wisMerk() });
   // als klein venster over de pagina waar je het bestand koos (de quizpagina of Instellingen): na 'Klaar' sta je daar weer
   if (lbBoven()) drawTop(); else show({ k: 'lb', st, over: true }, { replace: startBoven() });
   // het verwerken (zip lezen, films zoeken) pas laden als iemand echt importeert
@@ -99,7 +99,7 @@ const weg = () => { stopImport(); if (lbBoven()) closeSheet() };
 /** Koos je op een ander toestel (of in een ander tabblad) 'Alles wissen' nadat je hier begon? Dan ook ophouden: anders zette de import de rest van je bestand weer terug,
  *  ook op je andere toestellen. Het venster zegt waarom: hier zag je dat wissen niet. Was er al gewist vóór je begon, dan gaat de import gewoon door. → gestopt? */
 function gewistElders() {
-  if (!(st.busy || st.imp) || !(Date.parse(store.gewistOp()) > st.begin)) return false;
+  if (!(st.busy || st.imp) || !store.gewistNa(st.begin)) return false;
   stopImport(); Object.assign(st, { res: null, fout: 'gewist' }); laatZien(t('import.gewist')); return true;
 }
 bijUitloggen(weg);

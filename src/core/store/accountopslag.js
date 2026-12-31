@@ -14,7 +14,11 @@ export function syncCursors(id) {
 }
 
 /** Wanneer koos je voor het laatst 'Alles wissen', hier of ergens anders? Servertijd, of '' (nooit, of dit toestel weet het nog niet). */
-export const laatstGewist = id => (id && (syncCursors(id).get('gewist') || {}).at) || '';
+const laatstGewist = id => (id && (syncCursors(id).get('gewist') || {}).at) || '';
+/** Voor wie een tijd bezig is (de import): onthoud aan het begin hoe het nu is, en vraag later of er sindsdien ergens alles gewist is. Wat dit toestel aan het
+ *  begin al wist, telt nooit mee: dat moment is servertijd, en de klok hier kan achterlopen. */
+export const wisMerk = id => ({ op: Date.now(), gewist: laatstGewist(id) });
+export const gewistNa = (id, merk) => { const nu = laatstGewist(id); return nu !== merk.gewist && Date.parse(nu) > merk.op };
 
 /** Tot waar er is opgehaald, klopt niet meer. Wanneer er voor het laatst gewist is, blijft staan. */
 function alleenGewist(k) {

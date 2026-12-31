@@ -22,10 +22,12 @@ export function zeker(o, naam, wat = true) {
   return performance.now() - (gevraagd.get(o)?.[naam] ?? 0) >= BEDENKTIJD;
 }
 
-/** Zo lang (ms) telt een tweede tik op dezelfde plek niet als daar intussen een andere knop staat: na 'Vraag' stond er 'Intrekken', en na een vinkje het
- *  verzoek van iemand anders. De tijd gaat in als klaar is wat de eerste tik deed, want dan verandert het scherm. PLEK = hoeveel px je vinger mag schelen. */
-export const VERSCHOVEN = 500;
-const PLEK = 30;
+/** Zo lang (ms) telt een tweede tik op dezelfde plek niet als daar intussen een andere knop staat: na 'Vandaag weer gezien' schoof het hartje eronder. Niet langer dan
+ *  een dubbeltik duurt: wie weet waar de volgende knop komt (Volgorde, en dan een keuze) tikt vlot door, en anders lijkt het of de app dat mist. Na een knop die op de
+ *  server wacht, of een vinkje bij een van meer mensen, iets langer, en pas vanaf het moment dat hij klaar is: dan verandert het scherm terwijl je dat niet ziet
+ *  aankomen ('Vraag' wordt 'Intrekken'). PLEK = hoeveel px je vinger mag schelen. */
+export const VERSCHOVEN = 300, VERSCHOVEN_SERVER = 500;
+const PLEK = 30, vanServer = naam => WACHT.has(naam) || PER_STUK.has(naam);
 
 const bezig = new Set();
 /** Eén keer tegelijk: loopt `naam` nog (een dubbeltik op een knop die op de server wacht), dan gebeurt er niets. */
@@ -98,11 +100,11 @@ export function listen(root = document) {
   root.addEventListener('click', e => {
     const b = e.target.closest('button,[data-act]'), k = b && b.tagName !== 'A' && wat(b); if (!k) return;
     const nu = performance.now(), v = vorige, tik = !!e.detail;   // het toetsenbord en .click() hebben geen plek op het scherm
-    if (tik && v && nu - v.op < VERSCHOVEN && Math.abs(e.clientX - v.x) <= PLEK && Math.abs(e.clientY - v.y) <= PLEK
+    if (tik && v && nu - v.op < (vanServer(v.naam) ? VERSCHOVEN_SERVER : VERSCHOVEN) && Math.abs(e.clientX - v.x) <= PLEK && Math.abs(e.clientY - v.y) <= PLEK
       && (k.naam !== v.naam || (PER_STUK.has(k.naam) && k.waarde !== v.waarde))) return;
     const deze = vorige = tik ? { ...k, x: e.clientX, y: e.clientY, op: nu } : null, klaar = () => { deze.op = performance.now() };
     const uit = k.fn(b, e, k.waarde); if (!uit?.finally) return;
-    if (deze) uit.finally(klaar);   // finally: gaat er iets mis, dan blijft dat een gewone foutmelding
+    if (deze && vanServer(k.naam)) uit.finally(klaar);   // finally: gaat er iets mis, dan blijft dat een gewone foutmelding
     if (WACHT.has(k.naam)) laatWachten(k, uit);
   });
 }

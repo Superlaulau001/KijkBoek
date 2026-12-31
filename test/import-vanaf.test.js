@@ -120,8 +120,8 @@ test('alles gewist terwijl er een import loopt: dan gaat ook de pagina eronder d
 });
 
 // Op een ander toestel 'Alles wissen': de import hier zette de rest van het bestand daarna gewoon weer terug, ook op de server (keuring 29 december 2026, nummer 40)
-async function elders(fn) {
-  const server = nepServer({ user_id: 'acc-1', loopt: true, start: Date.now() }), stop = store.koppelSync(server); await store.syncNu();
+async function elders(fn, vooruit = 0) {   // vooruit: zoveel ms loopt de klok van de server voor op die van dit toestel
+  const server = nepServer({ user_id: 'acc-1', loopt: true, start: Date.now() + vooruit }), stop = store.koppelSync(server); await store.syncNu();
   try { await fn(server) } finally { storing = false; await stop() }
 }
 test('alles gewist op een ander toestel terwijl de import op pauze staat: hij stopt, en het venster zegt waarom', () => elders(async server => {
@@ -134,6 +134,15 @@ test('terwijl hij nog bezig is, met het venster dicht: hij stopt ook, en een mel
   wachtServer(); dispatch('lbStart'); bestand(dagboek(4, 77)); await tot(() => rij().at(-1) === 'lb'); await wacht(20); V.sluit();
   await server.wisAlles(); await store.syncNu(); await tot(() => el('#toast').textContent === t('import.gewist')); los(); await wacht(50); assert.deepEqual([store.films.all().length, server.tabellen.films.size, rij()], [0, 0, ['quizpagina']]);
 }));
+const UUR = 3600e3;
+test('de klok van dit toestel loopt een uur achter: alles wissen en meteen opnieuw importeren gaat gewoon', () => elders(async server => {
+  await store.films.putMany([film(78)]); await store.syncNu(); await server.wisAlles(); await store.syncNu(); assert.equal(store.films.all().length, 0);
+  dispatch('lbStart'); bestand(dagboek(3)); await tot(() => staat('import.klaarTitel') || staat('import.gewist')); assert.deepEqual([staat('import.gewist'), store.films.all().length], [false, 3]);
+}, UUR));
+test('ook met die klok stopt hij als je ergens anders alles wist terwijl hij bezig is', () => elders(async server => {
+  await server.wisAlles(); await store.syncNu(); dispatch('lbStart'); storing = true; bestand(dagboek(5, 66)); await tot(() => staat('import.pauzeTitel')); await wacht(5);
+  await server.wisAlles(); storing = false; await store.syncNu(); await tot(() => staat('import.gewist')); assert.equal(store.films.all().length, 0);
+}, UUR));
 test('was er al gewist vóór je hier begon (dit toestel wist dat nog niet), dan gaat de import gewoon door', () => elders(async server => {
   await store.films.putMany([film(77)]); await store.syncNu(); await server.wisAlles(); await wacht(5);
   dispatch('lbStart'); bestand(dagboek(3)); await tot(() => staat('import.klaarTitel')); assert.deepEqual(store.films.all().map(d => d.id).sort(), [1, 2, 3], 'zonder de film van daarvoor');
