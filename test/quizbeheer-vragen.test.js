@@ -152,7 +152,7 @@ test('op een ander toestel veranderd: alleen de vragen die verschillen, met wat 
   const [vier, zeven] = [w.vragen[3], w.vragen[6]]; vier.antwoorden = vier.antwoorden.with(2, '<i>anders</i>');
   Object.assign(vier, { bron: '', niveau: 'moeilijk' });
   Object.assign(zeven, { goed: 2, film_id: 103 });
-  w.vragen.push({ ...vijftien()[14], vraag: 'Pas op de laptop gemaakt?' });
+  w.vragen.push({ ...vijftien()[14], nr: 15, vraag: 'Pas op de laptop gemaakt?' });
   await typ('input', { dataset: { veld: 'vraag' }, value: 'Van hier?' }); await loop(2100); await open('qbVragen', { id: w.id });
   staat('Welke vragen wil je houden? 4 vragen zijn op een ander toestel anders.', 'Op het andere toestel: Voorbeeldvraag 1? goed 1',
     'Voorbeeldvraag 4? goed 4 Op het andere toestel: C: &lt;i&gt;anders&lt;/i&gt;, moeilijk, geen bron',

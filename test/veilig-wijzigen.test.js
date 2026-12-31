@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { brekend, opdrachten, VANAF } from '../tools/migratie-regels.mjs';
 import { vergelijk } from '../tools/contract.mjs';
-import { functiesAchter, json, migratiesAchter } from '../tools/serverstand.mjs';
+import { VRAAG, functiesAchter, lees, migratiesAchter } from '../tools/serverstand.mjs';
 
 const wat = sql => brekend(sql).map(b => `${b.naam} ${b.wat}`);
 
@@ -73,5 +73,13 @@ test('serverstand: wat loopt achter', () => {
   assert.deepEqual(migratiesAchter([{ local: '1', remote: '1' }, { local: '2', remote: '' }, { local: '', remote: '3' }]), { achter: ['2'], vreemd: ['3'] });
   assert.deepEqual(functiesAchter([{ naam: 'a', tijd: 10 }, { naam: 'b', tijd: 10 }, { naam: 'c', tijd: 10 }], [{ slug: 'a', updated_at: 11 }, { slug: 'b', updated_at: 9 }]),
     [{ naam: 'b', soort: 'achter' }, { naam: 'c', soort: 'nieuw' }]);
-  assert.deepEqual(json('Target: x\n{"migrations":[]}\n'), { migrations: [] });
+  assert.deepEqual(lees('Target: x\n{"migrations":[{"local":"1","remote":""}],"message":""}\n', 'migrations'), [{ local: '1', remote: '' }]);
+  assert.deepEqual(lees('{"functions":[]}', 'functions'), [], 'er staat er echt nog geen');
+});
+
+test('serverstand: kan hij het antwoord niet lezen, dan zegt hij dat, en nooit dat alles bij is', () => {
+  // zo schrijft het programma van Supabase het in een gewone terminal, als je niet om gegevens vraagt (keuring 29 december 2026, nummer 124)
+  const tabel = '\n   Local            | Remote | Time (UTC)            \n  ------------------|--------|-----------------------\n   `20261210172301` | ` `    | `2026-12-10 17:23:01` \n';
+  for (const uit of [tabel, '', '{"message":"er ging iets mis"}', '{"migrations":null}', '{stuk']) assert.throws(() => lees(uit, 'migrations'), /migrations/, JSON.stringify(uit));
+  for (const args of Object.values(VRAAG)) assert.ok(args('abc').includes('--output-format=json') && args('abc').includes('--remote=abc'), 'hij vraagt om gegevens, in elke terminal');
 });

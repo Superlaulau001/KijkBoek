@@ -194,6 +194,13 @@ test('het invulkaartje opnieuw openzetten, en de kaartjes doorgeven als de winna
   staat('Het invulkaartje is niet op tijd ingevuld.');
 });
 
+test('gaf je de kaartjes al door, en heeft die tweede winnaar geen account meer, dan kan de eerste ze niet meer krijgen: dan staat er ook geen knop voor', async () => {
+  await gewonnen(); klokOp('2027-01-29', '09:00'); await L.laad(); await openWeek(w); staat('Geef de kaartjes aan Kim', 'Geef meer tijd', 'Toch kaartjes sturen'); await drukZeker('qbGeefDoor');
+  s.accountWeg(w, 'kim'); await L.laad(); await openWeek(w);
+  staat('Geef de kaartjes aan', 'Gesprek met Sanne'); staatNiet('Geef meer tijd', 'Laat opnieuw invullen', 'Toch kaartjes sturen');
+  await drukZeker('qbGeefDoor'); assert.ok(!['sanne', 'kim'].includes(s.huidige(w).wie), 'doorgeven kan nog gewoon');
+});
+
 test('de winnaar was te laat, maar mag toch nog: meer tijd geven kan ook als de termijn om is', async () => {
   const p = await gewonnen(); klokOp('2027-01-29', '09:00'); await L.laad(); await openWeek(w); staat('Geef de kaartjes aan Kim', 'Geef meer tijd');
   await druk('qbHeropen'); staat('Sanne kan het invulkaartje dan nog invullen tot maandag 23.59, en krijgt een mail.'); denk(); await druk('qbHeropen');

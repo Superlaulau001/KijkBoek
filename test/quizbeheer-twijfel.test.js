@@ -107,7 +107,7 @@ test('bouwde de laptop verder op de vraag die hier al terug was gezet, of staat 
     assert.deepEqual([V.vraagOp(w.id, 3).goed, w.vragen[3].goed], [1, 3]); schoon();
     await zet('2027-01-18', '14:00', { vragen: vijftien().slice(0, 9) }); tunnel(); await nieuweVraag(9); V.haalWeg(w.id, 9); await rust(200); laptop(8, { vraag: 'Van de laptop?' });
     weerGoed(); await merkt(); await rust(200); await open('qbVragen', { id: w.id }); staat('Welke vragen wil je houden?', 'Hoort hier niet?', 'Van de laptop?'); schoon();
-    // hij kwam daar aan, en schoof op omdat de laptop er een tussenuit haalde: dan komt hij hier niet stil terug
+    // hij kwam daar aan, en de laptop haalde er een andere tussenuit: dan komt hij hier niet stil terug
     await zet('2027-01-18', '14:00', { vragen: vijftien().slice(0, 9) }); tunnel(); await nieuweVraag(9); V.haalWeg(w.id, 9); await rust(200); w.vragen.splice(1, 1);
     weerGoed(); await merkt(); await rust(200); assert.ok(V.werkStand(w.id).anders); await open('qbVragen', { id: w.id }); staat('Welke vragen wil je houden?', 'Hoort hier niet?'); schoon();
     await zet('2027-01-18', '14:00'); storing(); V.haalWeg(w.id, 4); await rust(200); laptop(8, { vraag: 'Van de laptop?' });   // en eentje die je zonder bereik weghaalde
@@ -212,7 +212,7 @@ test('plak je iets, en zet de laptop intussen ook op een andere plek iets neer, 
   const vraag = n => `Vraag ${n}: Geplakt ${n}?\nA: a\nB: b\nC: c\nD: d\nFilm: Maanpost\nBron: het script\nNiveau: makkelijk`, gelezen = () => tekst(el('#qb-gelezen').innerHTML);
   await zet('2027-01-18', '14:00', { vragen: vijftien().slice(0, 11) }); await L.laadWeek(w.id); await open('qbPlak', { id: w.id, tekst: '' }); await typ('input', { id: 'qb-tekst', value: `${vraag(11)}\n\n${vraag(12)}` });
   await loop(300); dispatch('qbNeemOver'); await rust(); assert.match(gelezen(), /Tik nogmaals: 1 vraag wordt vervangen/); denk();
-  w.vragen.push({ ...vijftien()[11], vraag: 'Van de laptop?' }); await L.laadWeek(w.id); herteken(); staat('Bewaar 2 vragen'); staatNiet('Tik nogmaals'); dispatch('qbNeemOver'); await rust(); assert.equal(s.keren('quiz_zet'), 0);
+  w.vragen.push({ ...vijftien()[11], nr: 12, vraag: 'Van de laptop?' }); await L.laadWeek(w.id); herteken(); staat('Bewaar 2 vragen'); staatNiet('Tik nogmaals'); dispatch('qbNeemOver'); await rust(); assert.equal(s.keren('quiz_zet'), 0);
   assert.match(gelezen(), /Tik nogmaals: 2 vragen worden vervangen/); denk(); dispatch('qbNeemOver'); await rust(200); assert.deepEqual(w.vragen.slice(10).map(v => v.vraag), ['Geplakt 11?', 'Geplakt 12?']);
 });
 

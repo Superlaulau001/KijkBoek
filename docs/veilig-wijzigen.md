@@ -17,7 +17,7 @@ Mensen updaten hun app niet meteen. Op iemands iPhone kan nog maanden een oude v
 
 ## Elke keer dat er iets op een project gaat
 
-1. **`npm run serverstand`**: welke migraties en functies lopen daar achter? Dit leest alleen.
+1. **`npm run serverstand`**: welke migraties en functies lopen daar achter? Dit leest alleen. Staat er 'niet na te kijken', dan weet je het dus niet. Meestal helpt opnieuw inloggen: `npx supabase login`.
 2. **Eerst het testproject**, met alle tests. Pas daarna het echte project. Allebei met akkoord van Laurens.
 3. **Een extra kopie van het echte project**, vlak voor de migratie: `select intern.backup_extra();`. Een halve minuut later moet `klaar_at` gevuld zijn: `select extra, klaar_at, fout from intern.backups order by begonnen_at desc limit 1;`. Dit kan zodra migratie 45 en de functie `backup` er staan.
 4. **De volgorde:** eerst de database, dan de functies, dan de website, als laatste de app ([website/README.md](../website/README.md)).

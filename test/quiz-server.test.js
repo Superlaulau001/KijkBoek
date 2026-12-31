@@ -60,7 +60,7 @@ test('beheer: vragen en tijden gaan in de vorm van de server terug', async () =>
     prijzen: [{ id: 'p1', stand: 'invullen', plek: 1, tot: '2027-01-21T22:59:00Z', gebruikersnaam: null, gesprek: 'g', berichten: [{ id: 'b', van_fillem: true, tekst: 'hoi', kaart: 'gewonnen', film_id: null, created_at: '2027-01-14T11:00:00Z' }], genre: 'horror', maandag: '2027-01-11' }] };
   roep.length = 0;
   const r = await B.zetWeek('q1', { versie: 6, vragen: [{ nr: 9, vraag: 'v', antwoorden: ['a', 'b', 'c', 'd'], goed: 2, filmId: 603, bron: '', niveau: 'makkelijk' }] });
-  assert.equal(r.week.versie, 7); assert.deepEqual(roep[0][1], { quiz: 'q1', genre: null, films: null, kaartjes: null, versie: 6, vragen: [{ vraag: 'v', antwoorden: ['a', 'b', 'c', 'd'], goed: 2, film_id: 603, bron: null, niveau: 'makkelijk' }] });
+  assert.equal(r.week.versie, 7); assert.deepEqual(roep[0][1], { quiz: 'q1', genre: null, films: null, kaartjes: null, versie: 6, vragen: [{ nr: 9, vraag: 'v', antwoorden: ['a', 'b', 'c', 'd'], goed: 2, film_id: 603, bron: null, niveau: 'makkelijk' }] });
   assert.deepEqual([r.week.prijs, r.vragen[0].goedDoor, r.spelers[0].plek, r.prijzen[0].berichten[0].vanFillem], [{ stand: 'invullen', wacht: true }, 1, 1, true]);
   await B.verzet('q1', { startOp: T('2027-01-13T19:30:00Z') }); assert.deepEqual(roep[1][1], { quiz: 'q1', tijden: { start_op: '2027-01-13T19:30:00.000Z' } });
   for (const fout of ['botst', 'tussendoor']) { stuk.quiz_zet = fout; assert.equal((await B.zetWeek('q1', {})).fout, fout) } stuk = {};

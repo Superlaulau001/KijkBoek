@@ -137,7 +137,7 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     id: p.id, stand: stand(w, p), plek: p.plek, tot: iso(p.tot), eerste_dag: plus(vandaag(nu()), 3), laatste_dag: plus(vandaag(nu()), 60),
     film_id: p.film_id, film2_id: p.film2_id, bioscoop: p.bioscoop, dag: p.dag, dagdeel: p.dagdeel, ingevuld_op: iso(p.ingevuld_op),
     gestuurd_op: iso(p.gestuurd_op), beelden: p.beelden, genre: w.genre, maandag: w.maandag,
-    gebruikersnaam: p.wie, weergavenaam: p.toon ?? null, gesprek: p.gesprek, berichten: p.berichten
+    gebruikersnaam: p.wie, weergavenaam: p.toon ?? null, vervallen: !!p.vervallen, gesprek: p.gesprek, berichten: p.berichten
   });
   const heel = w => {
     s.bij(w);
@@ -164,13 +164,14 @@ export function nepQuizBeheer({ nu = () => Date.now(), beheerder = true, minimum
     || (x.maandag > w.maandag && x.open_op <= nu() && x.afgezegd_om !== 'overslaan')));
   function keurVragen(vragen) {
     if (!Array.isArray(vragen) || vragen.length > STAPPEN) mis('ongeldig');
+    const nrs = vragen.map((v, i) => v.nr ?? i + 1); if (new Set(nrs).size < nrs.length || nrs.some(n => !(n >= 1 && n <= STAPPEN))) mis('ongeldig');   // elke vraag houdt zijn nummer
     return vragen.map((v, i) => {
       const vraag = kaal(v.vraag), a = (v.antwoorden || []).map(kaal), bron = kaal(v.bron) || null, stuur = /\p{Cc}/u;
       if (len(vraag) < 1 || len(vraag) > 120 || a.length !== 4 || a.some(x => len(x) < 1 || len(x) > 40) || new Set(a.map(x => x.toLowerCase())).size < 4
         || stuur.test(vraag + a.join('')) || !(v.goed >= 1 && v.goed <= 4) || (v.film_id != null && !(v.film_id > 0)) || len(bron || '') > 300
         || ![null, undefined, 'makkelijk', 'gemiddeld', 'moeilijk'].includes(v.niveau)) mis('ongeldig');
-      return { nr: i + 1, vraag, antwoorden: a, goed: v.goed, film_id: v.film_id ?? null, bron, niveau: v.niveau ?? null, geschrapt: false, gezien: false };
-    });
+      return { nr: nrs[i], vraag, antwoorden: a, goed: v.goed, film_id: v.film_id ?? null, bron, niveau: v.niveau ?? null, geschrapt: false, gezien: false };
+    }).sort((a, b) => a.nr - b.nr);
   }
   const F = {
     quiz_beheer: alles, quiz_beheer_week: ({ quiz }) => heel(van(quiz)),

@@ -34,8 +34,9 @@ export const vragenTot = (q, nu, d) => (alGezien(q, nu, d) && vragenKlaar(q, nu,
 export const huidigePrijs = d => d?.prijzen[0] || null;   // de nieuwste staat vooraan; de andere zijn doorgegeven
 /** Is de winnaar daarna uitgesloten of geschorst? Dan hoeft er niet gewacht te worden. */
 export const winnaarEruit = d => d.spelers.some(s => s.gebruikersnaam === huidigePrijs(d)?.gebruikersnaam && (s.uitgesloten || s.geschorst));
-/** Mogen er kaartjes naar de winnaar? Wie uitgesloten is krijgt er geen meer. Had die ze al, dan mogen er nog wel andere voor in de plaats komen. */
-export const magSturen = d => huidigePrijs(d)?.stand === 'gestuurd' || !winnaarEruit(d);
+/** Mogen er kaartjes naar de winnaar? Wie uitgesloten is krijgt er geen meer. Had die ze al, dan mogen er nog wel andere voor in de plaats komen. Vervallen =
+ *  ze gingen al naar de volgende, en die heeft geen account meer: naar de eerste terug kan niet. */
+export function magSturen(d) { const p = huidigePrijs(d); return p?.stand === 'gestuurd' || (!p?.vervallen && !winnaarEruit(d)) }
 /** Naar wie de kaartjes gaan als je ze doorgeeft, of null als er niemand meer is. */
 export function volgendeWinnaar(d) {
   const al = new Set(d.prijzen.map(p => p.gebruikersnaam));

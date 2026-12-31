@@ -6,8 +6,15 @@ import { pathToFileURL } from 'node:url';
 import { PROJECTEN } from '../src/core/auth/project.js';
 
 const voer = (wat, args) => new Promise((ok, mis) => execFile(wat, args, { maxBuffer: 1e7 }, (e, uit) => e ? mis(new Error(`${args.slice(0, 3).join(' ')} lukte niet`)) : ok(uit)));
-/** De regel met JSON uit wat de Supabase-CLI schrijft. */
-export const json = uit => JSON.parse(uit.split('\n').find(r => r.startsWith('{')) || '{}');
+/** Wat we het programma van Supabase vragen. Zonder --output-format=json schrijft het in een gewone terminal een tabel voor mensen. */
+export const VRAAG = {
+  migraties: ref => ['supabase', 'migration', 'list', `--remote=${ref}`, '--output-format=json'], functies: ref => ['supabase', 'functions', 'list', `--remote=${ref}`, '--output-format=json']
+};
+/** De lijst wat ('migrations' of 'functions') uit zijn antwoord. Staat die er niet in, dan is dat een fout: dan weten we niet of alles bij is. */
+export function lees(uit, wat) {
+  let lijst = null; try { lijst = JSON.parse(uit.split('\n').find(r => r.startsWith('{')))[wat] } catch { /* geen gegevens */ }
+  if (!Array.isArray(lijst)) throw new Error(`Supabase gaf geen lijst (${wat})`); return lijst;
+}
 
 /** → [{naam, soort: 'nieuw' | 'achter'}]; hier: [{naam, tijd: laatste wijziging in ms}], daar: [{slug, updated_at}] */
 export const functiesAchter = (hier, daar) => hier.flatMap(({ naam, tijd }) => {
@@ -22,8 +29,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const hier = await Promise.all(namen.map(async naam => ({ naam, tijd: +(await voer('git', ['log', '-1', '--format=%ct', '--', `supabase/functions/${naam}`])).trim() * 1000 })));
   const standen = await Promise.all(Object.values(PROJECTEN).map(async p => {
     try {
-      const [m, f] = await Promise.all([voer('npx', ['supabase', 'migration', 'list', `--remote=${p.ref}`]), voer('npx', ['supabase', 'functions', 'list', `--remote=${p.ref}`])]);
-      return { p, ...migratiesAchter(json(m).migrations || []), functies: functiesAchter(hier, json(f).functions || []) };
+      const [m, f] = await Promise.all([voer('npx', VRAAG.migraties(p.ref)), voer('npx', VRAAG.functies(p.ref))]);
+      return { p, ...migratiesAchter(lees(m, 'migrations')), functies: functiesAchter(hier, lees(f, 'functions')) };
     } catch (e) { return { p, fout: e.message } }
   }));
   for (const s of standen) {

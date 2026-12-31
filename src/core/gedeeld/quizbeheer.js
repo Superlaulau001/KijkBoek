@@ -30,7 +30,7 @@ const naarBericht = b => ({
   id: b.id, vanFillem: !!b.van_fillem, tekst: b.tekst ?? '', kaart: b.kaart ?? null, filmId: getal(b.film_id), moment: tijd(b.created_at) || 0
 });
 const naarBeheerPrijs = p => ({
-  ...naarPrijs(p), gebruikersnaam: p.gebruikersnaam ?? null, weergavenaam: p.weergavenaam ?? null, gesprek: p.gesprek ?? null,
+  ...naarPrijs(p), gebruikersnaam: p.gebruikersnaam ?? null, weergavenaam: p.weergavenaam ?? null, vervallen: !!p.vervallen, gesprek: p.gesprek ?? null,
   berichten: (p.berichten || []).map(naarBericht)
 });
 
@@ -51,12 +51,12 @@ export const zetAan = aan => veilig(async c => alles(of(await c.rpc('quiz_zet_aa
 
 // Vanaf hier geeft alles {ok, week, vragen, spelers, prijzen}.
 export const haalWeek = quiz => doe('quiz_beheer_week', { quiz });
-/** Wat je weglaat, blijft zoals het was. vragen vervangt alle vragen van die week: [{vraag, antwoorden, goed, filmId, bron, niveau}]. kaartjes: false = een
- *  week zonder prijs; dat ligt vast zodra de groep open is, net als het genre. versie = die van de week waar je net naar keek: bewaarde een ander toestel er
- *  daarna nog iets, dan is het {fout: 'tussendoor'} en verandert er niets. */
+/** Wat je weglaat, blijft zoals het was. vragen vervangt alle vragen van die week: [{nr, vraag, antwoorden, goed, filmId, bron, niveau}], en zonder nr op
+ *  volgorde. kaartjes: false = een week zonder prijs; dat ligt vast zodra de groep open is, net als het genre. versie = die van de week waar je net naar keek:
+ *  bewaarde een ander toestel er daarna nog iets, dan is het {fout: 'tussendoor'} en verandert er niets. */
 export const zetWeek = (quiz, { genre = null, films = null, vragen = null, kaartjes = null, versie = null }) => doe('quiz_zet', {
   quiz, genre, films, kaartjes, versie, vragen: vragen && vragen.map(v => ({
-    vraag: v.vraag, antwoorden: v.antwoorden, goed: v.goed, film_id: v.filmId ?? null, bron: v.bron || null, niveau: v.niveau ?? null
+    nr: v.nr, vraag: v.vraag, antwoorden: v.antwoorden, goed: v.goed, film_id: v.filmId ?? null, bron: v.bron || null, niveau: v.niveau ?? null
   }))
 });
 /** Een foute vraag telt voor niemand mee (of toch weer wel). */

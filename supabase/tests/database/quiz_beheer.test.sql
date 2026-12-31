@@ -9,7 +9,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> quiz_beheer; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(214);
+select plan(217);
 
 -- schone start binnen deze transactie: geen weken (met wat eraan hangt) en geen instellingen
 delete from intern.quizzen where true;
@@ -196,6 +196,11 @@ select is((select jsonb_agg(v - array['gespeeld', 'goed_door'] order by n) from 
   'de vragen staan er precies zo in, genummerd vanaf 1; film, bron en niveau mogen leeg zijn');
 select is(pg_temp.kort(pg_temp.doe('quiz_zet(pg_temp.w(1))')), 'western [348] 3', 'niets meegeven verandert niets');
 select is(pg_temp.kort(pg_temp.doe($$quiz_zet(pg_temp.w(1), null, '{}', '[]')$$)), 'western [] 0', 'een lege lijst maakt leeg');
+select is((select string_agg((v ->> 'nr') || ' = ' || (v ->> 'vraag'), ', ' order by n) from jsonb_array_elements(pg_temp.doe($$quiz_zet(pg_temp.w(1), null, null, pg_temp.lijst(3, '{"nr": 8}'))$$) -> 'vragen')
+    with ordinality x(v, n)), '1 = Vraag 1?, 2 = Vraag 2?, 8 = Vraag 3?', 'een vraag houdt het nummer dat de app meestuurt: is er een plek leeg, dan schuift de rest niet op');
+select is((select string_agg(v.nr || ' → ' || u.uit, ', ') from (values ('2'), ('0'), ('16'), ('-1'), ('2.5'), ('"zeven"'), ('99999999999')) v(nr)
+  cross join lateral (select pg_temp.mag_zetten(null, null, pg_temp.lijst(3, jsonb_build_object('nr', v.nr::jsonb))) as uit) u where u.uit <> 'ongeldig'), null,
+  'twee keer hetzelfde nummer, of een nummer dat er niet is: ongeldig');
 
 select is(pg_temp.mag_zetten(null, '{1,2,3,4,5,6,7,8}', pg_temp.lijst(15, jsonb_build_object('vraag', repeat('é', 120), 'bron', repeat('b', 300),
   'antwoorden', jsonb_build_array(repeat('à', 40), repeat('b', 40), repeat('c', 40), repeat('d', 40))))), 'ja', 'precies 8 films, 15 vragen, 120 tekens in een vraag en 40 in een antwoord mag');
@@ -611,10 +616,10 @@ select pg_temp.speel(1, 15, 1000), pg_temp.speel(2, 14, 1000);
 select is(pg_temp.prijs(), '{"stand": "invullen", "wacht": false}', 'anna wint. Bij de week staat dat ze het kaartje nog moet invullen, en dat er niemand op antwoord wacht');
 select pg_temp.onthoud(public.quiz_beheer_week(pg_temp.w(1)) #> '{prijzen,0}');
 select is((select array_agg(k order by k collate "C") from jsonb_object_keys(pg_temp.was()) k), array['beelden', 'berichten', 'bioscoop', 'dag', 'dagdeel', 'eerste_dag', 'film2_id', 'film_id',
-  'gebruikersnaam', 'genre', 'gesprek', 'gestuurd_op', 'id', 'ingevuld_op', 'laatste_dag', 'maandag', 'plek', 'stand', 'tot', 'weergavenaam'], 'bij de prijs staat alles wat er is afgesproken');
+  'gebruikersnaam', 'genre', 'gesprek', 'gestuurd_op', 'id', 'ingevuld_op', 'laatste_dag', 'maandag', 'plek', 'stand', 'tot', 'vervallen', 'weergavenaam'], 'bij de prijs staat alles wat er is afgesproken');
 select is((select array_agg(k order by k collate "C") from jsonb_object_keys(pg_temp.was() #> '{berichten,0}') k), array['created_at', 'film_id', 'id', 'kaart', 'tekst', 'van_fillem'], 'en bij elk bericht ook');
 select pg_temp.als(1);
-select is(pg_temp.was() - array['gebruikersnaam', 'weergavenaam', 'gesprek', 'berichten'], public.quiz_prijs((pg_temp.was() ->> 'gesprek')::uuid), 'dat is precies wat anna zelf ziet');
+select is(pg_temp.was() - array['gebruikersnaam', 'weergavenaam', 'vervallen', 'gesprek', 'berichten'], public.quiz_prijs((pg_temp.was() ->> 'gesprek')::uuid), 'dat is precies wat anna zelf ziet');
 select pg_temp.als(10);
 select is(array[pg_temp.was() ->> 'gebruikersnaam', pg_temp.was() ->> 'weergavenaam'], array['anna_quizbeheer', 'Anna'], 'met erbij wie het is');
 select is(pg_temp.berichten(), '[{"van_fillem": true, "kaart": "gewonnen", "film_id": null}]', 'en het gesprek, dat begint met een bericht van Fillem');
@@ -635,6 +640,8 @@ select is(pg_temp.sluit('anna', 'Vals.') #>> '{prijzen,0,gebruikersnaam}', 'anna
 select is(array[pg_temp.doe('quiz_doorgeven(pg_temp.w(1))') #>> '{week,prijs,stand}', (select string_agg(concat_ws(' ', p ->> 'weergavenaam', p ->> 'stand'), ', ' order by p ->> 'weergavenaam')
   from jsonb_array_elements(public.quiz_beheer_week(pg_temp.w(1)) -> 'prijzen') p)], array['invullen', 'Anna voorbij, Bob invullen'],
   'na het doorgeven gaat het bij de week over het kaartje van bob; dat van anna staat er ook nog');
+select is((select jsonb_object_agg(p ->> 'weergavenaam', p -> 'vervallen') from jsonb_array_elements(public.quiz_beheer_week(pg_temp.w(1)) -> 'prijzen') p), '{"Anna": true, "Bob": false}',
+  'en bij dat van anna staat dat het vervallen is: ook als bob zijn account verwijdert, kan anna ze niet meer krijgen');
 
 -- anna gaat eruit en komt weer terug. Fillem zegt het haar allebei, en nog eens uitsluiten geeft geen tweede bericht.
 create function pg_temp.fillem() returns jsonb language sql as $$   -- wat Fillem haar na de felicitatie schreef

@@ -14,13 +14,14 @@ import { kijkEnZet, laadWeek, nu, opWeek, stand, weekVan, weken } from './logic.
 /** Zo lang (ms) na je laatste letter staat het op het toestel, en gaat het naar de server. */
 export const WACHT = { toestel: 500, server: 2000 };
 const KERN = ['vraag', 'antwoorden', 'goed', 'filmId', 'bron', 'niveau'];
-/** Wat de server van een vraag bewaart. */
+/** Wat de server van een vraag bewaart. afdruk = alleen wat erin staat; lijst = met de nummers erbij, zoals ze heen en weer gaan. */
 const kern = v => Object.fromEntries(KERN.map(k => [k, v[k]])), afdruk = vragen => JSON.stringify(vragen.map(kern));
+const lijst = vragen => JSON.stringify(vragen.map(v => ({ nr: v.nr, ...kern(v) }))), opNr = (vragen, i) => vragen.find(v => v.nr === i + 1);
 /** Zoals hij naar de server gaat: geen spaties te veel. Wat je typt blijft staan zoals je het typte. */
 export const schoon = v => ({ ...v, vraag: net(v.vraag), antwoorden: v.antwoorden.map(net), bron: net(v.bron) });
 
 /** 'account:week' → {k, plekken, basis, weg, minder, anders, gezien, straks, loopt, nog, zelf, fout}. Een plek is null of {v: de vraag, was: hoe hij op de
- *  server staat, of null}. basis = afdruk van wat er op de server stond toen we het laatst keken. weg = {af, plek}: wat we er daarna heen stuurden, en van
+ *  server staat, of null}. basis = lijst van wat er op de server stond toen we het laatst keken. weg = {af, plek}: wat we er daarna heen stuurden, en van
  *  welke plekken, zolang we niet weten of het aankwam. minder = hier is een vraag weggehaald die daar nog staat. anders = intussen staat daar iets anders (een
  *  ander toestel), en raakte = welke plekken je daarna hier nog veranderde. gezien = na het verzetten staan daar nog vragen die de spelers al zagen: hier zijn
  *  die plekken leeg. straks = de wekker die ze zo verstuurt. zelf: zie bewaar. */
@@ -82,7 +83,12 @@ function schrijf() {
   naarToestel('vragen', [...werk.values()].map(w => [w.k, moetStaan(w) && { ...opToestel(w), ...meer(w) }]));
 }
 const straks = () => { klok ||= setTimeout(schrijf, WACHT.toestel) };
-function kopie(k) { const m = vanToestel('vragen', k); return m?.plekken?.length === VRAGEN ? { k, ...opToestel(m) } : null }
+/** Een oudere app bewaarde geen nummers: toen nummerde de server ze door. */
+const metNr = af => JSON.stringify(JSON.parse(af).map((v, j) => ({ nr: j + 1, ...v })));
+function kopie(k) {
+  const m = vanToestel('vragen', k); if (m?.plekken?.length !== VRAGEN) return null;
+  return { k, ...opToestel(m), basis: metNr(m.basis), weg: m.weg && { ...m.weg, af: metNr(m.weg.af) } };
+}
 opAchtergrond(() => { if (klok) schrijf() });
 /** Uitgelogd: uit het geheugen. Van het toestel gaat het weg als ook de films daar weggaan; ben je alleen je sessie kwijt, dan niet. */
 export function vergeetVragen() { if (klok) schrijf(); for (const w of werk.values()) clearTimeout(w.straks); werk.clear() }
@@ -93,13 +99,13 @@ store.subscribe(e => { if (e.type === 'wis') { clearTimeout(klok); klok = 0; ver
 const plekVan = v => (v ? { v: { ...legeVraag(), ...kern(v) }, was: kern(v) } : null);
 /** Precies zoals het op de server staat. */
 const vers = vragen => ({
-  plekken: Array.from({ length: VRAGEN }, (_, i) => plekVan(vragen[i])), basis: afdruk(vragen), weg: null, minder: false, anders: null, fout: null
+  plekken: Array.from({ length: VRAGEN }, (_, i) => plekVan(opNr(vragen, i))), basis: lijst(vragen), weg: null, minder: false, anders: null, fout: null
 });
 /** Wat er van elke plek naar de server gaat: de vraag als hij klopt, anders hoe hij daar al stond. Een halve nieuwe vraag wacht. → [{i: de plek, v}] */
 const teSturen = w => w.plekken.flatMap((p, i) => {
   if (!p) return []; const s = schoon(p.v), v = fouten(s).length ? p.was : kern(s); return v ? [{ i, v }] : [];
 });
-const pakket = w => { const rij = teSturen(w); return { af: afdruk(rij.map(x => x.v)), plek: rij.map(x => x.i) } };
+const pakket = w => { const rij = teSturen(w); return { af: lijst(rij.map(x => ({ nr: x.i + 1, ...x.v }))), plek: rij.map(x => x.i) } };
 /** Is de quiz al begonnen, dan kunnen er pas weer vragen heen als hij een nieuw moment heeft. */
 const isDicht = quiz => { const q = weekVan(quiz); return !!q && !magKlaarzetten(q, nu()) };
 /** Is er iets te versturen? En kan dat nu ook? */
@@ -110,16 +116,16 @@ function bewaard(w, { af, plek }, vragen) {
   plek.forEach((i, j) => {
     const p = w.plekken[i]; if (!p) return; if (afdruk([schoon(p.v)]) === afdruk([heen[j]])) Object.assign(p.v, kern(vragen[j])); p.was = kern(vragen[j]);
   });
-  Object.assign(w, { basis: afdruk(vragen), weg: null, minder: plek.some(i => !w.plekken[i]), anders: null, fout: null });
+  Object.assign(w, { basis: lijst(vragen), weg: null, minder: plek.some(i => !w.plekken[i]), anders: null, fout: null });
 }
 /** Op wat we stuurden kwam geen antwoord, en nu staat er daar iets anders. Wat er staat zoals we het stuurden, kwam aan. → veranderde je hier daarna nog iets,
  *  of draaide je het terug, en staat dat daar niet zo? Dan mag dat niet stil verdwijnen. */
 function kwamAan(w, vragen) {
   const nu = new Map(teSturen(w).map(x => [x.i, afdruk([x.v])])), er = new Set(vragen.map(v => afdruk([v]))); let nog = false;
   JSON.parse(w.weg.af).forEach((v, j) => {
-    const i = w.weg.plek[j], p = w.plekken[i], daar = afdruk(vragen.slice(j, j + 1)), toen = afdruk([v]), hier = nu.get(i) ?? '[]';
+    const i = w.weg.plek[j], p = w.plekken[i], op = vragen.find(x => x.nr === v.nr), daar = afdruk(op ? [op] : []), toen = afdruk([v]), hier = nu.get(i) ?? '[]';
     // '[]' = weg. Haalde je hem hier weg en staat hij daar nog wel, misschien op een andere plek, dan komt hij niet stil terug
-    if (p && daar === toen) p.was = kern(vragen[j]); if (![toen, daar].includes(hier) || (hier === '[]' && er.has(toen))) nog = true;
+    if (p && daar === toen) p.was = kern(op); if (![toen, daar].includes(hier) || (hier === '[]' && er.has(toen))) nog = true;
   });
   return nog;
 }
@@ -128,7 +134,7 @@ const raak = (w, i) => { if (w.anders) w.raakte.add(i) };
 /** Leg wat er op de server staat naast wat hier staat. Staat daar iets nieuws, dan nemen we dat over als hier niets te bewaren valt. Anders kies je zelf welke
  *  je houdt (anders). */
 function vergelijk(w, vragen) {
-  const daar = afdruk(vragen); let nog = false; if (daar === w.weg?.af) bewaard(w, w.weg, vragen); else if (w.weg) nog = kwamAan(w, vragen);
+  const daar = lijst(vragen); let nog = false; if (daar === w.weg?.af) bewaard(w, w.weg, vragen); else if (w.weg) nog = kwamAan(w, vragen);
   const hier = pakket(w), wou = () => w.anders && [...tussen(w, vragen).keys()].some(i => w.raakte.has(i));
   if (daar === w.basis) w.anders = null; else if (!w.minder && !nog && !nietDaar(w) && !wou()) Object.assign(w, vers(vragen));
   else if (daar === hier.af) bewaard(w, hier, vragen); else { if (!w.anders) w.raakte = new Set(); w.anders = vragen }
@@ -137,7 +143,7 @@ function vergelijk(w, vragen) {
  *  telde die vraag gewoon weer mee zodra er één andere bewaard werd. voor = de quiz moet nog beginnen. */
 function metGezien(w, vragen, voor) {
   w.gezien = voor && vragen.some(v => v.geschrapt); if (!w.gezien) return w;
-  vragen.forEach((v, i) => { const p = v.geschrapt && w.plekken[i]; if (!p) return; if (standVan(p) === 'klaar') w.plekken[i] = null; else p.was = null });
+  vragen.forEach(v => { const i = v.nr - 1, p = v.geschrapt && w.plekken[i]; if (!p) return; if (standVan(p) === 'klaar') w.plekken[i] = null; else p.was = null });
   return w;
 }
 /** Kan deze quiz nog komen? Vóór de start, en daarna alleen als hij is afgezegd en nog naar een ander moment kan. Zo lang blijft staan waar je aan werkte. */
@@ -158,18 +164,16 @@ export function neemNieuwste(quiz) { const w = van(quiz), daar = w?.anders; if (
 export function houdDeze(quiz) {
   const w = van(quiz); if (!w?.anders) return; const er = new Set(w.anders.map(v => afdruk([v])));
   for (const p of w.plekken) if (p?.was && !er.has(afdruk([p.was])) && !fouten(schoon(p.v)).length) p.was = null;   // daar staat hij niet meer zo
-  Object.assign(w, { basis: afdruk(w.anders), weg: null, minder: true, anders: null, fout: null }); schrijf();
+  Object.assign(w, { basis: lijst(w.anders), weg: null, minder: true, anders: null, fout: null }); schrijf();
 }
 /** Waarin het andere toestel verschilt van wat hier staat: Map van plek → de vraag zoals hij daar staat, of null als die plek daar leeg is. */
 export function verschil(quiz) { const w = van(quiz); return w?.anders ? tussen(w, w.anders) : new Map() }
 /** Hetzelfde, als tekst: zolang die gelijk blijft, gaat 'Tik nogmaals' nog over dezelfde keuze. */
 export const keusNu = quiz => JSON.stringify([...verschil(quiz)]);
 function tussen(w, vragen) {
-  // staan er daar evenveel als hier bewaard waren, dan horen ze bij dezelfde nummers, ook als er hier een nummer leeg is
-  const uit = new Map(), met = w.plekken.flatMap((p, i) => (p?.was ? [i] : [])), daar = Array(VRAGEN).fill(null);
-  vragen.slice(0, VRAGEN).forEach((v, j) => { daar[met.length === vragen.length ? met[j] : j] = v });
+  const uit = new Map();
   w.plekken.forEach((p, i) => {
-    const hier = p && !isLeeg(p.v) ? afdruk([schoon(p.v)]) : null; if (hier !== (daar[i] ? afdruk([daar[i]]) : null)) uit.set(i, daar[i]);
+    const daar = opNr(vragen, i) || null, hier = p && !isLeeg(p.v) ? afdruk([schoon(p.v)]) : null; if (hier !== (daar && afdruk([daar]))) uit.set(i, daar);
   });
   return uit;
 }

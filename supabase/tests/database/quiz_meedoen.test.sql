@@ -233,7 +233,7 @@ select is(pg_temp.mails(1) || pg_temp.seintjes(1, ''), '', 'dan gaan er geen mai
 select pg_temp.als(5);
 select is(pg_temp.kies(public.quiz_afmelden(pg_temp.w(1)) -> 'quiz', 'meedoen', 'bezet', 'afgezegd'), '{"meedoen": false, "bezet": 4, "afgezegd": null}', 'meldt iemand zich daarna af, dan gaat hij toch door');
 select throws_ok($$ select public.quiz_meedoen(pg_temp.w(1), true) $$, 'P0001', 'dicht', 'terugkomen kan dan niet meer');
-select throws_ok($$ select public.quiz_afmelden(pg_temp.w(1)) $$, 'P0001', 'niet-gevonden', 'en nog een keer afmelden ook niet');
+select is(pg_temp.kies(public.quiz_afmelden(pg_temp.w(1)) -> 'quiz', 'meedoen', 'bezet', 'afgezegd'), '{"meedoen": false, "bezet": 4, "afgezegd": null}', 'nog een keer afmelden is geen fout: misschien viel het antwoord weg, of deed je het al op een ander toestel');
 select throws_ok($$ select public.quiz_afmelden(pg_temp.w(99)) $$, 'P0001', 'niet-gevonden', 'afmelden voor een quiz die niet bestaat');
 select pg_temp.als(1);
 select is(public.quiz_stand() -> 'quiz' -> 'afgezegd', 'null', 'er wordt maar één keer geteld');

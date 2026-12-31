@@ -3,11 +3,14 @@
 //
 // Gebruik (wachtwoorden alleen in de opdracht, nooit in een bestand; gebruik testwachtwoorden):
 //   KB_A_EMAIL=… KB_A_WW=… KB_B_EMAIL=… KB_B_WW=… npm run rls:test
+//   met KB_C_EMAIL=… KB_C_WW=… erbij kijkt hij ook of B een vriendschap van twee anderen (A en C) kan zien
 //   npm run rls:test -- --anoniem      alleen de controles zonder inloggen (verandert niets)
 //
 // Wat het doet: A zet een testfilm, -kijkbeurt en -lijst op de server; B probeert die te lezen, te wijzigen, te wissen
 // en over te schrijven (moet allemaal mislukken of niets raken); niet ingelogd ziet niemand iets. Daarna ruimt het
 // script alles op wat het zelf maakte. Draait nooit op het echte project.
+// Een tabel waar niets in staat om te vinden, bewijst niets. Daarom heeft A er in elke tabel iets staan: had A al voorkeuren,
+// dan die, en in account_stand zo nodig een lege rij ('nog nooit alles gewist'), die mag blijven staan.
 // Profielen (fase 2, S1): A en B krijgen een profiel (rls_test_a / rls_test_b) als ze dat nog niet hebben. Dat blijft
 // staan (een profiel gaat alleen met het account weg); B mag van A alleen gebruikersnaam en weergavenaam vinden.
 // Vriendschappen en blokkades (S2): B vraagt A, A accepteert, B blokkeert A en deblokkeert weer; aan het eind zijn A en B
@@ -45,6 +48,7 @@ const geenToegang = r => geweigerd(r.error) || (!r.error && Array.isArray(r.data
 const ONTDEK = ['makers', 'maker_vragen', 'makers_items', 'filmhuizen', 'vertoningen', 'maker_weken'];
 const TABELLEN = ['films', 'kijkbeurten', 'lijsten', 'voorkeuren', 'account_stand', 'profielen', 'woordfilter',
   'vriendschappen', 'blokkades', 'verzoek_teller', ...ONTDEK];
+const OPENBAAR = ['app_vlaggen', 'tmdb_verborgen'];   // mag iedereen lezen, en niemand schrijven
 const uuid = () => crypto.randomUUID();
 const bestaatNiet = e => e && (e.code === 'PGRST202' || e.code === '42883');   // functie (nog) niet op de server (migratie 2)
 
@@ -56,6 +60,15 @@ async function beelden(c, wie) {
     const op = await bak.upload(pad, new Blob(['x'], { type: 'image/webp' }), { contentType: 'image/webp' });
     check(geweigerd(op.error), `${wie} kan geen plaatje in de bak ${naam} zetten`); if (!op.error) await bak.remove([pad]);
     const l = await bak.list(naam === 'ontdek' ? map : ''); check(geenToegang(l), `${wie} kan niet opvragen wat er in de bak ${naam} staat`, JSON.stringify(l.data));
+  }
+}
+
+/** Wat iedereen mag lezen (de vlaggen, en welke reviews van TMDB verborgen zijn), kan niemand veranderen. */
+async function openbaar(c, wie) {
+  for (const t of OPENBAAR) {
+    const kolom = t === 'app_vlaggen' ? 'naam' : 'review', proef = 'rls-test-' + uuid(), lees = await c.from(t).select(kolom).limit(1);
+    check(!lees.error, `${wie} kan ${t} lezen` + (lees.error?.code === 'PGRST205' ? ' (migratie 56 staat nog niet op de server)' : ''), lees.error?.message);
+    const zet = await c.from(t).insert({ [kolom]: proef }); check(geweigerd(zet.error), `${wie} kan niets in ${t} zetten`); if (!zet.error) await c.from(t).delete().eq(kolom, proef);
   }
 }
 
@@ -107,7 +120,7 @@ for (const t of TABELLEN) {
     const r = await anon.rpc(fn, args);
     check(geweigerd(r.error) && !bestaatNiet(r.error), `anoniem kan ${fn} niet gebruiken` + (bestaatNiet(r.error) ? ' (migratie 9–41 staat nog niet op de server)' : ''));
   }
-  await beelden(anon, 'anoniem');
+  await beelden(anon, 'anoniem'); await openbaar(anon, 'anoniem');
 }
 if (anoniem) { console.log(fouten ? `\n${fouten} controle(s) mislukt` : '\nAlles goed (alleen anoniem).'); process.exit(fouten ? 1 : 0) }
 
@@ -119,6 +132,8 @@ async function login(email, ww, naam) {
 }
 const A = await login(env.KB_A_EMAIL, env.KB_A_WW, 'A'), B = await login(env.KB_B_EMAIL, env.KB_B_WW, 'B');
 if (A.id === B.id) { console.error('A en B zijn hetzelfde account.'); process.exit(1) }
+const C = env.KB_C_EMAIL && env.KB_C_WW ? await login(env.KB_C_EMAIL, env.KB_C_WW, 'C') : null;
+if (C && [A.id, B.id].includes(C.id)) { console.error('C is hetzelfde account als A of B.'); process.exit(1) }
 
 // Luisteren op een privé kanaal (Realtime Broadcast), zoals de app straks doet. → {status, ontvangen, wacht(ms)}
 // Na een stille periode heeft Realtime de partitie van vandaag in realtime.messages nog niet: dan mislukt de eerste
@@ -156,6 +171,12 @@ try {
   check(!k.error, 'A: kijkbeurt bewaard', k.error?.message); opruimen.push([A, 'kijkbeurten', logId]);
   const l = await A.c.rpc('sync_lijsten', { rijen: [{ id: lijstId, name: 'Lijst van A', items: [] }] });
   check(!l.error, 'A: lijst bewaard', l.error?.message); opruimen.push([A, 'lijsten', lijstId]);
+  const heeft = async t => ((await A.c.from(t).select('user_id').eq('user_id', A.id)).data || []).length > 0;
+  if (!await heeft('voorkeuren')) {
+    const id = uuid(), v = await A.c.rpc('sync_voorkeuren', { rijen: [{ id, name: 'mascotte', value: false }] }); if (!v.error) opruimen.push([A, 'voorkeuren', id]);
+  }
+  if (!await heeft('account_stand')) await A.c.from('account_stand').insert({ gewist_op: null });
+  for (const t of ['voorkeuren', 'account_stand']) check(await heeft(t), `A heeft iets staan in ${t}`);
 
   console.log('— B probeert bij A te komen —');
   for (const [t, id] of [['films', filmId], ['kijkbeurten', logId], ['lijsten', lijstId]]) {
@@ -188,7 +209,7 @@ try {
   }
   const schrijf = await B.c.from('makers').insert({ voornaam: 'x', achternaam: 'y', toestemming_op: '2027-01-01' }); check(geweigerd(schrijf.error), 'B kan geen maker toevoegen');
   const od = await B.c.rpc('ontdek'); check(!od.error && Array.isArray(od.data?.huizen), 'B leest Ontdek via de functie', od.error?.message);
-  await beelden(B.c, 'B');
+  await beelden(B.c, 'B'); await openbaar(B.c, 'B');
   console.log('— profielen (S1) —');
   const profiel = async (wie, naam) => {
     const r = await wie.c.rpc('maak_profiel', { gebruikersnaam: naam, weergavenaam: 'RLS-test' });
@@ -263,6 +284,14 @@ try {
     const vanA = (act.data || []).filter(r => r.gebruikersnaam === pa);
     check(!act.error && vanA.some(r => r.id === logId && r.rev === null) && vanA.some(r => r.id === openLogId && r.rev === 'openbare review van A'),
       'B ziet de kijkbeurten van A in de activiteit, de privé review zonder tekst', JSON.stringify(act.error ?? vanA.slice(0, 3)));
+    if (C) {   // een vriendschap waar B niets mee te maken heeft
+      const pc = await profiel(C, 'rls_test_c'), was = ((await A.c.rpc('vrienden')).data || []).find(r => r.gebruikersnaam === pc)?.status === 'vrienden';
+      if (!was) { await C.c.rpc('vraag_vriend', { naam: pa }); await A.c.rpc('accepteer_vriend', { naam: pc }) }
+      const vanC = await C.c.from('vriendschappen').select('a, b'); check(!vanC.error && vanC.data.some(r => [r.a, r.b].includes(A.id)), 'A en C zijn vrienden', vanC.error?.message);
+      const ziet = await B.c.from('vriendschappen').select('a, b');
+      check(!ziet.error && ziet.data.length > 0 && ziet.data.every(r => [r.a, r.b].includes(B.id)), 'B ziet alleen zijn eigen vriendschappen, niet die van A en C', ziet.error?.message);
+      if (!was) { const w = await A.c.rpc('verwijder_vriend', { naam: pc }); check(!w.error, 'opgeruimd: vriendschap van A en C', w.error?.message) }
+    }
     const vals = await B.c.from('vriendschappen').insert({ a: A.id < B.id ? A.id : B.id, b: A.id < B.id ? B.id : A.id, aangevraagd_door: B.id });
     check(geweigerd(vals.error), 'B kan niet rechtstreeks in vriendschappen schrijven');
 
@@ -344,7 +373,8 @@ try {
     const r = await wie.c.from(t).delete().eq('id', id).select();
     check(!r.error && r.data.length === 1, `opgeruimd: ${t} van ${wie === A ? 'A' : 'B'}`);
   }
-  await A.c.auth.signOut({ scope: 'local' }); await B.c.auth.signOut({ scope: 'local' });
+  for (const wie of [A, B, C]) await wie?.c.auth.signOut({ scope: 'local' });
 }
-console.log(fouten ? `\n${fouten} controle(s) mislukt` : '\nAlles goed: B kan niet bij de gegevens van A, en niet ingelogd ziet niemand iets.');
+const niet = C ? '' : '\nNiet gecontroleerd: of B de vriendschappen van anderen kan zien. Geef daarvoor ook KB_C_EMAIL en KB_C_WW mee (een derde testaccount).';
+console.log((fouten ? `\n${fouten} controle(s) mislukt` : '\nAlles goed: B kan niet bij de gegevens van A, en niet ingelogd ziet niemand iets.') + niet);
 process.exit(fouten ? 1 : 0);
