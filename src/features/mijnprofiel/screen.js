@@ -7,14 +7,14 @@ import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
 import { hertekenInstellingen } from '../instellingen/screen.js';
-import { aan, profielStand, laadAlsNodig, mijnCode, huidigProfiel, NAAM_MAX, WEERGAVE_MAX, BIO_MAX } from './logic.js';
+import { aan, profielStand, laadAlsNodig, ververs, mijnCode, huidigProfiel, beginVan, getypt, NAAM_MAX, WEERGAVE_MAX, BIO_MAX } from './logic.js';
 
 const kv = (label, waarde) => `<div class="kv"><span>${label}</span><b>${waarde}</b></div>`;
 
 /** Het blok 'Profiel' in Instellingen (slot 'acties'). */
 export function profielBlok(desc) {
   if (!aan()) return '';
-  const s = profielStand();
+  const s = profielStand(); ververs();
   const kop = sectieKop(t('mijnprofiel.kop'));
   if (s.stand === 'laden') { laadAlsNodig(hertekenInstellingen); return `${kop}<p class="small" role="status">${t('mijnprofiel.laden')}</p>` }
   if (s.stand === 'fout') return `${kop}<p class="small">${t('mijnprofiel.fout.' + s.fout)}</p><div class="acts">${button({ label: t('mijnprofiel.opnieuw'), act: 'profielOpnieuw' })}</div>`;
@@ -36,6 +36,9 @@ export function profielBlok(desc) {
   <div class="acts">${button({ label: t('mijnprofiel.bewerken'), act: 'profielBewerken' })}</div>`;
 }
 
+/** Waarom het niet lukte. deels: de rest is wel bewaard. */
+export const foutTekst = ({ fout, deels }) => t('mijnprofiel.fout.' + fout) + (deels ? ' ' + t('mijnprofiel.restBewaard') : '');
+
 const veld = (naam, waarde, extra) =>
   `<label class="lab" for="pf-${naam}">${t('mijnprofiel.' + naam)}</label><input class="field" id="pf-${naam}" name="${naam}" value="${esc(waarde ?? '')}" ${extra}>`;
 
@@ -49,12 +52,20 @@ function formulier(desc, { titel, sub, p, bewerken }) {
   ${veld('weergavenaam', weergave, `autocomplete="nickname" maxlength="${WEERGAVE_MAX}"`)}
   ${bewerken ? '' : `<p class="small">${t('mijnprofiel.openbaarUitleg')} ${t('mijnprofiel.makenKan')}</p>`}
   ${bewerken ? `<label class="lab" for="pf-bio">${t('mijnprofiel.bio')}</label><textarea class="field" id="pf-bio" name="bio" rows="3" maxlength="${BIO_MAX}" placeholder="${esc(t('mijnprofiel.bioPlaats'))}">${esc(bio)}</textarea>` : ''}
-  <p class="poort-fout" id="pf-fout" role="alert"${desc.fout ? '' : ' hidden'}>${desc.fout ? t('mijnprofiel.fout.' + desc.fout) : ''}</p>
+  <p class="poort-fout" id="pf-fout" role="alert"${desc.fout ? '' : ' hidden'}>${desc.fout ? foutTekst(desc) : ''}</p>
   <div class="acts">${button({ label: t(bewerken ? 'mijnprofiel.opslaan' : 'mijnprofiel.maken'), act: 'profielOpslaan', variant: 'pri', attrs: desc.bezig ? { disabled: 'disabled' } : {} })}</div>`, { smal: true });
 }
 
 export const drawProfielMaken = desc => formulier(desc, { titel: 'mijnprofiel.makenTitel', sub: 'mijnprofiel.makenSub' });
-export const drawProfielBewerken = desc => formulier(desc, { titel: 'mijnprofiel.bewerkenTitel', p: huidigProfiel(), bewerken: true });
+export function drawProfielBewerken(desc) {
+  ververs(); desc.begin = beginVan(huidigProfiel(), desc);
+  formulier(desc, { titel: 'mijnprofiel.bewerkenTitel', p: desc.begin, bewerken: true });
+}
+/** Je profiel is anders dan toen dit venster openging: de velden waar je nog niet aan kwam veranderen mee. Niet opnieuw tekenen, want dan springt je cursor. */
+export function volgProfiel(desc) {
+  desc.begin = beginVan(huidigProfiel(), desc);
+  for (const [veld, waarde] of Object.entries(desc.begin)) { const el = $('#pf-' + veld); if (el && !getypt(desc, veld) && el.value !== waarde) el.value = waarde }
+}
 
 /** Wat er nu in het formulier staat. */
 export const formulierWaarden = () => ({

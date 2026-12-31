@@ -5,7 +5,7 @@ import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
 import { rondeFoto } from '../../ui/avatar.js';
 import { button } from '../../ui/button.js';
-import { vriendenNaam } from './logic.js';
+import { naamHier, vriendenNaam } from './logic.js';
 import { mijnFoto, mijnNaam, mijnZin, NAAM_MAX, ZIN_MAX } from './mij-logic.js';
 import { ligging, naarSchuif, verst } from './uitsnede.js';
 import { beeldRij } from './kop.js';
@@ -20,17 +20,17 @@ export function mijBlok() {
 }
 
 const teller = zin => tk('teller', { n: zin.length, max: ZIN_MAX });
+const naamVeld = d => `<label class="lab" for="mij-naam">${tk('naam')}</label><input class="field" id="mij-naam" type="text" maxlength="${NAAM_MAX}" autocomplete="nickname" enterkeyhint="next" placeholder="${tk('naamPlaats')}" value="${esc(d.naam ?? mijnNaam())}">`;
 /** desc: {naam, zin} = wat je al typte. Je naam staat er niet als veld als je er een hebt die vrienden zien: die verander je bij je profiel voor vrienden. */
 export function drawMij(d) {
-  const foto = mijnFoto(), vast = vriendenNaam(), zin = d.zin ?? mijnZin();
+  const foto = mijnFoto(), vast = vriendenNaam(), zin = d.zin ?? mijnZin(), wieZiet = naamHier() ? tk('alleenJij') : tk('alleenJijFoto') + (vast ? ' ' + tk('naamZien') : '');
   openSheet(`<h3 class="mq">${tk('titel')}</h3>
   <div class="mijtop"><button class="mijgroot" data-act="mijFoto" aria-label="${tk(foto ? 'fotoVeranderen' : 'fotoKiezen')}">${rondeFoto(foto)}</button>
   <div><button data-act="mijFoto">${tk(foto ? 'andereFoto' : 'kiesFoto')}</button>${foto ? `<button class="weg" data-act="mijFotoWeg">${tk(d.weg ? 'fotoWegZeker' : 'fotoWeg')}</button>` : ''}</div></div>
-  ${vast ? `<button class="kv pbeeldrij" data-act="profielBewerken"><span>${tk('naam')}</span><b>${esc(vast)} ›</b></button>`
-    : `<label class="lab" for="mij-naam">${tk('naam')}</label><input class="field" id="mij-naam" type="text" maxlength="${NAAM_MAX}" autocomplete="nickname" enterkeyhint="next" placeholder="${tk('naamPlaats')}" value="${esc(d.naam ?? mijnNaam())}">`}
+  ${vast ? `<button class="kv pbeeldrij" data-act="profielBewerken"><span>${tk('naam')}</span><b>${esc(vast)} ›</b></button>` : naamHier() ? naamVeld(d) : ''}
   <label class="lab mijlab" for="mij-zin">${tk('zin')}<span id="mij-tel" aria-hidden="true">${teller(zin)}</span></label>
   <input class="field" id="mij-zin" type="text" maxlength="${ZIN_MAX}" autocomplete="off" enterkeyhint="done" placeholder="${tk('zinPlaats')}" value="${esc(zin)}">
-  <div class="mijrij">${beeldRij()}</div><p class="small">${tk('alleenJij')}</p>
+  <div class="mijrij">${beeldRij()}</div><p class="small">${wieZiet}</p>
   <div class="acts">${button({ label: tk('opslaan'), act: 'mijOpslaan', variant: 'pri' })}</div>`, { tall: true });
 }
 export const zetTeller = zin => { const el = $('#mij-tel'); if (el) el.textContent = teller(zin) };

@@ -66,6 +66,22 @@ test('je naam wijzigen en teruggaan voor het antwoord er is: in Instellingen sta
   back(); assert.equal(topS().k, 'settings'); assert.match(html(), /@laura</); klaar(); await wacht(); assert.match(html(), /@laura_nieuw</); assert.equal(built.profiel, -1);
 });
 
+test('je profiel op een ander toestel veranderd: Instellingen en het formulier volgen, maar niet over wat je net typte heen', async t => {
+  const server = { gebruikersnaam: 'laura', weergavenaam: 'Laura', bio: 'Oud', openbaar: true, code: 'abcdefgh' }, gestuurd = [], echt = Date.now; let extra = 0; t.mock.method(Date, 'now', () => echt() + extra);
+  const enkel = data => ({ maybeSingle: async () => ({ data, error: null }) });
+  zetClientVoorTest({ from: () => ({ select: () => enkel({ ...server }), update: w => { gestuurd.push(w); Object.assign(server, w); return { eq: () => ({ select: () => enkel({ ...server }) }) } } }), rpc: async () => ({ data: null, error: { code: 'P0001', message: 'naam-te-vroeg' } }) });
+  extra += 60e3; show({ k: 'settings' }); await wacht(); assert.match(html(), /@laura</); assert.match(html(), /data-openbaar="1" aria-pressed="true"/);
+  closeSheet(); Object.assign(server, { openbaar: false, code: 'zzzz2222' }); extra += 60e3; show({ k: 'settings' }); await wacht(); assert.match(html(), /data-openbaar="0" aria-pressed="true"/); assert.match(html(), /ZZZZ-2222/);
+  // het formulier staat al open als blijkt dat je naam op je laptop anders werd; intussen typte je aan je bio
+  const velden = { gebruikersnaam: $('#pf-gebruikersnaam'), weergavenaam: $('#pf-weergavenaam'), bio: $('#pf-bio') }; velden.gebruikersnaam.value = 'laura'; velden.weergavenaam.value = 'Laura'; velden.bio.value = 'Oud';
+  Object.assign(server, { weergavenaam: 'Laura de Vries', bio: 'Van de laptop' }); extra += 60e3; show({ k: 'profielBewerken' }); velden.bio.value = 'Nieuw'; typ('pf-bio', 'Nieuw'); await wacht();
+  assert.deepEqual([velden.weergavenaam.value, velden.bio.value], ['Laura de Vries', 'Nieuw']);
+  // de naam bezet of te vroeg: de rest staat er wel, en gaat bij nog eens proberen niet opnieuw mee
+  velden.gebruikersnaam.value = 'laura_2'; typ('pf-gebruikersnaam', 'laura_2'); dispatch('profielOpslaan'); await wacht();
+  assert.deepEqual(gestuurd, [{ bio: 'Nieuw' }]); assert.match(html(), /pas gewijzigd.*De rest is wel opgeslagen/); dispatch('profielOpslaan'); await wacht();
+  assert.equal(gestuurd.length, 1); assert.match(html(), /pas gewijzigd/); assert.doesNotMatch(html(), /De rest is wel opgeslagen/);
+});
+
 test('Instellingen: is wat wachtte verstuurd, dan staat dat er ook, en is de waarschuwing bij Uitloggen weg', async () => {
   const server = nepServer({ user_id: 'acc-1' }), stop = store.koppelSync(server); await syncNow(); server.zetOffline(true);
   await store.films.put({ key: 'm7', id: 7, t: 'Film 7', custom: false, rating: 80, watch: false, logs: [{ d: '2026-01-01', r: 80, rev: '', at: 1 }] }); await syncNow().catch(() => {});

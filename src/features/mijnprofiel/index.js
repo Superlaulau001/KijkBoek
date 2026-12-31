@@ -14,9 +14,12 @@ import { shareText } from '../../core/share.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { laadOpnieuw, controleerNaam, maak, bewaar, zetOpenbaar, vernieuwCode, haalCode, vergeetMijnProfiel } from './logic.js';
+import { laadOpnieuw, ververs, controleerNaam, maak, bewaar, beginVan, huidigProfiel, zetOpenbaar, vernieuwCode, haalCode, vergeetMijnProfiel } from './logic.js';
 import { bijUitloggen } from '../../core/sessie.js';
-import { profielBlok, drawProfielMaken, drawProfielBewerken, formulierWaarden, zetNaamStatus, zetFoutWeg } from './screen.js';
+import { opVoorgrond } from '../../core/levensloop.js';
+import { zodraLos } from '../../core/vinger.js';
+import { opProfiel } from '../../core/gedeeld/profiel.js';
+import { profielBlok, drawProfielMaken, drawProfielBewerken, volgProfiel, foutTekst as waarom, formulierWaarden, zetNaamStatus, zetFoutWeg } from './screen.js';
 import { hertekenInstellingen } from '../instellingen/screen.js';
 
 addTexts('nl', nl, 'mijnprofiel'); addTexts('en', en, 'mijnprofiel');
@@ -25,10 +28,14 @@ registerSheet('profielMaken', drawProfielMaken);
 registerSheet('profielBewerken', drawProfielBewerken);
 registerSettingsPart('acties', profielBlok);   // toont niets zolang flags.vrienden uit staat (zie logic.aan)
 
-const foutTekst = f => t('mijnprofiel.fout.' + f);
+const foutTekst = (fout, deels) => waarom({ fout, deels });
 const isFormulier = d => d && (d.k === 'profielMaken' || d.k === 'profielBewerken');
 /** Je naam staat bovenaan de tab Profiel, en Vrienden vroeg je om een profiel. Die tab kan nog te zien zijn: op een laptop links, naast de quiz. */
 const overalBij = () => { markStale('sociaal', 'profiel'); render(false) };
+// Je profiel werd anders: opgehaald, zelf gewijzigd, of op een ander toestel veranderd. Wat er al open staat, volgt.
+const profielAnders = () => { overalBij(); const d = topS(); if (d?.k === 'profielBewerken') volgProfiel(d); else hertekenInstellingen() };
+opProfiel(() => zodraLos(profielAnders));
+opVoorgrond(() => { if (['settings', 'profielBewerken'].includes(topS()?.k)) ververs() });   // terug in de app: misschien was je net op je andere toestel bezig
 
 registerActions({
   profielMaken: () => show({ k: 'profielMaken' }),
@@ -37,14 +44,14 @@ registerActions({
   async profielOpslaan() {
     const d = topS(); if (!isFormulier(d) || d.bezig) return;
     const w = formulierWaarden();
-    Object.assign(d, { naam: w.gebruikersnaam, weergave: w.weergavenaam, bio: w.bio, fout: null, bezig: true }); keepTop();
-    const r = d.k === 'profielMaken' ? await maak(w) : await bewaar(w);
-    d.bezig = false;
+    Object.assign(d, { naam: w.gebruikersnaam, weergave: w.weergavenaam, bio: w.bio, fout: null, deels: false, bezig: true }); keepTop();
+    const r = d.k === 'profielMaken' ? await maak(w) : await bewaar(w, d.begin);
+    d.bezig = false; if (r.deels) d.begin = beginVan(huidigProfiel());   // je naam en bio staan er al: die hoeven straks niet nog eens
     if (topS() !== d) {   // intussen ging je terug. Dat het niet lukte moet je wel weten; lukte het, dan vroegen Vrienden en de quizpagina je er nog om
-      if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) } else { overalBij(); refreshSheet(); hertekenInstellingen() }
+      if (r.fout) { feedback('fout'); toast(foutTekst(r.fout, r.deels)) } else { overalBij(); refreshSheet(); hertekenInstellingen() }
       return;
     }
-    if (r.fout) { d.fout = r.fout; feedback('fout'); keepTop(); return }
+    if (r.fout) { d.fout = r.fout; d.deels = r.deels; feedback('fout'); keepTop(); return }
     toast(r.al ? foutTekst('al-profiel') : t(d.k === 'profielMaken' ? 'mijnprofiel.gemaakt' : 'mijnprofiel.opgeslagen'));
     back();
     overalBij();

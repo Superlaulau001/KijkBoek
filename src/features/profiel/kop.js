@@ -7,7 +7,7 @@ import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { pimg, phHtml } from '../film/parts.js';
 import { laatstGezien } from '../dagboek/logic.js';
-import { wieBenIk, kopBeeld, kopKeuzes, gekozenKop, profileStats, favFilms } from './logic.js';
+import { wieBenIk, naamHier, kopBeeld, kopKeuzes, gekozenKop, profileStats, favFilms } from './logic.js';
 
 const ikBinnen = () => { markStale('profiel'); if (S.tab === 'profiel') render(false) };
 /** Rechtsboven: 'Profiel aanpassen', en staan je lijsten open, dan een plus voor een nieuwe lijst. */
@@ -16,7 +16,7 @@ const rechts = () => (S.cv === 'lijsten' ? `<button data-act="lmake" aria-label=
 export function naamRij() {
   const naam = wieBenIk(ikBinnen);
   return `<div class="pnaam"><button id="tset" data-act="settings" aria-label="${t('profiel.instellingen')}">${svg('gear', 1.4)}</button>
-  ${naam ? `<b>${esc(naam)}</b>` : `<button class="leeg" data-act="mijNaam">${t('profiel.mij.naamLeeg')}</button>`}
+  ${naam || !naamHier() ? `<b>${esc(naam)}</b>` : `<button class="leeg" data-act="mijNaam">${t('profiel.mij.naamLeeg')}</button>`}
   ${rechts()}</div>`;
 }
 

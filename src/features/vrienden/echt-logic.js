@@ -6,6 +6,9 @@ import { onthoudenAccount } from '../../core/auth/index.js';
 import { bekendProfiel, laadProfiel } from '../../core/gedeeld/profiel.js';
 import { leesCode } from '../../core/gedeeld/naam.js';
 import { wachtend } from '../../core/gedeeld/wachtend.js';
+import { maakGeduld } from '../../core/geduld.js';
+import { isVoorgrond } from '../../core/levensloop.js';
+import { kijkt } from './kijkt.js';
 import {
   bekendeVrienden, vriendenOpgehaald, vriendenOud, laadVrienden, zoekMensen, relatieMet, vraagVriend, accepteerVriend,
   verwijderVriend, blokkeer, deblokkeer, bekendeGeblokkeerden, laadGeblokkeerden
@@ -19,7 +22,10 @@ export const echtAan = () => !!(flags.vrienden && flags.accounts && onthoudenAcc
 
 let laadt = false, laadFout = null, standOp = 0;
 const wacht = wachtend(), blokWacht = wachtend();
-let bijAnders = () => {};
+const geduld = maakGeduld(VERS_MS, 10 * VERS_MS); let straks = 0;
+let bijAnders = () => {}, alsnog = () => {};
+/** fn() als de app het na een misser vanzelf nog eens probeerde (echt-bron.js). */
+export const opAlsnog = fn => { alsnog = fn };
 /** Wat er moet gebeuren als de lijst vertelt dat iemand je vriend werd, of dat niet meer is (echt-bron.js). fn(namen) */
 export const opAnders = fn => { bijAnders = fn };
 
@@ -57,8 +63,14 @@ export function laadAlsNodig(klaar, { opnieuw = false, eerste = false } = {}) {
   (async () => {
     const pr = !bekendProfiel() || opnieuw ? await laadProfiel() : { ok: true };   // ook zonder profiel: misschien maakte je het op een ander toestel
     const r = pr.fout ? pr : bekendProfiel() ? await laadVrienden() : { ok: true };
-    laadt = false; laadFout = r.fout || null; standOp = Date.now(); if (r.anders?.length) bijAnders(r.anders); wacht.klaar();
+    laadt = false; laadFout = r.fout || null; standOp = Date.now(); nogEens(); if (r.anders?.length) bijAnders(r.anders); wacht.klaar();
   })();
+}
+/** Lukte het niet, dan proberen we het straks vanzelf nog eens, steeds iets minder vaak. Een scherm dat open blijft staan vraagt er zelf niet meer om, en bleef na een
+ *  storing dus zo staan. Kijk je er niet naar, dan hoeft het niet: het volgende scherm vraagt er dan weer om. */
+function nogEens() {
+  clearTimeout(straks); if (!laadFout) return geduld.goed();
+  straks = setTimeout(() => { if (laadFout && isVoorgrond() && kijkt()) laadAlsNodig(alsnog, { opnieuw: true }) }, geduld.mis()); straks?.unref?.();
 }
 export function laadOpnieuw(klaar) { laadFout = null; laadAlsNodig(klaar, { opnieuw: true }) }
 /** Er veranderde iets tussen jou en iemand, of dat kan: de volgende keer de lijst opnieuw, ook als hij van net is of net niet lukte. */
@@ -134,7 +146,7 @@ export function laadBlok(klaar) {
 
 /** Bij uitloggen: zoekopdracht, foutmeldingen en wat er laadt vergeten (de lijsten zelf staan in core/gedeeld/vrienden). */
 export function vergeetEcht() {
-  laadt = false; laadFout = null; standOp = 0; wacht.leeg(); blokWacht.leeg();
+  laadt = false; laadFout = null; standOp = 0; wacht.leeg(); blokWacht.leeg(); clearTimeout(straks); geduld.goed();
   clearTimeout(zoekTimer); zoekNr += 1; zoekUit = { tekst: '', stand: 'leeg' };
   blokLaadt = false; blokFout = null;
 }

@@ -33,6 +33,7 @@
   "opslaan": "Save",
   "gemaakt": "Your profile is ready",
   "opgeslagen": "Saved",
+  "restBewaard": "The rest has been saved.",
   "status": {
     "bezig": "Checking…",
     "ok": "This name is available",

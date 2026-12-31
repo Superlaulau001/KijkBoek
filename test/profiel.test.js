@@ -32,7 +32,7 @@ function nepClient() {
         db.profiel = { gebruikersnaam: args.gebruikersnaam, weergavenaam: args.weergavenaam, bio: null, openbaar: true, code: 'abcdefgh' };
         return { data: { ...db.profiel }, error: null };
       }
-      if (naam === 'wijzig_gebruikersnaam') { db.profiel.gebruikersnaam = args.nieuw; return { data: { ...db.profiel }, error: null } }
+      if (naam === 'wijzig_gebruikersnaam') { if (db.bezet.has(args.nieuw)) return serverFout('naam-bezet'); db.profiel.gebruikersnaam = args.nieuw; return { data: { ...db.profiel }, error: null } }
       if (naam === 'nieuwe_code') { db.profiel.code = 'stuvwxyz'; return { data: 'stuvwxyz', error: null } }
       return { data: null, error: { code: 'PGRST202', message: 'bestaat niet' } };
     },
@@ -48,6 +48,8 @@ function nepClient() {
   };
   return c;
 }
+
+const rust = (ms = 5) => new Promise(r => setTimeout(r, ms));
 
 test('naamregels: zoals de server ze opslaat en controleert', () => {
   assert.equal(naam.normaliseerNaam('  @Film_Fan '), 'film_fan');
@@ -152,6 +154,54 @@ test('mijnprofiel: snel openbaar en weer alleen vrienden: de laatste tik geldt, 
   c.from = () => { const f = echt(); return { ...f, update: w => ({ eq: () => ({ select: () => ({ maybeSingle: async () => { if (keer++ === 0) await new Promise(r => setTimeout(r, 15)); return f.update(w).eq().select().maybeSingle() } }) }) }) } };
   const uit = await Promise.all([L.zetOpenbaar(true), L.zetOpenbaar(false)]);
   assert.ok(uit.every(r => r.ok)); assert.equal(c.db.profiel.openbaar, false); assert.equal(P.bekendProfiel().openbaar, false);
+});
+
+/** Een profiel dat er al is, zoals dit toestel het kent. */
+async function metProfiel(uit = {}) {
+  const c = nepClient(); c.db.profiel = { gebruikersnaam: 'anna_k', weergavenaam: 'Anna', bio: 'Oud', openbaar: true, code: 'abcdefgh', ...uit }; zetClientVoorTest(c); P.vergeetProfiel(); await P.laadProfiel(); return c;
+}
+test('bewerken: alleen wat jij veranderde gaat mee; wat je op een ander toestel aanpaste blijft', async () => {
+  let c = await metProfiel(), begin = L.beginVan(P.bekendProfiel());
+  c.db.profiel.weergavenaam = 'Anna de Vries';   // op je laptop
+  assert.ok((await L.bewaar({ gebruikersnaam: 'anna_k', weergavenaam: 'Anna', bio: 'Nieuw' }, begin)).ok);
+  assert.deepEqual([c.db.profiel.weergavenaam, c.db.profiel.bio], ['Anna de Vries', 'Nieuw']); assert.equal(P.bekendProfiel().weergavenaam, 'Anna de Vries', 'en dit toestel weet het nu ook');
+  c = await metProfiel(); begin = L.beginVan(P.bekendProfiel()); c.db.profiel.bio = 'Van je laptop';
+  assert.ok((await L.bewaar({ gebruikersnaam: 'anna_k', weergavenaam: 'Ans', bio: 'Oud' }, begin)).ok); assert.deepEqual([c.db.profiel.weergavenaam, c.db.profiel.bio], ['Ans', 'Van je laptop']);
+  c = await metProfiel(); begin = L.beginVan(P.bekendProfiel()); assert.ok((await L.bewaar({ gebruikersnaam: 'anna_k', weergavenaam: 'Anna', bio: ' ' }, begin)).ok); assert.equal(c.db.profiel.bio, null, 'leegmaken is ook veranderen');
+});
+
+test('bewerken: wordt je naam geweigerd, dan is je gebruikersnaam ook niet veranderd (terug kan pas na 30 dagen)', async () => {
+  let c = await metProfiel();
+  assert.deepEqual(await L.bewaar({ gebruikersnaam: 'anna_2', weergavenaam: 'Kanker', bio: 'Oud' }), { fout: 'weergavenaam' });
+  assert.equal(c.db.profiel.gebruikersnaam, 'anna_k'); assert.ok(!c.db.aanroepen.includes('wijzig_gebruikersnaam'));
+  // andersom: de rest staat dan wel op de server, en dat zeggen we erbij
+  assert.deepEqual(await L.bewaar({ gebruikersnaam: 'film_fan', weergavenaam: 'Ans', bio: 'Oud' }), { fout: 'naam-bezet', deels: true }); assert.equal(c.db.profiel.weergavenaam, 'Ans');
+  assert.deepEqual(await L.bewaar({ gebruikersnaam: 'film_fan', weergavenaam: 'Ans', bio: 'Oud' }), { fout: 'naam-bezet' }, 'alleen de gebruikersnaam: dan is er geen rest');
+});
+
+test('op een ander toestel veranderd: je ziet het zodra je Instellingen opent, en anders als je even weg was', async t => {
+  const c = await metProfiel(), echt = Date.now; let extra = 0, n = 0; t.mock.method(Date, 'now', () => echt() + extra); P.opProfiel(() => n++);
+  Object.assign(c.db.profiel, { openbaar: false, code: 'stuvwxyz' });
+  L.ververs(); await rust(); assert.equal(P.bekendProfiel().openbaar, true, 'net opgehaald: niet meteen nog eens');
+  extra = L.VERS_MS + 1; L.ververs(); await rust(); assert.deepEqual([P.bekendProfiel().openbaar, L.mijnCode(), n], [false, 'STUV-WXYZ', 1]);
+  c.from = () => { throw new TypeError('Load failed') }; extra *= 3; L.ververs(); await rust(); assert.equal(P.bekendProfiel().openbaar, false, 'lukt het niet, dan blijft staan wat we wisten'); assert.equal(L.profielStand().stand, 'ok');
+});
+
+test('je code delen: eerst kijken of hij nog klopt, maar niet eindeloos', async t => {
+  const c = await metProfiel(), echt = Date.now; let extra = 0; t.mock.method(Date, 'now', () => echt() + extra);
+  c.db.profiel.code = 'stuvwxyz'; extra = L.VERS_MS + 1; assert.deepEqual(await L.haalCode(), { code: 'STUV-WXYZ' }, 'op je andere toestel maakte je een nieuwe');
+  extra *= 3; const was = c.from; c.from = () => ({ select: () => ({ maybeSingle: () => new Promise(() => {}) }) }); L.CODE.wachtMs = 20; assert.deepEqual(await L.haalCode(), { code: 'STUV-WXYZ' }, 'antwoordt de server niet, dan de code die we kennen'); c.from = was;
+});
+
+test('tik je iets om terwijl je profiel nog wordt opgehaald, dan wint wat jij deed', async () => {
+  const c = await metProfiel(), was = c.from; let los, eerste = true; const poort = new Promise(r => { los = r });
+  c.from = () => { const f = was(); return { ...f, select: () => ({ maybeSingle: async () => { const r = await f.select().maybeSingle(); if (eerste) { eerste = false; await poort } return r } }) } };
+  const bezig = P.laadProfiel(); await rust(); assert.ok((await L.zetOpenbaar(false)).ok); los(); await bezig; assert.equal(P.bekendProfiel().openbaar, false, 'niet terug naar openbaar op het scherm');
+});
+
+test('schermen horen het als je profiel anders werd, en anders niet', async () => {
+  const c = await metProfiel(); let n = 0; P.opProfiel(() => n++);
+  await P.laadProfiel(); assert.equal(n, 0); c.db.profiel.weergavenaam = 'Ans'; await P.laadProfiel(); assert.equal(n, 1); await L.zetOpenbaar(false); assert.equal(n, 2);
 });
 
 test('een ander account terwijl je profiel onderweg is: het wordt niet het profiel van dat account', async () => {

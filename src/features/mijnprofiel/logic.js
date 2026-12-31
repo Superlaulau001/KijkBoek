@@ -2,9 +2,10 @@
 // Staat achter flags.vrienden en werkt alleen met een account. Online-first: zonder internet geen profiel.
 import { flags } from '../../flags.js';
 import { onthoudenAccount } from '../../core/auth/index.js';
-import { bekendProfiel, laadProfiel, naamVrij, maakProfiel, zetProfiel, wijzigGebruikersnaam, nieuweCode } from '../../core/gedeeld/profiel.js';
+import { bekendProfiel, profielOpgehaald, laadProfiel, naamVrij, maakProfiel, zetProfiel, wijzigGebruikersnaam, nieuweCode } from '../../core/gedeeld/profiel.js';
 import { naamVormGoed, normaliseerNaam, weergaveGoed, toonCode, BIO_MAX } from '../../core/gedeeld/naam.js';
 import { wachtend } from '../../core/gedeeld/wachtend.js';
+import { binnenTijd } from '../../core/netwerk.js';
 
 export { BIO_MAX, NAAM_MAX, WEERGAVE_MAX } from '../../core/gedeeld/naam.js';
 
@@ -31,6 +32,16 @@ export function laadAlsNodig(klaar) {
 }
 export function laadOpnieuw(klaar) { laadFout = null; laadAlsNodig(klaar) }
 
+/** Zo kort (ms) nadat je profiel binnenkwam, vragen we het niet nog eens. */
+export const VERS_MS = 5000;
+let gekeken = 0;
+const vers = () => Math.abs(Date.now() - Math.max(gekeken, profielOpgehaald())) < VERS_MS;
+/**
+ * Klopt je profiel nog? Op een ander toestel kun je intussen iets veranderd hebben: wie je films ziet, je code of je naam. Dit vraagt het na, telkens als je
+ * Instellingen of 'Profiel bewerken' opent. Is er iets anders, dan horen de schermen dat (opProfiel). Lukt het niet, dan blijft staan wat we wisten.
+ */
+export function ververs() { if (bekendProfiel() === undefined || vers()) return; gekeken = Date.now(); laadProfiel() }
+
 let naamTimer = 0, naamNr = 0;
 /**
  * Terwijl je typt: is de gebruikersnaam vrij? klaar(status) met '' (leeg), 'naam-vorm', 'bezig', 'ok', 'naam-bezet',
@@ -56,16 +67,29 @@ export async function maak({ gebruikersnaam, weergavenaam }) {
   return r.fout === 'al-profiel' && (await laadProfiel()).profiel ? { ok: true, al: true } : r;
 }
 
-/** Bewerken: eerst de gebruikersnaam (alleen als die anders is), dan naam en bio. → {ok} of {fout} */
-export async function bewaar({ gebruikersnaam, weergavenaam, bio }) {
-  const p = bekendProfiel(); if (!p) return { fout: 'geen-profiel' };
+const VELDEN = { gebruikersnaam: 'naam', weergavenaam: 'weergave', bio: 'bio' };   // wat er in je profiel zit → hoe het heet in de beschrijving van het venster (d)
+/** Heb je dit veld al veranderd sinds het venster openging? */
+export const getypt = (d, veld) => d[VELDEN[veld]] !== undefined;
+/** Wat er in het formulier stond voordat je typte. Een veld waar je nog niet aan kwam, volgt je profiel. */
+export const beginVan = (p, d = {}) => Object.fromEntries(Object.keys(VELDEN).map(v => [v, d.begin && getypt(d, v) ? d.begin[v] : p?.[v] ?? '']));
+
+/**
+ * Bewerken. Alleen wat jij veranderde gaat mee (anders dan begin, zie beginVan): paste je op een ander toestel iets anders aan, dan blijft dat zo.
+ * Eerst je naam en bio, want die kun je altijd weer veranderen. Je gebruikersnaam komt pas als dat gelukt is: die kan maar eens per 30 dagen.
+ * → {ok} of {fout}. deels: je naam en bio staan er al wel, alleen je gebruikersnaam niet.
+ */
+export async function bewaar({ gebruikersnaam, weergavenaam, bio }, begin = beginVan(bekendProfiel())) {
+  if (!bekendProfiel()) return { fout: 'geen-profiel' };
   if (!naamVormGoed(gebruikersnaam)) return { fout: 'naam-vorm' };
   if (!weergaveGoed(weergavenaam)) return { fout: 'weergavenaam' };
-  const naam = String(weergavenaam).trim(), tekst = String(bio ?? '').trim().slice(0, BIO_MAX) || null;
-  if (normaliseerNaam(gebruikersnaam) !== p.gebruikersnaam) {
-    const r = await wijzigGebruikersnaam(gebruikersnaam); if (r.fout) return r;
+  const naam = String(weergavenaam).trim(), tekst = String(bio ?? '').trim().slice(0, BIO_MAX), rest = {};
+  if (naam !== begin.weergavenaam) rest.weergavenaam = naam;
+  if (tekst !== begin.bio) rest.bio = tekst || null;
+  const deels = Object.keys(rest).length > 0;
+  if (deels) { const r = await zetProfiel(rest); if (r.fout) return r }
+  if (normaliseerNaam(gebruikersnaam) !== begin.gebruikersnaam) {
+    const r = await wijzigGebruikersnaam(gebruikersnaam); if (r.fout) return deels ? { fout: r.fout, deels } : r;
   }
-  if (naam !== p.weergavenaam || tekst !== (p.bio || null)) return zetProfiel({ weergavenaam: naam, bio: tekst });
   return { ok: true };
 }
 
@@ -76,13 +100,15 @@ export const zetOpenbaar = openbaar => (keuzes = keuzes.then(() => zetProfiel({ 
 export const vernieuwCode = () => nieuweCode();
 /** Je code zoals je hem doorgeeft (ABCD-EFGH), of ''. */
 export const mijnCode = () => toonCode(bekendProfiel()?.code);
-/** Je code om te delen; is je profiel nog niet opgehaald, dan eerst dat. → {code} of {fout} */
+/** Zo lang (ms) wacht 'Code delen' hooguit om te zien of je code nog klopt. Langer kan niet: het deelmenu mag alleen vlak na je tik open. */
+export const CODE = { wachtMs: 1500 };
+/** Je code om te delen. Maakte je op een ander toestel een nieuwe, dan werkt de oude niet meer: daarom kijken we eerst even. → {code} of {fout} */
 export async function haalCode() {
-  const r = mijnCode() ? {} : await laadProfiel(), code = mijnCode();
+  const r = !mijnCode() ? await laadProfiel() : vers() ? {} : await binnenTijd(laadProfiel(), CODE.wachtMs), code = mijnCode();
   return code ? { code } : { fout: r.fout || 'geen-profiel' };
 }
 /** Het bekende profiel (of null/undefined), voor het bewerkscherm. */
 export const huidigProfiel = () => bekendProfiel();
 
 /** Bij uitloggen: wat er laadt, foutmeldingen en een lopende naamcontrole vergeten. */
-export function vergeetMijnProfiel() { laadt = false; laadFout = null; wacht.leeg(); clearTimeout(naamTimer); naamNr += 1 }
+export function vergeetMijnProfiel() { laadt = false; laadFout = null; gekeken = 0; wacht.leeg(); clearTimeout(naamTimer); naamNr += 1 }

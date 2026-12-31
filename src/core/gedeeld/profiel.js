@@ -16,37 +16,56 @@ import { mijnMeldingen, mijnModeratie } from './moderatie.js';
 const VAN_SERVER = new Set(['naam-vorm', 'naam-bezet', 'naam-niet-toegestaan', 'naam-te-vroeg', 'al-profiel', 'geen-profiel', 'weergavenaam', 'bio', 'verborgen']);
 const KOLOMMEN = 'gebruikersnaam, weergavenaam, bio, openbaar, code, reviews_gevraagd, naam_gewijzigd_op, created_at';
 
-let geheugen = { van: null, profiel: undefined };   // profiel: undefined = nog niet opgehaald, null = geen profiel
+let geheugen = { van: null, profiel: undefined, op: 0 };   // profiel: undefined = nog niet opgehaald, null = geen profiel. op = wanneer dit binnenkwam (ms)
+let versie = 0;   // gaat omhoog bij elke eigen wijziging
 const wie = () => onthoudenAccount()?.id || null;
+const luisteraars = [];
+/** fn() als je profiel anders is dan wat de app wist: net opgehaald, zelf gewijzigd, of intussen op een ander toestel veranderd. */
+export const opProfiel = fn => { luisteraars.push(fn) };
+function onthoud(van, p) {
+  if (van !== wie()) return p;   // intussen is er een ander ingelogd
+  const was = bekendProfiel(); geheugen = { van, profiel: p, op: Date.now() };
+  if (bewaard('naam') !== p?.gebruikersnaam) bewaar('naam', p?.gebruikersnaam);
+  if (JSON.stringify(was) !== JSON.stringify(p)) for (const fn of luisteraars) { try { fn() } catch (e) { console.error('Profiel bijwerken:', e) } }
+  return p;
+}
 
 /** Fout van Supabase → soort. */
 export const profielFout = (e, foutSoort) => foutVan(e, VAN_SERVER, foutSoort);
-/** fn(c, onthoud): onthoud(p) bewaart het profiel in het geheugen, voor het account dat het vroeg. Is er intussen een ander ingelogd, dan niet. */
-const veilig = (fn, bron) => veiligMet(c => { const van = wie(); return fn(c, p => { if (van === wie()) { geheugen = { van, profiel: p }; if (bewaard('naam') !== p?.gebruikersnaam) bewaar('naam', p?.gebruikersnaam) } return p }) }, VAN_SERVER, bron);
+/** fn(c, onthoud): onthoud(p) bewaart het profiel in het geheugen, voor het account dat het vroeg. */
+const veilig = (fn, bron) => veiligMet(c => { const van = wie(); return fn(c, p => onthoud(van, p)) }, VAN_SERVER, bron);
+/** Hetzelfde voor iets wat jij verandert. */
+const wijzig = fn => veilig((c, bij) => fn(c, p => { versie++; return bij(p) }));
 
 /** Het laatst opgehaalde profiel van dít account: profiel, null (geen) of undefined (nog niet opgehaald). */
 export const bekendProfiel = () => (geheugen.van && geheugen.van === wie() ? geheugen.profiel : undefined);
+/** Wanneer dat profiel binnenkwam (ms), 0 = nog niet. */
+export const profielOpgehaald = () => (bekendProfiel() === undefined ? 0 : geheugen.op);
 
 /** Is dit jouw gebruikersnaam? Ook zonder verbinding: die naam blijft op het toestel. */
 export const isMijnNaam = naam => !!naam && (bekendProfiel() === undefined ? bewaard('naam') : bekendProfiel()?.gebruikersnaam) === naam;
 
-/** Je profiel ophalen. → {ok, profiel (null = nog geen)} of {fout} */
-export const laadProfiel = bron => veilig(async (c, onthoud) =>
-  ({ ok: true, profiel: onthoud(of(await c.from('profielen').select(KOLOMMEN).maybeSingle()) || null) }), bron);
+/** Je profiel ophalen. Veranderde jij intussen iets, dan kan dit het antwoord van ervóór zijn: dan nog eens vragen. → {ok, profiel (null = nog geen)} of {fout} */
+export const laadProfiel = bron => veilig(async (c, onthoud) => {
+  for (;;) {
+    const v = versie, p = of(await c.from('profielen').select(KOLOMMEN).maybeSingle()) || null;
+    if (v === versie) return { ok: true, profiel: onthoud(p) };
+  }
+}, bron);
 
 /** Is deze gebruikersnaam vrij? → {ok, status: 'ok' | 'naam-vorm' | 'naam-niet-toegestaan' | 'naam-bezet'} of {fout} */
 export const naamVrij = naam => veilig(async c =>
   ({ ok: true, status: of(await c.rpc('gebruikersnaam_vrij', { naam: normaliseerNaam(naam) })) }));
 
 /** Profiel maken (één keer). → {ok, profiel} of {fout} */
-export const maakProfiel = (gebruikersnaam, weergavenaam) => veilig(async (c, onthoud) =>
+export const maakProfiel = (gebruikersnaam, weergavenaam) => wijzig(async (c, onthoud) =>
   ({ ok: true, profiel: onthoud(of(await c.rpc('maak_profiel', { gebruikersnaam: normaliseerNaam(gebruikersnaam), weergavenaam: String(weergavenaam ?? '').trim() }))) }));
 
 /** Weergavenaam, bio, openbaar/privé of reviews_gevraagd wijzigen (alleen die velden mogen rechtstreeks). → {ok, profiel} of {fout} */
 export function zetProfiel(wijziging) {
   const mag = {};
   for (const k of ['weergavenaam', 'bio', 'openbaar', 'reviews_gevraagd']) if (k in wijziging) mag[k] = wijziging[k];
-  return veilig(async (c, onthoud) => {
+  return wijzig(async (c, onthoud) => {
     const p = of(await c.from('profielen').update(mag).eq('user_id', wie()).select(KOLOMMEN).maybeSingle());
     if (!p) return { fout: 'geen-profiel' };
     return { ok: true, profiel: onthoud(p) };
@@ -54,11 +73,11 @@ export function zetProfiel(wijziging) {
 }
 
 /** Gebruikersnaam wijzigen (hooguit één keer per 30 dagen). → {ok, profiel} of {fout} */
-export const wijzigGebruikersnaam = naam => veilig(async (c, onthoud) =>
+export const wijzigGebruikersnaam = naam => wijzig(async (c, onthoud) =>
   ({ ok: true, profiel: onthoud(of(await c.rpc('wijzig_gebruikersnaam', { nieuw: normaliseerNaam(naam) }))) }));
 
 /** Een nieuwe uitnodigingscode (de oude werkt daarna niet meer). → {ok, code} of {fout} */
-export const nieuweCode = () => veilig(async (c, onthoud) => {
+export const nieuweCode = () => wijzig(async (c, onthoud) => {
   const code = of(await c.rpc('nieuwe_code'));
   const p = bekendProfiel(); if (p) onthoud({ ...p, code });
   return { ok: true, code };
@@ -79,4 +98,4 @@ export async function mijnSocialeGegevens(bron) {
 }
 
 /** Alleen voor tests en bij uitloggen: het geheugen leeg. */
-export function vergeetProfiel() { geheugen = { van: null, profiel: undefined } }
+export function vergeetProfiel() { geheugen = { van: null, profiel: undefined, op: 0 } }

@@ -252,3 +252,11 @@ test('profiel op een ander toestel gemaakt: ook zonder profiel kijkt de tab na e
   zetClientVoorTest(nepClient()); L.laadAlsNodig(() => {}); await wacht(5); assert.equal(L.tabStand().stand, 'geen-profiel', 'niet bij elke keer tekenen');
   extra = L.VERS_MS + 1000; L.laadAlsNodig(() => {}); await wacht(5); assert.equal(L.tabStand().stand, 'ok');
 });
+
+test('lukte het ophalen niet, dan probeert de app het vanzelf nog eens: anders bleef een scherm dat je niet opnieuw opent zo staan', async t => {
+  const c = nepClient(), was = c.from; opnieuw(c); L.vergeetEcht(); t.mock.timers.enable({ apis: ['setTimeout', 'Date'] }); const rust = async () => { for (let i = 0; i < 20; i++) await null };
+  let n = 0, keer = 0; c.from = () => { keer++; throw new TypeError('Load failed') }; L.opAlsnog(() => n++);
+  L.laadAlsNodig(() => n++); await rust(); assert.deepEqual([L.tabStand().stand, n, keer], ['fout', 1, 1]);
+  t.mock.timers.tick(L.VERS_MS * 1.5 + 1); await rust(); assert.deepEqual([L.tabStand().stand, n, keer], ['fout', 2, 2]); t.mock.timers.tick(L.VERS_MS); await rust(); assert.equal(keer, 2, 'steeds minder vaak');
+  c.from = was; t.mock.timers.tick(L.VERS_MS * 3); await rust(); assert.deepEqual([L.tabStand().stand, n], ['ok', 3]); t.mock.timers.tick(L.VERS_MS * 20); await rust(); assert.equal(n, 3, 'gelukt: klaar');
+});

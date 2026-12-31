@@ -29,7 +29,7 @@ const klaar = seintje(), film = seintje('film'), zoekKlaar = seintje('zoek'), wi
 C.opWijziging(klaar); G.opWijziging(klaar); C.opGroep(G.groepVeranderd);
 // Live: iemand vroeg je, of zei ja. gemist: de verbinding was er even niet, dus misschien is er iets; dan halen we de lijst pas op als je kijkt.
 C.opVriend(gemist => { L.lijstOud(); if (!gemist || kijkt()) L.laadAlsNodig(wie) });
-L.opAnders(anders);
+L.opAnders(anders); L.opAlsnog(wie);
 
 // ---------- vragen ----------
 /** Mag je erin: 'geen-profiel' vult de hele tab. fout = de lijst is er, maar bijwerken lukte niet. */
@@ -138,8 +138,8 @@ export const meer = () => A.meerActiviteit(klaar);
 /** Alles opnieuw proberen (na een fout). */
 export function opnieuw() { L.laadOpnieuw(wie); A.laadActiviteit(klaar, { opnieuw: true }); klaar() }
 export function chatsOpnieuw() { C.laadGesprekken({ opnieuw: true }); klaar() }
-/** Terug in de app: opnieuw tekenen wat je ziet; wat te oud is wordt daarbij opgehaald. */
-export function terug() { if (kijkt()) wie() }
+/** Terug in de app: opnieuw tekenen wat je ziet; wat te oud is wordt daarbij opgehaald. Lukte het de vorige keer niet, dan meteen nog eens. */
+export function terug() { if (!kijkt()) return; if (L.tabStand().fout) L.laadOpnieuw(wie); wie() }
 /** Het internet is terug: wat niet lukte nu meteen opnieuw, niet pas na een minuut. */
 export function weerInternet() {
   if (L.tabStand().fout) L.laadOpnieuw(wie);

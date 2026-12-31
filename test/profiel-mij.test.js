@@ -117,3 +117,16 @@ test('ze gaan mee in de download van je gegevens, en komen terug uit een backup 
   assert.deepEqual(store.exportAll().overMij, { foto: FOTO, naam: 'Laurens', zin: 'Altijd op rij 7' }, 'wat er al stond, blijft staan');
   await M.haalFotoWeg(); await M.zetWoorden({ zin: '' }); for (const raar of [7, 'x', [], { foto: 'javascript:alert(1)', naam: null, zin: { a: 1 } }]) { await M.uitBackup(raar); assert.deepEqual(store.exportAll().overMij, { foto: '', naam: 'Laurens', zin: '' }) }
 });
+
+test('met een profiel voor vrienden: zolang we het niet kennen vragen we niet om je naam, en we zeggen eerlijk wie wat ziet', async () => {
+  const kop = () => { viewProfiel(scherm); return document.querySelector('.pbalk').innerHTML }, { zetClientVoorTest } = await import('../src/core/auth/supabase.js'), P = await import('../src/core/gedeeld/profiel.js');
+  const { show } = await import('../src/core/sheets.js'), venster = () => { show({ k: 'mij' }, { fresh: true }); return document.querySelector('#panel').innerHTML };
+  await M.zetWoorden({ naam: '' }); assert.match(kop(), /Vul je naam in/, 'zonder profiel vul je hem hier in'); assert.match(venster(), /alleen jij je foto, je naam en je zin/);
+  flags.accounts = flags.vrienden = true; localStorage.setItem('kb-account', JSON.stringify({ id: 'acc-1' }));
+  try {
+    zetClientVoorTest({ from: () => { throw new TypeError('Load failed') }, rpc: async () => ({ data: [], error: null }) }); assert.doesNotMatch(kop(), /Vul je naam in/);
+    await new Promise(r => setTimeout(r, 20)); assert.doesNotMatch(kop(), /Vul je naam in/, 'ook niet na een storing: misschien heb je er al een');
+    zetClientVoorTest({ from: () => ({ select: () => ({ maybeSingle: async () => ({ data: { gebruikersnaam: 'laura', weergavenaam: 'Laura de Vries', openbaar: true, code: 'abcdefgh' }, error: null }) }) }), rpc: async () => ({ data: [], error: null }) });
+    await P.laadProfiel(); assert.match(kop(), /<b>Laura de Vries<\/b>/); assert.match(venster(), /alleen jij je foto en je zin\. Je naam zien anderen ook/);
+  } finally { flags.accounts = flags.vrienden = false; localStorage.removeItem('kb-account'); P.vergeetProfiel() }
+});

@@ -37,6 +37,8 @@ export const recentMilestones = () => milestones().slice(0, 5);
 
 /** Heb je een profiel dat vrienden zien, dan komt je naam daarvandaan. Anders vul je hem hier zelf in (mij-logic.js). */
 export const vriendenNaam = () => (echtAan() && bekendProfiel()?.weergavenaam) || '';
+/** Vul je je naam hier in? Niet als je een profiel voor vrienden hebt, en ook niet zolang we dat nog niet weten (aan het laden, of een storing): misschien heb je er al een. */
+export const naamHier = () => !echtAan() || bekendProfiel() === null;
 /** Hoe je heet, of ''. klaar() als er later iets binnenkomt. */
 export function wieBenIk(klaar) {
   if (echtAan()) laadAlsNodig(klaar, ververs());
