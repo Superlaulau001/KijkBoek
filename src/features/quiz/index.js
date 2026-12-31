@@ -25,7 +25,7 @@ import { inInstellingen } from '../instellingen/open.js';
 import { afspraakVan, agendaTekst } from './agenda.js';
 import { bron, opWijziging, quizAan, vergeet } from './bron.js';
 import { herinner } from './herinner.js';
-import { herinnerBlok } from './herinner-screen.js';
+import { herinnerBlok, herinnerRegel } from './herinner-screen.js';
 import { begin, zonderProfiel } from './leven.js';
 import { beeldVan } from './logic.js';
 import { drawQuiz } from './pagina-screen.js';
@@ -57,7 +57,7 @@ async function zetHerinner(wat, wel) {
   const was = herinner.staat()[wat], r = await (wat === 'opgeven' ? herinner.zetOpgeven(wel) : herinner.zetMeedoen(wel));
   if (r === 'magNiet') { feedback('fout'); toast(t('quiz.herinner.magNiet')) } else if (wat === 'opgeven' && r === 'aan' && bron().voorbeeld) toast(t('quiz.herinner.voorbeeld'));
   tekenHerinner(); const nu = herinner.staat()[wat];
-  if (nu !== was) schakel($(`#panel :is([data-quiz-meld="${wat}"], [data-act="quizHerinner"]) .qschuif`), nu);
+  if (nu !== was) schakel($(`#panel :is([data-quiz-meld="${wat}"], [data-act="quizHerinner"]) :is(.qschuif, .irschuif)`), nu);
 }
 registerActions({
   /** De quizpagina openen: van de kaart, uit de groepschat, of uit het voorbeeld. */
@@ -82,10 +82,7 @@ registerActions({
 }, { account: 'vrienden' });
 registerAttrs({ quizKies: (b, e, nr) => kies(+nr), quizMeld: (b, e, wat) => zetHerinner(wat, !herinner.staat()[wat]) }, { account: 'vrienden' });
 registerSettingsPart('acties', herinnerBlok);
-registerInstelling({
-  id: 'meldingen', plek: 12, icoon: 'bel', account: 'vrienden', naam: () => t('quiz.herinner.regel'), teZien: () => !!herinnerBlok(), pagina: herinnerBlok,
-  waarde() { const s = herinner.staat(); return t('quiz.herinner.' + ((s.opgeven || s.meedoen) && !s.magNiet ? 'aan' : 'uit')) }
-});
+registerInstelling(herinnerRegel);
 begin();
 opWijziging(herinner.bij);
 if (isNative()) { const kijk = () => herinner.kijk().then(tekenHerinner); opRustigMoment(kijk, 3000); opVoorgrond(kijk) }

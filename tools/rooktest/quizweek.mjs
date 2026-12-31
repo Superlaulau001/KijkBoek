@@ -64,7 +64,7 @@ try {
 
   // ---- zaterdag: de beheerder zet de quiz klaar ----
   stap('Zaterdag: klaarzetten');
-  await baas.A.ev(`await sheet({k:'settings'})`); await tik(baas, '[data-act="qbOpen"]'); await wacht(baas, 'de schakelaar', `$('#qb-aan')`); await baas.A.ev(`click('#qb-aan')`); await wacht(baas, 'de weken', `$('[data-qb-week]')`);
+  await baas.A.ev(`await sheet({k:'instelling',id:'beheer'})`); await tik(baas, '[data-act="qbOpen"]'); await wacht(baas, 'de schakelaar', `$('#qb-aan')`); await baas.A.ev(`click('#qb-aan')`); await wacht(baas, 'de weken', `$('[data-qb-week]')`);
   const week = await rij('select id from intern.quizzen where open_op > now() order by open_op limit 1'), W = [week.id]; klopt('er staan vijf weken klaar', (await rij('select count(*)::int as n from intern.quizzen')).n, 5);
   await tik(baas, `[data-qb-week="${week.id}"]`); await wacht(baas, 'de week', `$('#qb-genre')`); await sleep(400);
   await baas.A.ev(`$('#qb-genre').value='mysterie';$('#qb-genre').dispatchEvent(new Event('change',{bubbles:true}))`); await wacht(baas, 'het genre', `/Mysterie/i.test($('.kopbalk h1')?.textContent)`);

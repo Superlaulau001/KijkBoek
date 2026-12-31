@@ -12,6 +12,8 @@ import { feedback } from '../../core/feedback/index.js';
 import { toast, zeg } from '../../core/toast.js';
 import { shareText } from '../../core/share.js';
 import { kiesKnop } from '../../ui/beweeg/vak.js';
+import { onthoudWoord } from '../../ui/beweeg/woord.js';
+import { kiesRij } from '../../ui/instelrij.js';
 import { onthoudDoe, zetKlaar } from '../../ui/doeknop.js';
 import { registerInstelling } from '../instellingen/lijst.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
@@ -37,6 +39,12 @@ const teken = () => { const erna = onthoudDoe(knop()); keepTop(); erna(knop()) }
 const isFormulier = d => d && (d.k === 'profielMaken' || d.k === 'profielBewerken');
 /** Je naam staat bovenaan de tab Profiel, en Vrienden vroeg je om een profiel. Die tab kan nog te zien zijn: op een laptop links, naast de quiz. */
 const overalBij = () => { markStale('sociaal', 'profiel'); render(false) };
+
+/** Op de pagina 'Jouw code' gaat het oude woord over in het nieuwe: de code zelf, en wat de knop eronder zegt. */
+const codeWoorden = () => [$('#panel .icode span'), $('#panel .irlink[data-act="profielCode"] span')];
+function tekenCode(teken) { const erna = codeWoorden().map(el => onthoudWoord(el)); teken(); codeWoorden().forEach((el, i) => erna[i](el)) }
+/** Een andere keuze: het rondje van een regel, of het vak in het oude scherm. → {was: de vorige knop, klaar: een belofte} */
+const kies = knop => (knop.matches('[role="radio"]') ? kiesRij(knop) : { was: knop.parentElement.querySelector('.on'), klaar: kiesKnop(knop) });
 
 registerActions({
   profielMaken: () => show({ k: 'profielMaken' }),
@@ -65,20 +73,19 @@ registerActions({
   }),
   async profielCode() {
     const d = topS(); if (!d) return;
-    if (!zeker(d, 'codeBevestig')) { keepTop(); return }
+    if (!zeker(d, 'codeBevestig')) return tekenCode(keepTop);
     d.codeBevestig = false;
-    const r = await vernieuwCode();
-    hertekenInstellingen();
-    toast(r.fout ? foutTekst(r.fout) : t('mijnprofiel.codeNieuw'));
+    const r = await vernieuwCode(), gezien = topS() === d && !!codeWoorden()[0]; tekenCode(hertekenInstellingen);
+    if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) } else (gezien ? zeg : toast)(t('mijnprofiel.codeNieuw'));   // staat hij groot in beeld, dan zie je hem veranderen
   }
 }, { account: 'profiel' });
 
 let beurt = 0;
 registerAttrs({
   async openbaar(b, e, v) {
-    const mijn = ++beurt, was = b.parentElement.querySelector('.on'), [r] = await Promise.all([zetOpenbaar(v === '1'), kiesKnop(b)]);
+    const mijn = ++beurt, { was, klaar } = kies(b), [r] = await Promise.all([zetOpenbaar(v === '1'), klaar]);
     if (mijn !== beurt) return;   // je tikte intussen al op de andere
-    if (r.fout) { kiesKnop(was); feedback('fout'); toast(foutTekst(r.fout)) }
+    if (r.fout) { if (was?.isConnected) kies(was); feedback('fout'); toast(foutTekst(r.fout)) }
     hertekenInstellingen();
   }
 }, { account: 'profiel' });

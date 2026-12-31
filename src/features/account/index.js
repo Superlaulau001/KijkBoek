@@ -28,7 +28,7 @@ import { P, SCHERMEN, kiesScherm, beginPoort, verstuur, stuurOpnieuw, uitloggen,
 import {
   tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, zetBinnen, accountBlok, uitWaarschuwing, paginaRegel, toonPagina, sluitPrivacy, syncStand
 } from './screen.js';
-import { accountRegel, uitlogRegel } from './instelling-screen.js';
+import { accountRegel, overRijen, uitlogRegel } from './instelling-screen.js';
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 
@@ -142,6 +142,6 @@ if (flags.accounts) {
   }, { account: { mijnGegevens: 'profiel', accountVerwijderen: 'profiel', geweigerdWeg: 'profiel', uitloggen: 'profiel' } });
   document.addEventListener('keydown', escape, true);
   store.subscribe(e => { if (['sync', 'verstuurd'].includes(e.type) && inInstellingen() && P.syncStand !== syncStand()) zodraLos(hertekenInstellingen) });
-  registerSettingsPart('acties', accountBlok); registerSettingsPart('over', paginaRegel);
+  registerSettingsPart('acties', accountBlok); registerSettingsPart('over', () => (flags.instellingenLijst ? overRijen : paginaRegel)());
   registerInstelling(accountRegel); registerInstelling(uitlogRegel);
 }

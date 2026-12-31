@@ -8,9 +8,12 @@ const tekstVak = (naam, onder) => `<span class="irtekst"><span class="irnaam">${
 /**
  * Eén regel, met een uitleg eronder (onder) en rechts wat er nu gekozen is (waarde). attr = kant-en-klare attributen, zoals 'data-act="wipe"'.
  * pijl: er zit een pagina of een venster achter. hoog: met wat meer ruimte, voor een regel met uitleg. rood: hij haalt iets weg.
+ * soort: 'a' voor een link (attr met href), 'div' als er niets te tikken valt.
  */
-export const instelRij = ({ icoon, tekst, onder, waarde, attr = '', pijl = true, hoog = false, rood = false }) => `<button class="irij${hoog ? ' hoog' : ''}${rood ? ' rood' : ''}" ${attr}>${
-  icoon ? `<span class="iricoon">${svg(icoon)}</span>` : ''}${tekstVak(tekst, onder)}${waarde ? `<span class="irwaarde">${esc(waarde)}</span>` : ''}${pijl ? `<span class="irpijl">${svg('chev', 2.2)}</span>` : ''}</button>`;
+export const instelRij = ({ icoon, tekst, onder, waarde, attr = '', pijl = true, hoog = false, rood = false, soort = 'button' }) => `<${soort} class="irij${hoog ? ' hoog' : ''}${rood ? ' rood' : ''}" ${attr}>${
+  icoon ? `<span class="iricoon">${svg(icoon)}</span>` : ''}${tekstVak(tekst, onder)}${waarde ? `<span class="irwaarde">${esc(waarde)}</span>` : ''}${pijl ? `<span class="irpijl">${svg('chev', 2.2)}</span>` : ''}</${soort}>`;
+/** Een rustige knop met alleen tekst, onder de knop waar het om gaat ('Nieuwe code', 'Toch niet'). */
+export const instelLink = ({ tekst, attr }) => `<button class="irlink" ${attr}><span>${esc(tekst)}</span></button>`;
 
 /** Een groep regels. Tussen twee groepen staat een lijn. */
 export const instelGroep = html => (html ? `<div class="irgroep">${html}</div>` : '');
@@ -18,7 +21,7 @@ export const instelGroep = html => (html ? `<div class="irgroep">${html}</div>` 
 export const instelLijn = '<hr class="irlijn">';
 
 /** Eén keuze uit een paar: naam, uitleg eronder, en een rondje dat een vinkje wordt. rijen = [{naam, onder, aan, attr}] */
-export const keuzeLijst = (label, rijen) => `<div role="radiogroup" aria-label="${esc(label)}">${rijen.map(r =>
+export const keuzeLijst = (label, rijen) => `<div class="irkeuzes" role="radiogroup" aria-label="${esc(label)}">${rijen.map(r =>
   `<button class="irkeuze" role="radio" aria-checked="${!!r.aan}" ${r.attr}>${tekstVak(r.naam, r.onder)}${ringHtml({ maat: 26, af: r.aan })}</button>`).join('')}</div>`;
 /** Een vakje om aan te vinken, voor een raster met namen. */
 export const vinkRij = ({ naam, aan, attr }) => `<button class="irvink" role="checkbox" aria-checked="${!!aan}" ${attr}><span>${esc(naam)}</span>${ringHtml({ maat: 24, af: aan })}</button>`;

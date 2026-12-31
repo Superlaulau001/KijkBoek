@@ -107,6 +107,9 @@
     "blok": {
       "kop": "Geblokkeerd",
       "knop": "Geblokkeerde mensen",
+      "niemand": "Niemand",
+      "magWeer": "Mag weer",
+      "deblokkeer": "{naam} deblokkeren",
       "uitleg": "Wie je blokkeert, kan je niet vinden en je geen verzoek sturen. Diegene krijgt daar geen bericht van.",
       "leeg": "Je hebt niemand geblokkeerd.",
       "laden": "Laden…"
@@ -115,7 +118,7 @@
       "geen-profiel": "Maak eerst een profiel.",
       "niet-gevonden": "Niemand gevonden met deze naam of code.",
       "jezelf": "Dat ben je zelf.",
-      "geblokkeerd": "Je hebt deze persoon geblokkeerd. Deblokkeer eerst (Instellingen → Geblokkeerde mensen).",
+      "geblokkeerd": "Je hebt deze persoon geblokkeerd. Deblokkeer eerst (Instellingen → Wie ziet je films).",
       "te-veel-vandaag": "Je hebt vandaag heel veel verzoeken gestuurd. Probeer het morgen weer.",
       "te-veel-open": "Je hebt al heel veel verzoeken openstaan. Wacht tot er een paar beantwoord zijn.",
       "geen-verzoek": "Dit verzoek bestaat niet meer.",
