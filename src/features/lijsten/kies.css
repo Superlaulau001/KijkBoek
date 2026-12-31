@@ -4,7 +4,8 @@
 .lkkop::before { content: ""; position: absolute; inset: auto 0 100%; height: 8px; background: inherit; }
 .lkkop { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; gap: 12px; margin-right: -10px; padding: 0 0 6px; background: inherit; }
 .lkies { background: var(--kleur-achtergrond); }   /* de kop en de voet nemen deze kleur over: de rijen lopen eronder weg */
-.lkkop h2 { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 0; padding: 9px 0; font: var(--gewicht-kop) min(var(--tekst-kop), 9vw)/1.2 var(--font-kop); letter-spacing: var(--spatie-kop); overflow-wrap: anywhere; }
+/* margin en geen padding: in de padding zag je bij een lange titel de bovenkant van de vierde regel nog */
+.lkkop h2 { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 9px 0; font: var(--gewicht-kop) min(var(--tekst-kop), 9vw)/1.2 var(--font-kop); letter-spacing: var(--spatie-kop); overflow-wrap: anywhere; }
 .lkplus { flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop); color: var(--kleur-accent); } .lkplus svg { width: 26px; height: 26px; }
 .lkrij { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; width: 100%; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--kleur-lijn); text-align: left; }
 .lkrij b { flex: 1 1 6.4em; min-width: 0; font: var(--gewicht-xl) min(var(--tekst-xl), 9vw)/1.2 var(--font-kop); letter-spacing: var(--spatie-xl); overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 8; -webkit-hyphenate-limit-after: 8; hyphenate-limit-chars: 16 8 8; }   /* bij grote letters komt de plek eronder */

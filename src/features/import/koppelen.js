@@ -12,6 +12,13 @@ const ZELFDE = [(o, l) => o.d === l.d && o.at === l.at, (o, l) => o.at === l.at,
  *  de datum van een andere, dan kwam er anders een kijkbeurt bij. */
 function koppel(logs, oude) {
   const bij = new Map(), van = o => logs.find(l => bij.get(l) === o);
+  // Eerst wat zeker bij elkaar hoort: even vaak op dezelfde dag gezien én op dezelfde dag ingevuld. Dan op volgorde: schoven de rijen op, dan heeft de tweede in het
+  // nieuwe bestand het rijnummer dat de eerste eerst had, en kwam zijn cijfer daar terecht.
+  for (const l of logs) {
+    if (bij.has(l)) continue;
+    const zelfde = rij => rij.filter(x => x.d === l.d && zelfdeMoment(x.at, l.at)).sort((a, b) => a.at - b.at), nu = zelfde(logs), toen = zelfde(oude);
+    if (nu.length === toen.length) nu.forEach((x, i) => bij.set(x, toen[i]));
+  }
   const plek = (l, gezien) => ZELFDE.some(z => oude.some(o => z(o, l) && !gezien.has(o) && gezien.add(o) && (!van(o) || plek(van(o), gezien)) && bij.set(l, o)));
   for (const z of ZELFDE) for (const l of logs) if (!bij.has(l)) { const o = oude.find(x => z(x, l) && !van(x)); if (o) bij.set(l, o) }
   for (const l of logs) if (!bij.has(l)) plek(l, new Set());

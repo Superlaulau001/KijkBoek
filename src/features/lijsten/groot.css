@@ -20,6 +20,7 @@
 @media (min-width: 700px) { html.groot .panel:has(> .lnaam) > .vsluit { position: absolute; top: 8px; right: 10px; float: none; margin: 0; } }   /* het kruisje naast 'Naam wijzigen', en de naam over de hele breedte */
 @media (min-width: 700px) { html.groot .panel:has(> .lkies):not(.kaal) { padding-bottom: 0; } html.groot .lkkop::before { height: 26px; }
   html.groot .lkkop { margin-right: 0; padding-right: 34px; } html.groot .panel:has(> .lkies) > .vsluit { float: none; margin: -10px -14px -34px auto; } }   /* het kruisje naast de plus; zwevend zette Safari het erboven */
+@media (min-width: 700px) { html.groot :is(.lnaamveld textarea, .lmin input):focus-visible { outline: 2px solid var(--kleur-accent); outline-offset: 4px; border-radius: var(--radius-sm); } }   /* met Tab zie je in welk veld je staat */
 /* je lijsten op Profiel: dezelfde rijen, met wat grotere posters en meer lucht */
 @media (min-width: 700px) {
   html.groot .lprog { padding-top: 28px; } html.groot .lprij { gap: 10px; } html.groot .lprij .po { width: 72px; height: 108px; }

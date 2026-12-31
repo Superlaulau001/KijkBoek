@@ -14,7 +14,8 @@ import { bijUitloggen } from '../../core/sessie.js';
 import { store } from '../../core/store/index.js';
 import { zetStap } from './screen.js';
 
-/** imp: de lopende of gepauzeerde import (logic.js nieuweImport); pauze: wacht op verbinding; wacht: het zoeken lukt even niet; fout: waarom het niet lukte, een
+/** imp: de lopende of gepauzeerde import (logic.js nieuweImport); pauze: wacht op verbinding, met je eigen
+ *  films ('films') of met de filmdatabase ('zoeken'); wacht: het zoeken lukt even niet; fout: waarom het niet lukte, een
  *  sleutel uit nl.json (gedeeld met screen.js); begin: hoe het was toen je het bestand koos (store.wisMerk) */
 const st = { busy: false, done: 0, total: 0, res: null, imp: null, pauze: false, wacht: false, fout: '', begin: null };
 /** Gepauzeerd: na zoveel ms vanzelf opnieuw proberen (en meteen als het toestel weer online komt), hooguit zo vaak. */
@@ -76,7 +77,7 @@ async function verder(handmatig) {
   if (st.imp !== imp || gewistElders()) return;   // gestopt (stopImport): er is niets meer om te laten zien
   st.busy = false; let melding = '';
   if (fout?.onderbroken) {
-    st.pauze = true; afOnline = opOnline(vanzelf, { eenmalig: true });
+    st.pauze = fout.films ? 'films' : 'zoeken'; afOnline = opOnline(vanzelf, { eenmalig: true });
     if (++pauzes <= PAUZE.keer) pauzeT = setTimeout(vanzelf, PAUZE.opnieuw);
     if (pauzes === 1) melding = t('import.gepauzeerd');
   } else {

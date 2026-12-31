@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 const { flags } = await import('../src/flags.js'), { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
 const { store } = await import('../src/core/store/index.js');
 const { META } = await import('../src/core/tmdb/meta.js');
-const L = await import('../src/features/lijsten/logic.js'), M = await import('../src/features/lijsten/maak-logic.js'), E = await import('../src/features/lijsten/erbij-logic.js');
+const { verwijderFilm } = await import('../src/core/films.js'), L = await import('../src/features/lijsten/logic.js'), M = await import('../src/features/lijsten/maak-logic.js'), E = await import('../src/features/lijsten/erbij-logic.js');
 const { fmtDag, today } = await import('../src/core/format.js'), { T } = await import('../src/core/tmdb/client.js');
 await import('../src/features/lijsten/index.js');   // de teksten
 const { zoekTitel, _wis } = await import('../src/features/zoeken/titels.js');
@@ -39,6 +39,11 @@ test('waar je aan begon staat er nog als je terugkomt; vanuit een film begint er
   assert.deepEqual([klaar().m.naam, ids(klaar().m.items)], ['Half af', [1]]);
   const van = klaar({ id: 2 }); assert.deepEqual([van.m.naam, ids(van.m.items)], ['', [2]]);
   M.vergeetConcept(); assert.equal(klaar().m.naam, '', 'na uitloggen is er niets meer van over');
+});
+test('een eigen film die je intussen verwijderde komt niet in je nieuwe lijst, ook niet als dat op een ander toestel was (keuring van 29 december 2026, 81)', async () => {
+  const [a, b] = [1766000000001, 1766000000002]; await store.films.putMany([gezien(1, 1, 80), film(a, { custom: true, t: 'Vakantie' }), film(b, { custom: true, t: 'Verjaardag' })]); const d = met(a, 1, b);
+  await verwijderFilm(store.films.kopie(store.films.get('m' + a))); assert.deepEqual(ids(klaar().m.items), [1, b]); await store.films.remove('m' + b);   // zoals na het ophalen van een ander toestel
+  assert.deepEqual(ids(klaar().m.items), [1]); d.m.naam = 'Zo'; assert.deepEqual(ids(M.maak(d).L.items), [1]);
 });
 test('de naam wijzigen: niet naar een naam die je al hebt, en leeg verandert niets', () => {
   const A = L.createList({ name: 'A' }); L.createList({ name: 'B' }); const doe = naam => [M.bewaarNaam({ lid: A.id, naam }), L.listOf(A.id).name];

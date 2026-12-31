@@ -126,7 +126,7 @@ export const IMPORT = { tegelijk: 20, pogingen: 8, wacht: 1000, maxWacht: 15000,
 const slaap = ms => new Promise(r => setTimeout(r, ms));
 /** Ook na een minuut geen verbinding met de filmdatabase: de import pauzeert. Zo wordt een film nooit een eigen film
  *  (zonder poster) alleen omdat het netwerk even weg was. */
-const onderbroken = () => Object.assign(new Error('onderbroken'), { onderbroken: true });
+const onderbroken = (extra = {}) => Object.assign(new Error('onderbroken'), { onderbroken: true, ...extra });
 
 async function zoek(params, stop) {
   for (let poging = 1; ; poging++) {
@@ -194,13 +194,13 @@ export const nieuweImport = (list, begin = store.wisMerk()) => ({ list, begin, v
 async function eerstJeFilms() {
   const binnen = () => wie() === LOKAAL.id || !!store.status().laatsteSync, stond = binnen(), ronde = store.syncNu();
   await (stond ? binnenTijd(ronde, IMPORT.ophalen) : ronde);
-  if (!binnen()) throw onderbroken();
+  if (!binnen()) throw onderbroken({ films: true });   // niet de filmdatabase, maar je eigen films
 }
 
 /**
  * Zoeken en bewaren, deel voor deel (een film zonder TMDB-id wordt een eigen film); geeft de samenvatting voor het scherm.
  * onStep() na elke film, onWacht() als een zoekopdracht opnieuw moet (even geen verbinding).
- * Gooit {onderbroken} als er ook na een minuut geen verbinding is: wat bewaard is, blijft staan en importeer(imp) gaat later
+ * Gooit {onderbroken} als er ook na een minuut geen verbinding is (met films: true als het ophalen van je eigen films niet lukte): wat bewaard is, blijft staan en importeer(imp) gaat later
  * verder waar hij was. Wordt de app halverwege gesloten, dan staat wat al bewaard was gewoon in je films, en nog eens
  * importeren voegt de rest toe (geen dubbele kijkbeurten, geen tweede eigen film). Gooit ook als bewaren mislukt.
  * → null als de import gestopt is, je intussen ergens anders alles wiste of er iemand anders is ingelogd: dan wordt er niets meer bewaard.

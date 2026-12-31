@@ -18,4 +18,4 @@ document.addEventListener('keydown', e => { if (e.target.id !== 'lerbij' || e.is
 registerAttrs({
   /** De film erbij. Het veld is dan weer leeg en houdt de cursor. */
   lerbij(b, e, v) { const [d, soort] = nu(); if (!d) return; d.q = ''; feedback('lijst-gewijzigd'); soort.zet(d, /^\d+$/.test(v) ? +v : v); if (uitVeld) $('#lerbij')?.focus({ preventScroll: true }); uitVeld = false }
-}, { account: 'lijst' });
+}, { account: 'lijst', perStuk: ['lerbij'] });   // na een tik schuift de volgende film op die plek: een dubbeltik zette er twee bij

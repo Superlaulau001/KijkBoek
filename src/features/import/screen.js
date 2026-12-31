@@ -39,7 +39,7 @@ export function drawLB({ st }) {
   if (st.fout) return drawLbStart(st);
   if (pauze && imp) {
     openSheet(`<h3 class="mq">${t('import.pauzeTitel')}</h3>
-    <p class="small">${t('import.pauze')}${imp.klaar ? ' ' + t('import.pauzeKlaar', { n: imp.klaar, total }) : ''}</p>
+    <p class="small">${t(pauze === 'films' ? 'import.pauzeFilms' : 'import.pauze')}${imp.klaar ? ' ' + t('import.pauzeKlaar', { n: imp.klaar, total }) : ''}</p>
     <div class="acts"><button class="btn" data-act="close">${t('import.sluiten')}</button><button class="btn pri" data-act="lbverder">${t('import.verder')}</button></div>`);
     return;
   }

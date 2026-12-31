@@ -32,6 +32,7 @@
   "wachten": "Even geen verbinding. Ik probeer het opnieuw…",
   "pauzeTitel": "Import gepauzeerd",
   "pauze": "Er is even geen verbinding met de filmdatabase. Laat de app open: zodra die er weer is, gaat de import vanzelf verder.",
+  "pauzeFilms": "Je films ophalen lukt nu even niet. Laat de app open: zodra dat weer lukt, gaat de import vanzelf verder.",
   "pauzeKlaar": { "one": "{n} van de {total} films staat al in je films.", "other": "{n} van de {total} films staan al in je films." },
   "verder": "Verder",
   "sluiten": "Sluiten",

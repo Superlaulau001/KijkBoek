@@ -9,7 +9,7 @@ import { openScherm } from '../../ui/scherm.js';
 import { svg } from '../../ui/icon.js';
 import { zorgVoor } from '../zoeken/titels.js';
 import { listOf } from './logic.js';
-import { aanbod, begin } from './maak-logic.js';
+import { aanbod, begin, zonderVerwijderde } from './maak-logic.js';
 import { metMaker } from './erbij-logic.js';
 import { klein, typVeld, vondstHtml, vondstRijen } from './erbij-screen.js';
 import { erinVan } from './screen.js';
@@ -33,7 +33,7 @@ const zetTekst = (el, tekst) => { if (el.textContent !== tekst) el.textContent =
 
 /** Alles bijwerken wat veranderd is. De naam en het veld waarin je typt blijven staan. */
 export function tekenMaken(d = topS()) {
-  if (!$('#panel .lmaak')) { drawLMake(d); return }
+  if (!$('#panel .lmaak')) { drawLMake(d); return } zonderVerwijderde(d);
   const { naam, items } = d.m, n = items.length, q = d.q || '', veld = $('#lerbij'); zetNaam(naam);
   zetTekst($('#lmaantal'), n ? t('lijsten.aantal', { n }) : t('lijsten.nogLeeg')); zetTekst($('#lmnr'), String(n + 1)); $('#panel .lmaak').dataset.cijfers = Math.min(4, String(n + 1).length);
   zetRijen($('#lmfilms'), '<ol class="lmrijen" data-rij="films"></ol>', { films: items.map(film) });
@@ -48,9 +48,9 @@ export function maakPlek() {
 /** Venster 'lmake'. desc: {id, m, q} (maak-logic.js) */
 export function drawLMake(d) { const nieuw = !d.m; begin(d); openSheet(schil(), { kaal: true, smal: true }); tekenMaken(d); if (nieuw && !d.m.naam) focusNaam() }
 
-/** Venster 'lijstNaam', over de pagina van de lijst. desc: {lid, naam} */
+/** Venster 'lijstNaam', over de pagina van de lijst. desc: {lid, naam, eerst: hoe hij heette toen je begon} */
 export function drawNaam(d) {
   const L = listOf(d.lid); if (!L) { openScherm({ titel: '' }, `<div class="empty"><b>${t('lijsten.bestaatNiet')}</b></div>`); return }
-  const nieuw = d.naam == null; if (nieuw) d.naam = L.name;
+  const nieuw = d.naam == null; if (nieuw) d.naam = d.eerst = L.name;
   openSheet(`<div class="lnaam"><h2>${t('lijsten.naamWijzigen')}</h2>${naamVeld('done')}<button class="btn pri" data-act="lnaamKlaar">${t('lijsten.klaar')}</button></div>`); zetNaam(d.naam); if (nieuw) focusNaam();
 }

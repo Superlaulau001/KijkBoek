@@ -1,12 +1,13 @@
 // Een nieuwe lijst maken en de naam van een lijst wijzigen: wat de knoppen doen en wat er gebeurt terwijl je typt (maak-screen.js, maak-logic.js).
 import { $ } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
-import { show, back, sluit, topS, belowTop } from '../../core/sheets.js';
+import { show, back, sluit, topS, belowTop, onShow, onSheetClose } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
 import { registerErbij } from './erbij-actions.js';
 import { focusNaam, maakPlek, tekenMaken, zetNaam } from './maak-screen.js';
+import { inList } from './logic.js';
 import { bewaarNaam, eraf, erbij, maak } from './maak-logic.js';
 
 const desc = k => (topS()?.k === k ? topS() : null);
@@ -18,22 +19,24 @@ registerAttrs({ lmweg(b, e, v) { const d = desc('lmake'); if (!d) return; eraf(d
 function klaar() {
   const d = desc('lmake'); if (!d) return; d.m.naam = $('#ln').value;
   const { L, mis } = maak(d); if (mis === 'leeg') { focusNaam(); return } if (mis) { bestaatAl(); return }
-  feedback('lijst-gewijzigd');
-  if (d.id == null) { toast(t('lijsten.gemaakt', { naam: L.name })); back(); return }
-  toast(t('lijsten.toegevoegd', { naam: L.name }));
+  feedback('lijst-gewijzigd'); toast(t(d.id != null && inList(L, d.id) ? 'lijsten.toegevoegd' : 'lijsten.gemaakt', { naam: L.name }));   // haalde je de film er weer uit, dan is hij niet toegevoegd
+  if (d.id == null) { back(); return }
   if (belowTop()?.k === 'lpick') back(); else show({ k: 'lpick', id: d.id, over: d.over }, { replace: true });
 }
 document.addEventListener('focusin', e => { if (e.target.id === 'lerbij' && desc('lmake')) setTimeout(maakPlek, 380) });   // dan staat het toetsenbord er
 
 /* ---- de naam van een lijst die er al is: wat je typt is meteen bewaard ---- */
-let straks = 0;
-function naamKlaar() { const d = desc('lijstNaam'); if (!d) return; clearTimeout(straks); d.naam = $('#ln').value; if (bewaarNaam(d)) { feedback('lijst-gewijzigd'); sluit() } else bestaatAl() }
+let straks = 0, getypt = null;   // getypt: het venster waarin je typte, tot het dicht is
+function naamKlaar() { const d = desc('lijstNaam'); if (!d) return; clearTimeout(straks); d.naam = $('#ln').value; if (bewaarNaam(d)) { getypt = null; feedback('lijst-gewijzigd'); sluit() } else bestaatAl() }
+/** Het venster gaat dicht zonder 'Klaar' (ernaast getikt, weggeveegd, het kruisje): dan meteen bewaren, voordat de pagina eronder weer getekend wordt. Kan die naam niet, dan zeggen we dat. */
+function naamWeg() { const d = getypt; if (!d) return; getypt = null; clearTimeout(straks); if (!bewaarNaam(d)) toast(t('lijsten.bestaatAl')) }
+onShow(naamWeg); onSheetClose(naamWeg);
 
 document.addEventListener('input', e => {
   const v = e.target; if (v.id !== 'ln') return; const nieuw = desc('lmake'), d = nieuw || desc('lijstNaam'); if (!d) return;
   const naam = v.value.replace(/\s*[\r\n]+\s*/g, ' '); zetNaam(naam);   // regels kunnen meekomen als je plakt uit een andere app
   if (nieuw) { d.m.naam = naam; return }
-  d.naam = naam; clearTimeout(straks); straks = setTimeout(() => bewaarNaam(d), 400);
+  d.naam = naam; getypt = d; clearTimeout(straks); straks = setTimeout(() => bewaarNaam(d), 400);
 });
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || e.target.id !== 'ln') return; e.preventDefault(); if (desc('lijstNaam')) naamKlaar(); else $('#lerbij')?.focus({ preventScroll: true }) });
 

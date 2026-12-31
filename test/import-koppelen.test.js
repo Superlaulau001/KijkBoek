@@ -139,6 +139,15 @@ test('op Letterboxd iets weggehaald, waardoor de rijen verschuiven: een verbeter
   assert.deepEqual(logs('Datum F').sort(), [['2019-01-01', 60, ''], ['2021-05-05', 100, '']], 'op één dag ingevoerd: elk bij zijn eigen');
 });
 
+test('twee kijkbeurten op dezelfde dag ingevuld, en de rijen schoven op: elk cijfer blijft bij zijn eigen kijkbeurt', async () => {
+  // keuring 29 december 2026, nummer 96: de tweede kreeg in het nieuwere bestand het rijnummer dat de eerste eerst had
+  const weg = '2024-05-01,Datum Weg,1979,,3,,,2024-04-30\n', twee = (n, d1, c1, d2, c2) => `2024-05-01,${n},1979,,${c1},,,${d1}\n2024-05-01,${n},1979,,${c2},Yes,,${d2}\n`;
+  const rijen = twee('Datum K', '2019-01-01', '', '2021-01-01', '5') + twee('Datum L', '2021-01-01', '', '2021-01-01', '4');
+  await doe({ 'diary.csv': DAGBOEK + weg + rijen }); const goed = [[['2019-01-01', null, ''], ['2021-01-01', 100, '']], [['2021-01-01', null, ''], ['2021-01-01', 80, '']]], nu = () => ['Datum K', 'Datum L'].map(n => logs(n).sort());
+  assert.deepEqual(nu(), goed); await doe({ 'diary.csv': DAGBOEK + rijen }); assert.deepEqual(nu(), goed);
+  await wijzig('Datum K', d => { d.logs.find(l => l.r === 100).d = '2022-02-02' }); await doe({ 'diary.csv': DAGBOEK + weg + weg + rijen }); assert.deepEqual(logs('Datum K').sort(), [['2019-01-01', null, ''], ['2022-02-02', 100, '']], 'ook met een datum die je hier verbeterde');
+});
+
 test('je gaf een kijkbeurt de datum van een andere, en die andere ook een nieuwe: er komt er geen bij', async () => {
   const rij = '2019-01-03,Datum G,1979,,4,,,2019-01-01\n2021-05-06,Datum G,1979,,2,Yes,,2021-05-05\n', bestand = { 'diary.csv': DAGBOEK + '2018-01-01,Datum Weg,1979,,3,,,2018-01-01\n' + rij };
   await doe(bestand); await wijzig('Datum G', d => { const [a, b] = [...d.logs].sort((x, y) => (x.d < y.d ? -1 : 1)); a.d = '2021-05-05'; b.d = '2020-02-02' });
@@ -309,7 +318,7 @@ test('een nieuw toestel waar je films nog binnenkomen: de import wacht daarop, d
   const d = store.films.get(key); assert.deepEqual([d.logs.length, d.logs[0].rev, d.rating, d.fav], [1, 'van je vorige telefoon', 90, 4]);
   // komt er niets binnen (geen verbinding), dan is het een gewone pauze
   eigen.zetOffline(true); await store.wisAccount(); await store.wisselNaar('acc-9'); console.warn = () => {}; store.koppelSync(eigen); const later = nieuweImport(list());
-  await assert.rejects(importeer(later, () => {}), e => e.onderbroken); assert.equal(store.films.all().length, 0);
+  await assert.rejects(importeer(later, () => {}), e => e.onderbroken && e.films); assert.equal(store.films.all().length, 0);
   eigen.zetOffline(false); assert.equal((await importeer(later, () => {})).films, 1); assert.equal(store.films.get(key).logs.length, 1); store.koppelSync(eigen)();
 });
 

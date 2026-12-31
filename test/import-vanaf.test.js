@@ -119,6 +119,15 @@ test('alles gewist terwijl er een import loopt: dan gaat ook de pagina eronder d
   await store.wisAlles(); assert.deepEqual(rij(), []); los(); await wacht(50); assert.equal(store.films.all().length, 0);
 });
 
+test('lukt het ophalen van je eigen films niet, dan geeft het venster niet de filmdatabase de schuld (keuring 29 december 2026, nummer 95)', async () => {
+  const server = nepServer({ user_id: 'acc-2' }), warn = console.warn; console.warn = () => {}; server.zetOffline(true); await store.wisAccount(); await store.wisselNaar('acc-2'); const stop = store.koppelSync(server);
+  try {
+    dispatch('lbStart'); bestand(dagboek(3, 55)); await tot(() => staat('import.pauzeTitel')); assert.ok(staat('import.pauzeFilms') && !staat('import.pauze'), el('#panel').innerHTML);
+    server.zetOffline(false); storing = true; dispatch('lbverder'); await tot(() => staat('import.pauzeTitel') && !staat('import.pauzeFilms')); assert.ok(staat('import.pauze'), 'nu is het wel de filmdatabase');
+    storing = false; dispatch('lbverder'); await tot(() => staat('import.klaarTitel')); assert.equal(store.films.all().length, 3);
+  } finally { console.warn = warn; await stop(); await store.wisAccount(); await store.wisselNaar('acc-1'); const s = store.koppelSync(nepServer({ user_id: 'acc-1' })); await store.syncNu(); await s() }
+});
+
 // Op een ander toestel 'Alles wissen': de import hier zette de rest van het bestand daarna gewoon weer terug, ook op de server (keuring 29 december 2026, nummer 40)
 async function elders(fn, vooruit = 0) {   // vooruit: zoveel ms loopt de klok van de server voor op die van dit toestel
   const server = nepServer({ user_id: 'acc-1', loopt: true, start: Date.now() + vooruit }), stop = store.koppelSync(server); await store.syncNu();

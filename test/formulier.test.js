@@ -14,9 +14,9 @@ globalThis.fetch = async () => { throw new TypeError('geen netwerk in een test')
 const { flags } = await import('../src/flags.js'); Object.assign(flags, { accounts: true, vrienden: true });
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js'); zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: null } }) }, from: () => ({ select: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }), rpc: async wat => (['maak_profiel', 'wijzig_gebruikersnaam'].includes(wat) ? maakProfiel() : { data: [], error: null }) }); let maakProfiel = async () => ({ data: null, error: null });
 const { store } = await import('../src/core/store/index.js'), { syncNow } = await import('../src/core/store/sync.js');
-const { back, openSheet, registerSheetRefresh, show, topS, keepTop, closeSheet } = await import('../src/core/sheets.js'), { registerSheet } = await import('../src/core/router.js'), { dispatch } = await import('../src/core/actions.js'), { onthoudTypen } = await import('../src/core/dom.js');
+const { back, openSheet, registerSheetRefresh, show, topS, keepTop, closeSheet, sluit } = await import('../src/core/sheets.js'), { registerSheet } = await import('../src/core/router.js'), { dispatch, listen } = await import('../src/core/actions.js'), { onthoudTypen } = await import('../src/core/dom.js');
 const { S, built } = await import('../src/core/shell.js');
-await import('../src/features/lijsten/index.js'); await import('../src/features/instellingen/index.js'); await import('../src/features/account/index.js'); await import('../src/features/mijnprofiel/index.js');
+await import('../src/features/lijsten/index.js'); const { eraf, vergeetConcept } = await import('../src/features/lijsten/maak-logic.js'); await import('../src/features/instellingen/index.js'); await import('../src/features/account/index.js'); await import('../src/features/mijnprofiel/index.js');
 const html = () => $('#panel').innerHTML, wacht = (ms = 20) => new Promise(r => setTimeout(r, ms));
 const typ = (id, value) => { const e = { type: 'input', target: { id, value, matches: () => false, closest: () => null } }; [...(paneel.input || []), ...(luister.input || [])].forEach(fn => fn(e)) };
 
@@ -27,8 +27,38 @@ test('een lijst hernoemen: komen er intussen titels of posters binnen, dan staat
   const lid = crypto.randomUUID(), naam = () => store.lists.get(lid).name; await store.lists.put({ id: lid, name: 'Zomer', items: [], upd: 1 }); await store.lists.put({ id: crypto.randomUUID(), name: 'Winter', items: [], upd: 1 });
   show({ k: 'lijstNaam', lid }); assert.equal($('#ln').value, 'Zomer');
   typ('ln', 'Zomer 2026 '); keepTop(); assert.equal($('#ln').value, 'Zomer 2026 '); await wacht(450); assert.equal(naam(), 'Zomer 2026', 'bewaard terwijl je nog typt'); assert.equal($('#ln').value, 'Zomer 2026 ', 'de spatie die je net typte blijft staan');
-  typ('ln', 'winter'); dispatch('lnaamKlaar'); assert.equal(topS().k, 'lijstNaam', 'die naam heb je al'); assert.equal(naam(), 'Zomer 2026');
-  typ('ln', '  '); dispatch('lnaamKlaar'); assert.equal(topS(), undefined, 'leeg: klaar, met de oude naam'); assert.equal(naam(), 'Zomer 2026');
+  typ('ln', 'winter'); dispatch('lnaamKlaar'); assert.equal(topS().k, 'lijstNaam', 'die naam heb je al'); assert.equal(naam(), 'Zomer', 'en wat je onderweg typte blijft niet staan');
+  typ('ln', '  '); dispatch('lnaamKlaar'); assert.equal(topS(), undefined, 'leeg: klaar, met de oude naam'); assert.equal(naam(), 'Zomer');
+});
+
+// een klein venster legt de pagina eronder opzij in een tweede vak (core/sheets.js, wissel)
+const vak = () => { let in_ = []; return { style: {}, childNodes: in_, append: (...n) => { in_.push(...n) }, remove() {}, setAttribute() {}, removeAttribute() {}, classList: { add() {}, remove() {} } } };
+document.createElement = vak; $('#sheet').prepend = () => {}; $('#panel').replaceChildren = () => {}; $('#panel').cloneNode = vak; $('#panel').after = () => {};
+
+test('een lijst hernoemen en het venster wegtikken: de pagina eronder heeft meteen de nieuwe naam (keuring 29 december 2026, nummer 89)', async () => {
+  const lid = crypto.randomUUID(), kop = () => $('#panel #lnaam').innerHTML; await store.lists.put({ id: lid, name: 'Lente', items: [], upd: 1 });
+  for (const [naam, dicht] of [['Herfst', sluit], ['Herfstfilms', () => show({ k: 'settings' }, { fresh: true })], ['Herfstavond', closeSheet]]) {
+    show({ k: 'list', lid }, { fresh: true }); show({ k: 'lijstNaam', lid, over: true }); typ('ln', naam); dicht(); assert.equal(store.lists.get(lid).name, naam); if (dicht === sluit) assert.match(kop(), /Herfst</);
+  }
+});
+
+test('een naam die je al hebt en dan het venster wegtikken: de app zegt het, en de lijst heet weer zoals eerst, niet naar het stuk dat je al getypt had (nummer 82)', async () => {
+  const lid = crypto.randomUUID(), naam = () => store.lists.get(lid).name, toast = $('#toast'); await store.lists.put({ id: lid, name: 'Strand', items: [], upd: 1 }); await store.lists.put({ id: crypto.randomUUID(), name: 'Kerstfilms', items: [], upd: 1 });
+  show({ k: 'list', lid }, { fresh: true }); show({ k: 'lijstNaam', lid, over: true }); toast.textContent = ''; typ('ln', 'Kerst'); await wacht(450); assert.equal(naam(), 'Kerst');
+  typ('ln', 'Kerstfilms'); await wacht(450); assert.equal(naam(), 'Strand'); assert.equal(toast.textContent, '', 'terwijl je typt geen melding'); sluit(); assert.equal(naam(), 'Strand'); assert.match(toast.textContent, /al een lijst met die naam/);
+  toast.textContent = ''; show({ k: 'lijstNaam', lid, over: true }); sluit(); assert.equal(toast.textContent, '', 'niets getypt'); show({ k: 'lijstNaam', lid, over: true }); typ('ln', 'Str'); await wacht(450); typ('ln', ''); sluit(); assert.equal(naam(), 'Strand', 'alles weggehaald: de oude naam');
+});
+
+test('een nieuwe lijst vanuit een film, maar die haalde je er weer uit: dan is hij niet toegevoegd (nummer 80)', async () => {
+  const toast = $('#toast'); await store.films.put({ key: 'm5', id: 5, t: 'Proeffilm', custom: false, rating: 80, watch: false, logs: [] });
+  for (const [naam, weg, melding] of [['Met', false, 'Toegevoegd aan “Met”'], ['Zonder', true, 'Lijst “Zonder” gemaakt']]) {
+    show({ k: 'lmake', id: 5 }, { fresh: true }); if (weg) eraf(topS(), 5); typ('ln', naam); $('#ln').value = naam; dispatch('lsave'); assert.equal(toast.textContent, melding); assert.deepEqual([topS().k, topS().id], ['lpick', 5]); closeSheet();
+  }
+});
+
+test('twee tikken vlak na elkaar op een film: alleen die film erbij, en niet ook wat er daarna op die plek staat (nummer 90)', async () => {
+  const oren = [], tik = id => oren[0]({ detail: 1, clientX: 120, clientY: 400, target: { closest: () => ({ tagName: 'BUTTON', dataset: { lerbij: String(id) } }) } }); listen({ addEventListener: (soort, fn) => oren.push(fn) });
+  vergeetConcept(); show({ k: 'lmake' }, { fresh: true }); const erin = () => topS().m.items.map(it => it.id); tik(11); tik(12); assert.deepEqual(erin(), [11]); await wacht(520); tik(12); assert.deepEqual(erin(), [11, 12]); vergeetConcept();
 });
 
 test('Instellingen: de technische regel over het scherm staat er alleen tijdens het testen (flags.meten)', () => {
