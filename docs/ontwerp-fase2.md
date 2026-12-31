@@ -194,7 +194,7 @@ waarschuwing opvalt; een test in `profielen.test.sql` bewaakt dat er geen `secur
 - **Alles wissen:** raakt profiel, vrienden en chats niet (keuze 7). Je kijkbeurten gaan wel weg, en daarmee ook je
   openbare reviews (een review hoort bij een kijkbeurt).
 - **Account verwijderen:** alles cascade. In gesprekken staat daarna 'verwijderd account'.
-- **Mijn gegevens downloaden:** plus je sociale gegevens (`mijnSocialeGegevens` in `core/gedeeld/profiel.js`: profiel, vriendschappen, blokkades, `mijn_berichten`, `mijn_meldingen`, `mijn_moderatie`).
+- **Mijn gegevens downloaden:** plus je sociale gegevens (`mijnSocialeGegevens` in `core/gedeeld/profiel.js`: profiel met je vorige gebruikersnaam, vriendschappen, blokkades met hoe diegene toen heette, `mijn_berichten`, `mijn_meldingen`, `mijn_moderatie`).
 - **Uitloggen:** pushtoken van dit toestel weg; live kanaal dicht; alle sociale geheugens in de app gewist (`vergeetSociaal` en `bijUitloggen` in `core/sessie.js`).
 - **Vrienden-tab:** de demo (`flags.vriendenDemo`) verdwijnt pas als de echte tab er staat.
 - **privacy.html:** per blok bijwerken (profiel, vriendschappen, blokkades, meldingen, berichten, pushtokens).

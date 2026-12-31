@@ -110,6 +110,17 @@ test('downloaden (AVG): geen tabellen op de server = geen profiel en geen vriend
   assert.deepEqual(await P.mijnSocialeGegevens(offline), { fout: 'offline' });
 });
 
+test('downloaden (AVG): ook je oude gebruikersnaam, en hoe iemand heette toen je hem blokkeerde', async () => {
+  const S1 = '2026-12-30T10:00:00.123456+00:00', S2 = '2026-12-31T10:00:00+00:00', mens = (n, w, sinds) => ({ gebruikersnaam: n, weergavenaam: w, sinds }), toen = (n, w) => ({ naam_toen: n, weergavenaam_toen: w });
+  const rijen = [{ created_at: S1, ...toen('els', 'Els de Vries') }, { created_at: S2, ...toen('pim', 'Pim') }]; let kolommen = true;
+  const lees = (tabel, welke) => (!kolommen && /oude_naam|naam_toen/.test(welke) ? { data: null, error: { code: '42703', message: 'column does not exist' } } : { data: tabel === 'blokkades' ? rijen : /oude_naam/.test(welke) ? { oude_naam: 'anna_oud' } : { gebruikersnaam: 'anna_k' }, error: null });
+  const bron = { client: { from: tabel => ({ select: welke => Object.assign(Promise.resolve(lees(tabel, welke)), { maybeSingle: async () => lees(tabel, welke) }) }),
+    rpc: async wat => (wat === 'geblokkeerden' ? { data: [mens('pim', 'Pim', S2), mens('nieuwe_els', 'N.', S1)], error: null } : { data: null, error: { code: 'PGRST202' } }) } };
+  let g = await P.mijnSocialeGegevens(bron); assert.deepEqual(g.profiel, { gebruikersnaam: 'anna_k', oude_naam: 'anna_oud' });
+  assert.deepEqual(g.geblokkeerd, [{ ...mens('pim', 'Pim', S2), ...toen('pim', 'Pim') }, { ...mens('nieuwe_els', 'N.', S1), ...toen('els', 'Els de Vries') }]); assert.deepEqual(P.bekendProfiel(), { gebruikersnaam: 'anna_k' }, 'alleen voor de download');
+  kolommen = false; g = await P.mijnSocialeGegevens(bron); assert.deepEqual([g.fout, g.profiel, g.geblokkeerd.length], [undefined, { gebruikersnaam: 'anna_k' }, 2], 'een server die dit nog niet bewaart');
+});
+
 test('mijnprofiel: aan alleen met de vlag en een account', () => {
   flags.vrienden = false; assert.equal(L.aan(), false);
   flags.vrienden = true; assert.equal(L.aan(), true);
@@ -200,6 +211,13 @@ test('je code delen: eerst kijken of hij nog klopt, maar niet eindeloos', async 
   const c = await metProfiel(), echt = Date.now; let extra = 0; t.mock.method(Date, 'now', () => echt() + extra);
   c.db.profiel.code = 'stuvwxyz'; extra = L.VERS_MS + 1; assert.deepEqual(await L.haalCode(), { code: 'STUV-WXYZ' }, 'op je andere toestel maakte je een nieuwe');
   extra *= 3; const was = c.from; c.from = () => ({ select: () => ({ maybeSingle: () => new Promise(() => {}) }) }); L.CODE.wachtMs = 20; assert.deepEqual(await L.haalCode(), { code: 'STUV-WXYZ' }, 'antwoordt de server niet, dan de code die we kennen'); c.from = was;
+});
+
+test('je code delen terwijl Instellingen je profiel net ophaalt: even op dat antwoord wachten, dus niet de oude code', async t => {
+  const c = await metProfiel(), echt = Date.now; let extra = L.VERS_MS + 1, los, vragen = 0; t.mock.method(Date, 'now', () => echt() + extra); c.db.profiel.code = 'stuvwxyz';
+  const was = c.from, poort = new Promise(r => { los = r }); c.from = () => { const f = was(); vragen++; return { ...f, select: () => ({ maybeSingle: async () => { await poort; return f.select().maybeSingle() } }) } };
+  L.CODE.wachtMs = 200; L.ververs(); const deel = L.haalCode(); await rust(); los(); assert.deepEqual([await deel, vragen], [{ code: 'STUV-WXYZ' }, 1]);
+  extra *= 3; c.from = () => { throw new TypeError('Load failed') }; L.ververs(); assert.deepEqual(await L.haalCode(), { code: 'STUV-WXYZ' }, 'zonder internet de code die we kennen');
 });
 
 test('tik je iets om terwijl je profiel nog wordt opgehaald, dan wint wat jij deed', async () => {

@@ -2,7 +2,7 @@
 // Alle functies in core/gedeeld geven {ok:true, ...} of {fout:'<soort>'}; de schermen kiezen de tekst bij de soort.
 import { supabase } from '../auth/index.js';
 
-const ONTBREEKT = new Set(['PGRST202', 'PGRST205', '42P01', '42883']);   // functie of tabel bestaat (nog) niet
+const ONTBREEKT = new Set(['PGRST202', 'PGRST205', '42P01', '42883', '42703']);   // functie, tabel of kolom bestaat (nog) niet
 
 /**
  * Fout van Supabase → soort. bekend: de foutsleutels die de server zelf geeft (P0001 met die tekst).

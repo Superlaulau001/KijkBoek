@@ -86,17 +86,23 @@ export const nieuweCode = () => wijzig(async (c, onthoud) => {
   return { ok: true, code };
 });
 
+/** Wat de server verder van je bewaart en geen scherm laat zien: je vorige gebruikersnaam (30 dagen), en hoe iemand heette toen je hem blokkeerde. */
+const mijnNamenVanToen = bron => veilig(async c => {
+  const [p, b] = await Promise.all([c.from('profielen').select('oude_naam').maybeSingle(), c.from('blokkades').select('created_at, naam_toen, weergavenaam_toen')]);
+  return { ok: true, profiel: of(p), sinds: new Map((of(b) || []).map(({ created_at, ...namen }) => [created_at, namen])) };
+}, bron);
+
 /**
  * Voor 'Mijn gegevens downloaden' (AVG): je profiel, je vrienden en open verzoeken, wie je hebt geblokkeerd, en de
  * berichten die je zelf stuurde (S7; berichten van anderen zijn van hen).
  * → {ok, profiel, vrienden, geblokkeerd, berichten, meldingen, moderatie, groepen, quiz} (null/[] als je niets hebt of de tabellen nog niet bestaan) of {fout}
  */
 export async function mijnSocialeGegevens(bron) {
-  const [r, v, g, b, m, mo, gr, q] = await Promise.all([laadProfiel(bron), laadVrienden(bron), laadGeblokkeerden(bron), mijnBerichten(bron),
-    mijnMeldingen(bron), mijnModeratie(bron), mijnGroepen(bron), mijnQuiz(bron)]);
-  const fout = [r, v, g, b, m, mo, gr, q].map(x => x.fout).find(f => f && f !== 'niet-beschikbaar');
+  const [r, v, g, b, m, mo, gr, q, toen] = await Promise.all([laadProfiel(bron), laadVrienden(bron), laadGeblokkeerden(bron), mijnBerichten(bron),
+    mijnMeldingen(bron), mijnModeratie(bron), mijnGroepen(bron), mijnQuiz(bron), mijnNamenVanToen(bron)]);
+  const fout = [r, v, g, b, m, mo, gr, q, toen].map(x => x.fout).find(f => f && f !== 'niet-beschikbaar');
   if (fout) return { fout };
-  return { ok: true, profiel: r.profiel ?? null, vrienden: v.lijst ?? [], geblokkeerd: g.lijst ?? [], berichten: b.berichten ?? [],
+  return { ok: true, profiel: r.profiel ? { ...r.profiel, ...toen.profiel } : null, vrienden: v.lijst ?? [], geblokkeerd: (g.lijst ?? []).map(p => ({ ...p, ...toen.sinds?.get(p.sinds) })), berichten: b.berichten ?? [],
     meldingen: m.meldingen ?? [], moderatie: mo.moderatie ?? null, groepen: gr.groepen ?? [], quiz: q.quiz ?? null };
 }
 

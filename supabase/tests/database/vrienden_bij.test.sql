@@ -4,7 +4,7 @@
 -- Draaien: npm run db:test (op het testproject). Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(48);
+select plan(50);
 
 create function pg_temp.id(n int) returns uuid language sql immutable as $$ select ('5e1f0000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.als(n int) returns void language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', pg_temp.id(n), 'role', 'authenticated')::text, true) $$;
@@ -63,7 +63,9 @@ select pg_temp.als(1); select is(public.verwijder_vriend('sam_b'), true, 'een ou
 -- ---------- een oude gebruikersnaam ----------
 select * from public.vraag_vriend('sam_b'); select pg_temp.als(2); select public.accepteer_vriend('laura_v');
 select is((public.wijzig_gebruikersnaam('sam_bakker')).gebruikersnaam, 'sam_bakker', 'B heet nu anders');
+select is((select oude_naam from public.profielen), 'sam_b', 'zijn oude naam staat in zijn eigen gegevens (voor de download)');
 select pg_temp.als(3); select is(public.gebruikersnaam_vrij('sam_b'), 'naam-bezet', 'zijn oude naam is nog niet vrij');
+select is((select count(*)::int from public.profielen where oude_naam is not null), 0, 'een ander leest die niet');
 select throws_ok($$ select public.wijzig_gebruikersnaam('sam_b') $$, 'P0001', 'naam-bezet', 'C kan hem ook niet nemen');
 select throws_ok($$ select public.blokkeer('sam_b') $$, 'P0001', 'niet-gevonden', 'wie B niet kent, vindt hem niet via zijn oude naam');
 select pg_temp.als(1); select is(public.blokkeer('sam_b'), true, 'A heeft zijn scherm nog open en blokkeert op de oude naam');

@@ -34,13 +34,16 @@ export function laadOpnieuw(klaar) { laadFout = null; laadAlsNodig(klaar) }
 
 /** Zo kort (ms) nadat je profiel binnenkwam, vragen we het niet nog eens. */
 export const VERS_MS = 5000;
-let gekeken = 0;
+let gekeken = 0, onderweg = null;
 const vers = () => Math.abs(Date.now() - Math.max(gekeken, profielOpgehaald())) < VERS_MS;
 /**
  * Klopt je profiel nog? Op een ander toestel kun je intussen iets veranderd hebben: wie je films ziet, je code of je naam. Dit vraagt het na, telkens als je
  * Instellingen of 'Profiel bewerken' opent. Is er iets anders, dan horen de schermen dat (opProfiel). Lukt het niet, dan blijft staan wat we wisten.
  */
-export function ververs() { if (bekendProfiel() === undefined || vers()) return; gekeken = Date.now(); laadProfiel() }
+export function ververs() {
+  if (bekendProfiel() === undefined || vers()) return;
+  gekeken = Date.now(); const vraag = onderweg = laadProfiel(); vraag.then(() => { if (onderweg === vraag) onderweg = null });
+}
 
 let naamTimer = 0, naamNr = 0;
 /**
@@ -107,11 +110,11 @@ export const mijnCode = () => toonCode(bekendProfiel()?.code);
 export const CODE = { wachtMs: 1500 };
 /** Je code om te delen. Maakte je op een ander toestel een nieuwe, dan werkt de oude niet meer: daarom kijken we eerst even. → {code} of {fout} */
 export async function haalCode() {
-  const r = !mijnCode() ? await laadProfiel() : vers() ? {} : await binnenTijd(laadProfiel(), CODE.wachtMs), code = mijnCode();
+  const r = !mijnCode() ? await laadProfiel() : !onderweg && vers() ? {} : await binnenTijd(onderweg || laadProfiel(), CODE.wachtMs), code = mijnCode();
   return code ? { code } : { fout: r.fout || 'geen-profiel' };
 }
 /** Het bekende profiel (of null/undefined), voor het bewerkscherm. */
 export const huidigProfiel = () => bekendProfiel();
 
 /** Bij uitloggen: wat er laadt, foutmeldingen en een lopende naamcontrole vergeten. */
-export function vergeetMijnProfiel() { laadt = false; laadFout = null; gekeken = 0; wacht.leeg(); clearTimeout(naamTimer); naamNr += 1 }
+export function vergeetMijnProfiel() { laadt = false; laadFout = null; gekeken = 0; onderweg = null; wacht.leeg(); clearTimeout(naamTimer); naamNr += 1 }

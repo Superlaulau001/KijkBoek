@@ -4,7 +4,7 @@
 -- Draaien: npm run db:test (op het testproject). Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(34);
+select plan(36);
 
 create function pg_temp.id(n int) returns uuid language sql immutable as $$ select ('5e540000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.als(n int) returns void language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', pg_temp.id(n), 'role', 'authenticated')::text, true) $$;
@@ -67,6 +67,8 @@ select pg_temp.als(2); select is(pg_temp.rij(pg_temp.met(2)), 'anna_nieuw|Anna V
 -- blokkeert alleen jij, dan zie je in je lijst de naam van nu: anders vind je diegene niet terug
 select is(public.blokkeer('anna_nieuw'), true, 'B blokkeert A'); reset role; update public.profielen set weergavenaam = 'Anna Weer' where user_id = pg_temp.id(1); set local role authenticated;
 select pg_temp.als(2); select is((select array_agg(gebruikersnaam || ':' || weergavenaam) from public.geblokkeerden()), array['anna_nieuw:Anna Weer'], 'blokkeert A niet terug, dan staat haar naam van nu er');
+select is((select array_agg(concat_ws(':', naam_toen, weergavenaam_toen)) from public.blokkades), array['anna_nieuw:Anna Verhuisd'], 'en hoe ze toen heette leest hij zelf ook, voor de download');
+select is((select array_agg(sinds) from public.geblokkeerden()), (select array_agg(created_at) from public.blokkades), 'aan dat moment ziet de download welke bij elkaar horen');
 select is(pg_temp.rij(pg_temp.met(2)), 'anna_nieuw|Anna Weer|terug van 2|f|0|f|f', 'en ook in het gesprek');
 
 -- ---------- C is geschorst ----------
