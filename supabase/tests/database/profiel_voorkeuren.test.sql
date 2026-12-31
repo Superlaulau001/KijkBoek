@@ -1,8 +1,9 @@
--- pgTAP-tests voor migratie 44: je foto, je naam en een zin bovenaan je eigen profiel. Wat er mag staan, wat niet, en dat een ander er niet bij kan.
+-- pgTAP-tests voor migratie 44 en 50: je foto, je naam en een zin bovenaan je eigen profiel, en de kleur van je filmpas. Wat er mag staan, wat niet, en dat een
+-- ander er niet bij kan.
 -- Draaien: node tools/db-lokaal.mjs <map> profiel_voorkeuren; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(37);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-4000-8000-000000000044', 'a44@test.invalid'), ('bbbbbbbb-0000-4000-8000-000000000044', 'b44@test.invalid');
@@ -40,7 +41,19 @@ select throws_ok($$ select pg_temp.zet('profielfoto', '"https://example.com/foto
 select throws_ok($$ select pg_temp.zet('profielfoto', pg_temp.foto(900, 'svg+xml')) $$, '23514', null, 'svg: daar kan code in zitten');
 select throws_ok($$ select pg_temp.zet('profielbio', '"x"') $$, '23514', null, 'een naam die de app niet kent');
 
+-- ---------- de kleur van je filmpas ----------
+select is(pg_temp.zet('paskleur', '4'), '4', 'de kleur van je pas');
+select is(pg_temp.zet('paskleur', '99'), '99', 'een kleur die deze versie nog niet heeft');
+select lives_ok($$ select pg_temp.zet('paskleur', null) $$, 'nog geen kleur gekozen');
+select throws_ok($$ select pg_temp.zet('paskleur', '0') $$, '23514', null, 'nul is geen kleur');
+select throws_ok($$ select pg_temp.zet('paskleur', '100') $$, '23514', null, 'een te hoog nummer');
+select throws_ok($$ select pg_temp.zet('paskleur', '-3') $$, '23514', null, 'een nummer onder nul');
+select throws_ok($$ select pg_temp.zet('paskleur', '2.5') $$, '23514', null, 'een half nummer');
+select throws_ok($$ select pg_temp.zet('paskleur', '"4"') $$, '23514', null, 'tekst in plaats van een nummer');
+select throws_ok($$ select pg_temp.zet('paskleur', '[4]') $$, '23514', null, 'een rij');
+
 -- ---------- de andere voorkeuren merken er niets van ----------
+select is(pg_temp.zet('mensen', '[{"id": 4, "at": 1}]'), '[{"id": 4, "at": 1}]', 'je favoriete makers zijn geen nummer, en dat mag');
 select is(pg_temp.zet('diensten', '[8, 119]'), '[8, 119]', 'je streamingdiensten zijn geen tekst, en dat mag');
 
 -- ---------- een ander ----------

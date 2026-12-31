@@ -27,13 +27,15 @@ const KOLOMMEN = {
 };
 /** Je foto, je naam en je zin bovenaan je profiel (features/profiel/mij-logic.js). Elk een eigen voorkeur: zo raakt een nieuwe zin je foto niet. */
 const PROFIEL = ['profielfoto', 'profielnaam', 'profielzin'];
-/** Voorkeuren die naar de server mogen (zelfde lijst als de check in de database). */
-export const SERVER_VOORKEUREN = ['diensten', 'mensen', 'swipeNee', 'mascotte', 'import', ...PROFIEL];
+/** Voorkeuren die naar de server mogen (zelfde lijst als de check in de database). paskleur = de kleur van je filmpas (ui/pas.js), een nummer. */
+export const SERVER_VOORKEUREN = ['diensten', 'mensen', 'swipeNee', 'mascotte', 'import', ...PROFIEL, 'paskleur'];
 /** Zoveel tekens mogen je naam en je zin hooguit zijn, en je foto als tekst (voorkeuren_profiel, migratie 44). */
 export const PROFIEL_MAX = 40, FOTO_MAX = 200000;
-/** Kent de server dit nog niet (migratie 44, flags.profielSync)? Dan blijft het nog even alleen op dit toestel. Het blijft wel als gewijzigd staan, dus het
- *  gaat vanzelf mee zodra het kan. */
-export const wachtOpServer = (store, rec) => store === 'prefs' && !flags.profielSync && PROFIEL.includes(rec.name);
+/** Het hoogste nummer dat de server voor een kleur aanneemt (voorkeuren_paskleur, migratie 50). De app heeft er nu minder: zo vraagt een nieuwe kleur geen migratie. */
+export const PASKLEUR_MAX = 99;
+/** Kent de server dit nog niet (migratie 44 en flags.profielSync, of migratie 50 en flags.pasSync)? Dan blijft het nog even alleen op dit toestel. Het blijft wel
+ *  als gewijzigd staan, dus het gaat vanzelf mee zodra het kan. */
+export const wachtOpServer = (store, rec) => store === 'prefs' && ((!flags.profielSync && PROFIEL.includes(rec.name)) || (!flags.pasSync && rec.name === 'paskleur'));
 /** Eigen films hebben als id een tijdstempel in ms (film/add.js, import); TMDB-id's zijn veel kleiner. */
 export const EIGEN_ID_VANAF = 1e11;
 
@@ -128,6 +130,7 @@ export function controleer(store, rij) {
     if (rij.name === 'mensen' && rij.value != null && !Array.isArray(rij.value)) f.push('value');
     if (rij.name === 'import' && rij.value != null && !(Number.isSafeInteger(rij.value.films) && rij.value.films >= 0)) f.push('value');   // {films, op}: de server telt ermee
     if (PROFIEL.includes(rij.name) && rij.value != null && !(typeof rij.value === 'string' && rij.value.length <= (rij.name === 'profielfoto' ? FOTO_MAX : PROFIEL_MAX))) f.push('value');
+    if (rij.name === 'paskleur' && rij.value != null && !(Number.isInteger(rij.value) && rij.value >= 1 && rij.value <= PASKLEUR_MAX)) f.push('value');
     if (lengte(rij.value) > 1e6) f.push('value');
   }
   for (const k of HELE_GETALLEN[store] || []) if (rij[k] != null && !Number.isSafeInteger(rij[k])) f.push(k);

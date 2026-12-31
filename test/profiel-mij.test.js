@@ -110,10 +110,10 @@ test('kent de server ze wel, dan gaan ze vanzelf mee, en veranderen kan daarna g
 });
 
 test('ze gaan mee in de download van je gegevens, en komen terug uit een backup als je ze hier nog niet hebt', async () => {
-  await store.prefs.set('profielfoto', FOTO); assert.deepEqual(store.exportAll().overMij, { foto: FOTO, naam: 'Laura', zin: 'Altijd op rij 7' });
+  await store.prefs.set('profielfoto', FOTO); assert.deepEqual(store.exportAll().overMij, { foto: FOTO, naam: 'Laura', zin: 'Altijd op rij 7', paskleur: null });
   await store.films.put({ key: 'm1', id: 1, t: 'Film', custom: false, rating: 70, watch: false, logs: [], upd: 1 }); const kopie = await backupBlob().text();
   await M.zetWoorden({ naam: 'Laurens', zin: '' }); await M.haalFotoWeg();
   assert.equal((await importBackup(kopie)).ok, true); await new Promise(r => setTimeout(r, 50));
-  assert.deepEqual(store.exportAll().overMij, { foto: FOTO, naam: 'Laurens', zin: 'Altijd op rij 7' }, 'wat er al stond, blijft staan');
-  await M.haalFotoWeg(); await M.zetWoorden({ zin: '' }); for (const raar of [7, 'x', [], { foto: 'javascript:alert(1)', naam: null, zin: { a: 1 } }]) { await M.uitBackup(raar); assert.deepEqual(store.exportAll().overMij, { foto: '', naam: 'Laurens', zin: '' }) }
+  assert.deepEqual(store.exportAll().overMij, { foto: FOTO, naam: 'Laurens', zin: 'Altijd op rij 7', paskleur: null }, 'wat er al stond, blijft staan');
+  await M.haalFotoWeg(); await M.zetWoorden({ zin: '' }); for (const raar of [7, 'x', [], { foto: 'javascript:alert(1)', naam: null, zin: { a: 1 } }]) { await M.uitBackup(raar); assert.deepEqual(store.exportAll().overMij, { foto: '', naam: 'Laurens', zin: '', paskleur: null }) }
 });
