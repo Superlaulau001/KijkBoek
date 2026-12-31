@@ -103,13 +103,51 @@ proef('Account verwijderen: op zijn eigen pagina, met een eigen venster', async 
   if (!wereld.gevraagd.includes('POST /functions/v1/account-verwijderen')) throw new Error('de server heeft niets gehoord');
 });
 
+/* --- Je wachtwoord en je e-mailadres veranderen --- */
+/** Wat er in het venster staat: de rondjes die een vinkje zijn, de fout, en wat de knop zegt (zonder letters die nog onderweg zijn). */
+const VENSTER = `const f=$('#wz');return f&&[[...f.querySelectorAll('.bw-ring')].map(r=>r.classList.contains('af')),f.querySelector('.ivfout').hidden?'':f.querySelector('.ivfout').textContent,f.querySelector('.dwoord').firstChild.data]`;
+const typ = (veld, tekst) => `const v=$('#wz-${veld}');v.focus();v.value=${JSON.stringify(tekst)};v.dispatchEvent(new Event('input',{bubbles:true}))`, laura = wereld => wereld.leden.mensen.find(m => m.id === LAURA.id), GEEN = 'Dat is niet je wachtwoord van nu.';
+proef('Wachtwoord veranderen: een fout wachtwoord zegt hij, en daarna is het gelukt zonder dat je uitgelogd raakt', async ({ A, wereld }) => {
+  await naarLijst(A); await naarPagina(A, 'account'); await klik(A, '#panel [data-act="wachtwoordAnders"]'); await op(A, '/instellingen/account', 'settings instelling:account wachtwoordAnders'); await sleep(500); await plaat(A, 'wachtwoord-leeg');
+  gelijk('leeg', await A.ev(VENSTER), [[false, false], '', 'Opslaan']); await klik(A, '#wz .doe'); gelijk('eerst je oude', await A.ev(VENSTER), [[false, false], 'Vul je wachtwoord in.', 'Opslaan']); gelijk('daar sta je', await A.ev(`return document.activeElement.id`), 'wz-nu');
+  await A.ev(typ('nu', 'verkeerd1')); await A.ev(typ('nieuw', 'film')); gelijk('nog niet goed', await A.ev(VENSTER), [[true, false], '', 'Opslaan']); await A.doe('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' }); gelijk('met Enter', (await A.ev(VENSTER))[1], 'Kies een wachtwoord van minstens 8 tekens, met letters en cijfers.');
+  await A.ev(typ('nieuw', 'popcorn2027')); gelijk('twee vinkjes', await A.ev(VENSTER), [[true, true], '', 'Opslaan']); await plaat(A, 'wachtwoord-vol'); await klik(A, '#wz .doe'); await tot(A, 'fout wachtwoord', `const [r,f,k]=(()=>{${VENSTER}})();return [r,f.slice(0,33),k]`, [[false, true], GEEN, 'Opslaan']); await plaat(A, 'wachtwoord-fout');
+  gelijk('er veranderde niets', laura(wereld).wachtwoord, 'geheim123'); await A.ev(typ('nu', 'geheim123')); await klik(A, '#wz .doe'); await op(A, '/instellingen/account', 'settings instelling:account'); gelijk('op de server', laura(wereld).wachtwoord, 'popcorn2027');
+  gelijk('nog ingelogd', await A.ev(`return $('#poort').hidden`), true); const n = A.geladen; await A.ev(`location.reload()`); await A.opnieuw(n); await A.ev(`await tot(()=>$('#tset')||!$('#poort').hidden)`); gelijk('ook na opnieuw openen', await A.ev(`return $('#poort').hidden`), true);
+  gelijk('geen wachtwoord op het toestel', await A.ev(`return Object.entries({...localStorage,...sessionStorage}).filter(([,v])=>/popcorn2027|geheim123/.test(v)).map(([k,v])=>k+': '+v.slice(Math.max(0,v.search(/popcorn2027|geheim123/)-40)).slice(0,80))`), []);
+});
+
+proef('Wachtwoord veranderen zonder internet, en je sluit het venster terwijl het loopt', async ({ A, wereld }) => {
+  await naarLijst(A); await naarPagina(A, 'account'); await klik(A, '#panel [data-act="wachtwoordAnders"]'); await sleep(500); await A.ev(typ('nu', 'geheim123')); await A.ev(typ('nieuw', 'popcorn2027')); A.geenNet = true; await klik(A, '#wz .doe');
+  await tot(A, 'dat zegt hij', `const v=(()=>{${VENSTER}})();return [v[2],/internet|server/.test(v[1])]`, ['Opslaan', true]); gelijk('niets veranderd', laura(wereld).wachtwoord, 'geheim123'); A.geenNet = false;
+  await A.ev(`const {back}=await import('/src/core/sheets.js');$('#wz .doe').click();back()`); await tot(A, 'je hoort het toch', TOAST, 'Je wachtwoord is veranderd.'); gelijk('op de server', laura(wereld).wachtwoord, 'popcorn2027');
+});
+
+proef('Ander e-mailadres: een code naar het nieuwe adres, en pas daarna verandert het', async ({ A, wereld }) => {
+  await naarLijst(A); await naarPagina(A, 'account'); await klik(A, '#panel [data-act="adresAnders"]'); await op(A, '/instellingen/account', 'settings instelling:account adresAnders'); await sleep(500); await plaat(A, 'adres');
+  await A.ev(typ('email', LAURA.email)); await A.ev(typ('nu', 'geheim123')); await klik(A, '#wz .doe'); gelijk('dat is hij al', await A.ev(VENSTER), [[false, true], 'Dit is al je e-mailadres.', 'Stuur de code']);
+  await A.ev(typ('email', 'Laura.Nieuw@Test.invalid')); await klik(A, '#wz .doe'); await op(A, '/instellingen/account', 'settings instelling:account adresAnders adresCode'); gelijk('de mail', wereld.leden.mails.at(-1), { soort: 'email_change', naar: 'laura.nieuw@test.invalid' }); await sleep(500); await plaat(A, 'adres-code');
+  const vakjes = `return [...document.querySelectorAll('.cvakjes i')].map(i=>i.textContent).join('')`; await A.ev(typ('code', '0000 0000')); gelijk('geplakt met een spatie', await A.ev(vakjes), '00000000'); await tot(A, 'verkeerde code', `return $('#wz .ivfout').textContent`, 'Die code klopt niet of is verlopen. Vraag een nieuwe aan.'); gelijk('je oude adres werkt nog', laura(wereld).email, LAURA.email);
+  await klik(A, '#wz [data-act="adresOpnieuw"]'); await tot(A, 'nog een mail', `return $('#wz [data-act="adresOpnieuw"] span').firstChild.data`, 'Opnieuw gestuurd'); gelijk('twee mails', wereld.leden.mails.length, 2);
+  await A.ev(typ('code', '1234567')); gelijk('nog een te gaan', await A.ev(vakjes), '1234567'); await A.ev(typ('code', '12345678')); await op(A, '/instellingen/account', 'settings instelling:account'); await tot(A, 'op de pagina', `return $('#panel [data-act="adresAnders"]').textContent.includes('laura.nieuw@test.invalid')`, true); gelijk('op de server', laura(wereld).email, 'laura.nieuw@test.invalid');
+}, { vlaggen: [...ECHT, { naam: 'adresWijzigen', aan: true }] });
+
 /** Wat niet te raken is (lager dan 44), wat er buiten het scherm of buiten zijn regel valt, en wat er twee keer hetzelfde heet. */
 const NET = `const p=$('#panel'),mis=[],kop=$('#panel .kopbalk').getBoundingClientRect().top-p.getBoundingClientRect().top;if(p.scrollTop||Math.abs(kop)>.5)mis.push('begint niet bovenaan: '+p.scrollTop+' '+kop);for(const k of p.querySelectorAll('button,a,[role="switch"]')){const r=k.getBoundingClientRect();if(!r.width)continue;const n=(k.getAttribute('aria-label')||k.textContent).trim().slice(0,30);if(!n)mis.push('geen naam');if(r.height<43.5)mis.push(n+': '+Math.round(r.height)+' hoog');
   if(r.left<-.5||r.right>innerWidth+.5)mis.push(n+': buiten beeld');for(const x of k.querySelectorAll('.irnaam,.irwaarde,small')){const q=x.getBoundingClientRect();if(q.right>r.right+.5||(x.scrollWidth>x.clientWidth+1&&!x.matches('.irwaarde')))mis.push(n+': tekst past niet')}const nm=k.querySelector('.irnaam')?.firstChild;if(nm?.data){const m=nm.data.split(' ').sort((a,b)=>b.length-a.length)[0],b=document.createRange(),i=nm.data.indexOf(m);b.setStart(nm,i);b.setEnd(nm,i+m.length);if(b.getClientRects().length>1)mis.push(n+': een woord breekt af')}}if(p.scrollWidth>p.clientWidth+1)mis.push('schuift opzij');return mis`;
+/** De drie vensters op Account: niets valt eruit, alles is te raken, en de knop staat in beeld (of je kunt erheen rollen). */
+async function wijzigVensters(A, naam) {
+  for (const desc of [{ k: 'wachtwoordAnders' }, { k: 'adresAnders' }, { k: 'adresCode', adres: 'een.heel.lang.adres.van.iemand@voorbeeld-met-een-lange-naam.nl', fout: 'code' }]) {
+    await A.ev(`const {show}=await import('/src/core/sheets.js');show(${JSON.stringify({ ...desc, over: true })});await w(500)`); await plaat(A, `${desc.k}-${naam}`);
+    gelijk(desc.k, await A.ev(`const f=$('#wz'),p=$('#panel'),b=f.getBoundingClientRect(),mis=[];if(p.scrollWidth>p.clientWidth+1)mis.push('schuift opzij');for(const k of f.querySelectorAll('button,.ivak,.cvak')){const r=k.getBoundingClientRect(),n=(k.textContent||k.className).trim();if(r.height<43.5)mis.push(n+': '+r.height+' hoog');if(r.left<b.left-.5||r.right>b.right+.5||k.scrollWidth>k.clientWidth+1)mis.push(n+': past niet')}
+      for(const x of f.querySelectorAll('h3,p,label'))if(x.scrollWidth>x.clientWidth+1)mis.push('tekst past niet: '+x.textContent);const r=p.getBoundingClientRect();if(r.top<-.5||r.bottom>innerHeight+.5||r.left<-.5||r.right>innerWidth+.5)mis.push('venster buiten beeld '+[r.top,r.bottom,r.left,r.right]);return mis`), []);
+    await A.ev(`const {back}=await import('/src/core/sheets.js');back();await w(500)`);
+  }
+}
 for (const [maat, taal, letters] of [['smal', 'nl', 100], ['smal', 'en', 130], ['laptop', 'nl', 100]]) proef(`Alles past en is te raken: ${maat}, ${taal}${letters > 100 ? ', grote letters' : ''}`, async ({ A }) => {
   if (maat === 'smal') await A.doe('Emulation.setDeviceMetricsOverride', { width: 320, height: 568, deviceScaleFactor: 2, mobile: true }); if (letters > 100) await A.ev(`document.documentElement.style.fontSize='${letters}%'`);
   await naarLijst(A); await A.ev(`await tot(()=>$('#panel [data-instel="zichtbaar"]'))`); gelijk('de lijst', await A.ev(NET), []); await plaat(A, `lijst-${maat}-${taal}`);
-  for (const id of ['zichtbaar', 'diensten', 'taal', 'code', 'films', 'account', 'over', 'beheer']) { await naarPagina(A, id); if (id === 'zichtbaar') await A.ev(`await tot(()=>$('#panel [data-act="blokOpen"]'));click('#panel [data-act="blokOpen"]');await w(500)`); gelijk(id, await A.ev(NET), []); await plaat(A, `${id}-${maat}-${taal}`); await terug(A) }
+  for (const id of ['zichtbaar', 'diensten', 'taal', 'code', 'films', 'account', 'over', 'beheer']) { await naarPagina(A, id); if (id === 'zichtbaar') await A.ev(`await tot(()=>$('#panel [data-act="blokOpen"]'));click('#panel [data-act="blokOpen"]');await w(500)`); gelijk(id, await A.ev(NET), []); await plaat(A, `${id}-${maat}-${taal}`); if (id === 'account') await wijzigVensters(A, `${maat}-${taal}`); await terug(A) }
 }, { maat: maat === 'smal' ? 'telefoon' : maat, taal });
 
 const rij = proeven.filter(p => p.naam.toLowerCase().includes(alleen)), t0 = Date.now(); let mis = 0;

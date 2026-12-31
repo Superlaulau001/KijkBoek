@@ -125,6 +125,7 @@ function afgemeld({ bericht } = {}) {
 async function sessieKlopt(account) {
   const s = await binnenTijd(sb.sessieVan(), SESSIE_WACHT.ms);
   if (s === false) return false;
+  if (s?.email && s.id === account.id && account.email && s.email !== account.email) onthoud(s);   // je veranderde je adres op een ander toestel
   return !(s && typeof s === 'object' && s.id && s.id !== account.id);
 }
 
@@ -185,6 +186,8 @@ export async function naInloggen(account) {
   stuurWachtend();   // raakte je je sessie kwijt, dan stond er misschien nog iets op dit toestel. Daar hoef je niet op te wachten
 }
 
+/** Je koos een ander e-mailadres, en de code ervan klopte. */
+export const zetAdres = email => { if (dit) onthoud({ id: dit, email }) };
 /** Het ingelogde account ({id, email}) of null. */
 export const ingelogd = () => (flags.accounts ? onthoudenAccount() : null);
 

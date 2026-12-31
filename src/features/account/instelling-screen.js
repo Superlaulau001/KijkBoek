@@ -1,5 +1,6 @@
 // Wat het account aan Instellingen toevoegt (features/instellingen/lijst.js): de regel 'Account' met zijn pagina, 'Uitloggen', op 'Je films en gegevens' of alles
 // op je account staat en de knop om je gegevens te downloaden, en wat er bij 'Over Fillem' hoort. Alleen tekenen; wat de knoppen doen staat in instelling-actions.js.
+import { flags } from '../../flags.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
 import { CONTACT } from '../../app.config.js';
@@ -31,9 +32,12 @@ export function bewaarDeel(desc) {
 }
 
 /* --- Account --- */
-/** Je e-mailadres. Een lang adres past niet naast de naam van de regel, dus dat staat eronder. */
-function emailRij() { const { email } = ingelogd(), lang = email.length > 22; return instelRij({ icoon: 'mail', tekst: t('account.veld.email'), onder: lang && email, waarde: !lang && email, hoog: lang, pijl: false, soort: 'div' }) }
-const accountPagina = () => (!ingelogd() ? '' : `<div class="ivol"><div>${emailRij()}
+/** Je e-mailadres. Een lang adres past niet naast de naam van de regel, dus dat staat eronder. Veranderen kan pas als de mail met de code op de server staat. */
+function emailRij() {
+  const { email } = ingelogd(), lang = email.length > 22, kan = flags.adresWijzigen;
+  return instelRij({ icoon: 'mail', tekst: t('account.veld.email'), onder: lang && email, waarde: !lang && email, hoog: lang, pijl: kan, ...(kan ? { attr: 'data-act="adresAnders"' } : { soort: 'div' }) });
+}
+const accountPagina = () => (!ingelogd() ? '' : `<div class="ivol"><div>${emailRij()}${instelRij({ icoon: 'sleutel', tekst: t('account.wijzig.wachtwoord'), attr: 'data-act="wachtwoordAnders"' })}
   ${opTestproject ? instelRij({ tekst: t('account.project'), waarde: t('account.testproject'), pijl: false, soort: 'div' }) : ''}</div>
   ${instelRij({ icoon: 'prullenbak', tekst: t('account.verwijderen'), onder: t('account.weg.onder'), hoog: true, rood: true, attr: 'data-act="accountWeg"' })}</div>`);
 export const accountRegel = { id: 'account', plek: 23, icoon: 'sleutel', account: 'profiel', naam: () => t('account.blokKop'), waarde: () => ingelogd()?.email || '', teZien: ingelogd, pagina: accountPagina };

@@ -19,6 +19,7 @@ import en from './en.json' with { type: 'json' };
 import { P, SCHERMEN, kiesScherm, beginPoort, verstuur, stuurOpnieuw, legKlaar } from './logic.js';
 import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, zetBinnen, toonPagina, sluitPrivacy } from './screen.js';
 import './instelling-actions.js';   // het account in Instellingen
+import './wijzig-actions.js';   // en daar je wachtwoord of je e-mailadres veranderen
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 
