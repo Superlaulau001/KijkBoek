@@ -15,7 +15,7 @@ import { deelMetingen } from './logic.js';
 
 addTexts('nl', nl, 'meting'); addTexts('en', en, 'meting');
 if (flags.meten) {
-  registerSettingsPart('acties', metingBlok);
+  registerSettingsPart('beheer', metingBlok);
   registerSheet('meting', drawMeting);
   registerActions({
     meting: () => show({ k: 'meting' }),

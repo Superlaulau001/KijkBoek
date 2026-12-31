@@ -28,7 +28,7 @@ registerSheet('makerKies', drawMakerKies);
 registerSheet('makerForm', drawMakerForm);
 registerSheet('makerGezicht', drawMakerGezicht);
 registerSheet('makerPlaatsen', drawMakerPlaatsen);
-registerSettingsPart('acties', makersBlok);
+registerSettingsPart('beheer', makersBlok);
 
 const ververs = () => laad().then(hertekenLijst);
 const isTop = (...soorten) => soorten.includes(topS()?.k);

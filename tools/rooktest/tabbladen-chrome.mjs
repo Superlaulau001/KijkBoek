@@ -33,6 +33,7 @@ export async function antwoordVan(wereld, req) {
   if (!u.hostname.endsWith('supabase.co')) return [404, {}];
   wereld.gevraagd.push(req.method + ' ' + pad);
   if (wereld.base && /^\/(rest\/v1|storage\/v1\/object\/(?!public\/))/.test(pad)) return wereld.base.antwoord(idUit(req.headers), req);   // de echte database (echtebase.mjs)
+  const lid = wereld.leden?.antwoord(idUit(req.headers), req); if (lid) return lid;   // je account en je profiel (nepleden.mjs)
   if (pad.startsWith('/auth/v1/token')) { const a = MENSEN.find(x => x.email === body.email || 'nep-' + x.id === body.refresh_token); return a ? [200, sessieVan(a)] : [400, { error_code: 'invalid_credentials' }] }
   const wie = wieIs(req.headers) || (wereld.base && wereld.mij), server = wie && wereld.servers[wie.id];
   if (pad.startsWith('/auth/v1/user')) return wie ? [200, sessieVan(wie).user] : [401, {}];
@@ -156,10 +157,10 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
    *  uitgelogd, maar je mag rondkijken zonder account; TMDB geeft dan rechtstreeks antwoord. pad: het adres waar A op begint ('film/603'). gebouwd: de url is niet van een dev-server.
    *  films: verzonnen films met getekende posters (nepfilms.mjs) in plaats van 'Film 603' zonder poster. bekend: op Ontdek de bekende regisseurs (hier zijn
    *  dat verzonnen makers, BEKENDEN) in plaats van het voorbeeld uit features/ontdek/demo. ontdek: wat de database over de echte makers geeft (nepontdek.mjs).
-   *  makers: een nepserver om zelf makers op te zetten (test/hulp/nepmakers.js). base: de echte database op deze Mac (echtebase.mjs), met de vlaggen erin; account
+   *  makers: een nepserver om zelf makers op te zetten (test/hulp/nepmakers.js). leden: een nepserver met profielen, en om een account te maken (nepleden.mjs). base: de echte database op deze Mac (echtebase.mjs), met de vlaggen erin; account
    *  mag dan ook iemand anders dan Laura zijn ({id, email}), en twee opstellingen met dezelfde base zijn twee mensen in dezelfde wereld. */
-  async function opstelling({ account = false, telefoon = false, begin, een = false, bezoeker = false, uitgelogd = bezoeker, pad = '', vlaggen: eigen = [], gebouwd = false, films = false, bekend = false, ontdek = null, makers = null, base = null } = {}) {
-    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], gevraagd: [], direct: bezoeker, films, ontdek, makers, base, mij: account === true ? LAURA : account || null,
+  async function opstelling({ account = false, telefoon = false, begin, een = false, bezoeker = false, uitgelogd = bezoeker, pad = '', vlaggen: eigen = [], gebouwd = false, films = false, bekend = false, ontdek = null, makers = null, leden = null, base = null } = {}) {
+    const start = Date.now() - 3600e3, wereld = { servers: Object.fromEntries(MENSEN.map(a => [a.id, nepServer({ user_id: a.id, start })])), verstuurd: [], gevraagd: [], direct: bezoeker, films, ontdek, makers, leden, base, mij: account === true ? LAURA : account || null,
       vlaggen: [...(bekend ? [] : [{ naam: 'ontdekBekend', aan: false, waarde: null }]), ...(uitgelogd && !bezoeker ? [{ naam: 'zonderAccount', aan: false, waarde: null }] : []), ...vlaggen, ...eigen] };
     const vakken = [], profiel = async () => { const { browserContextId } = await send('Target.createBrowserContext'); vakken.push(browserContextId); return browserContextId };
     if (base) await base.vlaggen(wereld.vlaggen);

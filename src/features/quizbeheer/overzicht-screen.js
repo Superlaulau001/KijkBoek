@@ -1,10 +1,10 @@
 // Het blok 'Filmquiz' in Instellingen, en het overzicht van alle weken (venster quizBeheer). Alleen tekenen.
 import { esc } from '../../core/format.js';
-import { keepTop, topS } from '../../core/sheets.js';
 import { zodraLos } from '../../core/vinger.js';
 import { button } from '../../ui/button.js';
 import { sectieKop } from '../../ui/balk.js';
 import { openScherm } from '../../ui/scherm.js';
+import { hertekenInstellingen } from '../instellingen/open.js';
 import { faseVan } from '../quiz/klok.js';
 import { genreOver } from '../quiz/genres.js';
 import { huidigePrijs, prijsStand, weekVanNu } from './taken.js';
@@ -16,15 +16,14 @@ import { foutTekst, genreKop, kort, naamVan, standKop, taakKop, taakZin, tk, wee
 import { attr, foutVan, kopDeel, laadt, misRegel, regel, tijdUitleg, uitklap } from './delen.js';
 import { klaarzetRegels, taakDeel, taakNaar } from './week-screen.js';
 
-const tekenBlok = () => { if (topS()?.k === 'settings') keepTop() };
 /** Zodra er geen vinger op het scherm ligt: anders verdwijnt de knop die je net indrukt. */
-export const hertekenBlok = () => zodraLos(tekenBlok);
+export const hertekenBlok = () => zodraLos(hertekenInstellingen);
 /** Eén regel in Instellingen: het eerste wat er nog moet. */
 function blokZin() {
   const { beheer, fout } = stand(), [taak] = taken(alleenHier, filmsHier); if (!beheer) return fout ? foutTekst(fout) : tk('laden');
   return taak ? taakZin(taak, nu()) : tk(beheer.aan ? 'blok.klaar' : 'blok.uit');
 }
-/** Het blok in Instellingen (slot 'acties'): niets als je geen beheerder bent. */
+/** Het blok in Instellingen (slot 'beheer'): niets als je geen beheerder bent. */
 export function quizBlok() {
   if (!magHier(hertekenBlok)) return '';
   if (isOud()) laad().then(hertekenBlok);

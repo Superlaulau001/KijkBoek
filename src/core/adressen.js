@@ -5,7 +5,7 @@
 // Een plek = {tab, deel, stand, lagen}: gewone gegevens, zodat de browser hem kan onthouden. lagen = wat er over de tab heen ligt, van
 // onder naar boven: FILTER (bij Zoeken staat iets ingesteld; stand = wat), de open vensters als {k, id}, en losse lagen (een naam, zie
 // registerLaag in router.js).
-import { tabs, getTab, tabAan, sheetAdressen } from './router.js';
+import { tabs, getTab, tabAan, sheetAdressen, accountVoor } from './router.js';
 
 export const FILTER = 'filter', ONBEKEND = 'onbekend', EERSTE_TAB = 'zoek';   // EERSTE_TAB = Start
 
@@ -47,15 +47,15 @@ export function plekVan(adres) {
   if (delen && !rest.length) {
     const tb = tabs().find(x => x.adres?.pad === woord), del = tb?.adres.delen, deel = del ? Object.keys(del).find(k => del[k] === id) : id ? undefined : '';
     if (tb && kan(tb.id) && deel !== undefined) return maak(tb.id, deel);
-    const [k, a] = [...sheetAdressen()].find(([, x]) => x.pad === woord) || [];
+    const [k, a] = [...sheetAdressen()].find(([, x]) => x.pad === woord && !x.id === !id) || [];
     const [tab, onderdeel] = a?.onder || [EERSTE_TAB];
-    if (woord && a && !!a.id === !!id && kan(tab)) return maak(tab, onderdeel, { k, id });
+    if (woord && a && kan(tab)) return maak(tab, onderdeel, ...(a.op ? [{ k: a.op, id: '' }] : []), { k, id });
   }
   return maak(EERSTE_TAB, '', { k: ONBEKEND, id: adres });
 }
 
 /** Is er voor wat hier bovenaan ligt een account nodig (core/bezoek.js)? */
-export function vraagtAccount({ tab, lagen = [] }) { const top = lagen.filter(l => typeof l !== 'string').at(-1); return !!(top ? soort(top.k) : getTab(tab))?.account }
+export function vraagtAccount({ tab, lagen = [] }) { const top = lagen.filter(l => typeof l !== 'string').at(-1); return !!(top ? accountVoor(top) : getTab(tab)?.account) }
 
 /** De titel van het tabblad, zonder de naam van de app; '' = alleen die naam. vensters = de open vensters (desc); een zonder eigen titel laat die van eronder staan. */
 export function titelVan({ tab, deel }, vensters = []) {

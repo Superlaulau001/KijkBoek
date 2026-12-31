@@ -21,7 +21,7 @@ export const persoonKleur = p => (p.jij ? 'var(--kleur-jij)' : p.fillem ? 'var(-
 export const eersteLetter = naam => (Array.from(String(naam ?? '').trim())[0] || '?').toLocaleUpperCase();
 
 /** De avatar zelf. naam = wat ernaast staat, id = vaste sleutel van de persoon (straks het account-id).
- *  maat = 28, 32, 38, 40, 42, 44, 46, 54 of 58 (klassen in ui.css); jij = het gele rondje van de gebruiker zelf. */
+ *  maat = 28, 32, 38, 40, 42, 44, 46, 54, 58, 60 of 66 (klassen in ui.css); jij = het gele rondje van de gebruiker zelf. */
 export const avatar = (naam, id, { maat = 40, jij = false } = {}) =>
   `<span class="av${maat === 40 ? '' : ' m' + maat}${jij ? ' jij' : ''}"${jij ? '' : ` style="--c:var(--avatar-${avatarKleur(id ?? naam)})"`} aria-hidden="true">${esc(eersteLetter(naam))}</span>`;
 

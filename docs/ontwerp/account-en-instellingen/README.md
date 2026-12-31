@@ -92,7 +92,7 @@ De titel wordt de naam van de pagina, en de pagina schuift van opzij. Het rondje
 11. **De website heeft ook Instellingen**: met eigen adressen (`flags.adressen`), op een laptop, en voor wie rondkijkt zonder account (dan alleen Taal en Over Fillem).
 12. **Een tik in een tekstveld op iOS** heeft eigen regels voor soepel bewegen: zie 'Bewegingen' in [stijl.md](../../stijl.md#bewegingen). Test de stappen met het toetsenbord open; de pas mag het veld niet wegdrukken.
 
-## Door Claude ingevuld, nog niet door Laurens bevestigd
+## Door Claude ingevuld, en door Laurens bevestigd in zijn opdracht van 31 december 2026
 
 - De pas krijgt daarna een vaste plek achter je naam bovenaan Instellingen, met 'Deel je pas'. Profiel zelf blijft zoals het is.
 - De vier films op de pas zijn dezelfde als je favorieten op Profiel, dus geen tweede lijst.
@@ -103,7 +103,7 @@ De titel wordt de naam van de pagina, en de pagina schuift van opzij. Het rondje
 
 Instellingen eerst: daar verandert niets aan de server, en de pas heeft er daarna een plek. Elke stap eindigt met een groene controle, een vinkje hier en een lokale commit.
 
-- [ ] **1. Hoofdscherm van Instellingen**, achter een nieuwe vlag, met de lijst en wat er gekozen is.
+- [x] **1. Hoofdscherm van Instellingen**, achter een nieuwe vlag, met de lijst en wat er gekozen is.
 - [ ] **2. De pagina's erachter**: wie ziet je films, meldingen, streamingdiensten, taal, jouw code, over Fillem, en Beheer.
 - [ ] **3. Je films en gegevens, en Account**: opnieuw beginnen en verwijderen met het venster dat vertelt wat weggaat.
 - [ ] **4. Wachtwoord en e-mailadres veranderen.** Het e-mailadres blijft uit tot het mailsjabloon op de server staat.

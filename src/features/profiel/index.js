@@ -10,7 +10,7 @@ import './style.css';
 import './groot.css';
 import './mij.css';
 import { viewProfiel } from './screen.js';
-import { drawKopKeuze, beeldRij } from './kop.js';
+import { drawKopKeuze, beeldRij, instelKop } from './kop.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import { onBackupImport } from '../dev/logic.js';
 import { kiesDeel, opnieuw, thuis } from './actions.js';
@@ -27,7 +27,7 @@ registerSheet('kopkeuze', drawKopKeuze);
 registerSheetRefresh('kopkeuze', keepTop);
 registerSheet('mij', drawMij);
 registerSheet('mijfoto', drawMijFoto);
-registerSettingsPart('rijen', beeldRij);
+registerSettingsPart('rijen', beeldRij); registerSettingsPart('kop', instelKop);
 // Log je uit terwijl je foto, naam of zin nog niet op je account staat, dan ben je die kwijt: dat zegt de app dan eerst.
 bijWachten({ tel: alleenHier, stuur: () => {}, waarom: () => t('profiel.mij.alleenHier') });
 onBackupImport(data => { if (data?.overMij) uitBackup(data.overMij).then(() => render(false)).catch(e => console.warn('Foto, naam en zin uit de backup mislukt:', e)) });

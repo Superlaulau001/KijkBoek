@@ -13,9 +13,9 @@ zetClientVoorTest({ rpc: async naam => { gevraagd.push(naam); return { data: naa
 mem.set('kb-account', JSON.stringify({ id: 'acc-a', email: 'a@voorbeeld.example' }));
 /** Instellingen tekenen, wachten, en nog eens tekenen. → wat er dan staat, en of de rest van het beheer er is (dan zijn zijn teksten er) */
 async function instellingen() {
-  settingsParts('acties'); await new Promise(r => setTimeout(r, 30)); settingsParts('acties');
-  for (let i = 0; i < 100 && beheerder && flags.quizBeheer && !settingsParts('acties'); i++) await new Promise(r => setTimeout(r, 20));
-  return { html: settingsParts('acties'), geladen: t('quizbeheer.titel') !== 'quizbeheer.titel' };
+  settingsParts('beheer'); await new Promise(r => setTimeout(r, 30)); settingsParts('beheer');
+  for (let i = 0; i < 100 && beheerder && flags.quizBeheer && !settingsParts('beheer'); i++) await new Promise(r => setTimeout(r, 20));
+  return { html: settingsParts('beheer'), geladen: t('quizbeheer.titel') !== 'quizbeheer.titel' };
 }
 
 test('het quizbeheer komt er pas bij als een beheerder Instellingen opent', async () => {
@@ -25,6 +25,6 @@ test('het quizbeheer komt er pas bij als een beheerder Instellingen opent', asyn
   assert.deepEqual(await instellingen(), { html: '', geladen: false }, 'een gewone gebruiker'); assert.deepEqual(gevraagd, ['ben_ik_beheerder']);
   beheerder = true; vergeetBeheer(); const nu = await instellingen();
   assert.equal(nu.geladen, true); assert.match(nu.html, /data-act="qbOpen"/);
-  beheerder = false; vergeetBeheer(); settingsParts('acties'); await new Promise(r => setTimeout(r, 30));
-  assert.equal(settingsParts('acties'), '', 'ook als het er al is, ziet alleen een beheerder het');
+  beheerder = false; vergeetBeheer(); settingsParts('beheer'); await new Promise(r => setTimeout(r, 30));
+  assert.equal(settingsParts('beheer'), '', 'ook als het er al is, ziet alleen een beheerder het');
 });

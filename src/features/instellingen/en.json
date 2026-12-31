@@ -50,6 +50,25 @@
     "one": "1 selected",
     "other": "{n} selected"
   },
+  "dienstenKop": "Streaming services",
+  "dienstenUitleg": "Tap the ones you have. We highlight them on films, and you can filter your watchlist by them.",
+  "dienstenBron": "Data and logos from JustWatch.",
+  "aantalDiensten": {
+    "one": "1 service",
+    "other": "{n} services"
+  },
+  "geenDiensten": "None yet",
+  "taalVolgt": "Follows your device, which is set to {taal}.",
+  "filmsKop": "Your films and data",
+  "aantalFilms": {
+    "one": "1 film",
+    "other": "{n} films"
+  },
+  "versieKort": "Version {v}",
+  "bronJustWatch": "Streaming, rental and purchase data comes from JustWatch.",
+  "beheerKop": "Admin",
+  "toestelKop": "This device",
+  "tmdbNiet": "Not available",
   "regioKop": "Region",
   "regioUitleg": "Sets which films are in cinemas and which streaming services you see."
 }

@@ -27,6 +27,9 @@
 /* Een venster met lange inhoud (ui/scherm.js) */
 .lang { padding-top: 14px; }
 .lang > .small:first-child { margin-top: 0; }
+/* Schermen die bij elkaar horen (openScherm met familie): de balk blijft staan, de titel wordt de volgende titel, en alleen de inhoud schuift */
+.kopbalk[data-familie] .kmid { margin-left: 4px; } .kopbalk[data-familie] .ktitel > h1 { font-weight: 700; } .kopbalk .ktitel > h1.bw-stil { overflow: visible; }
+.panel.kopstil:is(.navin, .navback) > .kopbalk { animation: none; }
 
 /* Kop boven een deel van een scherm (ui/balk.js, sectieKop), met rechts een rustige tekst of een link */
 .skop { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ruimte-3); margin: 28px 0 11px; }
@@ -114,6 +117,7 @@
   color: var(--avatar-tekst); background: var(--c, var(--avatar-2));
 }
 .av.m28 { --m: 28px; } .av.m32 { --m: 32px; } .av.m38 { --m: 38px; } .av.m42 { --m: 42px; } .av.m44 { --m: 44px; } .av.m46 { --m: 46px; } .av.m54 { --m: 54px; } .av.m58 { --m: 58px; }
+.av.m60 { --m: 60px; font-weight: 700; font-size: var(--tekst-2xl); } .av.m66 { --m: 66px; font-weight: 700; font-size: var(--tekst-2xl); }   /* naast je naam in Instellingen, en op je pas */
 .av.jij { background: var(--kleur-jij); }
 /* Fillem zelf: het icoon van de app, met de vorm van een app-icoon en iets ingezoomd. In een rondje viel de punt van de tekstballon eraf */
 .av.fillem { overflow: hidden; border-radius: 24%; background: var(--kleur-achtergrond); } .av.fillem img { width: 100%; height: 100%; scale: 1.2; }

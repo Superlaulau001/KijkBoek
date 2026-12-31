@@ -13,6 +13,7 @@ import { toast, zeg } from '../../core/toast.js';
 import { shareText } from '../../core/share.js';
 import { kiesKnop } from '../../ui/beweeg/vak.js';
 import { onthoudDoe, zetKlaar } from '../../ui/doeknop.js';
+import { registerInstelling } from '../instellingen/lijst.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
@@ -22,13 +23,15 @@ import { opVoorgrond } from '../../core/levensloop.js';
 import { zodraLos } from '../../core/vinger.js';
 import { opProfiel } from '../../core/gedeeld/profiel.js';
 import { profielBlok, drawProfielMaken, drawProfielBewerken, volgProfiel, foutTekst as waarom, formulierWaarden, zetNaamStatus, zetFoutWeg } from './screen.js';
-import { hertekenInstellingen } from '../instellingen/screen.js';
+import { codeRegel, zichtbaarRegel } from './instelling-screen.js';
+import { hertekenInstellingen, inInstellingen } from '../instellingen/open.js';
 
 addTexts('nl', nl, 'mijnprofiel'); addTexts('en', en, 'mijnprofiel');
 bijUitloggen(vergeetMijnProfiel);
 registerSheet('profielMaken', drawProfielMaken);
 registerSheet('profielBewerken', drawProfielBewerken);
 registerSettingsPart('acties', profielBlok);   // toont niets zolang flags.vrienden uit staat (zie logic.aan)
+registerInstelling(zichtbaarRegel); registerInstelling(codeRegel);
 
 const foutTekst = (fout, deels) => waarom({ fout, deels });
 const knop = () => $('#panel [data-act="profielOpslaan"]');
@@ -41,7 +44,7 @@ let kiest = false;   // je zette net openbaar of prive aan: dan komt het opnieuw
 // Je profiel werd anders: opgehaald, zelf gewijzigd, of op een ander toestel veranderd. Wat er al open staat, volgt.
 const profielAnders = () => { overalBij(); const d = topS(); if (d?.k === 'profielBewerken') volgProfiel(d); else if (!kiest) hertekenInstellingen() };
 opProfiel(() => zodraLos(profielAnders));
-opVoorgrond(() => { if (['settings', 'profielBewerken'].includes(topS()?.k)) ververs() });   // terug in de app: misschien was je net op je andere toestel bezig
+opVoorgrond(() => { if (inInstellingen() || topS()?.k === 'profielBewerken') ververs() });   // terug in de app: misschien was je net op je andere toestel bezig
 
 registerActions({
   profielMaken: () => show({ k: 'profielMaken' }),

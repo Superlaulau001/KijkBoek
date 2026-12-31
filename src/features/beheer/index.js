@@ -18,7 +18,7 @@ import './style.css';
 addTexts('nl', nl, 'beheer'); addTexts('en', en, 'beheer');
 bijUitloggen(vergeetBeheer);
 registerSheet('beheer', drawBeheer);
-registerSettingsPart('acties', beheerBlok);
+registerSettingsPart('beheer', beheerBlok);
 
 /** Hief je een schorsing op, maar zien anderen het profiel nog niet? Dan zeggen we dat: de knop Terugzetten staat dan nog in het overzicht. */
 const klaarTekst = r => t(r.nogVerborgen ? 'beheer.nogVerborgen' : 'beheer.klaar');

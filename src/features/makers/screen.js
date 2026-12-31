@@ -4,6 +4,7 @@ import { flags } from '../../flags.js';
 import { esc, fmtDag } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet, topS, keepTop } from '../../core/sheets.js';
+import { hertekenInstellingen } from '../instellingen/open.js';
 import { zodraLos } from '../../core/vinger.js';
 import { button } from '../../ui/button.js';
 import { sectieKop } from '../../ui/balk.js';
@@ -15,12 +16,11 @@ export const tk = (k, v) => t('makers.' + k, v);
 const FOUTEN = ['geen-toegang', 'offline', 'server', 'niet-beschikbaar', 'te-groot', 'bezig', 'toestemming', 'leeftijd', 'minuten', 'link', 'vraag'];
 export const foutTekst = f => tk('fout.' + (FOUTEN.includes(f) ? f : 'anders'));
 export const naam = m => [m.voornaam, m.achternaam].map(x => x.trim()).filter(Boolean).join(' ');
-const hertekenBlok = () => { if (topS()?.k === 'settings') keepTop() };
 /** De lijst opnieuw tekenen als hij boven staat. */
 export const hertekenLijst = () => { if (topS()?.k === 'makers') zodraLos(() => topS()?.k === 'makers' && keepTop()) };
 
-/** Het blok in Instellingen (slot 'acties'): niets als je geen beheerder bent. */
-export const makersBlok = () => (!magHier(hertekenBlok) ? '' : `${sectieKop(tk('titel'))}<p class="small">${tk('blokUitleg')}</p><div class="acts">${button({ label: tk('open'), act: 'mkrOpen' })}</div>`);
+/** Het blok in Instellingen (slot 'beheer'): niets als je geen beheerder bent. */
+export const makersBlok = () => (!magHier(hertekenInstellingen) ? '' : `${sectieKop(tk('titel'))}<p class="small">${tk('blokUitleg')}</p><div class="acts">${button({ label: tk('open'), act: 'mkrOpen' })}</div>`);
 
 const portret = m => { const url = beeldVan(m, 'foto_klein') || beeldVan(m, 'foto'); return url ? `<img src="${url}" alt="" loading="lazy">` : '<i></i>' };
 const rij = m => `<button class="mkrrij" data-mkr-maker="${esc(m.id)}">${portret(m)}<span><b>${esc(naam(m))}</b><span class="zacht">${esc(m.film?.titel ? tk(m.opOntdek ? 'filmOp' : 'filmNiet', { titel: m.film.titel }) : tk('nietOp'))}</span></span></button>`;

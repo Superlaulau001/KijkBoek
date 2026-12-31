@@ -1,4 +1,4 @@
-// Schermen van Instellingen: 'Gegevens' en 'Mijn diensten'.
+// Het oude scherm van Instellingen, 'Gegevens' (flags.instellingenLijst uit), en 'Mijn diensten'. Het nieuwe: lijst-screen.js.
 import { sectieKop } from '../../ui/balk.js';
 import { openScherm } from '../../ui/scherm.js';
 import { button } from '../../ui/button.js';
@@ -9,11 +9,11 @@ import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { isBezoeker } from '../../core/bezoek.js';
 import { IMG } from '../../core/tmdb/images.js';
-import { refreshSheet, topS, keepTop } from '../../core/sheets.js';
+import { refreshSheet, keepTop } from '../../core/sheets.js';
 import { zodraLos } from '../../core/vinger.js';
 import { metAccount, overzicht, isPersisted, tmdbStatus, mijnDienstNamen, settingsParts, dienstKeuzes, laadDiensten, taalKeuzes, toestelTaal, regioKeuzes, watLoopt, bezigAttrs } from './logic.js';
 
-const kv = (label, waarde, attr = '') => `<div class="kv"><span>${label}</span><b${attr}>${waarde}</b></div>`;
+export const kv = (label, waarde, attr = '') => `<div class="kv"><span>${label}</span><b${attr}>${waarde}</b></div>`;
 const link = (href, tekst) => `<a class="linkbtn" style="margin:0" href="${href}" target="_blank" rel="noopener">${tekst}</a>`;
 
 function tmdbBlok() {
@@ -24,28 +24,29 @@ function tmdbBlok() {
     + `<button class="kv" style="width:100%;text-align:left" data-act="services"><span>${t('instellingen.mijnDiensten')}</span><b style="${lang}text-align:right">${esc(namen ?? t('instellingen.nietGekozen'))} ›</b></button>`;
 }
 
-/** Opnieuw tekenen als dit scherm nog boven staat (je kunt het intussen gesloten hebben). */
-export const hertekenInstellingen = () => { if (topS()?.k === 'settings') keepTop() };
 
 let getoond = '';   // wat er nu staat: de aantallen en je diensten
 const watErStaat = () => JSON.stringify([overzicht(), mijnDienstNamen()]);
 /** Er kwamen nieuwe gegevens (een import is klaar, films van een ander toestel, posters). Alleen opnieuw tekenen als er iets anders moet staan. */
 export const verversInstellingen = () => { if (watErStaat() !== getoond) keepTop() };
 
+/** De regel over YouTube, zolang Clips aan staat (flags.clips). */
+export const youtube = klasse => (flags.clips ? `<p class="${klasse}">${t('instellingen.youtube', { voorwaarden: link('https://www.youtube.com/t/terms', t('instellingen.ytVoorwaarden')), privacy: link('https://policies.google.com/privacy', t('instellingen.ytPrivacy')) })}</p>` : '');
+
+const aantallen = o => kv(t('instellingen.filmsMetCijfer'), o.rated) + kv(t('instellingen.kijkbeurten'), o.logs) + kv(t('instellingen.opKijklijst'), o.watch) + kv(t('instellingen.lijsten'), o.lijsten);
+/** De pagina 'Je films en gegevens'. */
+export const gegevens = desc => `<div>${aantallen(overzicht())}</div>${settingsParts('films', desc)}${wissen(desc)}`;
 /** Je gegevens, en wat andere features toevoegen (je account, je profiel…). */
 function mijnGegevens(desc) {
   const o = overzicht(); getoond = watErStaat();
   return `<p class="small">${t(metAccount() ? 'instellingen.subAccount' : 'instellingen.sub')}</p>
   <div>
-  ${kv(t('instellingen.filmsMetCijfer'), o.rated)}
-  ${kv(t('instellingen.kijkbeurten'), o.logs)}
-  ${kv(t('instellingen.opKijklijst'), o.watch)}
-  ${kv(t('instellingen.lijsten'), o.lijsten)}
+  ${aantallen(o)}
   ${settingsParts('rijen', desc)}
   ${kv(t('instellingen.opslag'), o.reserve ? t('instellingen.opslagReserve') : t('instellingen.opslagToestel'), ' id="pers"')}
   ${flags.meten ? kv(t('instellingen.scherm'), o.scherm, ' style="font-weight:500;font-size:var(--tekst-xs)"') : ''}
   </div>
-  ${settingsParts('acties', desc)}`;
+  ${settingsParts('acties', desc)}${settingsParts('beheer', desc)}`;
 }
 const wisTekst = desc => t('instellingen.' + (watLoopt() === 'wissen' ? 'wissenBezig' : !desc?.confirm ? 'wissen' : metAccount() ? 'wissenBevestigAccount' : 'wissenBevestig'));
 const wissen = desc => `<div class="acts">${button({ label: wisTekst(desc), act: 'wipe', variant: 'dng', attrs: bezigAttrs('wissen') })}</div>
@@ -65,10 +66,10 @@ export function drawSettings(desc) {
   <div class="credit"><img src="/icons/tmdb.svg" alt="TMDB" data-weg-bij-fout><p class="small">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p></div>
   <p class="small">${t('instellingen.bronnen')}</p>
   ${settingsParts('over', desc)}
-  ${flags.clips ? `<p class="small">${t('instellingen.youtube', { voorwaarden: link('https://www.youtube.com/t/terms', t('instellingen.ytVoorwaarden')), privacy: link('https://policies.google.com/privacy', t('instellingen.ytPrivacy')) })}</p>` : ''}
+  ${youtube('small')}
   ${gast ? '' : wissen(desc)}
   <p class="small">${t('instellingen.versie', { app: APP_NAME, v: VERSION })}</p>`, { smal: true });
-  if (!overzicht().reserve) isPersisted().then(p => { const e = $('#pers'); if (e && p) e.textContent = t('instellingen.opslagBeschermd') });
+  isPersisted().then(p => { const e = $('#pers'); if (e && p) e.textContent = t('instellingen.opslagBeschermd') });
 }
 
 /** desc: {fout: laden lukte niet (dan vraagt hij pas opnieuw als je op de knop tikt)} */

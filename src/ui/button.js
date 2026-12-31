@@ -2,7 +2,8 @@
 import { svg } from './icon.js';
 import { esc } from '../core/format.js';
 
-const attrs = a => Object.entries(a || {}).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
+/** {naam: waarde} als attributen in de html, met een spatie ervoor. */
+export const attrs = a => Object.entries(a || {}).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
 
 /** Knop met tekst: button({label, act, variant, attrs}). label is al vertaald. */
 export const button = ({ label, act, variant = '', attrs: a }) =>

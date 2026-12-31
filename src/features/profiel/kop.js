@@ -1,12 +1,17 @@
 // Profiel: de rij bovenaan (Instellingen, je naam, drie puntjes), de brede foto eronder, en het venster om een andere foto te kiezen.
 import { esc } from '../../core/format.js';
 import { titelVan } from '../../core/films.js';
+import { bekendProfiel } from '../../core/gedeeld/profiel.js';
+import { isBezoeker } from '../../core/bezoek.js';
 import { openSheet } from '../../core/sheets.js';
 import { S, render, markStale } from '../../core/shell.js';
 import { t } from '../../core/i18n/index.js';
+import { avatar, rondeFoto } from '../../ui/avatar.js';
 import { svg } from '../../ui/icon.js';
+import { hertekenInstellingen } from '../instellingen/open.js';
 import { pimg, phHtml } from '../film/parts.js';
 import { laatstGezien } from '../dagboek/logic.js';
+import { mijnFoto } from './mij-logic.js';
 import { wieBenIk, naamHier, kopBeeld, kopKeuzes, gekozenKop, profileStats, favFilms } from './logic.js';
 
 const ikBinnen = () => { markStale('profiel'); if (S.tab === 'profiel') render(false) };
@@ -18,6 +23,14 @@ export function naamRij() {
   return `<div class="pnaam"><button id="tset" data-act="settings" aria-label="${t('profiel.instellingen')}">${svg('gear', 1.4)}</button>
   ${naam || !naamHier() ? `<b>${esc(naam)}</b>` : `<button class="leeg" data-act="mijNaam">${t('profiel.mij.naamLeeg')}</button>`}
   ${rechts()}</div>`;
+}
+
+/** Bovenaan Instellingen: je foto (of je letter), je naam en je gebruikersnaam. Een tik opent 'Profiel aanpassen'. */
+export function instelKop() {
+  if (isBezoeker()) return '';
+  const naam = wieBenIk(hertekenInstellingen), foto = mijnFoto(), wie = bekendProfiel()?.gebruikersnaam;
+  return `<div class="irgroep"><button class="inaam" data-act="mij">${foto || !naam ? rondeFoto(foto) : avatar(naam, '', { maat: 60, jij: true })}
+    <span class="irtekst"><b>${naam || !naamHier() ? esc(naam) : t('profiel.mij.naamLeeg')}</b>${wie ? `<small>@${esc(wie)}</small>` : ''}</span><span class="vo">${t('profiel.mij.titel')}</span><span class="iricoon">${svg('pen')}</span></button></div>`;
 }
 
 /** Hoe hoog de foto is en hoe ver je profielfoto en je favorieten eroverheen schuiven (op), rekent style.css uit. Dat hangt af van hoeveel favorieten je hebt. */

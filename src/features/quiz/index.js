@@ -19,7 +19,9 @@ import en from './en.json' with { type: 'json' };
 import { schakel } from '../../ui/beweeg/vak.js';
 import { toonPagina } from '../account/screen.js';
 import { opQuizSein } from '../chat/logic.js';
+import { registerInstelling } from '../instellingen/lijst.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
+import { inInstellingen } from '../instellingen/open.js';
 import { afspraakVan, agendaTekst } from './agenda.js';
 import { bron, opWijziging, quizAan, vergeet } from './bron.js';
 import { herinner } from './herinner.js';
@@ -50,7 +52,7 @@ function open() {
 registerRoute('quiz', open);   // een tik op een melding (main.js)
 
 /** Wat er over de herinneringen in beeld staat opnieuw tekenen: de quizpagina of Instellingen. */
-const tekenHerinner = () => { if (['quiz', 'settings'].includes(topS()?.k)) keepTop() };
+const tekenHerinner = () => { if (topS()?.k === 'quiz' || inInstellingen()) keepTop() };
 async function zetHerinner(wat, wel) {
   const was = herinner.staat()[wat], r = await (wat === 'opgeven' ? herinner.zetOpgeven(wel) : herinner.zetMeedoen(wel));
   if (r === 'magNiet') { feedback('fout'); toast(t('quiz.herinner.magNiet')) } else if (wat === 'opgeven' && r === 'aan' && bron().voorbeeld) toast(t('quiz.herinner.voorbeeld'));
@@ -80,6 +82,10 @@ registerActions({
 }, { account: 'vrienden' });
 registerAttrs({ quizKies: (b, e, nr) => kies(+nr), quizMeld: (b, e, wat) => zetHerinner(wat, !herinner.staat()[wat]) }, { account: 'vrienden' });
 registerSettingsPart('acties', herinnerBlok);
+registerInstelling({
+  id: 'meldingen', plek: 12, icoon: 'bel', account: 'vrienden', naam: () => t('quiz.herinner.regel'), teZien: () => !!herinnerBlok(), pagina: herinnerBlok,
+  waarde() { const s = herinner.staat(); return t('quiz.herinner.' + ((s.opgeven || s.meedoen) && !s.magNiet ? 'aan' : 'uit')) }
+});
 begin();
 opWijziging(herinner.bij);
 if (isNative()) { const kijk = () => herinner.kijk().then(tekenHerinner); opRustigMoment(kijk, 3000); opVoorgrond(kijk); opOnline(kijk) }

@@ -19,9 +19,9 @@ const herteken = d => { if (topS() === d) keepTop() };
 
 registerSheet('vriendCode', drawVriendCode);
 registerSheet('geblokkeerden', d => drawGeblokkeerden(d, () => herteken(d)));
-registerSettingsPart('acties', () => (echtAan() ? blokInstellingen() : ''));
+for (const vak of ['acties', 'zichtbaar']) registerSettingsPart(vak, () => (echtAan() ? blokInstellingen() : ''));
 // Iemands profiel of jullie relatie veranderde: wat daarover openstaat opnieuw tekenen, op dezelfde plek.
-const OVER_IEMAND = ['vriend', 'vanVriend', 'lijstVan', 'persoonMenu', 'geblokkeerden', 'settings'];
+const OVER_IEMAND = ['vriend', 'vanVriend', 'lijstVan', 'persoonMenu', 'geblokkeerden', 'settings', 'instelling'];
 opWijziging(wat => { if (wat === 'persoon' && OVER_IEMAND.includes(topS()?.k)) keepTop() });
 
 /** Eén ding tegelijk met dezelfde persoon: een dubbeltik gaf 'Verzoek gestuurd' met daarna een fout. */

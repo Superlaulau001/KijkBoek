@@ -8,8 +8,9 @@ import { registerAttrs, registerActions } from '../../core/actions.js';
 import { registerSheet } from '../../core/router.js';
 import { show, closeSheet, stackSize } from '../../core/sheets.js';
 import { store } from '../../core/store/index.js';
-import { addTexts } from '../../core/i18n/index.js';
+import { addTexts, t } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
+import { registerInstelling } from '../instellingen/lijst.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import { startMascottes, speel } from '../../ui/mascotte.js';
 import nl from './nl.json' with { type: 'json' };
@@ -32,6 +33,7 @@ if (flags.mascotte) {
   volgKeuze();
   startMascottes();
   registerSettingsPart('acties', maatjeKiezer);
+  registerInstelling({ id: 'maatje', plek: 15, icoon: 'klapper', naam: () => t('mascotte.kop'), pagina: maatjeKiezer });
   registerSheet('maatje-kies', drawKies);
   bijZetten(reageerOpCijfer);          // filmscherm: het maatje naast de sterren leeft mee
   startDagGroet();                     // hooguit 1× per dag een groet bij het openen (flags.maatjeGroet)

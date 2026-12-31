@@ -11,7 +11,7 @@ const luister = {}, $ = s => document.querySelector(s); document.addEventListene
 const paneel = {}; $('#panel').addEventListener = (soort, fn) => { (paneel[soort] ||= []).push(fn) };
 $('#sheet').hidden = true; $('#poort').hidden = true; $('#ln').value = '';
 globalThis.fetch = async () => { throw new TypeError('geen netwerk in een test') };
-const { flags } = await import('../src/flags.js'); Object.assign(flags, { accounts: true, vrienden: true });
+const { flags } = await import('../src/flags.js'); Object.assign(flags, { accounts: true, vrienden: true, instellingenLijst: false });   // het oude scherm van Instellingen, de noodrem; de lijst: instellingen-lijst.test.js
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js'); zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: null } }) }, from: () => ({ select: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }), rpc: async wat => (['maak_profiel', 'wijzig_gebruikersnaam'].includes(wat) ? maakProfiel() : { data: [], error: null }) }); let maakProfiel = async () => ({ data: null, error: null });
 const { store } = await import('../src/core/store/index.js'), { syncNow } = await import('../src/core/store/sync.js');
 const { back, openSheet, registerSheetRefresh, show, topS, keepTop, closeSheet, sluit } = await import('../src/core/sheets.js'), { registerSheet } = await import('../src/core/router.js'), { dispatch, listen } = await import('../src/core/actions.js'), { onthoudTypen } = await import('../src/core/dom.js');

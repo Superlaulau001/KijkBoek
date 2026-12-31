@@ -6,20 +6,19 @@ import { flags } from '../../flags.js';
 import { opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { opRustigMoment } from '../../core/rust.js';
 import { bijWachten } from '../../core/wachten.js';
-import { keepTop, topS } from '../../core/sheets.js';
 import { zodraLos } from '../../core/vinger.js';
 import { isBeheerder } from '../beheer/logic.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
+import { hertekenInstellingen } from '../instellingen/open.js';
 import { nogHier } from './toestel.js';
 
 let alles = null, laadt = null;
-const teken = () => { if (topS()?.k === 'settings') keepTop() };
 /** Zodra er geen vinger op het scherm ligt: anders verdwijnt de knop die je net indrukt. */
-const herteken = () => zodraLos(teken);
+const herteken = () => zodraLos(hertekenInstellingen);
 /** Lukt het niet (geen internet), dan opnieuw bij de volgende keer dat Instellingen tekent. */
 const haal = () => laadt ||= import('./alles.js').then(m => { alles = m; herteken() }, e => console.warn('Het quizbeheer laden mislukt:', e))
   .finally(() => { laadt = null });
-registerSettingsPart('acties', () => {
+registerSettingsPart('beheer', () => {
   if (alles) return alles.quizBlok();
   if (!laadt && flags.quizBeheer && isBeheerder(herteken)) haal();
   return '';
