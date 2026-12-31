@@ -145,6 +145,23 @@ test('een poster laadt niet terwijl er internet is: na een poos vanzelf nog eens
   } finally { WEER.ms = ms; delete globalThis.document }
 });
 
+/** Een bak zoals de echte: put leest de hele poster, en bewaart hem alleen als hij helemaal binnen is. vol = de opslag van het toestel is vol. */
+async function echteBak(doe) {
+  const naam = houdBakken(Date.now())[0], was = caches.open, bak = new Map(Array.from({ length: 64 }, (_, i) => [IMG + `w154/al-${i}.jpg`, new Response('al')])), stand = { vol: false }; bakken.set(naam, bak);
+  caches.open = async n => ({ ...await was(n), put: async (u, r) => { const b = await r.arrayBuffer(); if (stand.vol) throw new DOMException('Quota exceeded', 'QuotaExceededError'); bak.set(u, new Response(b)) } });
+  try { await doe(() => bak.size, stand) } finally { caches.open = was; bak.clear() }
+}
+const afgebroken = () => new Response(new ReadableStream({ start(c) { c.enqueue(new Uint8Array(10)); setTimeout(() => c.error(new TypeError('network error')), 2) } }));
+test('postercache: valt de verbinding weg terwijl er een poster binnenkomt, dan blijft staan wat al bewaard was', () => echteBak(async aantal => {
+  const was = globalThis.fetch; globalThis.fetch = async () => afgebroken();
+  try { for (let i = 0; i < 5; i++) assert.equal(await posterUrl(`w154/half-${i}.jpg`), null); await new Promise(r => setTimeout(r, 20)) } finally { globalThis.fetch = was }
+  assert.equal(aantal(), 64);
+}));
+test('postercache: is de opslag echt vol, dan gaat de oudste helft weg, en zie je de nieuwe poster gewoon', () => echteBak(async (aantal, stand) => {
+  gedrag = () => 'ok'; stand.vol = true; assert.match(await posterUrl('w154/past-niet.jpg'), /^blob:/); await new Promise(r => setTimeout(r, 20)); assert.equal(aantal(), 32);
+  stand.vol = false; await posterUrl('w154/past-weer.jpg'); await new Promise(r => setTimeout(r, 20)); assert.equal(aantal(), 33);
+}));
+
 test('postercache: een poster waar je al voorbij rolde wordt niet meer opgehaald, en komt hij terug dan alsnog', async () => {
   net = []; gedrag = () => 'ok';
   const plaatje = (k, opPagina) => ({ dataset: { pc: k }, isConnected: opPagina, src: '', closest: () => null, getBoundingClientRect: () => ({ top: 0, bottom: 1, left: 0, right: 1 }),

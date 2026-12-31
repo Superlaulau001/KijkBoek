@@ -4,7 +4,11 @@
   "andereFilms": "Andere films",
   "films": "Films",
   "laden": "Andere films laden…",
+  "ladenEerst": "Films laden…",
   "mislukt": "De andere films laden lukt nu niet.",
+  "misluktEerst": "De films laden lukt nu niet.",
+  "schrijver": "Schrijver",
+  "productie": "Productie",
   "opnieuw": "Opnieuw proberen",
   "likeAan": "{naam} staat nu bij je favoriete makers",
   "likeUit": "Uit je favoriete makers gehaald"

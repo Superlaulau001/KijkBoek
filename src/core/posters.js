@@ -100,8 +100,9 @@ async function haal(k) {
       // CORS-kop, dan weigert de browser die kopie voor fetch (gezien in Chrome, en de app laadde posters eerder zo).
       const vers = await ophalen(url).catch(e => { if (e.tijdelijk) throw e; return ophalen(url, 'reload') });   // te laat: plek vrijgeven
       if (!vers.ok) return null;
-      c.put(url, vers.clone()).then(() => { if (++puts % 40 === 0) trim(c) }).catch(() => krimp(c, huidig));
-      return vers.blob();   // hierop wachten: zijn plek in de rij komt pas vrij als hij helemaal binnen is
+      const kopie = vers.clone(), heel = vers.blob();
+      c.put(url, kopie).then(() => { if (++puts % 40 === 0) trim(c) }).catch(() => heel.then(() => krimp(c, huidig), () => {}));   // niet helemaal binnen? Dan lag het aan de verbinding
+      return heel;   // hierop wachten: zijn plek in de rij komt pas vrij als hij helemaal binnen is
     });
     if (!blob) return null;
     const u = URL.createObjectURL(blob);
@@ -173,7 +174,7 @@ async function trim(c) {
   if (keys.length > MAX_PER_BAK) for (const r of keys.slice(0, keys.length - NA_TRIM)) await c.delete(r);
 }
 
-/** Bewaren lukt niet (bijv. het toestel is bijna vol): de oudste helft weg, niet meteen de hele bak. Lukt ook dat niet, dan de bak. */
+/** Een poster kwam helemaal binnen, maar bewaren lukt niet (het toestel is bijna vol): de oudste helft weg, niet meteen de hele bak. Lukt ook dat niet, dan de bak. */
 export async function krimp(c, naam) {
   try { const keys = await c.keys(); for (const r of keys.slice(0, Math.ceil(keys.length / 2))) await c.delete(r) }
   catch (e) { await caches.delete(naam).catch(() => {}) }

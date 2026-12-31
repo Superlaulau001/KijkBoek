@@ -4,7 +4,11 @@
   "films": "Films",
   "andereFilms": "Other films",
   "laden": "Loading other films…",
+  "ladenEerst": "Loading films…",
   "mislukt": "Couldn't load the other films.",
+  "misluktEerst": "Couldn't load the films.",
+  "schrijver": "Writer",
+  "productie": "Producer",
   "opnieuw": "Try again",
   "likeAan": "{naam} is now one of your favourite filmmakers",
   "likeUit": "Removed from your favourite filmmakers"

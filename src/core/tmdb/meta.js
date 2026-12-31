@@ -32,9 +32,9 @@ export const onMetaChange = fn => { listeners.add(fn); return () => listeners.de
 /** Niets meer te doen: geen film in de wachtrij, geen lopende TMDB-aanvraag, geen seintje dat nog moet komen. */
 export const tmdbRustig = () => !Q.length && !achter.size && !inflight && !tmdbBezig() && !pend.length;
 
-/** Is het ophalen van deze film eerder mislukt? */
+/** Is het ophalen van deze film eerder mislukt? (TMDB kent hem niet; bij een storing: hapert) */
 export const hasFailed = id => failed.has(id);
-export const clearFailed = () => { failed.clear(); pogingen.clear() };   // weer online: alles krijgt een nieuwe kans
+export const clearFailed = () => { failed.clear(); probeerWeer() };   // weer online: alles krijgt een nieuwe kans
 
 /**
  * Vraag gegevens van een film op. full = ook cast, streaming, aanraders; urgent = vooraan in de rij en niet ouder dan een
@@ -103,9 +103,9 @@ function haal(id, nu = false, rij = 'voor') {
     const { m, recs } = fullOf(j); META.set(id, m); pend.push(m);
     recs.forEach(r => { const o = META.get(r.id); if (!o || (!o.full && (o.at || 0) < r.at)) META.set(r.id, r) });   // niet los bewaren: zie aanraders
   }) : tmdb('/movie/' + id, {}, { geheugen: false }).then(j => { if ((META.get(id) || {}).full) return; const m = metaOf(j); META.set(id, m); pend.push(m) }))
-    .then(() => { onthoudRecent(id, full); pogingen.delete(id); OPNIEUW.na = 0; tel('tmdb ' + rij + 'rij'); dirty(b.nu) })
+    .then(() => { onthoudRecent(id, full); pogingen.delete(id); haperend.delete(id); OPNIEUW.na = 0; tel('tmdb ' + rij + 'rij'); dirty(b.nu) })
     // tijdelijk (te druk, geen verbinding, antwoord afgebroken): niet onthouden als mislukt, maar straks opnieuw
-    .catch(e => { if (e.tijdelijk) later(id, full, rij === 'achter'); else { failed.add(id); if (b.nu) dirty(true) } if (e.auth) keyBad() })
+    .catch(e => { if (e.tijdelijk ? later(id, full, rij === 'achter', b.nu) && b.nu : (failed.add(id), b.nu)) dirty(true); if (e.auth) keyBad() })
     .finally(() => { if (bezig.get(id) === b) bezig.delete(id); inflight--; loopt[rij]--; pump() });
 }
 
@@ -116,26 +116,43 @@ function haal(id, nu = false, rij = 'voor') {
  * mislukken de server niet eindeloos aanroept. Een film uit de achtergrondrij gaat daar ook weer in: na een storing hoort
  * een poster op je scherm niet achter duizenden films van een import te staan. En zolang er een nieuwe poging gepland staat
  * wacht de achtergrondrij (pump): tijdens een storing loopt er dan één bundel per poging, niet honderden achter elkaar.
+ * Ligt het aan een storing, dan 'hapert' de film: het filmscherm zegt dat dan, met een knop 'Opnieuw' (details.js). Na de laatste poging blijft hij op de
+ * lijst `opgegeven` staan: kom je terug in de app of is er weer internet, dan gaat alles van die lijst meteen nog eens (probeerWeer).
  */
 export const OPNIEUW = { min: 3e3, max: 120e3, keer: 6, na: 0 };
-const opnieuw = new Map(), pogingen = new Map();   // id → {full, achter}; id → aantal automatische pogingen
+const opnieuw = new Map(), opgegeven = new Map(), pogingen = new Map(), haperend = new Set();   // id → {full, achter, nu} (twee keer); id → aantal automatische pogingen; ids
 let opnieuwT = 0;
-function later(id, full, achter) {
-  const n = (pogingen.get(id) || 0) + 1;
-  if (n > OPNIEUW.keer) return;
-  if (pogingen.size > 5000) pogingen.clear();
+/** → true als de film vanaf nu hapert: de tweede misser, of de eerste terwijl we al weten dat er een storing is. Eén losse misser is meestal zo weer over. */
+function later(id, full, achter, nu) {
+  if (pogingen.size > 5000) pogingen.clear(); if (haperend.size > 5000) haperend.clear(); if (opgegeven.size > 5000) opgegeven.clear();
+  const n = (pogingen.get(id) || 0) + 1, eerst = !haperend.has(id) && (n > 1 || !!opnieuwT), l = n > OPNIEUW.keer ? opgegeven : opnieuw, o = l.get(id);
+  if (eerst) haperend.add(id);
+  l.set(id, { full: !!(o?.full || full), achter: !!(achter && (!o || o.achter)), nu: !!(o?.nu || nu) });
+  if (l === opgegeven) return eerst;
   pogingen.set(id, n);
-  const o = opnieuw.get(id); opnieuw.set(id, { full: !!(o?.full || full), achter: !!(achter && (!o || o.achter)) });
-  if (opnieuwT) return;
-  OPNIEUW.na = Math.min(OPNIEUW.na ? OPNIEUW.na * 2 : OPNIEUW.min, OPNIEUW.max);
-  opnieuwT = setTimeout(() => {
-    opnieuwT = 0;
-    const l = [...opnieuw]; opnieuw.clear();
-    for (const [id, o] of l) want(id, o.full, false, false, o.achter);
-    straks();   // de achtergrondrij stond stil
-  }, gespreid(OPNIEUW.na));
-  opnieuwT.unref?.();   // alleen in Node (tests): houdt het proces niet wakker; in de app is dit een getal en gebeurt er niets
+  if (!opnieuwT) {
+    OPNIEUW.na = Math.min(OPNIEUW.na ? OPNIEUW.na * 2 : OPNIEUW.min, OPNIEUW.max);
+    opnieuwT = setTimeout(nogEens, gespreid(OPNIEUW.na));
+    opnieuwT.unref?.();   // alleen in Node (tests): houdt het proces niet wakker; in de app is dit een getal en gebeurt er niets
+  }
+  return eerst;
 }
+function nogEens() {
+  clearTimeout(opnieuwT); opnieuwT = 0;
+  const l = [...opnieuw]; opnieuw.clear();
+  for (const [id, o] of l) want(id, o.full, false, o.nu, o.achter);
+  straks();   // de achtergrondrij stond stil
+}
+/** Terug in de app, of weer internet: wat op zijn beurt wachtte of was opgegeven gaat nu meteen, met nieuwe pogingen. */
+export function probeerWeer() {
+  pogingen.clear(); haperend.clear(); OPNIEUW.na = 0;
+  for (const [id, o] of opgegeven) if (!opnieuw.has(id)) opnieuw.set(id, o);
+  opgegeven.clear(); if (opnieuw.size) nogEens();
+}
+/** Lukt het ophalen van deze film nu niet, door een storing? */
+export const hapert = id => haperend.has(id);
+/** De film die je opent, of waar je op 'Opnieuw' tikte (weer): meteen ophalen, met een nieuwe kans. Na 'Opnieuw' zie je het ook meteen als het weer misgaat. */
+export function haalGeopend(id, weer = false) { haperend.delete(id); opgegeven.delete(id); if (weer) pogingen.set(id, 1); else pogingen.delete(id); want(id, true, true, true) }
 
 // Gebundeld per 180 ms: bewaren en tekenen. De klok schuift niet op als er intussen nog een film binnenkomt: bij een lange stroom snelle antwoorden
 // (een nieuw toestel met duizenden films) kwam er anders al die tijd geen poster, en stond er niets op het toestel als je de app sloot.

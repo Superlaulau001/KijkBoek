@@ -259,6 +259,16 @@ test('staat er van eerder nog een lege lijst streamingdiensten in de database, d
   namen = [{ provider_id: 900, provider_name: 'Verzonnen' }]; assert.equal((await vraagLijst()).data.results.length, 1); assert.equal(db.cache.get(sleutel).data.results.length, 1, 'de lege is vervangen');
 });
 
+test('een lege Top 10 is ook mislukt: niet bewaren, en een lege van eerder telt niet (keuring 29 december 2026, nummer 34)', async () => {
+  const top = { pad: '/trending/movie/week', params: { language: 'en-US' } }, sleutel = sleutelVan(controleer(top)), db = nepDb(); let films = [];
+  const { f } = maak({ db, tmdb: { haal: async () => new Response(JSON.stringify({ results: films })) } }), vraagTop = async () => (await (await f(vraag({ verzoeken: [top] }))).json()).antwoorden[0];
+  assert.deepEqual(await vraagTop(), { status: 502, fout: 'leeg' }); assert.deepEqual(db.log.geschreven, []);
+  db.cache.set(sleutel, { data: { results: [] }, at: 1e12 - 1000, geldig_tot: 1e12 + 6 * 36e5 }); films = [{ id: 5, title: 'Verzonnen' }];
+  assert.equal((await vraagTop()).data.results.length, 1); assert.equal(db.cache.get(sleutel).data.results.length, 1);
+  // zoek je iets dat niet bestaat, dan is niets een goed antwoord
+  films = []; assert.equal((await (await f(vraag({ verzoeken: [{ pad: '/search/movie', params: { query: 'xqzw' } }] }))).json()).antwoorden[0].status, 200);
+});
+
 test('bundel: cache, TMDB, dubbele en verboden verzoeken; token in de header, niet in de URL', async () => {
   const db = nepDb({ cache: new Map([['/movie/now_playing?region=NL', { data: { uit: 'cache' }, at: 5e11, geldig_tot: 2e12 }]]) });
   const { f, tmdb, klussen } = maak({ db });

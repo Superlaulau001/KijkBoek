@@ -4,7 +4,7 @@ import { $, zetHtml, kern, onthoudFocus } from '../../core/dom.js';
 import { esc, fmtDate, fmtDuur } from '../../core/format.js';
 import { t, lijstTekst } from '../../core/i18n/index.js';
 import { T } from '../../core/tmdb/client.js';
-import { META, want } from '../../core/tmdb/meta.js';
+import { META, want, haalGeopend, hapert } from '../../core/tmdb/meta.js';
 import { openSheet, stackSize, belowTop, noemVenster } from '../../core/sheets.js';
 import { svg } from '../../ui/icon.js';
 import { pimg, laadtNog } from './parts.js';
@@ -37,7 +37,7 @@ function titelMaat(titel) {
 }
 function zetTitel(f) {
   // nog niets van bekend (een film uit een chat of link): een grijs vlak, en pas 'Onbekende film' als het ophalen echt niet lukt
-  const laadt = f.t === t('ui.onbekendeFilm') && laadtNog(f.id, META.get(f.id)) && T.key && navigator.onLine;
+  const laadt = f.t === t('ui.onbekendeFilm') && laadtNog(f.id, META.get(f.id)) && T.key && navigator.onLine && !hapert(f.id);
   deel('ftitel').className = laadt ? 'flaadt' : titelMaat(f.t);
   return vul('ftitel', laadt ? `<span class="skelet-regel"></span><span class="vo">${t('ui.laden')}</span>` : esc(f.t));
 }
@@ -102,5 +102,7 @@ export function refreshFilm(desc) {
   if (eldersVeranderd(c) && !bezig()) return drawMetFocus();
   vulFilm(c);
   // geopend zonder internet: zodra het er weer is. Hooguit eens per 2 s: tijdens een import komt hier elke tel iets binnen
-  if (!f.custom && !m?.full && !(performance.now() - c.vroeg < 2000)) { c.vroeg = performance.now(); want(f.id, true, true, true) }
+  if (!f.custom && !m?.full && !hapert(f.id) && !(performance.now() - c.vroeg < 2000)) { c.vroeg = performance.now(); want(f.id, true, true, true) }
 }
+/** 'Opnieuw' bij de melding dat de details nu niet laden. Wie VoiceOver gebruikt, blijft op dezelfde plek. */
+export function filmWeer() { const c = cur(); if (!c) return; const focus = onthoudFocus($('#panel'), '#fplot'); haalGeopend(c.f.id, true); vulFilm(c); focus?.() }

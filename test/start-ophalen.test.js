@@ -20,12 +20,13 @@ mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.parse('2026-12-23T1
 async function wacht(ms, stap = 20) { for (let i = 0; i < ms; i += stap) { mock.timers.tick(stap); await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r)) } }
 
 const { flags } = await import('../src/flags.js'); flags.accounts = true; flags.tmdbServer = true;
-let binnen = false, stuk = '', serie = 0; const gevraagd = [];
+let binnen = false, stuk = '', leeg = 0, serie = 0; const gevraagd = [];
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
 zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: binnen ? { access_token: 'tok' } : null } }) } });
 const kort = id => ({ id, title: 'Film ' + id, original_title: 'Film ' + id, release_date: '2001-01-01', poster_path: `/p${id}.jpg` });
 globalThis.fetch = async (url, opt) => new Response(JSON.stringify({ antwoorden: JSON.parse(opt.body).verzoeken.map(v => {
   gevraagd.push(v.pad); if (stuk && v.pad.startsWith(stuk)) return { status: 503, fout: 'tmdb' };
+  if (leeg && v.pad.startsWith('/trending')) return { status: 200, data: { page: 1, results: Array.from({ length: leeg - 1 }, (_, i) => kort(9000 + i)) }, at: Date.now() };
   const basis = v.pad.startsWith('/trending') ? 1000 + serie * 100 : 50000 + +v.params.page * 100;
   const data = /^\/movie\//.test(v.pad) ? { ...kort(+v.pad.split('/')[2]), origin_country: ['NL'], translations: { translations: [] } } : { page: 1, total_pages: 40, results: Array.from({ length: 20 }, (_, i) => kort(basis + i)) };
   return { status: 200, data, at: Date.now() };
@@ -59,6 +60,12 @@ test('de Top 10 van een nieuwe week komt binnen: je blijft waar je was', async (
 test('mislukt alleen de Top 10 één keer, dan komt hij daarna vanzelf', async () => {
   const oud = beeld.top[0]; stuk = '/trending'; await nieuweWeek(); await wacht(1000); assert.equal(beeld.top[0], oud); assert.equal(beeld.zegels, 9);
   stuk = ''; await wacht(35000, 100); assert.notEqual(beeld.top[0], oud, 'binnen 35 seconden');
+});
+test('geeft TMDB een keer een lege of halve Top 10, dan blijft de vorige staan en komt de nieuwe vanzelf, niet pas na het weekend', async () => {
+  for (const n of [1, 5]) {   // geen films, en vier
+    const oud = beeld.top[0]; leeg = n; await nieuweWeek(); await wacht(1000); assert.equal(beeld.top[0], oud); assert.equal(beeld.top.length, 10);
+    leeg = 0; await wacht(30 * 60e3, 1000); assert.notEqual(beeld.top[0], oud, 'binnen een half uur'); assert.equal(beeld.top.length, 10);
+  }
 });
 test('na de bewaarronde kent de app de films van de Top 10 nog', async () => {
   S.ver++; render(false); await wacht(500); const ids = beeld.top; const r = bewaarRonde(); await wacht(300); await r;

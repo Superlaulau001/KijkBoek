@@ -4,7 +4,6 @@ import './groot.css';
 import { registerTab, registerSheet } from '../../core/router.js';
 import { S, onRender } from '../../core/shell.js';
 import { addTexts } from '../../core/i18n/index.js';
-import { svg } from '../../ui/icon.js';
 import { t } from '../../core/i18n/index.js';
 import { registerPickHeader, registerReleaseDate } from '../film/logic.js';
 import nl from './nl.json' with { type: 'json' };
@@ -13,7 +12,8 @@ import { viewSearch, renderResults, syncBack, brDone, kijkOnderaan } from './scr
 import { zetWaar } from './waar-actions.js';
 import { inFilms, waarNu } from './waar.js';
 import { drawFCats, drawFPick } from './sheets.js';
-import { soonDateOf, hasServices, voorlaadSuggesties } from './logic.js';
+import { soonDateOf, voorlaadSuggesties } from './logic.js';
+import { aanraderKop } from './open.js';
 import { activeChips } from './filters.js';
 import './actions.js';
 import './vrienden-actions.js';
@@ -32,5 +32,5 @@ document.addEventListener('scroll', e => { if (e.target.id === 'scroller') kijkO
 registerSheet('fcats', drawFCats);
 registerSheet('fpick', drawFPick);
 registerReleaseDate(soonDateOf);
-registerPickHeader('suggest', () => `<div class="pickhead"><span>${t('zoeken.sug.kop')}</span><button class="linkbtn" style="margin:0" data-act="suggest">${t('zoeken.sug.andere')}</button></div>${hasServices() ? `<button class="pill${S.sugMine ? ' on' : ''}" aria-pressed="${!!S.sugMine}" data-act="sugmine" style="margin:-2px 0 14px">${svg('tv', 2)}${t('zoeken.sug.mijnDiensten')}</button>` : ''}`);
+registerPickHeader('suggest', aanraderKop);
 onRender(syncBack);

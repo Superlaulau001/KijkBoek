@@ -7,7 +7,7 @@ import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { cur, filmState, bewaar, automatisch, aanpasVelden, toggleWatchId, openInvoer, sluitInvoer, deleteLog, deleteFilm, eigenReviews } from './logic.js';
-import { drawKeep, werkAchterBij } from './screen.js';
+import { drawKeep, filmWeer, werkAchterBij } from './screen.js';
 import { werkMenuBij } from './menu.js';
 import { watchMsg, zetWadd } from './parts.js';
 import { EERST } from './tijdlijn.js';
@@ -66,6 +66,7 @@ registerActions({
     sluitInvoer(c); c.net = true; render(); if (cur() === c) drawKeep('.ftijd .fdag');
     if (r.soort === 'mijlpaal') meldMijlpaal(r.mijlpaal);
   },
+  filmWeer,
   kbDicht() { const c = cur(); if (c) wissel(c, sluitInvoer) },
   kbAlle() { const c = cur(); if (c) { c.alle = true; drawKeep(`.ftijd li:nth-child(${EERST + 1}) .fdag`) } },
   posterGroot() { const c = cur(); if (c) show({ k: 'filmPoster', id: c.f.id, t: c.f.t }) },

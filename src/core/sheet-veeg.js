@@ -18,7 +18,8 @@ export function initSheetSwipe() {
   p.addEventListener('touchstart', e => {
     const el = e.target;
     if (drag) { cancelAnimationFrame(raf); raf = 0; veerTerug(); klaar(); return }   // een tweede vinger erbij: niet halverwege blijven hangen
-    if (e.touches.length > 1 || el.closest('textarea,.step,.hscroll,.zaal,.mkrsnij,.mijsnij,.lrijen') || el.closest('input')) { y0 = null; return }
+    // iets anders dan het venster: lijstjes die zelf rollen (#lvond = de gevonden films onderin een lijst), en plekken waar je sleept of typt
+    if (e.touches.length > 1 || el.closest('textarea,.step,.hscroll,.zaal,.mkrsnij,.mijsnij,.lrijen,#lvond') || el.closest('input')) { y0 = null; return }
     // de sterren op het filmscherm: daar veeg je zijwaarts om te beoordelen; het sheet beweegt alleen als je vooral omlaag veegt
     zijwaarts = !!el.closest('#srow');
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; drag = false; pts = [[performance.now(), y0]];

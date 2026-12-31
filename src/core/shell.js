@@ -8,7 +8,7 @@ import { t } from './i18n/index.js';
 import { tabs, navTabs, getTab, tabAan, accountUitleg } from './router.js';
 import { tabbarHtml } from '../ui/tabbar.js';
 import { store } from './store/index.js';
-import { onMetaChange, clearFailed, wantAllDocs, tmdbRustig } from './tmdb/meta.js';
+import { onMetaChange, clearFailed, probeerWeer, wantAllDocs, tmdbRustig } from './tmdb/meta.js';
 import { refreshSheet, closeSheet } from './sheets.js';
 import { tikOpTab } from './stapel.js';
 import { feedback } from './feedback/index.js';
@@ -154,7 +154,7 @@ store.subscribe(e => {
 opOnline(() => {
   clearFailed(); wantAllDocs(); laadOpnieuw(); refreshTab(true); refreshSheet();
 });
-opVoorgrond(() => { if (isOnline()) laadOpnieuw() });   // iOS breekt af wat nog liep toen je wegging
+opVoorgrond(() => { if (isOnline()) { laadOpnieuw(); probeerWeer() } });   // iOS breekt af wat nog liep toen je wegging, en een storing kan intussen voorbij zijn
 // venster groter of kleiner gemaakt, tablet gedraaid: er passen meer of minder kolommen
 opGroot(() => { if (zichtbaar) { markStale(...tabs().map(x => x.id)); render(false) } });
 /* posters infaden zodra ze geladen zijn, en een plaatje met data-weg-bij-fout weghalen als het niet laadt.

@@ -5,7 +5,7 @@ import { t, inLand, lijstTekst } from '../../core/i18n/index.js';
 import { isLiked } from '../persoon/logic.js';
 import { T, isTmdb } from '../../core/tmdb/client.js';
 import { IMG } from '../../core/tmdb/images.js';
-import { META, hasFailed, aanraders } from '../../core/tmdb/meta.js';
+import { META, hasFailed, hapert, aanraders } from '../../core/tmdb/meta.js';
 import { docOf } from '../../core/films.js';
 import { SERV, onMyServices } from '../../core/diensten.js';
 import { svg } from '../../ui/icon.js';
@@ -18,6 +18,7 @@ import { overOf, reviewsMogelijk, vriendenVanFilm } from './logic.js';
 import { kaartjesLink } from './kaartjes.js';
 import { reviewsAan } from '../reviews/logic.js';
 import { genreNaam } from '../zoeken/filters.js';
+import { melding } from '../zoeken/melding.js';
 import { maskeer } from '../../core/moderatie/woordfilter.js';
 
 /** De naam van een maker of acteur in een zin: een tik opent zijn pagina. p = [id, naam, …] */
@@ -25,12 +26,12 @@ export const persoonLink = p => `<button class="flink" data-person="${p[0]}" dat
 /** De gegevens van TMDB als ze er helemaal zijn, anders null. */
 const compleet = f => { const m = f.custom || !T.key ? null : META.get(f.id); return m?.full ? m : null };
 
-/** Waar de film over gaat en wie erin spelen. Zijn de gegevens er nog niet, dan een plaatshouder, of waarom ze er niet zijn. */
+/** Waar de film over gaat en wie erin spelen. Zijn de gegevens er nog niet, dan een plaatshouder, of waarom ze er niet zijn (bij een storing met 'Opnieuw'). */
 export function plotHtml(c) {
   const { f } = c, m = compleet(f); if (f.custom) return '';
   if (!m) {
     const waarom = !T.key ? 'tmdbUit' : hasFailed(f.id) ? 'geenGegevens' : navigator.onLine ? '' : 'detailsOffline';
-    return waarom ? `<p class="small">${t('film.' + waarom)}</p>` : `<span class="skelet-regel"></span><span class="skelet-regel"></span><span class="skelet-regel kort"></span><span class="vo">${t('film.detailsLaden')}</span>`;
+    return waarom ? `<p class="small">${t('film.' + waarom)}</p>` : hapert(f.id) ? melding(t('film.detailsMislukt'), 'filmWeer') : `<span class="skelet-regel"></span><span class="skelet-regel"></span><span class="skelet-regel kort"></span><span class="vo">${t('film.detailsLaden')}</span>`;
   }
   const ov = overOf(m), met = m.cast.slice(0, 2), lang = ov.length > 220 && !c.meer;
   return (ov ? `<p class="ov${lang ? ' clamp' : ''}" id="ov">${esc(ov)}</p>${lang ? `<button class="linkbtn" data-act="ovmore">${t('film.meerLezen')}</button>` : ''}` : '')

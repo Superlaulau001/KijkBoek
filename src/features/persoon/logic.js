@@ -28,15 +28,15 @@ export function mergeLikes(arr) {
   saveLikes(L);
 }
 
-/** Jouw gelogde films met deze persoon, hoogste cijfer eerst: [{d, role, naam}] (naam: role is de naam van een rol) */
+/** Jouw gelogde films met deze persoon, hoogste cijfer eerst: [{d, role, naam}] (naam: role is de naam van een rol). Van een film kennen we alleen de regie en de
+ *  eerste tien namen (tmdb/map.js); een kleine rol, en wie schreef of produceerde, weten we pas als de filmografie er is (loadCredits). */
 export function myFilmsWith(pid) {
-  const out = [];
+  const out = [], werk = PCRED.get(pid)?.alle;
   for (const d of S.docs.values()) {
-    if (d.custom) continue; const m = META.get(d.id); if (!m || !m.full) continue;
-    const dr = m.dir.find(p => p[0] === pid), ca = m.cast.find(p => p[0] === pid);
-    if (dr || ca) out.push({ d, role: dr ? t('film.regie') : (ca[2] || t('film.acteur')), naam: !dr && !!ca[2] });
+    if (d.custom) continue; const m = META.get(d.id), dr = m?.full && m.dir.find(p => p[0] === pid), ca = m?.full && m.cast.find(p => p[0] === pid), w = werk?.get(d.id);
+    if (dr || ca) out.push({ d, role: dr ? t('film.regie') : (ca[2] || t('film.acteur')), naam: !dr && !!ca[2] }); else if (w) out.push({ ...w, d });
   }
-  return out.sort((a, b) => (b.d.rating || 0) - (a.d.rating || 0));
+  return out.sort((a, b) => !!a.bij - !!b.bij || (b.d.rating || 0) - (a.d.rating || 0));
 }
 
 /** Zoek iets over deze persoon in de films die we al kennen: uit de regie (veld r) of de cast (veld c). '' als het nergens staat. */
@@ -59,10 +59,13 @@ export async function laadNaam(desc, klaar) {
   klaar();
 }
 
-// andere films van deze persoon (TMDB), per persoon één keer per sessie
+// alle films van deze persoon (TMDB), per persoon één keer per sessie: {alle: Map(id → {role, naam, bij}), lijst: [{id, role, naam}]}
 const PCRED = new Map(), mislukt = new Set(), bezigMet = new Set();
-/** [{id, role, naam}] of undefined als nog niet geladen. */
-export const credits = pid => PCRED.get(pid);
+/** Wat iemand achter de schermen deed en we ook laten zien. bij = komt na de films die hij regisseerde of waar hij in speelt: anders staat de pagina van een
+ *  bekende regisseur vol met films waar hij alleen geld in stak. */
+const ACHTER = { Writing: 'persoon.schrijver', Production: 'persoon.productie' };
+/** De bekende films, [{id, role, naam}], of undefined als nog niet geladen. */
+export const credits = pid => PCRED.get(pid)?.lijst;
 export const canLoad = () => !!T.key && !T.bad;
 /** Lukte het laden niet (storing of geen internet)? Dan een melding met 'Opnieuw'; de volgende keer openen probeert het ook. */
 export const creditsMislukt = pid => mislukt.has(pid);
@@ -73,12 +76,14 @@ export function loadCredits(pid, done) {
   if (!navigator.onLine) { mislukt.add(pid); return done() }
   bezigMet.add(pid); if (mislukt.delete(pid)) done();   // de melding weg, 'laden' ervoor in de plaats
   tmdb('/person/' + pid + '/movie_credits', {}).then(j => {
-    const map = new Map();
-    (j.crew || []).filter(c => c.job === 'Director' && !c.adult).forEach(c => map.set(c.id, { ...c, role: t('film.regie') }));
-    (j.cast || []).filter(c => !c.adult).forEach(c => { if (!map.has(c.id)) map.set(c.id, { ...c, role: c.character || t('film.acteur'), naam: !!c.character }) });
-    const list = [...map.values()].filter(c => c.release_date && (c.vote_count || 0) > 20).sort((a, b) => (b.popularity || 0) - (a.popularity || 0));
-    list.forEach(c => { if (!META.has(c.id)) META.set(c.id, metaOf(c)) });
-    PCRED.set(pid, list.map(c => ({ id: c.id, role: c.role, naam: c.naam })));
+    const alle = new Map(), films = new Map(), zet = (l, rol) => (l || []).forEach(c => { const r = !c.adult && !alle.has(c.id) && rol(c); if (r) { alle.set(c.id, r); films.set(c.id, c) } });
+    zet(j.crew, c => c.job === 'Director' && { role: t('film.regie') });
+    zet(j.cast, c => ({ role: c.character || t('film.acteur'), naam: !!c.character }));
+    for (const soort in ACHTER) zet(j.crew, c => c.department === soort && { role: t(ACHTER[soort]), bij: true });
+    const lijst = [...films.values()].filter(c => c.release_date && (c.vote_count || 0) > 20).map(c => [c, { id: c.id, ...alle.get(c.id) }])
+      .sort(([a, x], [b, y]) => !!x.bij - !!y.bij || (b.popularity || 0) - (a.popularity || 0));
+    lijst.forEach(([c]) => { if (!META.has(c.id)) META.set(c.id, metaOf(c)) });
+    PCRED.set(pid, { alle, lijst: lijst.map(([, x]) => x) });
   }).catch(e => { mislukt.add(pid); if (e.auth) keyBad() }).finally(() => { bezigMet.delete(pid); done() });
 }
 

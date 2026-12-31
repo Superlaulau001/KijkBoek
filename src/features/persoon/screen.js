@@ -12,15 +12,16 @@ import { svg } from '../../ui/icon.js';
 import { filmRow } from '../film/parts.js';
 import { isLiked, myFilmsWith, photoOf, credits, creditsMislukt, canLoad, showPhoto } from './logic.js';
 
+/** De films van iemand. Zolang de hele lijst er niet is, en we bij jou niets vonden, staat er ook niet dat je nog niets van diegene zag: misschien speelt hij een
+ *  kleine rol in een film die je wel kent. */
 export function personBody(desc) {
-  const mine = myFilmsWith(desc.id), gast = isBezoeker();   // zonder account zijn er geen 'jouw films'
-  let h = gast ? '' : `<div>${sectieKop(t('persoon.jouwFilms'))}${mine.length ? `<ul class="list">${mine.map(x => filmRow({ id: x.d.id, t: x.d.t }, x.role, { naam: x.naam })).join('')}</ul>` : `<p class="small">${t('persoon.nogGeen')}</p>`}</div>`;
-  const pc = credits(desc.id);
+  const mine = myFilmsWith(desc.id), pc = credits(desc.id), gast = isBezoeker(), eerst = !gast && !mine.length;   // zonder account zijn er geen 'jouw films'
+  let h = gast || (eerst && !pc && canLoad()) ? '' : `<div>${sectieKop(t('persoon.jouwFilms'))}${mine.length ? `<ul class="list">${mine.map(x => filmRow({ id: x.d.id, t: x.d.t }, x.role, { naam: x.naam })).join('')}</ul>` : `<p class="small">${t('persoon.nogGeen')}</p>`}</div>`;
   if (pc && pc.length) {
     const ids = new Set(mine.map(x => x.d.id)), other = pc.filter(x => !ids.has(x.id)).slice(0, 20);
     if (other.length) h += `<div>${sectieKop(t(gast ? 'persoon.films' : 'persoon.andereFilms'))}<ul class="list">${other.map(x => filmRow(filmOf(x.id), x.role, { naam: x.naam })).join('')}</ul></div>`;
-  } else if (canLoad() && !pc && creditsMislukt(desc.id)) h += `<p class="small" role="status">${t('persoon.mislukt')}</p><div class="acts"><button class="btn" data-act="popnieuw">${t('persoon.opnieuw')}</button></div>`;
-  else if (canLoad() && !pc) h += `<p class="small laadregel">${mascotte({ staat: 'denken', maat: 'var(--mascotte-melding)' })}${t('persoon.laden')}</p>`;
+  } else if (canLoad() && !pc && creditsMislukt(desc.id)) h += `<p class="small" role="status">${t(eerst ? 'persoon.misluktEerst' : 'persoon.mislukt')}</p><div class="acts"><button class="btn" data-act="popnieuw">${t('persoon.opnieuw')}</button></div>`;
+  else if (canLoad() && !pc) h += `<p class="small laadregel">${mascotte({ staat: 'denken', maat: 'var(--mascotte-melding)' })}${t(eerst ? 'persoon.ladenEerst' : 'persoon.laden')}</p>`;
   return h;
 }
 

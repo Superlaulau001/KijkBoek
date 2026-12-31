@@ -29,13 +29,15 @@ bijTerugkomst(geduld);
 /** De films met affiche uit een antwoord van TMDB, zonder dubbele. */
 export const filmsUit = j => voegToe([], (j.results || []).filter(x => x.poster_path).map(r => kaartVan(metaOf(r))));
 
-/** De Top 10 ophalen: één keer per week, vanaf maandag 00:00 (NL). Andere regio: opnieuw. */
+const heel = l => topTien(l?.items || []).length > 0;
+/** De Top 10 ophalen: één keer per week, vanaf maandag 00:00 (NL). Andere regio: opnieuw. Geeft TMDB er (even) geen tien, dan telt dat als mislukt: de vorige
+ *  blijft staan en we vragen het zo nog eens. Zo'n lege lijst bleef eerst de hele week staan. */
 export async function haalTop() {
   if (!kanTmdb() || !navigator.onLine || bezig || geduld.nog()) return;
-  if (top && appWeek(top.at) === appWeek(Date.now()) && (top.r || 'NL') === tmdbRegion()) return;
+  if (heel(top) && appWeek(top.at) === appWeek(Date.now()) && (top.r || 'NL') === tmdbRegion()) return;
   bezig = true;
   try {
-    const items = filmsUit(await tmdb('/trending/movie/week'));
+    const items = filmsUit(await tmdb('/trending/movie/week')); if (!heel({ items })) throw new Error('geen hele Top 10');
     top = { at: Date.now(), r: tmdbRegion(), items }; geduld.goed(); cacheSet(SLEUTEL, top); opgehaald();
   } catch (e) { straks = laterWeer(straks, geduld.mis()); if (e.auth) keyBad(); else if (!top) opgehaald() }   // plaatshouders weg
   finally { bezig = false }

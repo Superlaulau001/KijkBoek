@@ -1,7 +1,7 @@
 // Filmscherm: staat van het open filmscherm (cur) en wat je ermee doet (beoordelen, kijklijst,
 // favoriet, kijkbeurten bewerken). Het scherm zelf staat in screen.js.
 import { today, geldigeDag, norm, toStep } from '../../core/format.js';
-import { META, want, hasFailed } from '../../core/tmdb/meta.js';
+import { META, haalGeopend, hasFailed } from '../../core/tmdb/meta.js';
 import { beschrijving } from '../../core/tmdb/map.js';
 import { t, lang } from '../../core/i18n/index.js';
 import { topS } from '../../core/sheets.js';
@@ -25,7 +25,7 @@ export const overOf = m => beschrijving(m, lang());
  */
 export function filmState(id, pick = false) {
   const f = filmOf(id), d = werkkopie(f), c = { f, d, pick, confirm: null, net: false };
-  if (!f.custom) want(id, true, true, true);   // de film die je opent: meteen, niet achter de rij aan
+  if (!f.custom) haalGeopend(id);   // de film die je opent: meteen, niet achter de rij aan
   sluitInvoer(c); if (!halfTerug(c) && f.custom && !d.logs.length && !d.watch) openInvoer(c);   // net zelf toegevoegd: meestal omdat je hem zag
   return c;
 }

@@ -84,7 +84,8 @@ async function posterFetch(req) {
   try {
     const res = await fetch(req.url, { mode: 'cors', credentials: 'omit' });
     if (res.ok) {
-      c.put(req.url, res.clone()).then(() => { if (++puts % 40 === 0) trim(c); }).catch(() => krimp(c, huidig));
+      const heel = res.clone().blob().then(() => true, () => false);   // niet helemaal binnen? Dan lag het aan de verbinding, en valt er niets op te ruimen
+      c.put(req.url, res.clone()).then(() => { if (++puts % 40 === 0) trim(c); }).catch(async () => { if (await heel) await krimp(c, huidig); });
     }
     return res;
   } catch (err) {

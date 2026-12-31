@@ -186,7 +186,7 @@
   "sug": {
     "sleutel": "Film data can't be reached right now",
     "offline": "You need internet for a suggestion",
-    "nietsMijn": "Nothing found on your services. Turn the filter off and try again.",
+    "nietsMijn": "We found nothing on your services, so here's another film.",
     "niets": "No film found. Please try again.",
     "mislukt": "Can't get a suggestion right now. Please try again later.",
     "kop": "Suggested for you",
