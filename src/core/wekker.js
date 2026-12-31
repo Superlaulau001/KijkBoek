@@ -41,6 +41,17 @@ export function maakWekker({ cap = Capacitor, maak = () => registerPlugin(NAAM),
       return true;
     } catch (e) { console.warn('Meldingen klaarzetten mislukt:', e); return false }
   }
+  /** Alleen weg wat van ons is en waarvoor welke(id) klopt; de rest blijft staan. Voor als we (nog) niet weten wat er wel moet staan. → gelukt? */
+  async function haalWeg(welke) {
+    const mijn = ++beurt;
+    if (await stand() !== 'aan') return false;
+    try {
+      const weg = (await P().getPending()).notifications.filter(n => vanOns(n.id) && welke(n.id)).map(n => ({ id: n.id }));
+      if (mijn !== beurt) return false;
+      if (weg.length) await P().cancel({ notifications: weg });
+      return true;
+    } catch (e) { console.warn('Meldingen weghalen mislukt:', e); return false }
+  }
   /** Alles weg, zonder eerst iets op te vragen: bij uitloggen herlaadt de pagina meteen. */
   function stil() { beurt++; if (kan()) Promise.resolve(P().cancelAll()).catch(() => {}) }
   /** fn(naar) als iemand op een melding tikt. Was de app dicht, dan bewaart het pakket die tik tot wij luisteren. */
@@ -48,7 +59,7 @@ export function maakWekker({ cap = Capacitor, maak = () => registerPlugin(NAAM),
     if (!kan()) return;
     Promise.resolve(P().addListener('localNotificationActionPerformed', ({ actionId, notification }) => { if (actionId === 'tap') fn(notification?.extra?.naar) })).catch(() => {});
   }
-  return { kan, stand, vraag, plan, stil, opTik };
+  return { kan, stand, vraag, plan, haalWeg, stil, opTik };
 }
 
 export const wekker = maakWekker();

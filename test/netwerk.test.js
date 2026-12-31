@@ -53,10 +53,10 @@ test('bij Supabase: iets ophalen en uitloggen mogen korter duren dan versturen',
   assert.equal(limietVoor(u + '/auth/v1/token?grant_type=refresh_token', 'POST'), LIMIET.supabaseVers); assert.ok(LIMIET.supabaseVers <= 10e3, 'zolang wacht al het andere');
   for (const f of ['vrienden', 'gesprekken', 'berichten', 'stuur', 'activiteit', 'films_van']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.supabaseHaal, f);
   for (const f of ['quiz_vraag', 'quiz_antwoord', 'quiz_uitkomst']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.quizSpel, f);
-  assert.ok(LIMIET.quizSpel >= 8e3 && LIMIET.quizSpel <= 10e3, 'een vraag duurt tien seconden: korter gooit een antwoord weg dat nog op tijd is, en langer heeft geen zin'); for (const f of ['quiz_stand', 'quiz_meedoen']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.quiz, f);
+  assert.ok(LIMIET.quizSpel >= 8e3 && LIMIET.quizSpel <= 10e3, 'een vraag duurt tien seconden: korter gooit een antwoord weg dat nog op tijd is, en langer heeft geen zin'); for (const f of ['quiz_stand', 'quiz_meedoen', 'quiz_afmelden']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.quiz, f);
   assert.equal(limietVoor(u + '/storage/v1/object/authenticated/kaartjes/p1/1.png'), LIMIET.kaartje); assert.equal(limietVoor(u + '/storage/v1/object/kaartjes/p1/1.png'), LIMIET.kaartje); assert.ok(LIMIET.kaartje >= 90e3, 'een kaartje van 2 MB moet er ook met slecht bereik doorheen komen');
   assert.equal(limietVoor(u + '/storage/v1/object/kaartjes/p1/1.png', 'POST'), LIMIET.supabase); assert.equal(limietVoor(u + '/storage/v1/object/authenticated/ontdek/1.webp'), LIMIET.supabaseHaal); assert.equal(limietVoor(u + '/rest/v1/rpc/quiz_prijs', 'POST'), LIMIET.supabaseHaal, 'alleen lezen');
-  for (const f of ['quiz_afmelden', 'quiz_kaartje']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.supabase, f);
+  for (const f of ['quiz_kaartje']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.supabase, f);
   // één klein ding waar iemand op staat te wachten: niet een minuut (keuring 29 december 2026, nummers 10, 15 en 19)
   for (const f of ['vraag_vriend', 'accepteer_vriend', 'verwijder_vriend', 'blokkeer', 'deblokkeer', 'open_gesprek', 'verwijder_bericht', 'maak_groep', 'voeg_toe', 'haal_weg', 'hernoem_groep', 'maak_beheerder', 'verlaat_groep', 'demp']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.supabaseHaal, f);
 });

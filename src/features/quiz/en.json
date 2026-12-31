@@ -87,7 +87,7 @@
       "agendaQuiz": "Add the quiz to your calendar",
       "agendaOpgeven": "Add sign-up to your calendar", "agendaVolgende": "Add the next sign-up to your calendar"
     },
-    "afmelden": { "uitleg": "Someone else can then take your seat.", "dicht": "After that you can't join again this week.", "ja": "Yes, give it up", "klaar": "You're no longer in" },
+    "afmelden": { "uitleg": "Someone else can then take your seat.", "dicht": "You can't rejoin after that.", "ja": "Yes, give it up", "klaar": "You're no longer in" },
     "prijs": {
       "invullen": { "kop": "You won!", "door": "The tickets are yours!", "regel": "Fill in the ticket and we'll take care of the rest. You have until the end of {d}.", "kort": "Fill in your ticket" },
       "ingevuld": { "kop": "We're getting your tickets", "regel": "You'll get them in the conversation with {app}." },
@@ -117,7 +117,7 @@
       "dicht": "You can't sign up right now.", "oude-app": "The rules have changed. Update {app} to join.",
       "te-veel-vandaag": "That was too often today.",
       "offline": "You're offline.",
-      "kanNiet": "You can't join right now.",
+      "kanNiet": "You can't join right now.", "afmelden": "You can't give up your seat right now.",
       "onbekend": "That didn't work. Please try again."
     }
   },

@@ -7,7 +7,7 @@ import { nepQuiz, zetStand } from '../tools/rooktest/nepquiz.mjs';
 registerHooks({ load: (url, ctx, next) => { const source = nepQuiz(url, './bron.js'); return source ? { format: 'module', source, shortCircuit: true } : next(url, ctx) } });   // standen die het voorbeeld zelf niet heeft
 import { flags } from '../src/flags.js';
 Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener() {} });
-const { BEDENKTIJD, dispatch } = await import('../src/core/actions.js');
+const { BEDENKTIJD, WACHT_NA, dispatch, listen } = await import('../src/core/actions.js');
 const { closeSheet, openSheet, show, stapel, topS } = await import('../src/core/sheets.js'), { registerSheet } = await import('../src/core/router.js');
 const { setSetting } = await import('../src/core/settings.js');
 await import('../src/features/quiz/index.js');
@@ -74,6 +74,24 @@ test('afmelden: pas na de tweede tik, en een snelle dubbeltik is geen ja', async
   await doe('quizAfmelden'); assert.match(html(), /Ja, meld me af.*Je stoel komt dan vrij voor iemand anders/s);
   await doe('quizAfmelden'); assert.equal(D.stand().quiz.meedoen, true); await even(BEDENKTIJD + 20); await doe('quizAfmelden');
   assert.equal(D.stand().quiz.meedoen, false); assert.match(html(), /data-act="quizDoeMee"|data-act="swipe"/); assert.doesNotMatch(html(), /Ja, meld me af/);
+});
+
+// Keuring 29 december 2026, nummers 111 en 115
+test('afmelden terwijl de server niet antwoordt: de knop blijft staan en laat zien dat hij bezig is, en de melding gaat over het afmelden', async () => {
+  for (const [fout, melding] of [['server', 'Dat lukte niet. Probeer het nog eens.'], ['offline', 'Je hebt geen internet.'], ['uitgesloten', 'Afmelden kan nu niet.']]) {
+    await zetStand('mee', D); document.querySelector('#toast').textContent = ''; show({ k: 'quiz' }, { replace: true }); let los, keren = 0;
+    globalThis.__quizNep.meldAf = () => { keren++; return new Promise(r => { los = r }) };
+    await doe('quizAfmelden'); await even(BEDENKTIJD + 20); await doe('quizAfmelden');
+    assert.match(html(), /Ja, meld me af/, "hij springt niet terug naar 'Meld je af'"); assert.equal(topS().bezig, true); await doe('quizAfmelden'); assert.equal(keren, 1);
+    los({ fout }); await even(); assert.deepEqual([topS().bezig, tekstVan('#toast')], [false, melding], fout); assert.doesNotMatch(html(), /Ja, meld me af/);
+  }
+});
+test('duurt het afmelden langer dan even, dan knippert de knop tot het klaar is', async t => {
+  let klik, los; listen({ addEventListener: (soort, fn) => { klik = fn } }); globalThis.CSS ??= { escape: s => s };
+  const klas = new Set(), knop = { dataset: { act: 'quizAfmelden' }, tagName: 'BUTTON', classList: { add: k => klas.add(k), remove: k => klas.delete(k) }, setAttribute() {}, removeAttribute() {} };
+  t.mock.method(document, 'querySelectorAll', kies => (kies === '[data-act="quizAfmelden"]' ? [knop] : [])); const tik = () => klik({ target: { closest: () => knop }, detail: 0 });
+  await zetStand('mee', D); show({ k: 'quiz' }, { replace: true }); globalThis.__quizNep.meldAf = () => new Promise(r => { los = r });
+  tik(); await even(BEDENKTIJD + 20); assert.equal(klas.has('wacht'), false); tik(); await even(WACHT_NA + 50); assert.equal(klas.has('wacht'), true); los({ ok: true }); await even(); assert.equal(klas.has('wacht'), false);
 });
 
 test('van de quizpagina naar de chat of je kaartje en weer terug: er stapelt niets op', async () => {

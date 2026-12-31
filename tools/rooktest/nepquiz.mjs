@@ -5,10 +5,10 @@
 const BRON = '/src/features/quiz/demo/bron.js';
 
 /** Dat laagje, op de plek van de voorbeeldbron: → javascript, of null als dit een ander bestand is. Het staat uit zolang er geen __quizNep is. bron = hoe dat
- *  laagje de echte voorbeeldbron vindt. __quizNep = {uur, stand(stand, nu), doeMee(echt, quiz, akkoord)}; doeMee hoeft er niet in. */
+ *  laagje de echte voorbeeldbron vindt. __quizNep = {uur, stand(stand, nu), doeMee(echt, quiz, akkoord), meldAf(echt, quiz)}; de laatste twee hoeven er niet in. */
 export const nepQuiz = (adres, bron = BRON) => (new RegExp(BRON.replaceAll('.', '\\.') + '(\\?t=|$)').test(adres) ? `import * as D from '${bron}?echt';export * from '${bron}?echt';
 const nep=()=>globalThis.__quizNep;export const nu=()=>D.nu()+(nep()?.uur||0)*3600e3,stand=()=>nep()?nep().stand(D.stand(),nu()):D.stand(),
-  doeMee=(...a)=>nep()?.doeMee?nep().doeMee(D.doeMee,...a):D.doeMee(...a);` : null);
+  doeMee=(...a)=>nep()?.doeMee?nep().doeMee(D.doeMee,...a):D.doeMee(...a),meldAf=(...a)=>nep()?.meldAf?nep().meldAf(D.meldAf,...a):D.meldAf(...a);` : null);
 
 const LANG = 'filmliefhebber_uit_groningen_1', PUNTEN = { punten: 1486, goed: 12, van: 15 }, WINST = { punten: 1968, goed: 14, van: 15 };
 const mens = (weergavenaam, punten, jij = false) => ({ gebruikersnaam: weergavenaam && weergavenaam.toLowerCase(), weergavenaam, punten, goed: 13, jij });

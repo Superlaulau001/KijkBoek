@@ -15,8 +15,9 @@ export const telHerkend = sleutels => [...new Set(sleutels)].filter(k => telt(st
 const onthouden = () => store.prefs.get('import')?.films || 0, onthoud = films => store.prefs.set('import', { films, op: new Date().toISOString() });
 /** Staan er genoeg films in je account? Stopt met tellen zodra het er genoeg zijn. */
 function genoegFilms() { let n = 0; for (const d of store.films.cache.values()) if (telt(d) && ++n >= GOUD_MIN) return true; return false }
-/** Heb je een gouden stoel? Dezelfde regel als op de server: genoeg films in één import, en ze staan ook echt in je account. */
-export const heeftGoud = () => onthouden() >= GOUD_MIN && genoegFilms();
+/** Heb je een gouden stoel? Net als op de server: eenmaal goud blijft goud, ook als je daarna films weghaalt. Alleen met 'Alles wissen' gaat hij weg. Dat aantal staat er
+ *  pas als er op dat moment genoeg films in je account stonden (onthoudImport). */
+export const heeftGoud = () => onthouden() >= GOUD_MIN;
 
 /** Zijn er groepen om die stoel in te zien? Zo niet, dan zwijgen we erover. De server bewaart hem wel. */
 const metGroepen = () => flags.vriendenDemo || (flags.vrienden && flags.chat && flags.groepen);

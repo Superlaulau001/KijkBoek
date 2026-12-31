@@ -106,8 +106,9 @@ test('één groep: de zaal op volgorde, privé achteraan, en van jezelf alleen w
 test('jouw eigen gouden stoel: als de server het zegt, en ook meteen na je import, als de ledenlijst nog van daarvoor is', async t => {
   const jij = () => [B.groep(G).zaal.find(s => s.wie.jij).wie.goud, B.groepen().lijst[1].leden.find(p => p.jij).goud];
   assert.deepEqual(jij(), [false, false]);
-  t.mock.method(store.prefs, 'get', () => ({ films: 60 })); for (let i = 1; i <= 50; i++) store.films.cache.set('m' + i, { key: 'm' + i, id: i, custom: false, logs: [{ d: '' }] });
-  assert.deepEqual(jij(), [true, true]); assert.equal(B.groep(G).groep.beheerder, true); store.films.cache.clear(); assert.deepEqual(jij(), [false, false]);
+  const voorkeur = t.mock.method(store.prefs, 'get', () => ({ films: 60 })); for (let i = 1; i <= 50; i++) store.films.cache.set('m' + i, { key: 'm' + i, id: i, custom: false, logs: [{ d: '' }] });
+  assert.deepEqual(jij(), [true, true]); assert.equal(B.groep(G).groep.beheerder, true); store.films.cache.clear(); assert.deepEqual(jij(), [true, true], 'haal je films weg, dan blijft hij: op de server ook (keuring 29 december 2026, nummer 118)');
+  voorkeur.mock.restore(); assert.deepEqual(jij(), [false, false], 'nooit geïmporteerd');
   goud.add('anna'); await B.laadGroep(G); assert.equal(jij()[0], true, 'op een ander toestel geïmporteerd'); goud.delete('anna'); await B.laadGroep(G);
 });
 

@@ -3,6 +3,7 @@
 import './style.css';
 import { eenKeer, registerActions } from '../../../core/actions.js';
 import { opVoorgrond } from '../../../core/levensloop.js';
+import { blijfWakker, magSlapen } from '../../../core/wakker.js';
 import { bedien } from '../actions.js';
 import { avond, FILM, minuten, volgendBegin } from '../klok.js';
 import { hoeSpelen } from '../speler.js';
@@ -19,7 +20,7 @@ export function openZaal(film) {
   document.body.innerHTML = zaalHtml(film);
   const el = id => document.getElementById(id), vak = el('b-speler'), s = { ...NIEUW, begin: volgendBegin(Date.now(), film.duur) };
   const nu = () => avond({ nu: Date.now(), begin: s.begin, duur: film.duur });
-  let wacht = null, mislukt = null, wekker = 0, slot = null, verteld = '';   // wacht = op de plaatjes van deze plek wacht je; mislukt = die van deze plek kwamen niet
+  let wacht = null, mislukt = null, wekker = 0, verteld = '';   // wacht = op de plaatjes van deze plek wacht je; mislukt = die van deze plek kwamen niet
 
   const zaal = maakZaal({
     vak, canvas: el('b-beeld'), video: el('b-film'), sluier: el('b-sluier'), namen: el('b-namen'), menu: el('b-menu'),
@@ -51,7 +52,7 @@ export function openZaal(film) {
   function zetWekker() { clearTimeout(wekker); wekker = setTimeout(tik, Math.max(0, s.begin + FILM * 1000 - Date.now())) }
   function bijEinde() {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});   // dan zie je het gordijn dichtgaan
-    s.einde = Date.now(); tik();
+    s.einde = Date.now(); magSlapen('zaal'); tik();
   }
 
   /* ---------- gaan zitten en opstaan ---------- */
@@ -63,16 +64,12 @@ export function openZaal(film) {
   async function neemPlaats() {
     bediening.ontgrendel();   // in de klik zelf: dan mag de film straks vanzelf met geluid beginnen
     if (!await wachtOp('stoel', zaal.stoelKlaar) || s.zit) return;
-    s.zit = true; tik(); zetWekker(); houdWakker(); if (s.zit) vak.focus({ preventScroll: true });
+    s.zit = true; tik(); zetWekker(); if (!s.zit) return;
+    blijfWakker('zaal'); vak.focus({ preventScroll: true });   // je scherm gaat niet uit terwijl je zit te wachten. Tijdens de film zorgt de browser daar zelf al voor, en erna mag het
   }
   function staOp() {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    bediening.stop(); Object.assign(s, NIEUW); clearTimeout(wekker); slot?.release(); tik(); el('b-neem').focus({ preventScroll: true });
-  }
-  /** Je scherm gaat niet uit terwijl je zit te wachten. Tijdens de film zorgt de browser daar zelf al voor. */
-  async function houdWakker() {
-    if (!s.zit || slot || !navigator.wakeLock) return;
-    try { slot = await navigator.wakeLock.request('screen'); slot.addEventListener('release', () => { slot = null }); if (!s.zit) slot.release() } catch (e) {}   // mag niet, bijvoorbeeld als je accu bijna leeg is
+    bediening.stop(); Object.assign(s, NIEUW); clearTimeout(wekker); magSlapen('zaal'); tik(); el('b-neem').focus({ preventScroll: true });
   }
 
   registerActions({
@@ -80,11 +77,11 @@ export function openZaal(film) {
     zaalSta: staOp,
     zaalOpnieuw: () => (mislukt === 'stoel' ? neemPlaats() : wachtOp('deur', zaal.laad))
   });
-  opVoorgrond(() => { tik(); houdWakker() });
+  opVoorgrond(tik);
   setInterval(tik, 250); tik();
   wachtOp('deur', zaal.laad);
 
   if (import.meta.env?.DEV) import('./proef.js').then(({ maakProef }) => maakProef(vak, film, begin => {
-    bediening.stop(); Object.assign(s, { ...NIEUW, zit: s.zit, begin }); tik(); if (s.zit) zetWekker();
+    bediening.stop(); Object.assign(s, { ...NIEUW, zit: s.zit, begin }); tik(); if (s.zit) { zetWekker(); blijfWakker('zaal') }
   }));
 }

@@ -87,7 +87,7 @@
       "agendaQuiz": "Zet de quiz in je agenda",
       "agendaOpgeven": "Zet het opgeven in je agenda", "agendaVolgende": "Zet de volgende keer in je agenda"
     },
-    "afmelden": { "uitleg": "Je stoel komt dan vrij voor iemand anders.", "dicht": "Je kunt je daarna niet meer opgeven voor deze week.", "ja": "Ja, meld me af", "klaar": "Je doet niet meer mee" },
+    "afmelden": { "uitleg": "Je stoel komt dan vrij voor iemand anders.", "dicht": "Opgeven kan daarna niet meer.", "ja": "Ja, meld me af", "klaar": "Je doet niet meer mee" },
     "prijs": {
       "invullen": { "kop": "Je hebt gewonnen!", "door": "De kaartjes zijn voor jou!", "regel": "Vul het kaartje in, dan regelen wij de rest. Dat kan tot en met {d}.", "kort": "Vul je kaartje in" },
       "ingevuld": { "kop": "We regelen je kaartjes", "regel": "Je krijgt ze in het gesprek met {app}." },
@@ -117,7 +117,7 @@
       "dicht": "Opgeven kan nu niet.", "oude-app": "De spelregels zijn veranderd. Werk {app} bij om mee te doen.",
       "te-veel-vandaag": "Dat was te vaak vandaag.",
       "offline": "Je hebt geen internet.",
-      "kanNiet": "Meedoen kan nu niet.",
+      "kanNiet": "Meedoen kan nu niet.", "afmelden": "Afmelden kan nu niet.",
       "onbekend": "Dat lukte niet. Probeer het nog eens."
     }
   },

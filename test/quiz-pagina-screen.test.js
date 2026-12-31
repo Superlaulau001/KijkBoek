@@ -144,6 +144,13 @@ test('de uitslag: elke regel in één keer voor te lezen, jij in je eigen kleur,
   await zetStand('uitslag-niet', D); assert.match(tekst(vak(pagina(), 'stand')), /Je was er niet bij/);
 });
 
+// Keuring 29 december 2026, nummer 117: van "Sophie de Vries" was als winnaar alleen "Sophie …" te zien
+test('een naam in de top 5 staat er helemaal: hij mag op twee regels, en de letters worden kleiner als dat nodig is', async () => {
+  const { regelBreedte: b } = await import('../src/features/quiz/uitslag-screen.js');
+  assert.deepEqual([b('Sophie de Vries'), b('Charlotte')], [8.25, 9.25], "op twee regels telt de langste: 'de Vries'"); assert.equal(b('Jo'), 2.25); assert.ok(b('SCHILDERS') > b('schilders') && b('mmmm') > b('nnnn')); assert.equal(b(''), 1, 'nooit nul: daar deelt de opmaak door');
+  assert.ok(b('Annemarie van der Wolkenstein-Smit') < 20, 'eerlijk verdeeld'); await zetStand('uitslag', D); assert.match(vak(pagina(), 'doek'), /<li style="--tekens:6\.3">.*?Zeynep/s);
+});
+
 test('namen van anderen: nooit html, scheldwoorden gemaskeerd, en een verborgen naam is herkenbaar geen naam', async () => {
   const mens = (plek, weergavenaam, gebruikersnaam = 'x' + plek) => ({ plek, weergavenaam, gebruikersnaam, punten: 2000 - plek, goed: 12, jij: false });
   await zetStand('uitslag', D); metQuiz(q => ({ uitslag: { ...q.uitslag, top: [mens(1, '<img src=x onerror=alert(1)>'), mens(2, 'Zey "&" co'), mens(3, 'Fucking goed'), mens(4, null, null), mens(5, '', 'alleen_naam')] } }));

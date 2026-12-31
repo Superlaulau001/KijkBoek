@@ -176,7 +176,7 @@ test('je speelde wel, maar je telt niet mee: dan was je er niet "niet bij"', () 
 });
 test('afmelden: zolang het open is komt je stoel vrij, daarna kun je zelf ook niet meer terug', () => {
   const af = nu => kijk({ quiz: quiz(MEE) }, nu).p.stand.stil; assert.deepEqual([af(op(10, 14)).label, af(op(10, 14)).uitleg], ['Meld je af', undefined]);
-  assert.equal(af(op(11, 9)).uitleg, 'Je kunt je daarna niet meer opgeven voor deze week.');
+  assert.equal(af(op(11, 9)).uitleg, 'Opgeven kan daarna niet meer.');
 });
 test('een prijs van eerder drukt niet weg wat er deze week speelt', () => {
   const oud = (st = 'invullen') => ({ prijs: { id: 'p', gesprek: 'f', stand: st, tot: op(21, 23, 59) } }), kaart = (nu, q, extra) => { const { k } = kijk({ ...oud(), quiz: quiz(q), ...extra }, nu); return [k.naam, k.kop, k.regel, k.meteen] };

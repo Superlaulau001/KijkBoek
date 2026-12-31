@@ -49,6 +49,12 @@ test('een lege lijst haalt alles van ons weg; hooguit MAX tegelijk; twee keer vl
   const v = telefoon(); await v.w.plan(Array.from({ length: 60 }, (_, i) => melding(i, NU + 1e6 + i))); assert.equal(v.staat().length, MAX);
   const d = telefoon(), a = d.w.plan([melding(1, NU + 1e6)]), b = d.w.plan([melding(2, NU + 1e6)]); assert.deepEqual([await a, await b], [false, true]); assert.deepEqual(d.staat().map(n => n.id), [VAN + 2]);
 });
+test('een deel weghalen: alleen van ons, en alleen wat je noemt; plan je intussen opnieuw, dan telt dat', async () => {
+  const t = telefoon({ staat: [VAN + 1, VAN + 2, 41] }); assert.equal(await t.w.haalWeg(id => id % 10 === 1), true); assert.deepEqual(t.staat().map(n => n.id), [VAN + 2, 41]);
+  await t.w.haalWeg(id => id % 10 === 5); assert.equal(t.namen().filter(x => x === 'cancel').length, 1, 'niets te halen: ook niets annuleren');
+  const u = telefoon({ staat: [VAN + 1] }), weg = u.w.haalWeg(() => true), plan = u.w.plan([melding(1, NU + 1e6)]); assert.deepEqual([await weg, await plan], [false, true]); assert.deepEqual(u.staat().map(n => n.id), [VAN + 1]);
+  const v = telefoon({ mag: 'denied', staat: [VAN + 1] }); assert.equal(await v.w.haalWeg(() => true), false);
+});
 test('uitloggen: alles meteen weg, zonder eerst iets te vragen', async () => {
   const t = telefoon({ staat: [VAN + 1] }); t.w.stil(); await null; assert.deepEqual(t.namen(), ['cancelAll']);
 });

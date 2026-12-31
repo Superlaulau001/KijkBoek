@@ -1,9 +1,10 @@
-/* De uitslag van de filmquiz: de cijfers van de Top 10 op Start. Elke plek heeft een vaste maat, zodat het nooit verspringt; een lange naam krijgt puntjes. Op een
-   smalle telefoon met grote letters groeien ze niet verder dan de breedte toelaat: de winnaar blijft de grootste, en van een naam blijft genoeg over */
-.qlijst { --kol: min(76px, 34vw - 57px); margin: 0; padding: 0; list-style: none; }
-.qlijst li { --hoog: min(36px, 9.6vw); --naam: min(1.375rem, 6.6vw); --punt: min(var(--tekst-base), 5.6vw); position: relative; display: grid; grid-template-columns: var(--kol) minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; } .qlijst li + li { margin-top: 20px; }
+/* De uitslag van de filmquiz: de cijfers van de Top 10 op Start. Elke plek heeft een vaste maat. Een naam staat er altijd helemaal: past hij niet op één regel, dan komt hij
+   op twee, met zijn laatste regel naast de punten, en zo nodig in kleinere letters (--tekens, uitslag-screen.js). Op een smalle telefoon met grote letters groeien ze niet
+   verder dan de breedte toelaat: de winnaar blijft de grootste */
+.qlijst { container-type: inline-size; --kol: min(76px, 34vw - 57px); margin: 0; padding: 0; list-style: none; }
+.qlijst li { --hoog: min(36px, 9.6vw); --naam: min(1.375rem, 6.6vw); --punt: min(var(--tekst-base), 5.6vw); position: relative; display: grid; grid-template-columns: var(--kol) minmax(0, 1fr) auto; align-items: baseline; align-items: last baseline; column-gap: 12px; } .qlijst li + li { margin-top: 20px; }
 .qlijst i { color: var(--rang-1); font-weight: var(--gewicht-groot); font-style: normal; font-size: calc(var(--hoog) / .729); letter-spacing: var(--spatie-groot); font-family: var(--font-kop); line-height: .729; }
-.qlijst b { overflow: hidden; font-weight: 600; font-size: var(--naam); line-height: 1.12; text-overflow: ellipsis; white-space: nowrap; } .qlijst .qnaamloos { color: var(--kleur-tekst-zacht); font-weight: 500; font-size: min(var(--naam), var(--tekst-base), 5.4vw); } .qlijst:not(.rustig) b { font-family: var(--font-kop); font-weight: var(--gewicht-xl); }
+.qlijst b { --past: calc((100cqw - var(--kol) - 24px - 2.8 * var(--punt)) / (var(--tekens, 1) * .54)); font-weight: 600; font-size: min(var(--naam), max(var(--past), min(var(--tekst-base), 4.6vw))); line-height: 1.12; overflow-wrap: anywhere; text-wrap: balance; } .qlijst .qnaamloos { color: var(--kleur-tekst-zacht); font-weight: 500; font-size: min(var(--naam), var(--tekst-base), 5.4vw); } .qlijst:not(.rustig) b { font-family: var(--font-kop); font-weight: var(--gewicht-xl); }
 .qlijst em { font-weight: 500; font-style: normal; font-size: var(--punt); line-height: 1; font-variant-numeric: tabular-nums; }
 .qlijst:not(.rustig) li:nth-child(1) { --hoog: min(104px, 26.7vw); --naam: min(2.625rem, 10.8vw); --punt: min(var(--tekst-xl), 6.4vw); } .qlijst:not(.rustig) li:nth-child(2) { --hoog: min(58px, 15vw); --naam: min(1.75rem, 8vw); } .qlijst:not(.rustig) li:nth-child(3) { --hoog: min(47px, 12.2vw); --naam: min(1.5rem, 7.2vw); }
 .qlijst .jij, .qlijst .jij i { color: var(--kleur-jij); }

@@ -13,7 +13,7 @@ export const LIMIET = {
   supabaseVers: 10e3,   // de sessie verversen: zolang wacht al het andere. Nog eens proberen kan: de server geeft dan dezelfde nieuwe sessie
   plaatje: 30e3,     // een poster voor de postercache of het deelkaartje
   kaartje: 120e3,    // een bioscoopkaartje (hooguit 10 MB): je opent het bij de deur van de bioscoop, en daar is het bereik vaak slecht
-  quiz: 8e3,         // hoe de filmquiz ervoor staat, en meedoen: vol is vol, dus lang wachten kan niet
+  quiz: 8e3,         // hoe de filmquiz ervoor staat, meedoen en afmelden: vol is vol, dus lang wachten kan niet
   quizSpel: 9e3      // een vraag, een antwoord of een uitkomst: een traag antwoord is vaak nog op tijd. Blijft het hangen, dan ging er al een tweede weg (quiz/spel.js)
 };
 

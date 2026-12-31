@@ -64,9 +64,10 @@ test('was je er niet bij, dan komt er geen melding over de uitslag', () => {
 
 /** Een telefoon, en een bron waarvan de stand te veranderen is. */
 function proef({ mag = 'aan', na = 'aan', kan = true, voorbeeld = false, wie = 'a', scheef = 0, lukt = () => true } = {}) {
-  const x = { mag, gepland: [], stil: 0, opgehaald: 0, wie, quizAan: true, tijd: op('2027-01-08T10:00:00Z'), inst: { quizOpgeven: true, quizMeedoen: true }, stand: stand(null, [week('2027-01-11')]) };
+  const x = { mag, gepland: [], weg: [], stil: 0, opgehaald: 0, wie, quizAan: true, tijd: op('2027-01-08T10:00:00Z'), inst: { quizOpgeven: true, quizMeedoen: true }, stand: stand(null, [week('2027-01-11')]) };
   const w = { kan: () => kan, stand: async () => (kan ? x.mag : 'kanNiet'), vraag: async () => { if (!kan) return 'kanNiet'; if (x.mag === 'vraag') x.mag = na; return x.mag }, plan: async l => { const goed = x.mag === 'aan' && lukt(); if (goed) x.gepland.push(l); return goed }, stil: () => { x.stil++ } };
-  const b = { voorbeeld, nu: () => x.tijd + scheef, stand: () => x.stand, ververs: async () => { x.opgehaald++; x.h.bij() } };
+  w.haalWeg = async welke => { if (x.mag !== 'aan' || !lukt()) return false; x.weg.push([1, 2, 3, 4, 5].filter(soort => welke(VAN + 200 * 10 + soort))); return true };
+  const b = { voorbeeld, nu: () => x.tijd + scheef, stand: () => x.stand, ververs: async () => { x.opgehaald++; x.h.bij(); return x.fout || null } };
   x.h = maakHerinner({ w, b: () => b, aan: () => x.quizAan, wie: () => x.wie, lees: k => x.inst[k], zet: (k, v) => { x.inst[k] = v }, nu: () => x.tijd });
   return x;
 }
@@ -76,6 +77,20 @@ test('bij het openen: ophalen, klaarzetten, en daarna pas weer na zes uur', asyn
   x.h.bij(); x.h.bij(); assert.equal(x.gepland.length, 1, 'er veranderde niets');
   x.tijd += 5 * UUR; await x.h.kijk(); assert.equal(x.opgehaald, 1); x.tijd += VERS; await x.h.kijk(); assert.equal(x.opgehaald, 2);
   x.stand = stand(null, [week('2027-01-11', 1, { startOp: op('2027-01-14T19:00:00Z'), openOp: op('2027-01-10T14:00:00Z') })]); x.h.bij(); assert.equal(x.gepland.length, 2, 'verzet: opnieuw klaarzetten');
+});
+// Keuring 29 december 2026, nummers 112 en 113
+test('lukt het ophalen niet, dan probeert hij het de volgende keer weer, en niet pas na zes uur', async () => {
+  const x = proef(), stand = x.stand; x.stand = { stand: 'fout' }; x.fout = 'offline'; await x.h.kijk(); assert.deepEqual([x.opgehaald, x.gepland.length], [1, 0]);
+  x.tijd += MIN; x.fout = null; x.stand = stand; await x.h.kijk(); assert.deepEqual([x.opgehaald, x.gepland.length], [2, 1]);
+  x.tijd += UUR; await x.h.kijk(); assert.equal(x.opgehaald, 2, 'gelukt: dan is het weer zes uur goed');
+});
+test('een melding uitzetten zonder internet: wat er van die soort klaarstond gaat weg, de rest blijft staan', async () => {
+  const x = proef(); x.stand = { stand: 'fout' }; x.fout = 'offline'; await x.h.kijk(); assert.equal(x.weg.length, 0, 'er is niets uitgezet');
+  assert.equal(await x.h.zetOpgeven(false), 'uit'); assert.deepEqual([x.weg, x.gepland], [[[1, 2]], []], 'de dag en het kwartier voor het opgeven'); x.h.bij(); assert.equal(x.weg.length, 1, 'er veranderde niets');
+  assert.equal(await x.h.zetMeedoen(false), 'uit'); assert.deepEqual([x.weg.length, x.gepland], [1, [[]]], 'alles uit: dan hoeven we de weken niet te kennen');
+  // je zette hem uit vlak voordat de app dichtging: bij de volgende keer openen alsnog
+  const y = proef(); y.inst.quizMeedoen = false; y.stand = { stand: 'laden' }; y.fout = 'server'; await y.h.kijk(); assert.deepEqual([y.weg, y.gepland], [[[3, 4, 5]], []]);
+  let goed = false; const z = proef({ lukt: () => goed }); z.stand = { stand: 'fout' }; await z.h.kijk(); await z.h.zetMeedoen(false); await null; assert.equal(z.weg.length, 0); goed = true; z.h.bij(); assert.deepEqual(z.weg, [[3, 4, 5]], 'mislukt: de volgende keer opnieuw');
 });
 test('geen toestemming: niets ophalen en niets klaarzetten; zet je ze in iOS weer aan, dan meteen wel', async () => {
   const x = proef({ mag: 'uit' }); await x.h.kijk(); assert.equal(x.opgehaald + x.gepland.length, 0); assert.deepEqual(x.h.staat(), { opgeven: false, meedoen: false, magNiet: true });

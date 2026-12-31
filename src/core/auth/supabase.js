@@ -17,7 +17,7 @@ const KORT = new RegExp(`/rpc/(${LEEST}|${DOET})$`);
 const INLOGGEN = /grant_type=password/, KAARTJE = /\/storage\/v1\/object\/(authenticated\/)?kaartjes\//;
 const VERVERST = /grant_type=refresh_token/;
 /** De filmquiz: korte verzoeken die haast hebben. Nog eens sturen kan altijd: je doet maar één keer mee, en bij een antwoord telt het eerste. */
-const QUIZ = /\/rpc\/quiz_(stand|meedoen)$/, SPEL = /\/rpc\/quiz_(vraag|antwoord|uitkomst)$/;
+const QUIZ = /\/rpc\/quiz_(stand|meedoen|afmelden)$/, SPEL = /\/rpc\/quiz_(vraag|antwoord|uitkomst)$/;
 /** Gaat vaak pas weg op het moment dat je de app verlaat: tot waar je las in een grote groep, en dat je wegging tijdens een quizvraag. Met keepalive komt het ook
  *  aan als je ververst of het tabblad sluit; anders breekt de browser het af. */
 const BIJ_WEGGAAN = /\/rpc\/(gelezen|quiz_antwoord)$/;

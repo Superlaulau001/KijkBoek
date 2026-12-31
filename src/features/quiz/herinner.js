@@ -16,6 +16,8 @@ const MIN = 60_000, DAG = 24 * 60 * MIN, KWARTIER = 15 * MIN;
 export const VERS = 6 * 60 * MIN;
 /** De soort is het laatste cijfer van het nummer van een melding: zo vervangt opnieuw klaarzetten de vorige, en staat er nooit een dubbel. */
 const SOORT = { morgenOpen: 1, bijnaOpen: 2, morgenQuiz: 3, bijnaQuiz: 4, uitslag: 5 };
+/** Bij welke van de twee knoppen hoort de melding met dit nummer? */
+const knopVan = id => (id % 10 <= SOORT.bijnaOpen ? 'opgeven' : 'meedoen');
 
 /** Een dag eerder, op dezelfde kloktijd in Nederland. In het weekend dat de klok verzet wordt, is dat geen 24 uur. */
 export const dagEerder = ms => { const { dag, tijd } = inNederland(ms); return tijdstip(plusDagen(dag, -1), tijd) };
@@ -45,14 +47,15 @@ export function maakHerinner({ w = wekker, b = bron, aan = quizAan, wie = () => 
   let mag = w.kan() ? 'vraag' : 'kanNiet', klaar = '', laatst = -Infinity;
   const wil = () => ({ opgeven: !!lees('quizOpgeven'), meedoen: !!lees('quizMeedoen') });
 
-  /** Klaarzetten wat er nu klaar moet staan. Mag bij elke verandering: gelijk blijft gelijk. */
+  /** Klaarzetten wat er nu klaar moet staan. Mag bij elke verandering: gelijk blijft gelijk. Kennen we de weken nog niet (geen internet), dan gaat alleen weg wat je
+   *  uitzette: anders kreeg je die melding toch nog. */
   function bij() {
     if (mag !== 'aan' || b().voorbeeld) return;
-    const lijst = herinneringen(b().stand(), b().nu(), wil()), sleutel = JSON.stringify(lijst);
-    if (!lijst || sleutel === klaar) return;
+    const wat = wil(), lijst = herinneringen(b().stand(), b().nu(), wat), sleutel = JSON.stringify(lijst || wat);
+    if (sleutel === klaar || !lijst && wat.opgeven && wat.meedoen) return;
     klaar = sleutel;
     const scheef = b().nu() - nu();   // loopt de klok van de telefoon voor of achter, dan komt de melding toch op tijd
-    w.plan(lijst.map(x => ({ ...x, op: x.op - scheef }))).then(gelukt => { if (!gelukt && klaar === sleutel) klaar = '' });
+    (lijst ? w.plan(lijst.map(x => ({ ...x, op: x.op - scheef }))) : w.haalWeg(id => !wat[knopVan(id)])).then(gelukt => { if (!gelukt && klaar === sleutel) klaar = '' });
   }
   /** In het voorbeeld klopt de tijd van de week niet: daar krijg je na een halve minuut één melding, om te zien hoe het werkt. */
   const proef = (q, soort, k) => { if (q) w.plan([melding(q, soort, nu() + 30_000, k)]) };
@@ -65,8 +68,7 @@ export function maakHerinner({ w = wekker, b = bron, aan = quizAan, wie = () => 
     if (mag !== 'aan') return;
     if (!aan()) { klaar = ''; await w.plan([]); return }   // er is geen quiz (meer)
     if (b().voorbeeld || (was === 'aan' && nu() - laatst < VERS)) return;
-    laatst = nu();
-    if (wil().opgeven || wil().meedoen) await b().ververs();
+    const fout = (wil().opgeven || wil().meedoen) && await b().ververs(); if (!fout) laatst = nu();   // mislukt: dan de volgende keer weer, en niet pas na VERS
     bij();
   }
   /** 'Herinner me elke week' aan of uit. Alleen na een tik: iOS vraagt je toestemming. → 'aan', 'uit' of 'magNiet' */

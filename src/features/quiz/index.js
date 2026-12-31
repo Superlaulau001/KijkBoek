@@ -6,7 +6,7 @@ import { keepTop, naar, registerSheetRefresh, topS } from '../../core/sheets.js'
 import { bewaarBestand } from '../../core/share.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
-import { opVoorgrond } from '../../core/levensloop.js';
+import { opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { opRustigMoment } from '../../core/rust.js';
 import { isNative } from '../../core/platform.js';
 import { bijUitloggen } from '../../core/sessie.js';
@@ -79,7 +79,7 @@ registerAttrs({ quizKies: (b, e, nr) => kies(+nr), quizMeld: (b, e, wat) => zetH
 registerSettingsPart('acties', herinnerBlok);
 begin();
 opWijziging(herinner.bij);
-if (isNative()) { const kijk = () => herinner.kijk().then(tekenHerinner); opRustigMoment(kijk, 3000); opVoorgrond(kijk) }
+if (isNative()) { const kijk = () => herinner.kijk().then(tekenHerinner); opRustigMoment(kijk, 3000); opVoorgrond(kijk); opOnline(kijk) }
 opQuizSein(() => { if (quizAan()) bron().kijk({ opnieuw: true }) });   // verzet of afgezegd
 // Snel raten en importeren vanaf de quizpagina: het aantal films dat je zag loopt meteen mee.
 store.subscribe(e => { if ((e.type === 'films' || e.type === 'sync') && topS()?.k === 'quiz') keepTop() });

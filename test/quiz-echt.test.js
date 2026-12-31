@@ -66,6 +66,13 @@ test('meedoen op de tel dat de groep opengaat: loopt onze klok iets voor, dan pr
   assert.equal(syncs, 0, 'de server kende al genoeg films: dan telt elke tel');
   fout = 'dicht'; roep = []; await tik(6000); roep = []; assert.equal((await E.doeMee('q0', true)).fout, 'dicht'); assert.equal(roep.filter(x => x[0] === 'quiz_meedoen').length, 1);
 });
+// Keuring 29 december 2026, nummer 115: dat mag, want nog eens afmelden is voor de server geen fout
+test('afmelden: hapert de server, dan nog twee keer; zonder internet of bij een echt nee niet', async () => {
+  extra = { meedoen: true }; E.kijk(); await stil(); const keren = () => roep.filter(x => x[0] === 'quiz_afmelden').length; roep = []; fout = 'database is moe';
+  let p = E.meldAf('q0'); await stil(); assert.equal(keren(), 1); await tik(500); assert.equal(keren(), 2); fout = null; extra = { meedoen: false }; await tik(500); assert.equal((await p).ok, true); assert.deepEqual([keren(), E.stand().quiz.meedoen], [3, false]);
+  roep = []; fout = 'database is moe'; p = E.meldAf('q0'); for (let i = 0; i < 6; i++) await tik(500); assert.ok((await p).fout); assert.equal(keren(), 3, 'daarna hoor je het');
+  roep = []; fout = 'uitgesloten'; assert.equal((await E.meldAf('q0')).fout, 'uitgesloten'); assert.equal(keren(), 1);
+});
 /** Een server die meteen kijkt hoe het ervoor staat, maar het antwoord op 'hoe staat het ervoor' pas geeft als los() mag. */
 function laatAntwoord() {
   let los; const mag = new Promise(r => { los = r });

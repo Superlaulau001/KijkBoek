@@ -71,6 +71,17 @@ test('valt je internet weg tijdens de film, of komt het pas na het begin terug: 
   await zitOp(65); await internet(false); await wacht(80); assert.deepEqual([film.paused, melding()], [true, 'offline']); await internet(true); assert.deepEqual([film.paused, melding()], [false, '']);
 });
 
+// Keuring 29 december 2026, nummer 119
+test('zolang je zit te wachten en kijkt blijft je scherm aan; na de film niet meer, ook niet als je terugkomt in de browser', async () => {
+  let aan = 0; navigator.wakeLock = { request: async () => { aan++; const s = new EventTarget(); let los = false; s.release = async () => { if (!los) { los = true; aan--; s.dispatchEvent(new Event('release')) } }; return s } };
+  const terug = async () => { for (const fn of opPagina.visibilitychange || []) fn({}); await rust() };
+  try {
+    await zitOp(60); assert.equal(aan, 1); await terug(); assert.equal(aan, 1); await wacht(over() + FILM + 5); assert.deepEqual([film.paused, aan], [false, 1]);
+    film.meld('ended'); await rust(); assert.deepEqual([zit(), aan], [true, 0], 'je zit nog, maar het licht gaat aan'); await terug(); assert.equal(aan, 0);
+    await zitOp(60); assert.equal(aan, 1, 'de volgende film'); await druk('zaalSta'); assert.equal(aan, 0);
+  } finally { delete navigator.wakeLock }
+});
+
 // Keuring 29 december 2026, nummer 46
 test("na 'Neem plaats' is de spatiebalk pauze en weer verder: je staat er niet van op", async () => {
   await zitOp(60); await spatie(); assert.ok(zit(), 'voor de film doet hij niets');
