@@ -73,6 +73,9 @@ export const getypt = (d, veld) => d[VELDEN[veld]] !== undefined;
 /** Wat er in het formulier stond voordat je typte. Een veld waar je nog niet aan kwam, volgt je profiel. */
 export const beginVan = (p, d = {}) => Object.fromEntries(Object.keys(VELDEN).map(v => [v, d.begin && getypt(d, v) ? d.begin[v] : p?.[v] ?? '']));
 
+/** Wat er in het formulier staat (w), zoals het venster het onthoudt. Een veld dat nog is zoals het begon, telt niet als getypt: dat blijft je profiel volgen. */
+export const watGetypt = (w, begin) => Object.fromEntries(Object.entries(VELDEN).map(([v, k]) => [k, begin && w[v] === begin[v] ? undefined : w[v]]));
+
 /**
  * Bewerken. Alleen wat jij veranderde gaat mee (anders dan begin, zie beginVan): paste je op een ander toestel iets anders aan, dan blijft dat zo.
  * Eerst je naam en bio, want die kun je altijd weer veranderen. Je gebruikersnaam komt pas als dat gelukt is: die kan maar eens per 30 dagen.

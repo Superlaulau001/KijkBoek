@@ -15,7 +15,7 @@ const { flags } = await import('../src/flags.js'); Object.assign(flags, { accoun
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js'); zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: null } }) }, from: () => ({ select: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }), rpc: async wat => (['maak_profiel', 'wijzig_gebruikersnaam'].includes(wat) ? maakProfiel() : { data: [], error: null }) }); let maakProfiel = async () => ({ data: null, error: null });
 const { store } = await import('../src/core/store/index.js'), { syncNow } = await import('../src/core/store/sync.js');
 const { back, openSheet, registerSheetRefresh, show, topS, keepTop, closeSheet, sluit } = await import('../src/core/sheets.js'), { registerSheet } = await import('../src/core/router.js'), { dispatch, listen } = await import('../src/core/actions.js'), { onthoudTypen } = await import('../src/core/dom.js');
-const { S, built } = await import('../src/core/shell.js');
+const { S, built } = await import('../src/core/shell.js'), { laadProfiel } = await import('../src/core/gedeeld/profiel.js'), { bewaakVinger } = await import('../src/core/vinger.js');
 await import('../src/features/lijsten/index.js'); const { eraf, vergeetConcept } = await import('../src/features/lijsten/maak-logic.js'); await import('../src/features/instellingen/index.js'); await import('../src/features/account/index.js'); await import('../src/features/mijnprofiel/index.js');
 const html = () => $('#panel').innerHTML, wacht = (ms = 20) => new Promise(r => setTimeout(r, ms));
 const typ = (id, value) => { const e = { type: 'input', target: { id, value, matches: () => false, closest: () => null } }; [...(paneel.input || []), ...(luister.input || [])].forEach(fn => fn(e)) };
@@ -110,6 +110,22 @@ test('je profiel op een ander toestel veranderd: Instellingen en het formulier v
   velden.gebruikersnaam.value = 'laura_2'; typ('pf-gebruikersnaam', 'laura_2'); dispatch('profielOpslaan'); await wacht();
   assert.deepEqual(gestuurd, [{ bio: 'Nieuw' }]); assert.match(html(), /pas gewijzigd.*De rest is wel opgeslagen/); dispatch('profielOpslaan'); await wacht();
   assert.equal(gestuurd.length, 1); assert.match(html(), /pas gewijzigd/); assert.doesNotMatch(html(), /De rest is wel opgeslagen/);
+});
+
+test('lukte alleen je gebruikersnaam niet, dan blijft wat je intussen op je laptop veranderde ook staan als je nog eens opslaat', async t => {
+  const server = { gebruikersnaam: 'laura', weergavenaam: 'Laura', bio: 'Oud', openbaar: true, code: 'abcdefgh' }, gestuurd = [], echt = Date.now; let extra = 120e3; t.mock.method(Date, 'now', () => echt() + extra);
+  const enkel = data => ({ maybeSingle: async () => ({ data, error: null }) }), vak = v => $('#pf-' + v), stuurt = () => gestuurd.splice(0);
+  zetClientVoorTest({ from: () => ({ select: () => enkel({ ...server }), update: w => { gestuurd.push(w); Object.assign(server, w); return { eq: () => ({ select: () => enkel({ ...server }) }) } } }),
+    rpc: async (wat, a) => (a.nieuw === 'sam' ? { data: null, error: { code: 'P0001', message: 'naam-bezet' } } : { data: Object.assign(server, { gebruikersnaam: a.nieuw }), error: null }) });
+  /** Wat er in de vakken staat zodra het venster opnieuw getekend is, zoals in een browser. */
+  const getekend = () => { for (const v of ['gebruikersnaam', 'weergavenaam']) vak(v).value = new RegExp(`id="pf-${v}"[^>]*? value="([^"]*)"`).exec(html())[1]; vak('bio').value = /<textarea[^>]*>([^<]*)</.exec(html())[1] };
+  await laadProfiel(); show({ k: 'profielBewerken' }); getekend(); assert.equal(vak('bio').value, 'Oud'); for (const [v, w] of [['weergavenaam', 'Laura V'], ['gebruikersnaam', 'sam']]) { vak(v).value = w; typ('pf-' + v, w) }
+  server.bio = 'Van de laptop'; dispatch('profielOpslaan'); await wacht(); getekend(); assert.deepEqual(stuurt(), [{ weergavenaam: 'Laura V' }]); assert.match(html(), /De rest is wel opgeslagen/);
+  assert.deepEqual([vak('gebruikersnaam').value, vak('weergavenaam').value, vak('bio').value], ['sam', 'Laura V', 'Van de laptop'], 'wat je typte staat er nog, en waar je niet aan kwam volgt je profiel');
+  vak('gebruikersnaam').value = 'laura_v'; typ('pf-gebruikersnaam', 'laura_v'); dispatch('profielOpslaan'); await wacht(); assert.deepEqual(stuurt(), []); assert.deepEqual([server.gebruikersnaam, server.bio, topS()], ['laura_v', 'Van de laptop', undefined]);
+  // je profiel komt net binnen terwijl je vinger al op 'Opslaan' ligt: het formulier is dan nog niet bijgewerkt
+  show({ k: 'profielBewerken' }); getekend(); vak('weergavenaam').value = 'Laura Vis'; typ('pf-weergavenaam', 'Laura Vis'); server.bio = 'Nog nieuwer'; bewaakVinger(); luister.pointerdown.at(-1)(); await laadProfiel();
+  assert.equal(vak('bio').value, 'Van de laptop'); dispatch('profielOpslaan'); luister.click.at(-1)(); await wacht(); assert.deepEqual(stuurt(), [{ weergavenaam: 'Laura Vis' }]); assert.equal(server.bio, 'Nog nieuwer');
 });
 
 test('Instellingen: is wat wachtte verstuurd, dan staat dat er ook, en is de waarschuwing bij Uitloggen weg', async () => {

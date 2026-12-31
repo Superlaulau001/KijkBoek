@@ -17,7 +17,7 @@ import { registerInstelling } from '../instellingen/lijst.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { laadOpnieuw, ververs, controleerNaam, maak, bewaar, beginVan, huidigProfiel, zetOpenbaar, vernieuwCode, haalCode, vergeetMijnProfiel } from './logic.js';
+import { laadOpnieuw, ververs, controleerNaam, maak, bewaar, beginVan, watGetypt, huidigProfiel, zetOpenbaar, vernieuwCode, haalCode, vergeetMijnProfiel } from './logic.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { opVoorgrond } from '../../core/levensloop.js';
 import { zodraLos } from '../../core/vinger.js';
@@ -52,9 +52,9 @@ registerActions({
   profielOpnieuw() { laadOpnieuw(hertekenInstellingen); hertekenInstellingen() },
   async profielOpslaan() {
     const d = topS(); if (!isFormulier(d) || d.bezig) return;
-    const w = formulierWaarden();
-    Object.assign(d, { naam: w.gebruikersnaam, weergave: w.weergavenaam, bio: w.bio, fout: null, deels: false, bezig: true }); teken();
-    const r = d.k === 'profielMaken' ? await maak(w) : await bewaar(w, d.begin);
+    const w = formulierWaarden(), begin = d.begin;   // zoals het formulier nu is: bij het tekenen neemt d.begin je nieuwste profiel over
+    Object.assign(d, watGetypt(w, begin), { fout: null, deels: false, bezig: true }); teken();
+    const r = d.k === 'profielMaken' ? await maak(w) : await bewaar(w, begin);
     if (r.deels) d.begin = beginVan(huidigProfiel());   // je naam en bio staan er al: die hoeven straks niet nog eens
     if (topS() !== d) {   // intussen ging je terug. Dat het niet lukte moet je wel weten; lukte het, dan vroegen Vrienden en de quizpagina je er nog om
       d.bezig = false;
