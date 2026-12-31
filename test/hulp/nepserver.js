@@ -42,6 +42,8 @@ export function nepServer({ start = Date.parse('2026-12-10T12:00:00Z'), user_id 
         const bestaand = u ? [...t.values()].find(x => x[u] === r[u]) : t.get(r.id);
         const rij = { ...kopie(r), user_id, updated_at: tik() };
         if (bestaand) { rij.id = bestaand.id; rij.created_at = bestaand.created_at }
+        // zoals sync_kijkbeurten: weggelaten = zoals het was, en 'openbaar' telt alleen als het toestel zegt dat jij dat daar koos
+        if (tabel === 'kijkbeurten') { const { openbaar: wil, openbaar_zelf: zelf } = r; delete rij.openbaar_zelf; rij.openbaar = !bestaand ? wil === true : wil == null || (wil && !zelf) ? bestaand.openbaar === true : wil }
         t.set(rij.id, rij);
         return kopie(rij);
       });

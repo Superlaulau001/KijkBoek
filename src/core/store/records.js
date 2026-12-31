@@ -6,11 +6,11 @@
 //   kijkbeurt: {id (uuid), user_id, film_key, d, r, rev, at, + metavelden}
 //   lijst:     {id (uuid), user_id, name, items, at, upd, + metavelden}
 //   voorkeur:  {id (uuid), user_id, name, value, + metavelden}
-// Metavelden: created_at, updated_at, deleted_at (null of ISO-tijd), dirty (0/1).
+// Metavelden: created_at, updated_at, deleted_at (null of ISO-tijd), dirty (0/1). Bij een kijkbeurt ook keuzeOud (metKeuze).
 
 import { naarServer } from './servervorm.js';
 
-const META = ['user_id', 'created_at', 'updated_at', 'deleted_at', 'dirty'];
+const META = ['user_id', 'created_at', 'updated_at', 'deleted_at', 'dirty', 'keuzeOud'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const isUuid = v => typeof v === 'string' && UUID.test(v);
@@ -44,9 +44,10 @@ function zonder(o, velden) {
   return out;
 }
 
-/** Vergelijkt de inhoud van twee records (zonder updated_at en dirty), ongeacht de volgorde van velden. */
+const NIET_INHOUD = new Set(['updated_at', 'dirty', 'keuzeOud']);
+/** Vergelijkt de inhoud van twee records (zonder updated_at, dirty en keuzeOud), ongeacht de volgorde van velden. */
 export function zelfdeInhoud(a, b) {
-  const norm = o => JSON.stringify(Object.keys(o).filter(k => k !== 'updated_at' && k !== 'dirty' && o[k] !== undefined).sort().map(k => [k, o[k]]));
+  const norm = o => JSON.stringify(Object.keys(o).filter(k => !NIET_INHOUD.has(k) && o[k] !== undefined).sort().map(k => [k, o[k]]));
   return norm(a) === norm(b);
 }
 
@@ -61,6 +62,10 @@ export const meta = (user_id, created_at, ts) => ({ user_id, created_at, updated
 // ---------- films en kijkbeurten ----------
 export const filmRecord = (doc, id, m) => ({ ...zonder(doc, ['logs', 'id']), film_id: doc.id, id, ...m });
 export const logRecord = (l, film_key, m) => ({ ...zonder(l, ['id']), id: l.id, film_key, ...m });
+
+/** Koos je hier zelf openbaar of privé? Zo niet, dan komt die keuze nog van de server: keuzeOud = 1, en dan sturen we hem niet mee (servervorm.js). Zette je
+ *  een review op je telefoon privé, dan maakte een nieuw cijfer op je tablet, die dat nog niet wist, hem anders weer openbaar. p = hoe hij hier stond. */
+const metKeuze = (p, rec) => (p && p.openbaar === rec.openbaar && (!p.dirty || p.keuzeOud) ? { ...rec, keuzeOud: 1 } : rec);
 
 /** Kijkbeurt-record → kijkbeurt zoals de schermen hem kennen ({id, d, r, rev, at}). */
 export const logVan = rec => zonder(rec, [...META, 'film_key']);
@@ -117,7 +122,7 @@ export function filmWijzigingen(doc, vorig, user_id, ts) {
   for (const l of doc.logs || []) {
     const p = vorig.logs.get(l.id);
     const rec = logRecord(l, doc.key, meta(user_id, p ? p.created_at : aangemaaktLog(l, ts), ts));
-    if (!p || !zelfdeInhoud(p, rec)) logs.push(rec);
+    if (!p || !zelfdeInhoud(p, rec)) logs.push(metKeuze(p, rec));
   }
   for (const [id, p] of vorig.logs) if (!gezien.has(id) && !p.deleted_at) logs.push(zachtWeg(p, ts));
   if (pf && zelfdeInhoud(pf, film)) return { film: null, logs };

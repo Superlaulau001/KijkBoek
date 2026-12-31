@@ -21,7 +21,7 @@
 // Volgorde: eerst omhoog (wat dirty is), dan omlaag (alles na de cursor). Laatste aankomst bij de server wint. Iets nog eens versturen omdat het antwoord
 // wegviel, is geen nieuwe aankomst: zie onderweg.js.
 import { TABELLEN, VOLGORDE, naarServer, vanServer, controleer, wachtOpServer, SLEUTEL, EIGEN_ID_VANAF } from './servervorm.js';
-import { bijOphalen, zoekLokaal } from './samenvoegen.js';
+import { bijOphalen, naVersturen, zoekLokaal } from './samenvoegen.js';
 import { naWissen } from './records.js';
 import { gat, inGat, hierLater, opnieuwVersturen } from './teruggezet.js';
 import { alleRijen } from './ophalen.js';
@@ -116,8 +116,7 @@ async function omhoog(ctx) {
           for (const [r] of brok) {
             const s = opSleutel.get(sl ? r[sl] : r.id); if (!s) continue;
             const cur = nu.get(r.id); if (!cur) continue;            // intussen echt weg ('Alles wissen'): niets doen
-            const ongewijzigd = cur.updated_at === r.updated_at;
-            schrijf.push({ ...cur, id: s.id, created_at: s.created_at || cur.created_at, ...(ongewijzigd ? { updated_at: s.updated_at, dirty: 0 } : {}) });
+            const na = naVersturen(store, cur, s, cur.updated_at !== r.updated_at); schrijf.push(na); if (na.openbaar !== cur.openbaar) daar++;
             if (s.id !== r.id) weg.push(r.id);
           }
           await lokaal.wissel({ schrijf: { [store]: schrijf }, weg: { [store]: weg } });   // ander id: oud weg en nieuw erin, nooit half

@@ -17,7 +17,7 @@ export const TABELLEN = { films_v3: 'films', logs: 'kijkbeurten', lists: 'lijste
 export const VOLGORDE = ['films_v3', 'logs', 'lists', 'prefs'];
 
 const VAST = ['id', 'created_at', 'deleted_at'];
-const NIET_STUREN = ['user_id', 'updated_at', 'dirty', 'extra'];
+const NIET_STUREN = ['user_id', 'updated_at', 'dirty', 'extra', 'keuzeOud'];
 /** Per store: lokaal veld → kolom op de server. */
 const KOLOMMEN = {
   films_v3: { key: 'key', film_id: 'film_id', custom: 'custom', t: 't', rating: 'rating', watch: 'watch', watchAt: 'watch_at', upd: 'upd', fav: 'fav' },
@@ -69,7 +69,12 @@ export function naarServer(store, rec, { eigenIds } = {}) {
     else if (k in kol) rij[kol[k]] = v;
     else rij.extra[k] = rij[k] = v;
   }
-  if (store === 'logs') rij.d = rij.d || null;   // date-kolom: geen lege tekst
+  if (store === 'logs') {
+    rij.d = rij.d || null;   // date-kolom: geen lege tekst
+    // Openbaar of privé gaat alleen mee als je dat hier zelf koos (records.js, metKeuze), en dan met openbaar_zelf erbij. Een oudere app stuurt altijd mee wat hij
+    // toevallig weet: zonder dat veld maakt de server een privéreview niet openbaar.
+    if (rec.keuzeOud) delete rij.openbaar; else if (typeof rij.openbaar === 'boolean') rij.openbaar_zelf = true;
+  }
   // bigint: een tijdstempel met een fractie (oude of geïmporteerde gegevens) afronden, anders weigert de database hem
   for (const k of HELE_GETALLEN[store] || []) if (typeof rij[k] === 'number' && Number.isFinite(rij[k])) rij[k] = Math.round(rij[k]);
   if (!('deleted_at' in rij)) rij.deleted_at = null;

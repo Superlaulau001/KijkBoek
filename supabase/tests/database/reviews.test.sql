@@ -6,7 +6,7 @@
 -- Draaien: npm run db:test (op het testproject). Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(33);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'a@test.invalid'),
@@ -58,6 +58,12 @@ select is((select openbaar from public.sync_kijkbeurten('[{"id":"a1000000-0000-4
   true, 'opnieuw zonder openbaar (oudere app): de waarde blijft staan');
 select is((select openbaar from public.sync_kijkbeurten('[{"id":"a1000000-0000-4000-8000-000000000002","film_key":"m10","rev":"open","openbaar":false}]')),
   false, 'met openbaar false: weer privé');
+select is((select array[openbaar::text, r::text] from public.sync_kijkbeurten('[{"id":"a1000000-0000-4000-8000-000000000002","film_key":"m10","rev":"open","r":90,"openbaar":true}]')),
+  array['false', '90'], 'een toestel dat nog niet weet dat hij privé is: het cijfer komt aan, de review blijft privé');
+select is((select openbaar from public.sync_kijkbeurten('[{"id":"a1000000-0000-4000-8000-000000000002","film_key":"m10","rev":"open","openbaar":true,"openbaar_zelf":true}]')),
+  true, 'zelf openbaar gekozen: openbaar');
+select is((select openbaar from public.sync_kijkbeurten('[{"id":"a1000000-0000-4000-8000-000000000002","film_key":"m10","rev":"open","openbaar":false}]')),
+  false, 'privé telt altijd, ook van een oudere app');
 select is((select count(*)::int from public.sync_kijkbeurten('[{"id":"a1000000-0000-4000-8000-000000000003","film_key":"m10","openbaar":true},{"id":"a1000000-0000-4000-8000-000000000004","film_key":"m10"}]')),
   2, 'meer rijen in één keer');
 select is((select array_agg(openbaar order by id) from public.kijkbeurten where id in ('a1000000-0000-4000-8000-000000000003', 'a1000000-0000-4000-8000-000000000004')),

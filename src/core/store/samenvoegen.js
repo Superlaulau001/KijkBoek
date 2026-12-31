@@ -38,6 +38,15 @@ export function bijOphalen(store, lokaal, binnen) {
   return { record: vulTmdbAan(store, binnen, lokaal), weg: ander };
 }
 
+/** Een record dat net verstuurd is, met wat de server teruggaf: zijn id, en of je review openbaar of privé is als je dat hier niet zelf veranderde (records.js,
+ *  metKeuze). Zo zie je ook hier dat je hem op een ander toestel privé zette. intussen = je veranderde hier alweer iets, dus hij moet nog een keer mee. */
+export function naVersturen(store, cur, s, intussen) {
+  const uit = { ...cur, id: s.id, created_at: s.created_at || cur.created_at };
+  if (!intussen) { Object.assign(uit, { updated_at: s.updated_at, dirty: 0 }); delete uit.keuzeOud }
+  if (store === 'logs' && !!s.openbaar !== !!cur.openbaar && (cur.keuzeOud || !intussen)) uit.openbaar = !!s.openbaar;
+  return uit;
+}
+
 /** Overzetten terwijl er van dit account hier al iets staat (het lukte eerder niet): de rijen van de server, met wat hier nieuwer is of nog niet verstuurd.
  *  → {rijen, weg}   (weg: id's die hier verdwijnen, zie bijOphalen) */
 export function metHier(store, server, hier) {
