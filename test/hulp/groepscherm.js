@@ -39,5 +39,5 @@ export async function tikOp(attr, waarde) {
   const html = attr.replace(/[A-Z]/g, x => '-' + x.toLowerCase()); assert.ok(beeld().includes(`data-${html}="${waarde}"`), `geen knop ${attr} ${waarde}: ${tekst()}`);
   handle({ dataset: { [attr]: waarde }, getAttribute: () => null }); await rust();
 }
-/** Typen in een veld. */
-export async function typ(id, value) { for (const f of oren.input) f({ target: { id, value } }); await rust() }
+/** Typen in een veld. → wat er daarna in dat veld staat */
+export async function typ(id, value) { const target = { id, value }; for (const f of oren.input) f({ target }); await rust(); return target.value }

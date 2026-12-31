@@ -19,13 +19,13 @@ import { drawFilmKies, zetFilmKies } from './filmkies-screen.js';
 
 const open = k => { const d = topS(); return d && d.k === k ? d : null };
 const mis = f => { feedback('fout'); toast(foutTekst(f)) };
-/** Ophalen, weghalen of stemmen lukte niet (de teksten van foutTekst gaan over versturen). */
-const misAnders = f => { feedback('fout'); toast(f === 'niet-gevonden' ? foutTekst(f) : laadFout(f)) };
+/** Openen, ophalen, weghalen of stemmen lukte niet (de meeste teksten van foutTekst gaan over versturen). */
+const misAnders = f => { feedback('fout'); toast(['niet-gevonden', 'geen-vriend'].includes(f) ? foutTekst(f) : laadFout(f)) };
 
 /** Het gesprek met deze vriend openen. opt: {vervang: dit venster weg, tekst: alvast in het tekstvak}. Staat dat gesprek al onder
  *  dit venster, dan terug daarheen. */
 export async function openGesprek(persoonId, { vervang = false, tekst = '' } = {}) {
-  const van = topS(), r = await bron().openMet(persoonId); if (r.fout) return mis(r.fout);
+  const van = topS(), r = await bron().openMet(persoonId); if (r.fout) return (van?.k === 'chatKies' ? mis : misAnders)(r.fout);   // bij 'Stuur naar…' was je al aan het versturen
   if (topS() !== van) return;   // intussen iets anders geopend of gesloten
   if (tekst) voegConceptToe(r.id, tekst);
   const onder = belowTop();
@@ -85,7 +85,7 @@ registerAttrs({
     feedback(f.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); watchMsg(f); const d = open('gesprek'); if (d) zetBerichten(d);
   },
   stuurFilm: (b, e, v) => stuurFilm(+v)
-}, { account: 'vrienden' });
+}, { account: 'vrienden', wacht: ['chMet', 'berichtWeg', 'stem'] });
 registerActions({
   nieuwGesprek: () => show({ k: 'nieuwGesprek' }),
   stuurBericht: verstuur, gesprekOnder: naarOnder,

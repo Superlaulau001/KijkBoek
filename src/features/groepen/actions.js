@@ -68,7 +68,7 @@ registerActions({
     if (r.fout) return mis(r.fout);
     toast(t('groepen.verlaten')); if (topS() === d) closeSheet();
   }
-}, { account: 'vrienden' });
+}, { account: 'vrienden', wacht: ['groepMaak', 'groepHernoem', 'groepDemp', 'groepVerlaat'] });
 document.addEventListener('input', e => {
   const d = topS(); if (!d) return;
   if (e.target?.id === 'g-naam' && d.k === 'nieuweGroep') { d.naam = e.target.value; zetNieuweGroep(d) }

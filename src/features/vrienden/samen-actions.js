@@ -39,8 +39,8 @@ registerActions({
   /** Er gaat niets vanzelf weg: de vraag staat klaar in het tekstvak. */
   samenVraag() {
     const d = open('vriend'), id = d && samenStand(d.naam).som?.kijken[0]; if (!id) return;
-    openGesprek(d.naam, { tekst: t('vrienden.sam.vraagTekst', { t: titelBij({ id }) }) });
+    return openGesprek(d.naam, { tekst: t('vrienden.sam.vraagTekst', { t: titelBij({ id }) }) });
   },
   persoonOntvriend: () => zekerEnDoe('ontvrienden', id => bron().ontvriend(id), 'ontvriend'),
   persoonBlokkeer: () => zekerEnDoe('blokkeren', id => bron().blokkeer(id), 'geblokkeerd')
-}, { account: 'vrienden' });
+}, { account: 'vrienden', wacht: ['samenVraag', 'persoonOntvriend', 'persoonBlokkeer'] });

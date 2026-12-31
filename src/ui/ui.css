@@ -79,6 +79,9 @@
 .skelet-regel.kort { width: 50%; }
 @keyframes skelet-puls { from { opacity: 1; } to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .skelet .po, .skelet-regel { animation: none; } }
+/* Een knop die op de server wacht (core/actions.js, 'wacht'): je tik is aangekomen, het antwoord is er nog niet. */
+.wacht { animation: skelet-puls var(--duur-puls) ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .wacht { animation: none; opacity: .5; } }
 /* 'Je films komen eraan' (core/onderweg.js): pas als het langer dan een tel duurt, anders flitst het voorbij. */
 .onderweg { animation: onderweg-zien var(--duur-snel) 1s both; }
 @keyframes onderweg-zien { from { visibility: hidden; } }

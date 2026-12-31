@@ -45,7 +45,7 @@ registerActions({
   groepLeden() { const d = open('groepMenu'); if (d) show({ k: 'groepLeden', id: d.id }) },
   lidWeg: () => doeMet('weg', (id, lid) => bron().haalWeg(id, lid)),
   lidBeheerder: () => doeMet('beheerder', (id, lid) => bron().maakBeheerder(id, lid))
-}, { account: 'vrienden' });
+}, { account: 'vrienden', wacht: ['lidWeg', 'lidBeheerder'] });
 registerAttrs({
   /** Een beheerder tikt op iemand: een klein venster over de lijst heen. Veeg je het weg, dan sta je weer waar je was. */
   groepLid(b, e, v) {

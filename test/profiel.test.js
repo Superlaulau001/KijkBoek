@@ -57,7 +57,16 @@ test('naamregels: zoals de server ze opslaat en controleert', () => {
   for (const fout of ['ab', 'film fan', 'filmfan!', 'a'.repeat(21), '']) assert.ok(!naam.naamVormGoed(fout), fout);
   assert.ok(naam.weergaveGoed(' Anna ')); assert.ok(!naam.weergaveGoed('   ')); assert.ok(!naam.weergaveGoed('x'.repeat(41)));
   assert.equal(naam.toonCode('abcdefgh'), 'ABCD-EFGH');
-  assert.equal(naam.leesCode(' abcd-EFGH '), 'abcdefgh');
+  assert.equal(naam.leesCode(' abcd-EFGH '), 'abcdefgh'); for (const c of ['ABCDEFGH', 'abcd efgh', 'ABCD–EFGH', 'a-b-c-d-e-f-g-h']) assert.equal(naam.leesCode(c), 'abcdefgh', c);
+});
+
+test('plakt iemand het hele bericht van "Code delen", dan halen we de code eruit (keuring 29 december 2026, nummer 9)', async () => {
+  for (const taal of ['nl', 'en']) {
+    const { deelTekst } = (await import(`../src/features/mijnprofiel/${taal}.json`, { with: { type: 'json' } })).default, bericht = deelTekst.replace('{app}', 'Fillem').replace('{code}', naam.toonCode('k7mqx2pd'));
+    assert.match(bericht, /K7MQ-X2PD/); for (const s of [bericht, `Hoi!\n${bericht}\nTot zo`, `"${bericht}"`]) assert.equal(naam.leesCode(s), 'k7mqx2pd', s);
+  }
+  assert.notEqual(naam.leesCode('Voeg me toe in Fillem! Mijn code volgt nog.').length, 8, 'geen code in het bericht: dan is het ook geen code');
+  assert.notEqual(naam.leesCode('bel 0612-345678 of 1234-56789').length, 8);
 });
 
 test('profielFout: vaste soorten van de server, ontbrekende tabel = niet-beschikbaar', () => {

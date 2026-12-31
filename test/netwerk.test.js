@@ -55,7 +55,8 @@ test('bij Supabase: iets ophalen en uitloggen mogen korter duren dan versturen',
   assert.equal(limietVoor(u + '/storage/v1/object/authenticated/kaartjes/p1/1.png'), LIMIET.kaartje); assert.equal(limietVoor(u + '/storage/v1/object/kaartjes/p1/1.png'), LIMIET.kaartje); assert.ok(LIMIET.kaartje >= 90e3, 'een kaartje van 2 MB moet er ook met slecht bereik doorheen komen');
   assert.equal(limietVoor(u + '/storage/v1/object/kaartjes/p1/1.png', 'POST'), LIMIET.supabase); assert.equal(limietVoor(u + '/storage/v1/object/authenticated/ontdek/1.webp'), LIMIET.supabaseHaal); assert.equal(limietVoor(u + '/rest/v1/rpc/quiz_prijs', 'POST'), LIMIET.supabaseHaal, 'alleen lezen');
   for (const f of ['quiz_afmelden', 'quiz_kaartje']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.supabase, f);
-  for (const f of ['vraag_vriend', 'maak_groep', 'blokkeer', 'verwijder_bericht']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.supabase, f);
+  // één klein ding waar iemand op staat te wachten: niet een minuut (keuring 29 december 2026, nummers 10, 15 en 19)
+  for (const f of ['vraag_vriend', 'accepteer_vriend', 'verwijder_vriend', 'blokkeer', 'deblokkeer', 'open_gesprek', 'verwijder_bericht', 'maak_groep', 'voeg_toe', 'haal_weg', 'hernoem_groep', 'maak_beheerder', 'verlaat_groep', 'demp']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.supabaseHaal, f);
 });
 
 test('supabase-js herhaalt een mislukte ophaalactie niet zelf: dat doen de sync en de schermen', async t => {

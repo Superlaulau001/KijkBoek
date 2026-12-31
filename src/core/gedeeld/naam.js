@@ -16,5 +16,10 @@ export const weergaveGoed = s => { const n = String(s ?? '').trim().length; retu
 /** Code zoals je hem ziet en doorgeeft: ABCD-EFGH. */
 export const toonCode = c => (c ? String(c).toUpperCase().replace(/^(.{4})(.{4})$/, '$1-$2') : '');
 
-/** Code zoals iemand hem intypt (met streepje, spaties of hoofdletters) → zoals de server hem kent. */
-export const leesCode = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+/** Code zoals iemand hem intypt (met streepje, spaties of hoofdletters) → zoals de server hem kent. Plakte hij het hele bericht van 'Code delen'
+ *  ('Voeg me toe … Mijn code is ABCD-EFGH.'), dan de code die daarin staat. */
+export function leesCode(s) {
+  const tekst = String(s ?? '').toLowerCase(), los = tekst.replace(/[^a-z0-9]/g, '');
+  const erin = los.length > 8 && /(?:^|[^a-z0-9])([a-z0-9]{4})[-–—]([a-z0-9]{4})(?![a-z0-9])/.exec(tekst);
+  return erin ? erin[1] + erin[2] : los;
+}

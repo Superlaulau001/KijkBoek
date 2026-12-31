@@ -7,20 +7,25 @@ import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
 import { avatar } from '../../ui/avatar.js';
+import { leesCode, toonCode } from '../../core/gedeeld/naam.js';
 import { blokStand, laadBlok } from './echt-logic.js';
 import { standHtml, laadFout } from './stand.js';
 
 const tk = (k, v) => t('vrienden.echt.' + k, v);
 
+/** Een code is 9 tekens lang (ABCD-EFGH), maar het hele bericht waar hij in staat moet er ook in passen. */
+const PLAK_MAX = 500;
 /** desc: {code, fout, bezig} */
 export function drawVriendCode(desc) {
   openSheet(`<h3 class="mq">${tk('code.titel')}</h3><div class="sub">${tk('code.uitleg')}</div>
   <label class="lab" for="vr-code">${tk('code.label')}</label>
-  <input class="field" id="vr-code" value="${esc(desc.code || '')}" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD-EFGH">
+  <input class="field" id="vr-code" value="${esc(desc.code || '')}" maxlength="${PLAK_MAX}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD-EFGH">
   <p class="poort-fout" role="alert"${desc.fout ? '' : ' hidden'}>${desc.fout ? tk('fout.' + desc.fout) : ''}</p>
   <div class="acts">${button({ label: tk('code.stuur'), act: 'vriendCodeStuur', variant: 'pri', attrs: desc.bezig ? { disabled: 'disabled' } : {} })}</div>`);
 }
 export const codeWaarde = () => $('#vr-code')?.value ?? '';
+/** Na plakken: staat er meer dan een code, dan alleen de code die erin staat. Zo zie je wat je verstuurt. */
+export function zetCode(veld) { const c = leesCode(veld.value); if (veld.value.trim().length > toonCode(c).length && c.length === 8) veld.value = toonCode(c) }
 
 const blokRij = p => `<li class="nrij">${avatar(p.weergavenaam, p.gebruikersnaam, { maat: 46 })}<span><b>${esc(p.weergavenaam)}</b><small>@${esc(p.gebruikersnaam)}</small></span><button class="ndoe" data-vr-deblok="${esc(p.gebruikersnaam)}">${tk('deblokkeren')}</button></li>`;
 /** herteken: het venster opnieuw tekenen als de lijst binnen is. */

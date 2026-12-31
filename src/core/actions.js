@@ -6,6 +6,7 @@
 // Is er een account voor nodig, zeg dat er dan bij: registerActions({…}, { account: 'lijst' }) voor alles in één keer, of per knop
 // { account: { wadd: 'kijklijst' } }. Kijkt iemand rond zonder account, dan komt in plaats daarvan de vraag om er een te maken (features/bezoek).
 // Schuift na een tik het volgende uit een lijst op die plek (het volgende verzoek), noem die knop dan bij { perStuk: ['vrJa'] }: zie VERSCHOVEN.
+// Wacht een knop op de server en zie je dat nergens, noem hem dan bij { wacht: ['groepMaak'] } en geef de belofte terug: zie WACHT_NA.
 
 /** Zo lang (ms) moet 'Tik nogmaals om …' er staan voordat de tweede tik telt: een snelle dubbeltik is geen ja. */
 export const BEDENKTIJD = 600;
@@ -34,9 +35,21 @@ export async function eenKeer(naam, werk) {
   try { return await werk() } finally { bezig.delete(naam) }
 }
 
+/** Zo lang (ms) mag een knop op de server wachten voordat hij laat zien dat hij bezig is (.wacht in ui/ui.css). Een gewoon antwoord is er eerder: dan zie je er
+ *  niets van. Zonder dit leek je tik niet aangekomen als de verbinding bleef hangen. */
+export const WACHT_NA = 400;
+const attrVan = naam => 'data-' + naam.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
+/** Tot p klaar is. Steeds opnieuw: tekent het scherm zich intussen, dan staat er een nieuwe knop. */
+function laatWachten({ naam, waarde }, p) {
+  const kies = waarde === undefined ? `[data-act="${naam}"]` : `[${attrVan(naam)}="${CSS.escape(waarde)}"]`, knoppen = () => document.querySelectorAll(kies); let aan = false;
+  const klok = setInterval(() => { aan = true; for (const b of knoppen()) { b.classList.add('wacht'); b.setAttribute('aria-busy', 'true') } }, WACHT_NA);
+  p.finally(() => { clearInterval(klok); if (aan) for (const b of knoppen()) { b.classList.remove('wacht'); b.removeAttribute('aria-busy') } });
+}
+
 const ACTIONS = new Map();
 const ATTRS = new Map();
 const PER_STUK = new Set();   // knoppen waarbij de waarde bepaalt om wie of wat het gaat
+const WACHT = new Set();      // knoppen die op de server wachten
 
 let houTegen = () => false;
 /** fn(wat) → true als een knop met account: wat nu niet mag; fn vertelt dan zelf waarom (features/bezoek). */
@@ -52,9 +65,10 @@ function zetErbij(lijst, soort, map, account) {
     lijst.set(naam, wat ? (...a) => (houTegen(wat) ? undefined : fn(...a)) : fn);
   }
 }
-export const registerActions = (map, { account } = {}) => zetErbij(ACTIONS, 'Actie', map, account);
-export function registerAttrs(map, { account, perStuk = [] } = {}) {
-  for (const naam of perStuk) { if (!map[naam]) throw new Error('perStuk voor een onbekende knop: ' + naam); PER_STUK.add(naam) }
+function noem(lijst, soort, map, namen = []) { for (const naam of namen) { if (!map[naam]) throw new Error(soort + ' voor een onbekende knop: ' + naam); lijst.add(naam) } }
+export function registerActions(map, { account, wacht } = {}) { noem(WACHT, 'wacht', map, wacht); zetErbij(ACTIONS, 'Actie', map, account) }
+export function registerAttrs(map, { account, perStuk, wacht } = {}) {
+  noem(PER_STUK, 'perStuk', map, perStuk); noem(WACHT, 'wacht', map, wacht);
   zetErbij(ATTRS, 'Attribuut-actie', map, account);
 }
 
@@ -87,6 +101,8 @@ export function listen(root = document) {
     if (tik && v && nu - v.op < VERSCHOVEN && Math.abs(e.clientX - v.x) <= PLEK && Math.abs(e.clientY - v.y) <= PLEK
       && (k.naam !== v.naam || (PER_STUK.has(k.naam) && k.waarde !== v.waarde))) return;
     const deze = vorige = tik ? { ...k, x: e.clientX, y: e.clientY, op: nu } : null, klaar = () => { deze.op = performance.now() };
-    const uit = k.fn(b, e, k.waarde); if (deze && uit?.finally) uit.finally(klaar);   // finally: gaat er iets mis, dan blijft dat een gewone foutmelding
+    const uit = k.fn(b, e, k.waarde); if (!uit?.finally) return;
+    if (deze) uit.finally(klaar);   // finally: gaat er iets mis, dan blijft dat een gewone foutmelding
+    if (WACHT.has(k.naam)) laatWachten(k, uit);
   });
 }

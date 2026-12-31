@@ -8,7 +8,7 @@ import { t } from '../../core/i18n/index.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import { bron, opWijziging } from './bron.js';
 import { echtAan } from './echt-logic.js';
-import { drawVriendCode, codeWaarde, drawGeblokkeerden, blokInstellingen } from './mensen-screen.js';
+import { drawVriendCode, codeWaarde, zetCode, drawGeblokkeerden, blokInstellingen } from './mensen-screen.js';
 
 const klaar = (k, naam) => toast(t('vrienden.echt.klaar.' + k, { naam }));
 const mis = f => { feedback('fout'); toast(t('vrienden.echt.fout.' + f)) };
@@ -30,7 +30,7 @@ registerAttrs({
   async vrVraag(b, e, v) { const uit = await met(v, () => bron().vraag(v)); if (uit) { if (uit.r.fout) mis(uit.r.fout); else gevraagd(uit.r) } },
   vrIn: (b, e, v) => doe(v, () => bron().intrekken(v), 'ingetrokken'),
   vrDeblok: (b, e, v) => doe(v, () => bron().deblokkeer(v), 'gedeblokkeerd')
-}, { account: 'vrienden', perStuk: ['vrVraag', 'vrIn', 'vrDeblok'] });
+}, { account: 'vrienden', perStuk: ['vrVraag', 'vrIn', 'vrDeblok'], wacht: ['vrVraag', 'vrIn', 'vrDeblok'] });
 registerActions({
   vriendenOpnieuw: () => bron().opnieuw?.(),
   chatsOpnieuw: () => bron().chatsOpnieuw?.(),
@@ -48,4 +48,5 @@ registerActions({
     if (r.fout) { d.fout = r.fout; feedback('fout'); keepTop(); return }
     gevraagd(r); back();
   }
-}, { account: 'vrienden' });
+}, { account: 'vrienden', wacht: ['vriendCodeStuur'] });
+document.addEventListener('input', e => { if (e.target?.id === 'vr-code') zetCode(e.target) });
