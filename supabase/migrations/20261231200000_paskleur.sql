@@ -1,4 +1,4 @@
--- Migratie 50: de kleur van je filmpas (ui/pas.js en features/filmpas in de app).
+-- Migratie 58: de kleur van je filmpas (ui/pas.js en features/filmpas in de app).
 -- Een eigen voorkeur, net als je naam en je foto (migratie 44): een rij in public.voorkeuren die alleen jij kunt lezen (RLS, migratie 1).
 --
 -- paskleur   een nummer. De app heeft nu zeven kleuren; tot en met 99 mag, dan vraagt een nieuwe kleur geen migratie. Een oudere app die een nummer niet kent,

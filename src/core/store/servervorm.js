@@ -31,9 +31,9 @@ const PROFIEL = ['profielfoto', 'profielnaam', 'profielzin'];
 export const SERVER_VOORKEUREN = ['diensten', 'mensen', 'swipeNee', 'mascotte', 'import', ...PROFIEL, 'paskleur'];
 /** Zoveel tekens mogen je naam en je zin hooguit zijn, en je foto als tekst (voorkeuren_profiel, migratie 44). */
 export const PROFIEL_MAX = 40, FOTO_MAX = 200000;
-/** Het hoogste nummer dat de server voor een kleur aanneemt (voorkeuren_paskleur, migratie 50). De app heeft er nu minder: zo vraagt een nieuwe kleur geen migratie. */
+/** Het hoogste nummer dat de server voor een kleur aanneemt (voorkeuren_paskleur, migratie 58). De app heeft er nu minder: zo vraagt een nieuwe kleur geen migratie. */
 export const PASKLEUR_MAX = 99;
-/** Kent de server dit nog niet (migratie 44 en flags.profielSync, of migratie 50 en flags.pasSync)? Dan blijft het nog even alleen op dit toestel. Het blijft wel
+/** Kent de server dit nog niet (migratie 44 en flags.profielSync, of migratie 58 en flags.pasSync)? Dan blijft het nog even alleen op dit toestel. Het blijft wel
  *  als gewijzigd staan, dus het gaat vanzelf mee zodra het kan. */
 export const wachtOpServer = (store, rec) => store === 'prefs' && ((!flags.profielSync && PROFIEL.includes(rec.name)) || (!flags.pasSync && rec.name === 'paskleur'));
 /** Eigen films hebben als id een tijdstempel in ms (film/add.js, import); TMDB-id's zijn veel kleiner. */

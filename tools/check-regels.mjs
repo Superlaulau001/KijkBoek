@@ -192,7 +192,7 @@ if (process.env.RELEASE) {
   if (process.env.RELEASE !== 'website' && !existsSync(join(ROOT, 'supabase/contract', `${VERSION}.json`))) fout('supabase/contract', 0, `release: bewaar eerst wat versie ${VERSION} van de server verwacht (node tools/contract.mjs <map> --bewaar)`);
   if (flags.meten) fout('src/flags.js', 0, 'release: meten moet uit (de opstartmeting is alleen om te testen)');
   if (!flags.profielSync) fout('src/flags.js', 0, 'release: profielSync moet aan (na migratie 44 op het echte project), anders is iemand met een nieuwe telefoon zijn profielfoto, naam en zin kwijt');
-  if (!flags.pasSync) fout('src/flags.js', 0, 'release: pasSync moet aan (na migratie 50 op het echte project), anders is iemand met een nieuwe telefoon de kleur van zijn filmpas kwijt');
+  if (!flags.pasSync) fout('src/flags.js', 0, 'release: pasSync moet aan (na migratie 58 op het echte project), anders is iemand met een nieuwe telefoon de kleur van zijn filmpas kwijt');
   if ((flags.vrienden || flags.reviews || flags.chat) && !flags.melden) fout('src/flags.js', 0, 'release: met vrienden, reviews of chat moet melden aan (Apple-richtlijn 1.2: inhoud van gebruikers kunnen melden)');
   for (const p of ['public/privacy.html', 'public/voorwaarden.html', 'public/spelregels.html']) if (/class="vul"/.test(readFileSync(join(ROOT, p), 'utf8'))) fout(p, 0, 'release: er staan nog in te vullen plekken in (class="vul", bijv. de datum van publicatie)');
   // alleen voor de app op fillem.nl (npm run website:live)

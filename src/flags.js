@@ -87,7 +87,7 @@ export const flags = {
                       // server die voorkeur. In het voorbeeld van Vrienden zie je de gouden stoelen altijd
   profielSync: false, // je profielfoto, je naam en je zin bovenaan je profiel (features/profiel/mij-logic.js) ook op je account bewaren. Aan zodra migratie 44 op het
                       // project staat: eerder kent de server ze niet. Zolang hij uit staat, staan ze alleen op dit toestel; daarna gaan ze vanzelf mee
-  pasSync: false,     // hetzelfde voor de kleur van je filmpas (features/filmpas). Aan zodra migratie 50 op het project staat
+  pasSync: false,     // hetzelfde voor de kleur van je filmpas (features/filmpas). Aan zodra migratie 58 op het project staat
   fouten: true,       // foutmeldingen uit de app tellen op de server (core/fouten.js, migratie 48): geen naam, geen account, geen titels. Kent de server het nog
                       // niet, dan gebeurt er niets. Uit = noodrem
   regioUS: false,     // regio-keuze US (later)
