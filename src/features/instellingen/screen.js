@@ -27,13 +27,14 @@ function tmdbBlok() {
 /** Opnieuw tekenen als dit scherm nog boven staat (je kunt het intussen gesloten hebben). */
 export const hertekenInstellingen = () => { if (topS()?.k === 'settings') keepTop() };
 
-let getoond = '';   // de aantallen zoals ze er nu staan
+let getoond = '';   // wat er nu staat: de aantallen en je diensten
+const watErStaat = () => JSON.stringify([overzicht(), mijnDienstNamen()]);
 /** Er kwamen nieuwe gegevens (een import is klaar, films van een ander toestel, posters). Alleen opnieuw tekenen als er iets anders moet staan. */
-export const verversInstellingen = () => { if (JSON.stringify(overzicht()) !== getoond) keepTop() };
+export const verversInstellingen = () => { if (watErStaat() !== getoond) keepTop() };
 
 /** Je gegevens, en wat andere features toevoegen (je account, je profiel…). */
 function mijnGegevens(desc) {
-  const o = overzicht(); getoond = JSON.stringify(o);
+  const o = overzicht(); getoond = watErStaat();
   return `<p class="small">${t(metAccount() ? 'instellingen.subAccount' : 'instellingen.sub')}</p>
   <div>
   ${kv(t('instellingen.filmsMetCijfer'), o.rated)}
@@ -51,7 +52,7 @@ const wissen = desc => `<div class="acts">${button({ label: wisTekst(desc), act:
   ${metAccount() ? `<p class="small">${t(flags.vrienden ? 'instellingen.wissenAccountVrienden' : 'instellingen.wissenAccountUitleg')}</p>` : ''}`;
 
 export function drawSettings(desc) {
-  const gast = isBezoeker(); if (gast) getoond = JSON.stringify(overzicht());
+  const gast = isBezoeker(); if (gast) getoond = watErStaat();
   openScherm({ titel: t(gast ? 'profiel.instellingen' : 'instellingen.titel') }, `${gast ? '' : mijnGegevens(desc)}
   ${sectieKop(t('instellingen.taalKop'))}
   <div class="seg" style="margin-top:0">${taalKeuzes().map(o => `<button class="${o.aan ? 'on' : ''}" data-taal="${o.k}" aria-pressed="${o.aan}">${o.k === 'auto' ? t('instellingen.taalAuto') : t('instellingen.taalNaam.' + o.k)}</button>`).join('')}</div>

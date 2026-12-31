@@ -149,7 +149,8 @@ store.subscribe(e => {
   S.ver++; tel('store ' + e.type);
   if (e.type === 'wis') return schoonBeginnen();
   if (e.type !== 'sync') return;
-  wantAllDocs(); zodraLos(bijwerken);   // sync: nieuwe films hebben nog TMDB-gegevens nodig
+  wantAllDocs();   // nieuwe films hebben nog TMDB-gegevens nodig
+  queueMicrotask(() => zodraLos(bijwerken));   // pas tekenen als iedereen die luistert zijn deel bijwerkte (je diensten, je favorieten): anders staat er wat er vóór de sync was
 });
 opOnline(() => {
   clearFailed(); wantAllDocs(); laadOpnieuw(); refreshTab(true); refreshSheet();

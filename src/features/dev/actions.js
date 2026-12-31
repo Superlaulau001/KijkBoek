@@ -26,7 +26,7 @@ async function terugzetten(file) {
   // te groot: niet eens inlezen (anders loopt het geheugen vol voordat importBackup het kan weigeren)
   let r;
   try { r = file.size > MAX_BACKUP ? { ok: false, reden: 'teGroot' } : await importBackup(await file.text()) } catch (e) { r = { ok: false, reden: 'mislukt' } }
-  if (!r.ok) { feedback('fout'); toast(r.reden === 'geenBackup' ? t('dev.geenBackup', { app: APP_NAME }) : r.reden === 'geenFilms' ? t('dev.geenFilms') : r.reden === 'teGroot' ? t('dev.teGroot') : t('dev.terugzettenMislukt')); return }
+  if (!r.ok) { feedback('fout'); toast(r.reden === 'geenBackup' ? t('dev.geenBackup', { app: APP_NAME }) : r.reden === 'geenFilms' ? t('dev.geenFilms') : r.reden === 'teGroot' ? t('dev.teGroot') : r.reden === 'eerstOphalen' ? t('dev.eerstOphalen') : t('dev.terugzettenMislukt')); return }
   feedback('gelukt'); toast(t('dev.toegevoegd', { n: r.added }) + (r.updated ? t('dev.bijgewerkt', { n: r.updated }) : '') + (r.lijsten ? t('dev.lijstenTerug', { n: r.lijsten }) : ''));
   wantAllDocs(); render(); if (settingsBoven()) drawTop();
 }

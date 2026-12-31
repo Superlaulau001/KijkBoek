@@ -6,7 +6,7 @@ import { beschrijving } from '../../core/tmdb/map.js';
 import { t, lang } from '../../core/i18n/index.js';
 import { topS } from '../../core/sheets.js';
 import { store, REVIEW_MAX } from '../../core/store/index.js';
-import { filmOf, docOf, docFor, werkkopie, recompute, saveDoc, verwijderFilm, favs, milestones } from '../../core/films.js';
+import { filmOf, docOf, docFor, werkkopie, recompute, saveDoc, verwijderFilm, favs, MAX_FAVS, milestones } from '../../core/films.js';
 import { eigenReviews } from './reviewbronnen.js';
 import { volgConcept, parkeerConcept, vergeetConcept, conceptVan, alOpgeslagen } from './concept.js';
 import { keuzeVan, keuzeVelden } from '../reviews/logic.js';
@@ -142,10 +142,18 @@ export async function toggleWatchId(id) { const d = docFor(filmOf(id)); return a
 
 /** Favoriet aan/uit (max. 4). Geeft 'vol', 'aan', 'uit' of null (mislukt). */
 export async function toggleFav(d) {
-  if (!d.fav && favs().filter(x => x.id !== d.id).length >= 4) return 'vol';
+  if (!d.fav && favs().filter(x => x.id !== d.id).length >= MAX_FAVS) return 'vol';
   const was = d.fav; d.fav = was ? undefined : Date.now();
   if (await saveDoc(d)) return was ? 'uit' : 'aan';
   d.fav = was; return null;
+}
+
+/** Koos je op je telefoon en op je laptop een vierde favoriet voordat ze dat van elkaar wisten, dan zijn het er vijf. De laatst gekozen gaan er weer af, net als
+ *  wanneer je er hier een vijfde bij wilt; elk toestel kiest dezelfde. Pas na een hele ronde van de sync. → de films die geen favoriet meer zijn */
+export function hooguitVier() {
+  const teVeel = favs().slice(MAX_FAVS); teVeel.forEach(d => { d.fav = undefined });
+  if (teVeel.length) store.films.putMany(teVeel, { leegWeg: true }).catch(e => console.warn('Te veel favorieten:', e));
+  return teVeel;
 }
 
 /** Kijkbeurt i verwijderen. Geeft true als het bewaard is. */

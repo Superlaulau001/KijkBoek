@@ -1,7 +1,9 @@
 // Alleen voor de ontwikkelaar (flags.devBackup): backup maken en terugzetten, om gegevens tussen
 // testversies over te zetten. Gebruikers maken nooit zelf een backup (alles staat op hun account).
 import { store, REVIEW_MAX } from '../../core/store/index.js';
-import { keyOf } from '../../core/films.js';
+import { keyOf, favs, MAX_FAVS } from '../../core/films.js';
+import { isLeeg } from '../../core/store/records.js';
+import { LOKAAL } from '../../core/auth/local.js';
 import { toStep, today } from '../../core/format.js';
 import { binnenTijd } from '../../core/netwerk.js';
 import { cacheRaw, cacheSetRaw } from '../../core/cache.js';
@@ -39,6 +41,13 @@ export function cleanDoc(x, eigen = false) {
   return o;
 }
 
+/** Hooguit vier favorieten: wat je nu hebt gaat voor, en dan de oudste uit de backup. Had een film alleen een hartje, dan komt hij niet leeg terug. */
+function metPlek(docs) {
+  const keys = new Set(docs.map(d => d.key)), hier = favs(), had = d => hier.some(x => x.key === d.key), plek = MAX_FAVS - hier.filter(d => !keys.has(d.key)).length;
+  const zonder = new Set(docs.filter(d => d.fav).sort((a, b) => had(b) - had(a) || a.fav - b.fav).slice(Math.max(0, plek)));
+  zonder.forEach(d => { delete d.fav }); return docs.filter(d => !zonder.has(d) || !isLeeg(d));
+}
+
 /** Grootste backup die we inlezen (tekens). Eén film is zo'n 300 tekens: 20 MB is ruim 60.000 films. */
 export const MAX_BACKUP = 20e6;
 
@@ -52,7 +61,7 @@ export const onBackupImport = fn => { extras.push(fn); };
 /**
  * Backup terugzetten (tekst van het bestand). Films worden toegevoegd; bestaat een film al,
  * dan wint de nieuwste versie. Geeft {ok:true, added, updated, lijsten} of {ok:false, reden}
- * (reden: geenBackup | teGroot | geenFilms | mislukt). Bij {ok:false} is er niets veranderd.
+ * (reden: geenBackup | teGroot | geenFilms | eerstOphalen | mislukt). Bij {ok:false} is er niets veranderd.
  */
 export async function importBackup(text) {
   if (typeof text === 'string' && text.length > MAX_BACKUP) return { ok: false, reden: 'teGroot' };
@@ -62,13 +71,15 @@ export async function importBackup(text) {
   if (!data || typeof data !== 'object') return { ok: false, reden: 'geenBackup' };
   const list = (Array.isArray(data) ? data : data.films || data.items || data.docs) || [];
   const perKey = new Map(), eigen = !!data.account && data.account === store.status().gebruiker;   // dezelfde film twee keer in het bestand: de nieuwste telt
-  for (const d of Array.isArray(list) ? list.filter(validDoc).map(x => cleanDoc(x, eigen)) : []) { const p = perKey.get(d.key); if (!p || d.upd > p.upd) perKey.set(d.key, d) }
+  for (const x of Array.isArray(list) ? list.filter(validDoc) : []) { const { key, upd } = cleanDoc(x), p = perKey.get(key); if (!p || upd > p.upd) perKey.set(key, { x, upd }) }
   const ls = Array.isArray(data.lijsten) ? data.lijsten.filter(l => l && l.id && l.name && Array.isArray(l.items)) : [];
   if (!perKey.size && !ls.length) return { ok: false, reden: 'geenFilms' };
   // eerst weten wat er elders gebeurde: deed je daar net 'Alles wissen', dan haalde de volgende ronde ook deze oude films weer weg
   await binnenTijd(store.syncNu(), 8000);
-  const write = []; let added = 0, updated = 0;
-  for (const d of perKey.values()) { const ex = store.films.get(d.key); if (!ex) { added++; write.push(d) } else if (d.upd > (ex.upd || 0)) { updated++; write.push(d) } }
+  // lukte dat niet, dan weten we niet welke kijkbeurten je account al kent (cleanDoc): ze kwamen er dubbel in, ook op de server
+  if (store.status().gebruiker !== LOKAAL.id && !store.isVers()) return { ok: false, reden: 'eerstOphalen' };
+  const write = metPlek([...perKey.values()].map(({ x }) => cleanDoc(x, eigen)).filter(d => { const ex = store.films.get(d.key); return !ex || d.upd > (ex.upd || 0) }));
+  const added = write.filter(d => !store.films.has(d.key)).length, updated = write.length - added;
   try { await store.films.putMany(write); store.askPersist() } catch (e) { return { ok: false, reden: 'mislukt' } }
   let lijsten = 0;
   // een fout in één onderdeel (lijsten, makers, …) mag de rest niet tegenhouden: de films staan er al

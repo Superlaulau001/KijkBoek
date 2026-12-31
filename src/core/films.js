@@ -59,8 +59,10 @@ export function filmOf(id) {
   return d ? { id, t: d.t || (m && m.t) || t('ui.onbekendeFilm'), custom: !!d.custom } : m && m.t ? { id, t: m.t } : { id, t: t('ui.onbekendeFilm') };
 }
 
-/** Je favorieten (maximaal 4), in volgorde van toevoegen. */
-export const favs = () => store.films.all().filter(d => d.fav).sort((a, b) => a.fav - b.fav);
+/** Zoveel favorieten mag je hebben. */
+export const MAX_FAVS = 4;
+/** Je favorieten, in volgorde van toevoegen. */
+export const favs = () => store.films.all().filter(d => d.fav).sort((a, b) => a.fav - b.fav || vgl(a.key, b.key));
 
 /** Alle kijkbeurten, op datum. */
 export const allLogs = () => { const a = []; store.films.all().forEach(d => d.logs.forEach(l => a.push(l))); return a.sort(byDate) };

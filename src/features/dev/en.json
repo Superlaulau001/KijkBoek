@@ -11,6 +11,7 @@
   "geenBackup": "This file isn't a {app} backup",
   "geenFilms": "No films found in this file",
   "teGroot": "This file is too big to be a backup",
+  "eerstOphalen": "Your films need to come from your account first, and that isn't working right now. Try again in a moment.",
   "terugzettenMislukt": "Restoring didn't work",
   "toegevoegd": { "one": "1 film added", "other": "{n} films added" },
   "bijgewerkt": ", {n} updated",
