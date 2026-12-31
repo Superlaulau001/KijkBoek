@@ -36,5 +36,7 @@
   "pauzeKlaar": { "one": "{n} van de {total} films staat al in je films.", "other": "{n} van de {total} films staan al in je films." },
   "verder": "Verder",
   "sluiten": "Sluiten",
-  "gepauzeerd": "Import gepauzeerd: even geen verbinding"
+  "gepauzeerd": "Import gepauzeerd: even geen verbinding",
+  "halen": "Films van Letterboxd halen",
+  "blijftStaan": "Wat je hier al hebt ingevuld, blijft staan"
 }

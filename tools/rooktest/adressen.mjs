@@ -130,7 +130,7 @@ proef('Uitgelogd terwijl je bezig was: na het inloggen terug waar je was. Zelf u
 });
 
 proef('Account verwijderd: dat staat er ook, op het inlogscherm, en terug is de welkomstpagina', { account: true, een: true, begin: films(1) }, async ({ A }) => {
-  await naarTab(A, 'profiel'); await A.ev(`await store.syncNu();await sheet({k:'settings'});click('[data-act="accountVerwijderen"]');await w(800)`);
+  await naarTab(A, 'profiel'); await A.ev(`await store.syncNu();await sheet({k:'instelling',id:'account'});click('[data-act="accountWeg"]');await tot(()=>$('#panel [data-act="accountVerwijderen"]'));click('[data-act="accountVerwijderen"]');await w(800)`);
   const n = A.geladen; await A.ev(`click('[data-act="accountVerwijderen"]')`); await A.opnieuw(n); await A.ev(poort);
   gelijk('het bericht', await A.ev(`const e=$('#p-melding');return [e.hidden,e.textContent.length>20,store.films.all().length,localStorage.getItem('kb-account')]`), [false, true, 0, null]);
   await op(A, '/', ''); await terug(A); await A.ev(opWelkom);

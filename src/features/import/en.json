@@ -36,5 +36,7 @@
   "pauzeKlaar": { "one": "{n} of {total} films is already in your films.", "other": "{n} of {total} films are already in your films." },
   "verder": "Continue",
   "sluiten": "Close",
-  "gepauzeerd": "Import paused: no connection for a moment"
+  "gepauzeerd": "Import paused: no connection for a moment",
+  "halen": "Get your films from Letterboxd",
+  "blijftStaan": "Anything you've already filled in here stays"
 }

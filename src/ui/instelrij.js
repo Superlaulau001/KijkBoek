@@ -15,6 +15,9 @@ export const instelRij = ({ icoon, tekst, onder, waarde, attr = '', pijl = true,
 /** Een rustige knop met alleen tekst, onder de knop waar het om gaat ('Nieuwe code', 'Toch niet'). */
 export const instelLink = ({ tekst, attr }) => `<button class="irlink" ${attr}><span>${esc(tekst)}</span></button>`;
 
+/** Hoe het ervoor staat, bovenaan een pagina: een ring (af = met een vinkje), een zin, en eronder een paar regels uitleg. */
+export const instelStand = ({ af, titel, regels }) => `<div class="irstand">${ringHtml({ maat: 26, af })}<div><p>${esc(titel)}</p>${regels.filter(Boolean).map(r => `<p class="irsuitleg">${esc(r)}</p>`).join('')}</div></div>`;
+
 /** Een groep regels. Tussen twee groepen staat een lijn. */
 export const instelGroep = html => (html ? `<div class="irgroep">${html}</div>` : '');
 /** Een lijn tussen twee stukken van een pagina. */

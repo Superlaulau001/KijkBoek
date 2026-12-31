@@ -3,9 +3,9 @@
 .irlijn { height: 1px; margin: 6px 0; border: 0; background: var(--kleur-lijn); } .irkeuzes + .irlijn { margin-top: 10px; }
 /* Icoon, naam, waarde, pijl. Te weinig plek? Dan komt de naam eerst op twee regels, en pas als dat niet genoeg is wordt de waarde korter. Een woord breekt
    nooit doormidden. */
-.irij { display: grid; grid-template-columns: auto minmax(min-content, 1fr) fit-content(55%) auto; align-items: center; width: 100%; min-height: 52px; padding: var(--ruimte-1) 0; text-align: left; } .irij.hoog { min-height: 62px; padding: var(--ruimte-2) 0; }
+.irij { display: grid; grid-template-columns: auto minmax(min-content, 1fr) minmax(0, max-content) auto; align-items: center; width: 100%; min-height: 52px; padding: var(--ruimte-1) 0; text-align: left; } .irij.hoog { min-height: 62px; padding: var(--ruimte-2) 0; }
 .irij > * { grid-row: 1; } .irij > .irtekst { grid-column: 2; } .iricoon { grid-column: 1; margin-right: 14px; color: var(--kleur-accent); } .iricoon svg { display: block; width: 25px; height: 25px; }
-.irtekst { flex: 1; min-width: 0; } .irnaam { display: block; width: fit-content; max-width: 100%; } .irtekst small { display: block; margin-top: 1px; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); text-wrap: pretty; }
+.irtekst { flex: 1; min-width: 0; } .irnaam { display: block; width: fit-content; max-width: 100%; } .irtekst small { display: block; margin-top: 1px; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); text-wrap: pretty; overflow-wrap: anywhere; }
 .irwaarde { grid-column: 3; min-width: 0; margin-left: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); } .irwaarde.bw-stil { overflow: visible; }
 .irpijl { grid-column: 4; margin-left: var(--ruimte-2); color: var(--kleur-rand); } .irpijl svg { display: block; width: 19px; height: 19px; }
 a.irij { color: inherit; text-decoration: none; } .irij[aria-expanded="false"] + .irblok { display: none; }
@@ -13,6 +13,9 @@ a.irij { color: inherit; text-decoration: none; } .irij[aria-expanded="false"] +
 .irblok li > :is(button, b) { display: grid; place-items: center; min-height: 44px; color: var(--kleur-accent); font-weight: 600; font-size: var(--tekst-sm); }
 .irlink { display: block; width: 100%; min-height: 48px; margin-top: 6px; color: var(--kleur-accent); font-weight: 600; font-size: var(--tekst-sm); text-align: center; } .irlink > span { display: inline-block; }
 .irij.rood :is(.iricoon, .irnaam) { color: var(--kleur-fout); } .irij[aria-disabled="true"] { opacity: .55; }
+.irij[aria-busy="true"] { opacity: 1; }
+.irstand { display: flex; gap: 14px; padding: 2px 0 12px; } .irstand > svg { flex: none; } .irstand > div { min-width: 0; } .irstand p { margin: 0; font-weight: 600; } .irstand .irsuitleg { margin-top: 1px; color: var(--kleur-tekst-zacht); font-weight: 400; font-size: var(--tekst-sm); text-wrap: pretty; }
+.irstand + .irlijn { margin-top: 0; }
 /* Een keuze met een rondje, een vakje om aan te vinken, en een schakelaar */
 .irkeuze { display: flex; align-items: center; gap: var(--ruimte-4); width: 100%; min-height: 58px; padding: var(--ruimte-2) 0; text-align: left; } .irkeuze .irnaam { font-weight: 600; }
 .irvakken { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--ruimte-5); margin-top: 10px; }

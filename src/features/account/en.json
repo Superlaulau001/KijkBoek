@@ -106,5 +106,9 @@
     "onzeker": "We didn't get an answer. If your account is gone, you'll notice. Is everything still here later? Then try again."
   },
   "project": "Database",
-  "testproject": "Test project (dev server only)"
+  "testproject": "Test project (dev server only)",
+  "stand": { "veilig": "Everything is safe in your account", "films": "Your films are safe in your account", "wacht": { "one": "1 change isn't in your account yet", "other": "{n} changes aren't in your account yet" }, "wachtUitleg": { "one": "It goes there by itself once you have internet.", "other": "They go there by themselves once you have internet." } },
+  "eerstDownloaden": "Download my data first",
+  "bewaard": "Saved",
+  "weg": { "onder": "Your account and everything in it", "vraag": "Delete your account?", "films": "All your films, stars and lists", "uitleg": "This can't be undone. You can make a new account afterwards. Also remove the app from your other devices: until then a copy stays there." }
 }

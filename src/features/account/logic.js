@@ -87,6 +87,10 @@ export { uitloggen, ingelogd, nietVerstuurd, waaromWacht, verwijderAccount };
 
 /** Hoeveel wijzigingen de server blijvend weigert (laatste sync-ronde), en die weggooien (core/store). */
 export const geweigerd = () => store.status().geweigerd || 0;
+/** Heeft de server al je films, cijfers en lijsten? Dan kan er nog wel iets van een ander onderdeel wachten (core/wachten.js). */
+export const filmsBinnen = () => !store.status().nietVerstuurd;
+/** Komen je films nog van de server? '' = alles is hier al eens opgehaald, anders 'bezig' of 'mislukt'. */
+export const nogOphalen = () => store.nogOphalen();
 export const gooiGeweigerdWeg = () => store.gooiGeweigerdWeg();
 
 /** 'Mijn gegevens downloaden': het bestand (JSON) en of het volledig is. → {blob, naam, volledig} */

@@ -19,6 +19,10 @@
     "opKijklijstGezet": "Added to your watchlist",
     "aanLijstToevoegen": "Add to list",
     "opnieuwProberen": "Try again",
+    "gaatWeg": "This goes",
+    "blijft": "This stays",
+    "tikNog": "Tap once more",
+    "tochNiet": "Never mind",
     "storing": {
       "traag": {
         "titel": "Opening is taking a while",

@@ -5,3 +5,7 @@
 .icode { margin: 2px 0 6px; font-weight: 700; font-size: var(--tekst-3xl); letter-spacing: .02em; } .icode > span { display: inline-block; } .icodedeel { margin-top: 18px; }
 .iklein { margin: 12px 0 0; color: var(--kleur-tekst-zacht); font-size: var(--tekst-xs); }
 .itmdb { display: block; width: 96px; height: 41px; margin: 2px 0 12px; } .itmdb ~ .irlijn { margin-top: 16px; }
+/* Een pagina met helemaal onderaan nog één regel ('Account verwijderen'): daar loop je niet zomaar tegenaan. 59 = de hoogte van de kopbalk. */
+.lang:has(> .ipag > .ivol) { display: grid; min-height: calc(100% - 59px - var(--veilig-boven)); } .ipag:has(> .ivol) { display: grid; }
+.ivol { display: flex; flex-direction: column; justify-content: space-between; gap: var(--ruimte-6); }
+@media (min-width: 700px) { html.groot .lang:has(> .ipag > .ivol) { min-height: 0; } }

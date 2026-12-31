@@ -4,6 +4,7 @@ import { APP_NAME } from '../../app.config.js';
 import { $ } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
+import { instelRij } from '../../ui/instelrij.js';
 import { an, daarna, mag, naElkaar } from '../../ui/beweeg/basis.js';
 import { afRing, ringHtml, vulRing } from '../../ui/beweeg/ring.js';
 import { DUUR, VAART } from '../../ui/beweeg/stappen.js';
@@ -17,17 +18,21 @@ const goudRegel = g => (g ? `<p class="small"><b class="goudzin">${t('import.gou
 const uitleg = (stijl = '') => `<p class="small"${stijl}>${t('import.uitleg')}</p><p class="small">${t('import.erin', { app: APP_NAME })}</p>`;
 const goudVak = tekst => `<div class="goudvak">${goudenStoel()}<p>${tekst}</p></div>`;
 
+/** De regel op 'Je films en gegevens': opent het begin hieronder. */
+export const lbRegel = () => instelRij({ icoon: 'filmplus', tekst: t('import.halen'), onder: t('import.blijftStaan'), hoog: true, attr: 'data-act="lbStart"' });
+/** Het oude scherm (flags.instellingenLijst uit). */
 export const lbDeel = () => `${sectieKop(t('import.kop'))}
   ${uitleg(' style="margin-top:0"')}
   ${goudRegel(goudVooraf())}
   <div class="acts"><button class="btn" data-act="lbimport">${t('import.knop')}</button></div>`;
 
-/** Het begin, als klein venster over de quizpagina. De stoel en wat je ervoor moet doen staan daar al, vlak naast de knop: hier dus alleen nog of een oud bestand
- *  ook telt. fout: je vorige bestand werd niets (een sleutel uit nl.json). Dan staat hier waarom, met de knop voor een ander bestand. */
-export function drawLbStart({ fout } = {}) {
+/** Het begin, als klein venster over de quizpagina of over Instellingen. Op de quizpagina staan de stoel en wat je ervoor moet doen al vlak naast de knop: daar dus
+ *  alleen nog of een oud bestand ook telt (stoelGezien). fout: je vorige bestand werd niets (een sleutel uit nl.json). Dan staat hier waarom, met de knop voor een
+ *  ander bestand. */
+export function drawLbStart({ fout, stoelGezien } = {}) {
   const g = !fout && goudVooraf();
   openSheet(`<h3 class="mq">${t('import.kop')}</h3>${fout ? `<p class="poort-fout" role="alert">${t('import.' + fout)}</p>` : ''}
-  ${g === 'eerder' ? goudRegel(g) : ''}
+  ${g === 'eerder' || !stoelGezien ? goudRegel(g) : ''}
   ${uitleg()}
   <div class="acts"><button class="btn pri" data-act="lbimport">${t('import.knop')}</button></div>`);
 }

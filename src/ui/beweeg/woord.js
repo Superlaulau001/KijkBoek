@@ -46,5 +46,8 @@ export function wordtWoord(el, was, { wacht = 0, duur } = {}) {
   return past && el.scrollWidth <= el.clientWidth ? erna(el, wacht) : Promise.resolve();
 }
 
+/** Opnieuw tekenen, en wat er op deze plekken stond gaat over in wat er nu staat. zoek() → [element of niets, …], elke keer in dezelfde volgorde. */
+export function tekenWoorden(zoek, teken) { const erna = zoek().map(el => onthoudKnop(el)); teken(); zoek().forEach((el, i) => el && erna[i]?.(el)) }
+
 /** Een knop met alleen een woord erin, die ook van kleur verandert ('Vraag' wordt 'Intrekken'). Gebruik hem als onthoudWoord. */
 export function onthoudKnop(knop) { const woord = onthoudWoord(knop), kleur = onthoudKleur(knop); return nieuw => { kleur(nieuw); return woord(nieuw) } }

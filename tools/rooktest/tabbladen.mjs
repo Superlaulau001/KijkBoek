@@ -169,7 +169,7 @@ proef('B sliep terwijl in A iemand anders inlogde: niets van het ene account bij
 });
 
 proef('Alles wissen in A: ook weg in B, en B zet niets terug', { account: true, begin: eenFilm(90) }, async ({ A, B, server }) => {
-  await B.ev(`await open(603)`); await A.ev(`await sheet({k:'settings'});click('[data-act="wipe"]');await w(700);click('[data-act="wipe"]');await tot(()=>!store.films.all().length)`);
+  await B.ev(`await open(603)`); await A.ev(`await sheet({k:'instelling',id:'films'});click('[data-act="opnieuwBeginnen"]');await tot(()=>$('#panel [data-act="wipe"]'));click('[data-act="wipe"]');await w(700);click('[data-act="wipe"]');await tot(()=>!store.films.all().length)`);
   await B.ev(`await tot(()=>!store.films.all().length);await store.syncNu();await w(200)`); await A.ev(`await store.syncNu()`);
   gelijk('server', server.tabellen.films.size, 0); gelijk('toestel', await B.ev(`const o=await toestel();return o.films.length+o.logs.length`), 0);
   await B.ev(`await inMenu('watch');await tot(()=>film(603)?.kijklijst)`); await A.ev(`await tot(()=>film(603)?.kijklijst)`);

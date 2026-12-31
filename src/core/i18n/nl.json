@@ -19,6 +19,10 @@
     "opKijklijstGezet": "Op je kijklijst gezet",
     "aanLijstToevoegen": "Aan lijst toevoegen",
     "opnieuwProberen": "Opnieuw proberen",
+    "gaatWeg": "Dit gaat weg",
+    "blijft": "Dit blijft",
+    "tikNog": "Tik nog een keer",
+    "tochNiet": "Toch niet",
     "storing": {
       "traag": {
         "titel": "Openen duurt lang",

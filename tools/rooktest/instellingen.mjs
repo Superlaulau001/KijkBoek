@@ -73,6 +73,36 @@ proef('Meldingen: aan en uit, en de lijst zegt of je er krijgt', async ({ A }) =
   await terug(A); gelijk('op de lijst', await A.ev(waarde('meldingen')), 'Uit');
 }, { vlaggen: [] });
 
+const ACT = act => `const k=$('#panel [data-act="${act}"]');return k&&(k.querySelector('.irnaam')||k).textContent`, dubbel = async (t, act) => { await klik(t, `#panel [data-act="${act}"]`); await tot(t, 'eerst een vraag', ACT(act), 'Tik nog een keer'); await sleep(700); await klik(t, `#panel [data-act="${act}"]`) };
+proef('Je films en gegevens: alles staat op je account, en downloaden zegt hoe ver het is', async ({ A, wereld }) => {
+  const stand = `return [$('#panel .irstand b, #panel .irstand .irnaam')?.textContent,$('#panel .irsuitleg')?.textContent]`; await A.ev(`navigator.canShare=()=>false`); await naarLijst(A); const films = await A.ev(waarde('films')); if (!/^\d+ films$/.test(films)) throw new Error('op de lijst staat: ' + films);
+  await naarPagina(A, 'films'); await tot(A, 'veilig', `return $('#panel .irstand').textContent.includes('veilig op je account')`, true); if (!(await A.ev(`return $('#panel .irstand').textContent`)).includes(films)) throw new Error('de telling is anders dan op de lijst: ' + await A.ev(stand));
+  gelijk('rust', await A.ev(ACT('mijnGegevens')), 'Mijn gegevens downloaden'); await A.ev(`window.__zag=[];new MutationObserver(()=>{const n=$('#panel [data-act="mijnGegevens"] .irnaam')?.firstChild.data;if(n&&n!==__zag.at(-1))__zag.push(n)}).observe($('#panel'),{childList:true,subtree:true,characterData:true})`);
+  await klik(A, '#panel [data-act="mijnGegevens"]'); await tot(A, 'en weer rust', `return __zag`, ['Gegevens ophalen…', 'Bewaard', 'Mijn gegevens downloaden']);
+  // er wacht iets omdat er geen internet is, en dan komt dat terug terwijl je kijkt
+  const ring = `const s=$('#panel .irstand');return [s.querySelector('.bw-ring').classList.contains('af'),s.querySelector('p').textContent.replace(/^\\d+ wijziging(en)? staa[nt]/,'… staat')]`; A.geenNet = true; await A.ev(`const d=store.films.all()[0];await store.films.put({...d,rating:42});(await import('/src/core/sheets.js')).keepTop()`);
+  await tot(A, 'er wacht iets', ring, [false, '… staat nog niet op je account']); await plaat(A, 'wacht'); A.geenNet = false; await A.ev(`store.syncNu()`); await tot(A, 'en nu niet meer (haar naam wacht nog op de server)', ring, [true, 'Je films staan veilig op je account']);
+});
+
+proef('Opnieuw beginnen: het venster vertelt wat weggaat, en je naam en je account blijven', async ({ A, wereld }) => {
+  await A.ev(`await store.prefs.set('profielnaam','Laura de Wit')`); await naarLijst(A); await naarPagina(A, 'films'); await klik(A, '#panel [data-act="opnieuwBeginnen"]'); await op(A, '/instellingen/films', 'settings instelling:films opnieuwBeginnen'); await tot(A, 'de vraag', `return $('#panel h3').textContent`, 'Opnieuw beginnen?'); await plaat(A, 'opnieuw');
+  const n = await A.ev(`return store.films.all().filter(d=>d.logs.length).length`); gelijk('wat weggaat', await A.ev(`return $('#panel .bvlijst.weg li').textContent`), `${n} films, met je sterren en je dagboek`); gelijk('wat blijft', await A.ev(`return $('#panel .bvlijst.blijft li').textContent`), 'Je account, je naam en je vrienden');
+  await klik(A, '#panel [data-act="back"]'); await op(A, '/instellingen/films', 'settings instelling:films'); gelijk('toch niet: alles is er nog', await A.ev(`return store.films.all().filter(d=>d.logs.length).length`), n); await sleep(400);
+  await klik(A, '#panel [data-act="opnieuwBeginnen"]'); await sleep(500); await dubbel(A, 'wipe'); await op(A, '/instellingen/films', 'settings instelling:films'); await tot(A, 'melding', TOAST, 'Alles gewist'); gelijk('leeg', await A.ev(`return [store.films.all().length,store.lists.all().length,store.prefs.get('profielnaam','')]`), [0, 0, 'Laura de Wit']);
+  gelijk('op de server', wereld.servers[LAURA.id].tabellen.films.size, 0); await tot(A, 'nog steeds ingelogd, en het staat veilig', `return $('#panel .irstand').textContent.includes('Er staat nog niets in.')`, true); await terug(A); gelijk('op de lijst', await A.ev(waarde('films')), '0 films');
+});
+
+proef('Opnieuw beginnen zonder internet: er gaat niets weg, en dat staat er', async ({ A }) => {
+  await naarLijst(A); await naarPagina(A, 'films'); const n = await A.ev(`return store.films.all().length`); await klik(A, '#panel [data-act="opnieuwBeginnen"]'); await sleep(500); A.geenNet = true; await dubbel(A, 'wipe'); await tot(A, 'de knop kan weer', ACT('wipe'), 'Alles wissen');
+  gelijk('niets weg', await A.ev(`return store.films.all().length`), n); if (!/niet gelukt|niets gewist/i.test(await A.ev(TOAST))) throw new Error('melding: ' + await A.ev(TOAST)); A.geenNet = false;
+});
+
+proef('Account verwijderen: op zijn eigen pagina, met een eigen venster', async ({ A, wereld }) => {
+  await naarLijst(A); gelijk('je adres', await A.ev(waarde('account')), LAURA.email); await naarPagina(A, 'account'); gelijk('geen opnieuw beginnen hier', await A.ev(`return !!$('#panel [data-act="opnieuwBeginnen"]')`), false);
+  await klik(A, '#panel [data-act="accountWeg"]'); await op(A, '/instellingen/account', 'settings instelling:account accountWeg'); await tot(A, 'de vraag', `return $('#panel h3').textContent`, 'Account verwijderen?'); await plaat(A, 'verwijderen'); const n = A.geladen; await dubbel(A, 'accountVerwijderen'); await A.opnieuw(n); await tot(A, 'de poort', `return !$('#poort').hidden&&!!$('#p-melding')&&!$('#p-melding').hidden`, true);
+  if (!wereld.gevraagd.includes('POST /functions/v1/account-verwijderen')) throw new Error('de server heeft niets gehoord');
+});
+
 /** Wat niet te raken is (lager dan 44), wat er buiten het scherm of buiten zijn regel valt, en wat er twee keer hetzelfde heet. */
 const NET = `const p=$('#panel'),mis=[],kop=$('#panel .kopbalk').getBoundingClientRect().top-p.getBoundingClientRect().top;if(p.scrollTop||Math.abs(kop)>.5)mis.push('begint niet bovenaan: '+p.scrollTop+' '+kop);for(const k of p.querySelectorAll('button,a,[role="switch"]')){const r=k.getBoundingClientRect();if(!r.width)continue;const n=(k.getAttribute('aria-label')||k.textContent).trim().slice(0,30);if(!n)mis.push('geen naam');if(r.height<43.5)mis.push(n+': '+Math.round(r.height)+' hoog');
   if(r.left<-.5||r.right>innerWidth+.5)mis.push(n+': buiten beeld');for(const x of k.querySelectorAll('.irnaam,.irwaarde,small')){const q=x.getBoundingClientRect();if(q.right>r.right+.5||(x.scrollWidth>x.clientWidth+1&&!x.matches('.irwaarde')))mis.push(n+': tekst past niet')}const nm=k.querySelector('.irnaam')?.firstChild;if(nm?.data){const m=nm.data.split(' ').sort((a,b)=>b.length-a.length)[0],b=document.createRange(),i=nm.data.indexOf(m);b.setStart(nm,i);b.setEnd(nm,i+m.length);if(b.getClientRects().length>1)mis.push(n+': een woord breekt af')}}if(p.scrollWidth>p.clientWidth+1)mis.push('schuift opzij');return mis`;

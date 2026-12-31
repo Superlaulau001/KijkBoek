@@ -105,7 +105,7 @@ Instellingen eerst: daar verandert niets aan de server, en de pas heeft er daarn
 
 - [x] **1. Hoofdscherm van Instellingen**, achter een nieuwe vlag, met de lijst en wat er gekozen is.
 - [x] **2. De pagina's erachter**: wie ziet je films, meldingen, streamingdiensten, taal, jouw code, over Fillem, en Beheer.
-- [ ] **3. Je films en gegevens, en Account**: opnieuw beginnen en verwijderen met het venster dat vertelt wat weggaat.
+- [x] **3. Je films en gegevens, en Account**: opnieuw beginnen en verwijderen met het venster dat vertelt wat weggaat.
 - [ ] **4. Wachtwoord en e-mailadres veranderen.** Het e-mailadres blijft uit tot het mailsjabloon op de server staat.
 - [ ] **5. De pas als onderdeel**, los van het account maken: leeg, ingevuld, open, met de zeven kleuren.
 - [ ] **6. Account maken in drie stappen**, met de code, onthouden waar je was, te jong, en een bezette naam na de code.
