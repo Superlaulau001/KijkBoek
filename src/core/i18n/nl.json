@@ -23,6 +23,10 @@
     "blijft": "Dit blijft",
     "tikNog": "Tik nog een keer",
     "tochNiet": "Toch niet",
+    "pas": {
+      "naam": "Je filmpas", "leegNaam": "Je naam", "leegGebruikersnaam": "gebruikersnaam", "sinds": "Sinds {d}", "iedereen": "Te zien voor iedereen", "vrienden": "Alleen voor vrienden", "kleurVan": "Kleur van je pas",
+      "kleur": { "1": "Zeegroen", "2": "Staalblauw", "3": "Paars", "4": "Oudroze", "5": "Wijnrood", "6": "Nachtblauw", "7": "Grijsblauw" }
+    },
     "storing": {
       "traag": {
         "titel": "Openen duurt lang",

@@ -36,6 +36,7 @@
   --radius-sm: 5px;   /* affiche */
   --radius-md: 8px;
   --radius-lg: 10px;   /* veld, tegel, melding */
+  --radius-pas: 14px;  /* je filmpas (ui/pas.js) */
   --radius-xl: 16px;   /* bericht in een gesprek */
   --radius-rond: 99px;
 
@@ -51,6 +52,7 @@
   --duur-opening: .8s;      /* van de spoel naar het eerste scherm (opening.css) */
   --duur-opening-kort: .4s; /* idem, op de website */
   --duur-puls: 1.1s;        /* plaatshouders tijdens het laden */
+  --duur-pas: .28s;         /* je filmpas krijgt een andere kleur (ui/pas.css) */
   --duur-draai: .8s;        /* het draaiende teken in een knop, zolang er iets loopt (ui/doeknop.js) */
   --ease: ease;
   --duur-schuif: .2s; --ease-schuif: cubic-bezier(.32, .06, .55, 1);   /* het zoekveld dat omhoog schuift als je erin tikt (features/zoeken/veld.js): vlot weg, zacht tot stilstand */
@@ -187,5 +189,9 @@
   --baan-13: #52548B; --baan-tekst-13: #E8ECF5; --baan-balk-13: #404176;
   /* het affiche van een lijst (features/lijsten): acht kleuren om uit te kiezen, met `tekst` en `tekst-op-helder` erop. De eerste is die van je kijklijst */
   --lijst-1: #403757; --lijst-2: #17444A; --lijst-3: #784A63; --lijst-4: #346178; --lijst-5: #573038; --lijst-6: #244055; --lijst-7: #4D5C6F; --lijst-8: #59294E;
+  /* je filmpas (ui/pas.js): zeven van die kleuren, in de volgorde waarin je ze kiest. Die van je kijklijst doet niet mee. Erop staat `tekst`; wat je nog niet invulde
+     is een stap zachter, en een lege plek een stap donkerder */
+  --pas-1: var(--lijst-2); --pas-2: var(--lijst-4); --pas-3: var(--lijst-8); --pas-4: var(--lijst-3); --pas-5: var(--lijst-5); --pas-6: var(--lijst-6); --pas-7: var(--lijst-7);
+  --kleur-pas-zacht: rgba(232, 236, 245, .66); --kleur-pas-vak: rgba(10, 14, 24, .28);
   color-scheme: dark;
 }

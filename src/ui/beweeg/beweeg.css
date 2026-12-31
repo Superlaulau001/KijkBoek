@@ -27,6 +27,10 @@
 .bw-vlucht { position: fixed; z-index: 40; pointer-events: none; } .bw-vlucht-hoog, .bw-vlucht-maat { width: 100%; height: 100%; }
 .bw-vlucht-maat > * { box-shadow: 0 8px 18px var(--kleur-schaduw); } .bw-affiche { overflow: hidden; width: 100%; height: 100%; border-radius: 8px; } .bw-affiche .po { display: block; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
 
+/* De onderrand van de pas die openklapt (pas.js), en eronder nog niets. Dat begint pas bij de ronde hoeken: anders zie je bovenaan de rand een lijntje */
+.bw-pas { position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; } .bw-pasleeg { position: absolute; left: 0; right: 0; bottom: 0; background: var(--pas-gat, var(--kleur-achtergrond)); }
+.bw-pasrand { position: relative; box-sizing: border-box; padding: 0 18px; border-radius: 0 0 var(--radius-pas) var(--radius-pas); background: var(--pas); } .bw-pasrand .pasvoet { margin-top: 0; }
+
 /* De ring die een vinkje wordt (ring.js) */
 .bw-ring { overflow: visible; fill: none; } .bw-ring :is(circle, path, g) { transform-origin: 14px 14px; }
 .rspoor { stroke: var(--ring-spoor); stroke-width: var(--dik); } .rdraai { transform: rotate(-90deg); }

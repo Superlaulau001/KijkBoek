@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { AVATAR_KLEUREN } from '../src/ui/avatar.js';
 import { BANEN } from '../src/features/ontdek/makers.js';
 import { KLEUREN } from '../src/features/lijsten/affiche-logic.js';
+import { PAS_KLEUREN } from '../src/ui/pas.js';
 
 const css = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8');
 const waarde = naam => { const m = css.match(new RegExp(`--${naam}:\\s*(#[0-9A-Fa-f]{6})`)); assert.ok(m, '--' + naam); return m[1] };
@@ -26,6 +27,15 @@ test('elke tekstkleur is leesbaar op het vlak waar hij op staat', () => {
   // de gouden stoel: een naam blijft leesbaar, en jouw gele kopje valt erop op
   for (const v of ['zaal-goud', 'zaal-goud-dicht']) assert.ok(contrast(kleur('ander'), waarde(v)) >= 4.5, `ander op ${v}`);
   assert.ok(contrast(kleur('jij'), waarde('zaal-goud')) >= 3, 'jouw gele kopje valt op tegen een gouden stoel');
+});
+
+test('op elke kleur van je filmpas is de tekst goed leesbaar', () => {
+  const [, r, g, b, a] = css.match(/--kleur-pas-zacht: rgba\((\d+), (\d+), (\d+), ([.\d]+)\)/).map(Number), over = v => '#' + [r, g, b].map((x, i) => Math.round(x * a + parseInt(v.slice(1 + 2 * i, 3 + 2 * i), 16) * (1 - a)).toString(16).padStart(2, '0')).join('');
+  const kleuren = [...css.matchAll(/--pas-(\d): var\(--(lijst-\d)\)/g)]; assert.deepEqual(kleuren.map(m => +m[1]), Array.from({ length: PAS_KLEUREN }, (_, i) => i + 1)); assert.ok(!kleuren.some(m => m[2] === 'lijst-1'), 'die is van je kijklijst');
+  for (const [, n, van] of kleuren) {
+    const v = waarde(van); assert.ok(contrast(kleur('tekst'), v) >= 4.5, `tekst op pas-${n}: ${contrast(kleur('tekst'), v).toFixed(1)}`);
+    assert.ok(contrast(over(v), v) >= 3, `'Je naam' op pas-${n}: ${contrast(over(v), v).toFixed(1)}`);   // staat ook boven het veld eronder
+  }
 });
 
 test('een naam op een gouden stoel blijft leesbaar in het licht van de zaal', () => {

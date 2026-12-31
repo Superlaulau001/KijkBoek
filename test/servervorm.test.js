@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { naarServer, vanServer, controleer, TABELLEN, VOLGORDE, SERVER_VOORKEUREN, PROFIEL_MAX, FOTO_MAX } from '../src/core/store/servervorm.js';
+import { naarServer, vanServer, controleer, TABELLEN, VOLGORDE, SERVER_VOORKEUREN, PROFIEL_MAX, FOTO_MAX, PASKLEUR_MAX } from '../src/core/store/servervorm.js';
 
 const ID = '0b8f3c1e-4d2a-4f6b-9c7d-1a2b3c4d5e6f', ID2 = '1c9f4d2e-5e3b-4a7c-8d8e-2b3c4d5e6f70';
 const META = { user_id: 'lokaal', created_at: '2026-01-02T03:04:05.000Z', updated_at: '2026-12-10T10:00:00.000Z', deleted_at: null, dirty: 1 };
@@ -83,6 +83,10 @@ test('je foto, je naam en je zin: dezelfde maten en namen als in de laatste migr
   const namen = laatste('constraint voorkeuren_naam\n').match(/constraint voorkeuren_naam\s+check \(name in \(([^)]*)\)/)[1].match(/\w+/g);
   assert.deepEqual(namen.sort(), [...SERVER_VOORKEUREN].sort(), 'de database kent precies deze voorkeuren');
   const maten = laatste('add constraint voorkeuren_profiel').match(/<= (\d+)/g).map(m => +m.slice(3)); assert.deepEqual(maten, [FOTO_MAX, PROFIEL_MAX]);
+  // de kleur van je filmpas: hetzelfde patroon als in de database
+  const vorm = new RegExp(laatste('add constraint voorkeuren_paskleur').match(/~ '([^']+)'/)[1]);
+  for (const n of [1, 7, 9, 10, PASKLEUR_MAX, 0, PASKLEUR_MAX + 1, -3, 2.5]) assert.equal(p('paskleur', n), vorm.test(String(n)), String(n));
+  assert.deepEqual([p('paskleur', null), p('paskleur', '4'), p('paskleur', [4])], [true, false, false]);
 });
 
 test('naarServer: tijdstempel met een fractie wordt een heel getal (bigint)', () => {

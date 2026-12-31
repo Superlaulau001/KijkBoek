@@ -38,7 +38,7 @@ test('het privacybeleid noemt ook wat alleen op je toestel blijft staan', () => 
 
 test('het privacybeleid noemt elke voorkeur die naar de server gaat', () => {
   // Komt er een soort voorkeur bij, zet hem dan ook in public/privacy.html (nl en en) en in deze lijst. Het maatje staat uit (flags.mascotte).
-  const woord = { diensten: ['streamingdiensten', 'streaming services'], mensen: ['favoriete makers', 'favourite makers'], swipeNee: ["'Niet gezien'", "'Not seen'"], mascotte: ['', ''], profielfoto: ['profielfoto', 'profile photo'], profielnaam: ['een naam of een zin bovenaan', 'a name or a line at the top'], profielzin: ['een naam of een zin bovenaan', 'a name or a line at the top'], import: ['hoeveel films je importeerde', 'how many films you imported'] };
+  const woord = { diensten: ['streamingdiensten', 'streaming services'], mensen: ['favoriete makers', 'favourite makers'], swipeNee: ["'Niet gezien'", "'Not seen'"], mascotte: ['', ''], profielfoto: ['profielfoto', 'profile photo'], profielnaam: ['een naam of een zin bovenaan', 'a name or a line at the top'], profielzin: ['een naam of een zin bovenaan', 'a name or a line at the top'], import: ['hoeveel films je importeerde', 'how many films you imported'], paskleur: ['de kleur van je filmpas', 'the colour of your film pass'] };
   assert.deepEqual(Object.keys(woord).sort(), [...SERVER_VOORKEUREN].sort());
   for (const [nl, en] of Object.values(woord)) { assert.ok(taal('nl').split(nl).length > 2, nl + ': bij Voorkeuren of Films, en bij de download'); assert.ok(taal('en').split(en).length > 2, en) }
   assert.match(taal('nl'), /andere leden je naam, je gebruikersnaam en of je een gouden stoel hebt/); assert.match(taal('en'), /whether you have a golden seat/);   // dat zien anderen eraan

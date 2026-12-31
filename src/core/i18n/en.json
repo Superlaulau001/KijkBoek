@@ -23,6 +23,10 @@
     "blijft": "This stays",
     "tikNog": "Tap once more",
     "tochNiet": "Never mind",
+    "pas": {
+      "naam": "Your film pass", "leegNaam": "Your name", "leegGebruikersnaam": "username", "sinds": "Since {d}", "iedereen": "Visible to everyone", "vrienden": "Friends only", "kleurVan": "Colour of your pass",
+      "kleur": { "1": "Sea green", "2": "Steel blue", "3": "Purple", "4": "Dusty pink", "5": "Wine red", "6": "Night blue", "7": "Grey blue" }
+    },
     "storing": {
       "traag": {
         "titel": "Opening is taking a while",

@@ -2,6 +2,7 @@
 // Volgorde = volgorde van registreren. Zie docs/nieuwe-functie.md om een feature toe te voegen.
 import './instellingen/index.js';
 import './mijnprofiel/index.js';   // fase 2 (S1): 'Profiel' in Instellingen (flags.vrienden), boven 'Account'
+import './filmpas/index.js';       // je filmpas: de kleur en je vier films (de kaart zelf: ui/pas.js)
 import './vrienden/index.js';      // tab Vrienden; hier zodat 'Geblokkeerde mensen' in Instellingen onder 'Profiel' staat (S2)
 import './welkom/index.js';    // website: de voorkant als je niet bent ingelogd (flags.welkom), en 'Fillem is even dicht' (de noodknop, core/dicht.js), ook in de iOS-app
 import './account/index.js';   // fase 1: inlogpoort en 'Account' in Instellingen (flags.accounts)

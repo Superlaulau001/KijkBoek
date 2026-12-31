@@ -13,6 +13,8 @@ const { openFilm } = await import('../src/features/film/actions.js'), { cur, ope
 const echt = globalThis.setTimeout, even = ms => new Promise(r => echt(r, ms)), concept = () => JSON.parse(mem.get('kb-concept') || '[]').map(x => x[1]);
 const K1 = '00000000-0000-4000-8000-000000000001', K2 = '00000000-0000-4000-8000-000000000002', beurt = o => ({ id: K1, d: '2026-01-01', r: 60, rev: 'eerste', at: 1, ...o }), film = (id, ...logs) => store.films.put({ key: 'm' + id, id, t: 'Film ' + id, custom: false, rating: 60, watch: false, logs });
 const typ = (rev, id = 'rev') => sein('input', { id, value: rev }), op = id => store.films.get('m' + id).logs[0];
+/** Wachten tot het zover is, hooguit 2 seconden: op een drukke computer duurt bewaren soms langer. */
+const tot = async klaar => { for (let i = 0; i < 200 && !klaar(); i++) await even(10) };
 /** Zolang de klok stilstaat: ms verder, en wat dan bewaard wordt ook echt laten aankomen. */
 const verder = async ms => { mock.timers.tick(ms); await even(15) };
 const zicht = async stand => { document.visibilityState = stand; sein('visibilitychange'); await even(15) };
@@ -46,10 +48,10 @@ test('de pagina was weg voordat de aanpassing bij je films stond: bij het openen
   noteerAanpassing(d, { ...d.logs[0] }, { r: 60, rev: 'verbeterd', d: '2026-01-01' });
   await film(10, beurt({ r: 80 }), beurt({ id: K2, d: '2026-02-02', at: 2 }));   // intussen een ander cijfer, op je telefoon
   mem.set('kb-concept', mem.get('kb-concept').replace(/]$/, `,["iemand:10#${K2}",{"key":"m10","id":"${K2}","rev":"x","was":{"rev":"eerste"},"nu":{"rev":"van een ander account"}}]]`));
-  await store.init(); await even(30); const nu = store.films.get('m10').logs; assert.deepEqual([nu[0].rev, nu[0].r, nu[1].rev], ['verbeterd', 80, 'eerste']);
+  await store.init(); await tot(() => concept().length === 1); const nu = store.films.get('m10').logs; assert.deepEqual([nu[0].rev, nu[0].r, nu[1].rev], ['verbeterd', 80, 'eerste']);
   assert.deepEqual(concept().map(x => x.rev), ['x'], 'die van het andere account wacht op dat account');
   // de kijkbeurt is intussen weggehaald: dan komt hij niet terug
-  noteerAanpassing(d, d.logs[0], { rev: 'te laat' }); await film(10, beurt({ id: K2, d: '2026-02-02', at: 2 })); await store.init(); await even(30);
+  noteerAanpassing(d, d.logs[0], { rev: 'te laat' }); await film(10, beurt({ id: K2, d: '2026-02-02', at: 2 })); assert.equal(concept().length, 2); await store.init(); await tot(() => concept().length === 1);
   assert.deepEqual(store.films.get('m10').logs.map(l => l.id), [K2]); assert.equal(concept().length, 1);
 });
 

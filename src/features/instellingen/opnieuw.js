@@ -13,7 +13,7 @@ export function watWeg() { const o = overzicht(); return { films: o.gezien, lijs
 export const vanJou = () => (metAccount() ? ['account', (heeft('profielnaam') || bekendProfiel()) && 'naam', heeft('profielfoto') && 'foto', flags.vrienden && 'vrienden'].filter(Boolean) : []);
 
 /* Het wissen haalt al je eigen gegevens weg, ook je voorkeuren (wis_alles op de server). Wat over jou gaat en niet over je films, zetten we daarna weer neer. */
-const OVER_JOU = ['profielnaam', 'profielzin', 'profielfoto'];
+const OVER_JOU = ['profielnaam', 'profielzin', 'profielfoto', 'paskleur'];
 function onthoudJou() {
   const was = OVER_JOU.map(naam => [naam, store.prefs.get(naam, '')]).filter(([, v]) => v), diensten = [...SERV];
   return async () => { for (const [naam, v] of was) await store.prefs.set(naam, v); if (diensten.length) setServ(diensten) };

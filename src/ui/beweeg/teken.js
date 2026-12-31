@@ -19,6 +19,9 @@ function lostOp({ kopie, kleur, x, y, b, h }, knop, vak, duur, wacht) {
 }
 const verschijnt = (el, duur, wacht = 0) => an(el, [WEG, HIER], duur, { wacht: wacht + duur * .22 });
 
+/** Iets dat er net bij gekomen is, komt tevoorschijn als een teken. */
+export const verschijn = el => { if (el && mag()) verschijnt(el, DUUR.teken) };
+
 /** Vóór het tekenen: const erna = onthoudTeken(knop). Erna: erna(knop), dezelfde knop of de nieuwe op die plek. Bleef het teken gelijk, dan gebeurt er niets.
  *  vak = de plek voor het teken (selector), als er ook wel eens geen teken staat. */
 export function onthoudTeken(knop, { duur = DUUR.teken, vak } = {}) {
