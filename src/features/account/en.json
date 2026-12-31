@@ -30,6 +30,8 @@
   "anderAdres": "Different email address",
   "terug": "Back to log in",
   "opslaan": "Save and log in",
+  "doet": { "inloggen": "Logging in…", "registreren": "Creating account…", "code": "Checking code…", "vergeten": "Sending code…", "nieuw": "Saving…" },
+  "binnen": "Logged in",
   "fout": {
     "email": "That email address doesn't look right.",
     "leeg": "Enter your password.",

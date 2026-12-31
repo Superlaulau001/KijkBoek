@@ -9,6 +9,7 @@ import { zodraLos } from '../../core/vinger.js';
 import { SW, fill, openState, closeState, act, undo } from './logic.js';
 import { swDraw, swPaint, swTags } from './screen.js';
 import { halveBij } from '../../ui/stars.js';
+import { onthoudGetal } from '../../ui/beweeg/teken.js';
 import { feedback } from '../../core/feedback/index.js';
 
 let terug = null;   // VoiceOver en het toetsenbord: na het sluiten weer op de knop waarmee je begon, of op de titel als die knop weg is (je hebt genoeg films)
@@ -19,7 +20,7 @@ const eronder = () => { S.ver++; render(false); refreshSheet() };
 /** Opnieuw tekenen vervangt alle kaarten en knoppen. De kaart die je sleepte is er dan niet meer: anders telt een latere tik voor een film die je niet koos.
  *  Met VoiceOver of het toetsenbord blijf je op dezelfde knop, zodat je door kunt met de volgende film. Ligt er een andere bovenop, dan hoor je welke. */
 const teken = () => {
-  drag = null; const focus = onthoudFocus($('#swipe')), was = ligt; swDraw(); focus?.(); ligt = SW.items[0] || null;
+  drag = null; const focus = onthoudFocus($('#swipe')), was = ligt, erna = onthoudGetal($('#swipe .swtop b')); swDraw(); erna($('#swipe .swtop b')); focus?.(); ligt = SW.items[0] || null;
   if (ligt && ligt !== was && SW.open && focusKnop()) zeg(ligt.t);
 };
 /** Er kwamen films bij (of juist niet: een fout). Niet terwijl je een kaart sleept, en ook niet terwijl hij wegvliegt: dan sprong hij terug. Vliegt hij weg,

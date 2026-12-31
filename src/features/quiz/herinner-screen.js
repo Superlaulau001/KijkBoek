@@ -10,6 +10,6 @@ export function herinnerBlok() {
   if (!quizAan() || !herinner.kan()) return '';
   const { stand, mij } = bron().stand(); if (stand === 'ok' && !isSpeler(mij)) return '';
   const s = herinner.staat(), tk = k => t('quiz.herinner.' + k);
-  const rij = k => `<button class="kv qmeld" role="switch" aria-checked="${s[k]}" aria-label="${tk(k)}" data-quiz-meld="${k}"><span>${tk(k)}</span><b>${tk(s[k] ? 'aan' : 'uit')}</b></button>`;
+  const rij = k => `<button class="kv qmeld" role="switch" aria-checked="${s[k]}" aria-label="${tk(k)}" data-quiz-meld="${k}"><span>${tk(k)}</span><i class="qschuif"></i></button>`;
   return `${sectieKop(tk('kop'))}${rij('opgeven')}${rij('meedoen')}<p class="small">${tk(s.magNiet ? 'magNiet' : 'uitleg')}</p>`;
 }

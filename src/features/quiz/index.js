@@ -1,5 +1,6 @@
 // Feature quiz: de filmquiz van de week (docs/plan-quiz.md; hoe het in elkaar zit: docs/ontwerp/quiz/techniek.md). De kaart staat bij Vrienden, in het deel
 // Groepen, en opent de quizpagina. Met flags.quiz de echte quiz, anders bij het voorbeeld van Vrienden de voorbeeldquiz (flags.quizDemo). Zie bron.js.
+import { $ } from '../../core/dom.js';
 import { genavigeerd, registerRoute, registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { keepTop, naar, registerSheetRefresh, topS } from '../../core/sheets.js';
@@ -15,6 +16,7 @@ import { store } from '../../core/store/index.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
+import { schakel } from '../../ui/beweeg/vak.js';
 import { toonPagina } from '../account/screen.js';
 import { opQuizSein } from '../chat/logic.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
@@ -50,9 +52,10 @@ registerRoute('quiz', open);   // een tik op een melding (main.js)
 /** Wat er over de herinneringen in beeld staat opnieuw tekenen: de quizpagina of Instellingen. */
 const tekenHerinner = () => { if (['quiz', 'settings'].includes(topS()?.k)) keepTop() };
 async function zetHerinner(wat, wel) {
-  const r = await (wat === 'opgeven' ? herinner.zetOpgeven(wel) : herinner.zetMeedoen(wel));
+  const was = herinner.staat()[wat], r = await (wat === 'opgeven' ? herinner.zetOpgeven(wel) : herinner.zetMeedoen(wel));
   if (r === 'magNiet') { feedback('fout'); toast(t('quiz.herinner.magNiet')) } else if (wat === 'opgeven' && r === 'aan' && bron().voorbeeld) toast(t('quiz.herinner.voorbeeld'));
-  tekenHerinner();
+  tekenHerinner(); const nu = herinner.staat()[wat];
+  if (nu !== was) schakel($(`#panel :is([data-quiz-meld="${wat}"], [data-act="quizHerinner"]) .qschuif`), nu);
 }
 registerActions({
   /** De quizpagina openen: van de kaart, uit de groepschat, of uit het voorbeeld. */

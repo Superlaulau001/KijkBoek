@@ -6,6 +6,8 @@ import { render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
+import { daarna, mag, naElkaar } from '../../ui/beweeg/basis.js';
+import { DUUR, VAART } from '../../ui/beweeg/stappen.js';
 import { cur, toggleWatch, toggleFav, openInvoer, sluitInvoer } from './logic.js';
 import { menuStaat, zetGezien, haalGezienWeg, wegSoort } from './gezien.js';
 import { werkMenuBij } from './menu.js';
@@ -19,6 +21,13 @@ async function inMenu(doe) {
   werkMenuBij(c, r === 'weg');
 }
 
+/** De vakken en regels komen vlak na elkaar omhoog, terwijl het menu nog schuift. Je kunt ze meteen aantikken. 'Klaar' staat onderaan en komt op zijn plek: schuivend viel hij even half buiten de rand. */
+function komOp() {
+  const m = $('#panel .fmenu'); if (!m || !mag()) return; m.classList.add('komt');
+  daarna(naElkaar(m.querySelectorAll('.gezien > .fmster, .fmvak, .fmrij, .fmdeel > button, .fmklaar'), (i, el) => [{ opacity: 0, transform: el.matches('.fmklaar') ? 'scale(.94)' : 'translateY(42px)' }, { opacity: 1, transform: 'none' }],
+    { duur: DUUR.menu, stap: DUUR.menuStap, wacht: 60, vaart: VAART.venster }), () => m.classList.remove('komt'));
+}
+
 /** Een kijkbeurt van vandaag erbij: de eerste keer, of nog een keer. */
 async function zetErbij(c) {
   await nuBewaren(); const r = await zetGezien(c); if (!r) return;
@@ -28,7 +37,7 @@ async function zetErbij(c) {
 
 registerActions({
   /** De ronde knop: het menu komt over de pagina heen. */
-  filmMenu() { const c = cur(); if (!c || c.menu) return; nuBewaren(); show({ k: 'filmMenu', cur: menuStaat(c.f.id), over: true }) },
+  filmMenu() { const c = cur(); if (!c || c.menu) return; nuBewaren(); show({ k: 'filmMenu', cur: menuStaat(c.f.id), over: true }); komOp() },
   gezien: () => inMenu(async c => {
     if (!c.log) return zetErbij(c);
     const soort = wegSoort(c);

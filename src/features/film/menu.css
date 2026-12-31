@@ -1,5 +1,6 @@
 /* Het menu van een film (menu.js): komt van onder in beeld na een tik op de ronde knop. Een groot scherm heeft extra regels in groot.css. */
 .panel:has(> .fmenu) { padding: 8px 0 calc(var(--bot) + 18px); }
+.fmenu.komt { overflow: clip; }   /* de vakken komen net van onder de rand: het venster krijgt daar geen schuifbalk van */
 
 /* de sterren: het venster groeit naar boven, dus de knoppen eronder blijven onder je vinger staan */
 .fmster { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s cubic-bezier(.4, 0, .6, 1), visibility 0s .3s; }

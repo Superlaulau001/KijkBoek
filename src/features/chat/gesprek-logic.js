@@ -7,6 +7,12 @@ export function zoekMensen(lijst, q) {
   const w = norm(q || '').replace(/^@/, ''); if (!w) return lijst;
   return lijst.filter(p => norm(p.naam).includes(w) || norm(p.gebruikersnaam || '').includes(w));
 }
+/** Gesprekken op naam: eerst van wie of welke groep het is, dan de groepen waar iemand met die naam in zit. naam(gesprek) = hoe het in de lijst heet. */
+export function zoekGesprekken(lijst, q, naam) {
+  const w = norm(q || ''); if (!w) return lijst;
+  const heet = lijst.filter(l => norm(naam(l)).includes(w)), erin = l => l.groep?.leden?.some(p => !p.jij && norm(p.naam).includes(w));
+  return [...heet, ...lijst.filter(l => !heet.includes(l) && erin(l))];
+}
 /** Woorden die in hun eentje niets zeggen: 'De Filmkijker' is niet 'De', en 'J. Jansen' niet 'J.'. */
 const LOS = /^(?:de|den|der|het|een|van|von|the|la|le|el|mr|mrs|dr|dj|.|[^\p{L}\p{N}]+)\.?$/iu;
 /** Hoe je iemand kort noemt als er weinig plek is: zijn eerste woord. */

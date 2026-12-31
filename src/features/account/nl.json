@@ -30,6 +30,8 @@
   "anderAdres": "Ander e-mailadres",
   "terug": "Terug naar inloggen",
   "opslaan": "Opslaan en inloggen",
+  "doet": { "inloggen": "Even inloggen…", "registreren": "Account maken…", "code": "Code controleren…", "vergeten": "Code sturen…", "nieuw": "Opslaan…" },
+  "binnen": "Ingelogd",
   "fout": {
     "email": "Dat e-mailadres klopt niet.",
     "leeg": "Vul je wachtwoord in.",

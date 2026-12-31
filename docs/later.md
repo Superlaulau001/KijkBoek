@@ -332,3 +332,7 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 
 - Wie de app al had in de opslag van vóór versie 3 (alleen als webapp, dus alleen Laurens' testopstellingen) houdt na 'Alles wissen' een onzichtbaar archief op het toestel (`core/store/local.js`).
 - Website: wie rondkijkt, een account maakt en de pagina ververst voor de code is ingevuld, staat weer als bezoeker in de app. Eén tik op 'Inloggen' brengt het codescherm terug (`core/sessie.js`, `begin`).
+
+## Bewegingen (31 december 2026)
+
+- **Een lijst op een laptop, met een toetsenbord:** in het naamveld van een lijst (`textarea#ln`) en in 'Typ een film om hem erbij te zetten' (`input#lerbij`) zie je niet dat je erin staat, behalve aan de knipperende streep. Geef ze dezelfde rand als de andere velden. Gevonden met `tools/rooktest/toegankelijk.mjs` (`lijst-nieuw` en `lijst-naam`); was al zo in 13.55.

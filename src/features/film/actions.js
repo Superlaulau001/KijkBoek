@@ -6,10 +6,14 @@ import { S, render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
 import { mascotte } from '../../ui/mascotte.js';
+import { zelfde } from '../../ui/beweeg/basis.js';
+import { onthoudTeken } from '../../ui/beweeg/teken.js';
+import { onthoudVak } from '../../ui/beweeg/vak.js';
 import { cur, filmState, bewaar, automatisch, aanpasVelden, toggleWatchId, openInvoer, sluitInvoer, deleteLog, deleteFilm, eigenReviews } from './logic.js';
 import { drawKeep, werkAchterBij } from './screen.js';
 import { werkMenuBij } from './menu.js';
 import { watchMsg, zetWadd } from './parts.js';
+import { onthoudVlucht } from './vlucht.js';
 import { EERST } from './tijdlijn.js';
 import { bijCijfer } from './stars.js';
 import { addSave } from './add.js';
@@ -41,8 +45,8 @@ export const meldMijlpaal = m => toast(t('film.mijlpaal', { m: klein(m.lbl) }), 
 registerAttrs({
   open: (b, e, v) => openFilm(+v || v),
   async wadd(b, e, v) {
-    const d = await toggleWatchId(+v); if (!d) return;
-    feedback(d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); watchMsg(d); zetWadd(b, !!d.watch); if (S.tab !== 'browse') render();
+    const vertrek = onthoudVlucht(b, +v), d = await toggleWatchId(+v); if (!d) return; const weer = zelfde(b, `[data-wadd="${+v}"]`), erna = onthoudTeken(b);
+    feedback(d.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); watchMsg(d); zetWadd(b, !!d.watch); if (S.tab !== 'browse') render(); erna(weer()); if (d.watch) vertrek();
   },
   // een oudere kijkbeurt: tik op de datum toont of verbergt 'Aanpassen' en 'Verwijderen'
   kbOpen(b, e, v) { const c = cur(); if (!c) return; c.open = c.open === +v ? null : +v; c.confirm = null; drawKeep() },
@@ -109,8 +113,9 @@ opAchtergrond(() => { const c = straks?.c; if (c && automatisch(c)) nuBewaren(no
 
 // Openbare review of alleen voor mij (S4). Openbaar zonder profiel: eerst een gebruikersnaam kiezen (sheet profielMaken);
 // terug op het filmscherm bewaart naProfiel() de keuze. Bestaat de review al, dan meteen bewaren.
+const KEUZE = '#panel .rv-keuze .on';
 function zetKeuze(c, open) {
-  c.openbaar = open; drawKeep();
+  const erna = onthoudVak($(KEUZE)); c.openbaar = open; drawKeep(); erna($(KEUZE));
   if (c.rev.trim()) bewaarStraks(c, open ? 'openbaar' : 'prive', 0);
 }
 registerAttrs({

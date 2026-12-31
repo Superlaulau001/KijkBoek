@@ -1,6 +1,8 @@
 {
   "lijsten": "Lijsten",
   "sorteren": "Sorteren",
+  "zoek": "Zoek in je films",
+  "zoekGeen": "Geen film gevonden",
   "metGemiddeld": ", gemiddeld {c}",
   "instellingen": "Instellingen",
   "gezien": { "one": "film gezien", "other": "films gezien" },

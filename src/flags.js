@@ -18,6 +18,11 @@ export const flags = {
                       // Gaat vanzelf aan zodra APP_STORE is ingevuld (app.config.js). Doet niets op een tablet of laptop en niet in de iOS-app. Uit = noodrem
   websiteDicht: false, // website: noodknop, alleen op afstand (app_vlaggen): aan = je ziet alleen nog 'Fillem is even dicht' (core/dicht.js). Doet niets in de iOS-app
   appDicht: false,   // hetzelfde voor de iOS-app. Staat er een versie bij, dan alleen voor apps die ouder zijn. Doet niets op de website
+  bewegingen: true,  // de overgangen die Laurens op 31 december 2026 koos (src/ui/beweeg): tekens die wisselen, het vak dat naar je keuze gaat, de gloed, en de rest.
+                      // Met 'Verminder beweging' op het toestel staan ze vanzelf uit. Uit = noodrem, dan verspringt alles gewoon, zoals daarvoor
+  penKeuze: true,     // Chat: de pen waaiert open met een nieuw gesprek, een nieuwe groep en een vriend toevoegen (features/chat/pen.js).
+                      // Uit = noodrem, dan opent de pen meteen Nieuw gesprek, zoals daarvoor
+  zoekInEigen: true,  // een loep op Profiel bij Films (zoek in je eigen films) en bij Chat (zoek een gesprek): ui/loep.js. Uit = noodrem, dan staan ze er niet
   posterCacheNative: true, // iOS-app: posters zelf bewaren (core/posters.js), op het web doet de service worker dat; aan om te testen op de iPhone
   tikBovenaan: true,  // iOS-app: tik op de statusbalk = naar boven (core/bovenaan.js, via @capacitor/status-bar)
   mascotte: false,   // het maatje van de app (klapper of spoel, kiezen in Instellingen): UIT sinds 22 december 2026, Laurens wil hem voor nu niet

@@ -9,6 +9,7 @@ import { vasteId } from './snelkeuzes.js';
 import { toast } from '../../core/toast.js';
 import { werk } from '../../core/meting/index.js';
 import { t } from '../../core/i18n/index.js';
+import { gloed } from '../../ui/beweeg/gloed.js';
 import { openFilm } from '../film/actions.js';
 import { meerZoeken, resetQuery, brErbij, fSearch, suggestFilm, toggleSugMine } from './logic.js';
 import { setF, removeF, toggleF, pickF, toggleGenre } from './filters.js';
@@ -28,7 +29,7 @@ const zet = f => { S.flt = f; brChanged() };
 let sugBusy = false;
 async function suggest() {
   if (sugBusy) return; sugBusy = true;
-  const btn = $('.raad'), tab = S.tab, scherm = topS(); if (btn) btn.setAttribute('aria-busy', 'true');
+  const btn = $('.raad'), tab = S.tab, scherm = topS(), gloedUit = gloed({ kort: true }); if (btn) btn.setAttribute('aria-busy', 'true');
   try {
     const r = await suggestFilm();
     if (S.tab !== tab || topS() !== scherm) return;   // je bent intussen ergens anders mee bezig
@@ -36,7 +37,7 @@ async function suggest() {
       const replace = !$('#sheet').hidden && stackSize() && topS().k === 'film' && topS().cur.pick === 'suggest';
       openFilm(r.id, { pick: 'suggest', replace, fresh: !replace });
     } else if (r.fout !== 'stil') toast(t('zoeken.sug.' + r.fout));
-  } finally { sugBusy = false; const b = $('.raad'); if (b) b.removeAttribute('aria-busy') }
+  } finally { sugBusy = false; gloedUit(); const b = $('.raad'); if (b) b.removeAttribute('aria-busy') }
 }
 
 registerAttrs({
@@ -96,12 +97,13 @@ const tekenF = desc => { const fr = topS() === desc && $('#fres'); if (fr) fr.in
 async function zoekInFilter(desc) { if (desc?.k !== 'fpick') return; desc.res = null; tekenF(desc); await fSearch(desc); zodraLos(() => tekenF(desc)) }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'q' || e.target.id === 'fq')) e.target.blur() });
 // Rol je met je vinger door de resultaten, dan zakt het toetsenbord. Anders liggen de laatste films erachter, en daar kun je niet naartoe rollen.
-// Alleen omhoog of omlaag: veeg je een rij opzij of tik je iets aan, dan blijft het toetsenbord staan.
+// Alleen omhoog of omlaag: veeg je een rij opzij of tik je iets aan, dan blijft het toetsenbord staan. Zo gaat het in elk zoekveld op een tab, ook dat van de loep (ui/loep.js).
+const zoekveld = () => { const a = document.activeElement; return a?.matches?.('#scroller input[type="search"]') ? a : null };
 let van = null;
 const vinger = e => { const v = e.touches[0]; return { x: v.clientX, y: v.clientY } };
-document.addEventListener('touchstart', e => { van = document.activeElement?.id === 'q' && !e.target.closest?.('.search') ? vinger(e) : null }, { passive: true });
+document.addEventListener('touchstart', e => { const a = zoekveld(); van = a && !a.parentElement.contains(e.target) ? vinger(e) : null }, { passive: true });
 document.addEventListener('touchmove', e => {
   if (!van) return; const nu = vinger(e), hoog = Math.abs(nu.y - van.y), breed = Math.abs(nu.x - van.x);
   if (Math.max(hoog, breed) < 10) return;   // nog geen veeg
-  van = null; if (hoog > breed) $('#q')?.blur();
+  van = null; if (hoog > breed) zoekveld()?.blur();
 }, { passive: true });

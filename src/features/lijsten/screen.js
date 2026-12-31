@@ -9,6 +9,7 @@ import { vensterHtml } from '../../core/venster.js';
 import { kopBalk } from '../../ui/balk.js';
 import { openScherm } from '../../ui/scherm.js';
 import { svg } from '../../ui/icon.js';
+import { onthoudGetal } from '../../ui/beweeg/teken.js';
 import { afficheKnop } from '../film/parts.js';
 import { zorgVoor } from '../zoeken/titels.js';
 import { alsFilm, filmsVan, gezien, itemTitle, listOf } from './logic.js';
@@ -32,7 +33,8 @@ export function tekenErbij(q = '', erin) { const v = $('#lerbij'); if (!v) retur
  */
 export function programmaPagina({ naam, blok, films, onder, knoppen = '', menu, gekozen = null, leeg = '', na = '', q, erin }) {
   openSheet(schil(menu), { kaal: true, tabs: true });
-  vul('lnaam', `<h1>${esc(naam)}</h1>${onder ? `<p role="status">${onder}</p>` : ''}${knoppen ? `<div class="lpillen">${knoppen}</div>` : ''}`);
+  const erna = onthoudGetal($('#panel #lnaam p'));
+  vul('lnaam', `<h1>${esc(naam)}</h1>${onder ? `<p role="status">${onder}</p>` : ''}${knoppen ? `<div class="lpillen">${knoppen}</div>` : ''}`); erna($('#panel #lnaam p'));
   const zelfde = f => String(f.id) === String(gekozen), rij = gekozen == null ? films : [...films.filter(zelfde), ...films.filter(f => !zelfde(f))];
   const film = f => { const h = afficheKnop(f.id, f.t, { custom: f.custom }); return gekozen != null && zelfde(f) ? h.replace('class="affk"', 'class="affk gekozen"') : h };
   zet($('#panel #lfilms'), 'class', gekozen == null ? '' : 'kiest');

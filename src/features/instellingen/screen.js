@@ -54,10 +54,10 @@ export function drawSettings(desc) {
   const gast = isBezoeker(); if (gast) getoond = JSON.stringify(overzicht());
   openScherm({ titel: t(gast ? 'profiel.instellingen' : 'instellingen.titel') }, `${gast ? '' : mijnGegevens(desc)}
   ${sectieKop(t('instellingen.taalKop'))}
-  <div class="seg" style="margin-top:0">${taalKeuzes().map(o => `<button class="${o.aan ? 'on' : ''}" data-taal="${o.k}" aria-pressed="${o.aan}">${o.k === 'auto' ? t('instellingen.taalAuto') : t('instellingen.taalNaam.' + o.k)}</button>`).join('')}</div>
+  <div class="seg keuzerij" style="margin-top:0">${taalKeuzes().map(o => `<button class="${o.aan ? 'on' : ''}" data-taal="${o.k}" aria-pressed="${o.aan}"><span class="ktekst">${o.k === 'auto' ? t('instellingen.taalAuto') : t('instellingen.taalNaam.' + o.k)}</span></button>`).join('')}</div>
   <p class="small">${t('instellingen.taalUitleg', { taal: t('instellingen.taalNaam.' + toestelTaal()) })}</p>
   ${flags.regioUS ? `${sectieKop(t('instellingen.regioKop'))}
-  <div class="seg" style="margin-top:0">${regioKeuzes().map(o => `<button class="${o.aan ? 'on' : ''}" data-regio="${o.k}" aria-pressed="${o.aan}">${esc(o.naam)}</button>`).join('')}</div>
+  <div class="seg keuzerij" style="margin-top:0">${regioKeuzes().map(o => `<button class="${o.aan ? 'on' : ''}" data-regio="${o.k}" aria-pressed="${o.aan}"><span class="ktekst">${esc(o.naam)}</span></button>`).join('')}</div>
   <p class="small">${t('instellingen.regioUitleg')}</p>` : ''}
   ${gast ? '' : sectieKop(t('instellingen.postersKop')) + tmdbBlok()}
   ${sectieKop(t('instellingen.overKop', { app: APP_NAME }))}

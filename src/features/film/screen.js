@@ -7,9 +7,10 @@ import { T } from '../../core/tmdb/client.js';
 import { META, want } from '../../core/tmdb/meta.js';
 import { openSheet, stackSize, belowTop, noemVenster } from '../../core/sheets.js';
 import { svg } from '../../ui/icon.js';
+import { onthoudGezicht } from '../../ui/beweeg/teken.js';
 import { pimg, laadtNog } from './parts.js';
 import { cur, titelBij, soonDate, origTitle, pickHeader, eldersVeranderd, haalBij, halfTerug } from './logic.js';
-import { rondeKnop, volgKnop, knopAchter } from './knop.js';
+import { rondeKnop, volgKnop, knopAchter, knopVrij } from './knop.js';
 import { kijkbeurtenHtml } from './kijkbeurten.js';
 import { plotHtml, strookHtml, doeHtml, lijktHtml, vriendenHtml, persoonLink } from './details.js';
 import { veegt } from './stars.js';
@@ -57,7 +58,7 @@ function vulFilm(c) {
 const beurten = c => kijkbeurtenHtml(c, c.herteken ||= () => hertekenAls(c));
 /** Alles van jou. */
 function vulJij(c) {
-  const knop = rondeKnop(c.d); vul('fknop', knop); vul('fdok', knop); vul('fpick', pickHeader(c));
+  const knop = rondeKnop(c.d), erna = onthoudGezicht($('#panel #fknop .frond')); vul('fknop', knop); erna($('#panel #fknop .frond')); vul('fdok', knop); knopVrij(c.d.id); vul('fpick', pickHeader(c));
   vul('fkb', beurten(c));
   vul('fweg', c.f.custom ? `<div class="acts"><button class="btn dng" data-act="rmfilm">${c.confirm === 'film' ? t('film.filmVerwijderenBevestig') : t('film.filmVerwijderen')}</button></div>` : '');
 }

@@ -15,6 +15,7 @@ import { cijferTekst } from '../../ui/stars.js';
 import { skeletKaart, skeletRijen } from '../../ui/skelet.js';
 import { posterCard } from '../../ui/card.js';
 import { mascotte } from '../../ui/mascotte.js';
+import { onthoudTeken } from '../../ui/beweeg/teken.js';
 import { pimg, phHtml, poster } from '../film/parts.js';
 import { tmdbOn, results, zorgVoorZoeken, brFresh, brMaybeLoad, brErbij } from './logic.js';
 import { BR, perKeer, brFilms, brMeer, brOnderweg } from './bladeren.js';
@@ -51,7 +52,8 @@ export function renderResults() {
   syncBack(); zetKop();
   const res = $('#res'); if (!res) return;
   const k = $('#v-browse .zkop'), veld = $('.search', k), typt = !!S.q, films = inFilms();
-  $('.clear', k).hidden = !typt; $('.filterknop', k).hidden = typt || !films || !tmdbOn();
+  const kruis = $('.clear', k), filters = $('.filterknop', k), nu = () => [kruis, filters].find(b => !b.hidden), was = nu(), erna = onthoudTeken(was);
+  kruis.hidden = !typt; filters.hidden = typt || !films || !tmdbOn(); if (nu() !== was) erna(nu());   // begin je te typen, dan wordt de knop voor de filters een kruisje
   if (!films) {
     if (inMakers()) zorgVoorMakers(S.q, zoekBinnen);
     const u = inMakers() ? makersUit() : vriendenUit(); veld.classList.toggle('bezig', !!u.bezig); zetHtml(res, u.html); return zeg(u.zeg);

@@ -7,7 +7,9 @@ import { titelVan } from '../../core/films.js';
 import { vensterHtml } from '../../core/venster.js';
 import { t } from '../../core/i18n/index.js';
 import { onderwegHtml } from '../../core/onderweg.js';
+import { flags } from '../../flags.js';
 import { svg } from '../../ui/icon.js';
+import { loepHtml, loepVraag, zetLoep } from '../../ui/loep.js';
 import { sectieKop } from '../../ui/balk.js';
 import { mascotte } from '../../ui/mascotte.js';
 import { afficheKnop, bigPoster, phHtml, breedBeeld } from '../film/parts.js';
@@ -16,7 +18,7 @@ import { lists } from '../lijsten/logic.js';
 import { laatstGezien } from '../dagboek/logic.js';
 import { dagboekDeel } from '../dagboek/screen.js';
 import { heleKijklijst } from '../kijklijst/logic.js';
-import { DELEN, favFilms, profileStats, makers, myFilms, years } from './logic.js';
+import { DELEN, favFilms, profileStats, makers, myFilms, years, zoekMijnFilms } from './logic.js';
 import { kopHtml, naamRij } from './kop.js';
 import { mijBlok } from './mij.js';
 import { cijfersBlok, jarenBlok, mijlpalenBlok } from './cijfers.js';
@@ -57,10 +59,11 @@ const profielDeel = () => blok('pmij', mijBlok()) + (profileStats().seen ? blok(
 /* --- onderdelen Films en Lijsten --- */
 function filmsDeel() {
   const films = myFilms(); if (!films.length) return nogNiets();
-  const s = profileStats();
-  const sorteer = `<label class="psort"><span class="vo">${t('profiel.sorteren')}</span><select id="psort">${['datum', 'cijfer', 'titel'].map(k => `<option value="${k}"${S.sort === k ? ' selected' : ''}>${t('profiel.sort.' + k)}</option>`).join('')}</select>${svg('down', 2.4)}</label>`;
+  const s = profileStats(), q = loepVraag('films'), raak = zoekMijnFilms(q, films);
+  const sorteer = `<label class="psort"><span class="vo">${t('profiel.sorteren')}</span><select id="psort">${['datum', 'cijfer', 'titel'].map(k => `<option value="${k}"${S.sort === k ? ' selected' : ''}>${t('profiel.sort.' + k)}</option>`).join('')}</select>${svg('down', 2.4)}${svg('volgorde', 1.9)}</label>`;   // een pijltje naast de tekst, of (op een telefoon met de loep ernaast) alleen het teken: style.css
   return [`<div class="pregel"><span>${t('profiel.films', { n: s.seen })}${s.avg ? t('profiel.metGemiddeld', { c: fmtR(s.avg) }) : ''}</span>${sorteer}</div>`,
-    vensterHtml('profiel-films', films, d => afficheKnop(d.id, titelVan(d), { custom: d.custom }), { cls: 'drie wand' })];
+    flags.zoekInEigen ? loepHtml('films', t('profiel.zoek')) : '',
+    q && !raak.length ? `<p class="nleeg" role="status">${t('profiel.zoekGeen')}</p>` : vensterHtml(q ? 'profiel-zoek' : 'profiel-films', raak, d => afficheKnop(d.id, titelVan(d), { custom: d.custom }), { cls: 'drie wand' })];
 }
 /** Je lijsten, en daaronder je favoriete makers. */
 function lijstenDeel() {
@@ -76,10 +79,10 @@ const DEEL = {
 export function viewProfiel(m) {
   if (!DEEL[S.cv]) S.cv = 'profiel';
   if (!$('.pdeel', m)) m.innerHTML = `<div class="pbalk"></div><div class="phouder"></div><div class="pdeel" role="tabpanel"></div>`;
-  zetHtml($('.pbalk', m), `${naamRij()}<div class="ptabs" role="tablist">${DELEN.map(k => `<button role="tab" data-cv="${k}" aria-selected="${S.cv === k}">${t('profiel.deel.' + k)}</button>`).join('')}</div>`);
+  zetHtml($('.pbalk', m), `${naamRij()}<div class="ptabs keuzerij" role="tablist">${DELEN.map(k => `<button role="tab" data-cv="${k}" aria-selected="${S.cv === k}"><span class="ktekst">${t('profiel.deel.' + k)}</span></button>`).join('')}</div>`);
   zetHtml($('.phouder', m), kopHtml());
   const deel = (!profileStats().seen && onderwegHtml()) || DEEL[S.cv](), vak = $('.pdeel', m);
   if (typeof deel === 'string') { zetHtml(vak, deel); return }
-  zetHtml(vak, '<div></div><div></div>');   // twee stukken: het keuzemenu 'Sorteren' blijft open als er intussen affiches binnenkomen
-  deel.forEach((h, i) => zetHtml(vak.children[i], h));
+  zetHtml(vak, '<div class="pfkop"><div data-stuk></div><div data-stuk></div></div><div data-stuk></div>');   // drie stukken: het keuzemenu 'Sorteren' blijft open en je typt gewoon door als er intussen affiches binnenkomen
+  const stukken = vak.querySelectorAll('[data-stuk]'); deel.forEach((h, i) => zetHtml(stukken[i], h)); zetLoep('films');
 }

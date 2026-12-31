@@ -7,6 +7,10 @@ import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
 import { isVoorgrond } from '../../core/levensloop.js';
+import { zelfde } from '../../ui/beweeg/basis.js';
+import { DUUR } from '../../ui/beweeg/stappen.js';
+import { onthoudTeken } from '../../ui/beweeg/teken.js';
+import { onthoudWoord } from '../../ui/beweeg/woord.js';
 import { toggleWatchId } from '../film/logic.js';
 import { watchMsg } from '../film/parts.js';
 import { zoekTitel } from '../zoeken/titels.js';
@@ -81,8 +85,9 @@ registerAttrs({
   berichtOpnieuw: (b, e, v) => { const d = open('gesprek'); if (d) bron().opnieuwSturen?.(d.id, v) },
   async stem(b, e, v) { const d = open('gesprek'), i = v.lastIndexOf('|'); if (!d) return; const r = await bron().stem(d.id, v.slice(0, i), +v.slice(i + 1)); if (r.fout) misAnders(r.fout); else feedback('gestemd') },
   async gkijk(b, e, v) {
-    const f = await toggleWatchId(+v); if (!f) return;
+    const f = await toggleWatchId(+v); if (!f) return; const weer = zelfde(b, `[data-gkijk="${+v}"]`), teken = onthoudTeken(b), woord = onthoudWoord($('span', b), { duur: DUUR.zin });
     feedback(f.watch ? 'toegevoegd-aan-kijklijst' : 'van-kijklijst-gehaald'); watchMsg(f); const d = open('gesprek'); if (d) zetBerichten(d);
+    const nu = weer(); if (nu) { teken(nu); woord($('span', nu)) }
   },
   stuurFilm: (b, e, v) => stuurFilm(+v)
 }, { account: 'vrienden' });

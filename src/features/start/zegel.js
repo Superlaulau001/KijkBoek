@@ -12,6 +12,7 @@ import { registerLaag, genavigeerd } from '../../core/router.js';
 import { onShow, refreshSheet, bovenlaag } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
 import { svg } from '../../ui/icon.js';
+import { onthoudTeken } from '../../ui/beweeg/teken.js';
 import { pimg } from '../film/parts.js';
 import { onderschrift, stempel } from './vel.js';
 import { losse } from './vellen.js';
@@ -37,8 +38,8 @@ export function zegelBij() {
   zet('.losland', onderschrift(x)); zet('.losmerk', x.stand === 'gezien' ? stempel(x.r) : '');
   zet('.loszin', esc(x.zin)); zet('.losregel', esc(x.regel));
   zet('.losvraag', los.vegen ? `<b>${fmtR(los.vegen)}</b>` : vraag(x)); los.zet(x.r);
-  const lijst = $('[data-act="zegelLijst"]', los.el);
-  lijst.setAttribute('aria-pressed', x.watch); zetHtml(lijst, svg(x.watch ? 'check' : 'plus', 2.6) + t('ui.kijklijst'));
+  const lijst = $('[data-act="zegelLijst"]', los.el), erna = onthoudTeken(lijst);
+  lijst.setAttribute('aria-pressed', x.watch); zetHtml(lijst, svg(x.watch ? 'check' : 'plus', 2.6) + t('ui.kijklijst')); erna(lijst);
 }
 
 const tril = {

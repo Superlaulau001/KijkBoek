@@ -15,5 +15,11 @@
 .vverzoek b { display: block; font-weight: 600; font-size: var(--tekst-base); color: var(--kleur-tekst); }
 .vverzoek button { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 10px; background: var(--kleur-vlak-2); } .vverzoek button svg { width: 28px; height: 28px; }
 .vverzoek .ja { margin-left: -5px; background: var(--kleur-accent); color: var(--kleur-achtergrond); } .vverzoek .ja svg { width: 25px; height: 25px; }
+.vvring { position: absolute; display: grid; place-items: center; pointer-events: none; --bw-gat: var(--kleur-vlak); }   /* de ring op de plek van de knop (vrienden/verzoek.js) */
 .vpen { position: fixed; z-index: 3; right: max(18px, calc(50vw - 322px)); bottom: calc(var(--tabbalk-hoog) + 16px); display: grid; place-items: center; width: 58px; height: 58px; border-radius: 18px; background: var(--kleur-accent); color: var(--kleur-achtergrond); box-shadow: 0 0 0 5px var(--kleur-achtergrond); }
 .vpen svg { width: 27px; height: 27px; }
+/* de pen waaiert open (pen.js): een laag over de pagina, met de keuzes boven de pen */
+.penlaag { position: fixed; inset: 0; z-index: 19; } .penwaas { position: absolute; inset: 0; background: var(--kleur-achtergrond); opacity: .9; touch-action: none; }
+.penvak { position: fixed; right: max(18px, calc(50vw - 322px)); bottom: calc(var(--tabbalk-hoog) + 88px); display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 12px; }
+.penvak button { display: flex; align-items: center; gap: 12px; min-height: 58px; font-weight: 600; }
+.penvak i { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 18px; background: var(--kleur-helder); } .penvak svg { width: 26px; height: 26px; }

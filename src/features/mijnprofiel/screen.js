@@ -6,6 +6,7 @@ import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
+import { doeKnop } from '../../ui/doeknop.js';
 import { hertekenInstellingen } from '../instellingen/screen.js';
 import { aan, profielStand, laadAlsNodig, mijnCode, huidigProfiel, NAAM_MAX, WEERGAVE_MAX, BIO_MAX } from './logic.js';
 
@@ -24,9 +25,9 @@ export function profielBlok(desc) {
   ${kv(t('mijnprofiel.gebruikersnaam'), '@' + esc(p.gebruikersnaam))}
   ${kv(t('mijnprofiel.weergavenaam'), esc(p.weergavenaam))}
   <label class="lab">${t('mijnprofiel.wieZiet')}</label>
-  <div class="seg" style="margin-top:0">
-    <button class="${open ? 'on' : ''}" data-openbaar="1" aria-pressed="${open}">${t('mijnprofiel.openbaar')}</button>
-    <button class="${open ? '' : 'on'}" data-openbaar="0" aria-pressed="${!open}">${t('mijnprofiel.prive')}</button>
+  <div class="seg keuzerij" style="margin-top:0">
+    <button class="${open ? 'on' : ''}" data-openbaar="1" aria-pressed="${open}"><span class="ktekst">${t('mijnprofiel.openbaar')}</span></button>
+    <button class="${open ? '' : 'on'}" data-openbaar="0" aria-pressed="${!open}"><span class="ktekst">${t('mijnprofiel.prive')}</span></button>
   </div>
   <p class="small">${t(open ? 'mijnprofiel.openbaarUitleg' : 'mijnprofiel.priveUitleg')}</p>
   ${kv(t('mijnprofiel.code'), esc(mijnCode()))}
@@ -50,7 +51,7 @@ function formulier(desc, { titel, sub, p, bewerken }) {
   ${bewerken ? '' : `<p class="small">${t('mijnprofiel.openbaarUitleg')} ${t('mijnprofiel.makenKan')}</p>`}
   ${bewerken ? `<label class="lab" for="pf-bio">${t('mijnprofiel.bio')}</label><textarea class="field" id="pf-bio" name="bio" rows="3" maxlength="${BIO_MAX}" placeholder="${esc(t('mijnprofiel.bioPlaats'))}">${esc(bio)}</textarea>` : ''}
   <p class="poort-fout" id="pf-fout" role="alert"${desc.fout ? '' : ' hidden'}>${desc.fout ? t('mijnprofiel.fout.' + desc.fout) : ''}</p>
-  <div class="acts">${button({ label: t(bewerken ? 'mijnprofiel.opslaan' : 'mijnprofiel.maken'), act: 'profielOpslaan', variant: 'pri', attrs: desc.bezig ? { disabled: 'disabled' } : {} })}</div>`, { smal: true });
+  <div class="acts">${doeKnop({ tekst: t('mijnprofiel.' + (desc.bezig ? (bewerken ? 'opslaanBezig' : 'makenBezig') : bewerken ? 'opslaan' : 'maken')), stand: desc.bezig ? 'bezig' : 'rust', act: 'profielOpslaan' })}</div>`, { smal: true });
 }
 
 export const drawProfielMaken = desc => formulier(desc, { titel: 'mijnprofiel.makenTitel', sub: 'mijnprofiel.makenSub' });

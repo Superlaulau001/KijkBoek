@@ -30,7 +30,7 @@ const events = []; let stop = () => {};
 const koppel = s => (stop(), stop = store.koppelSync(s, { onFout() {} }));
 /** Wat Start en Profiel nu laten zien. */
 const start = () => { const m = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [], children: [], childNodes: [] }; viewHome(m); return m.innerHTML };
-const profiel = deel => { S.cv = deel; const leeg = () => ({ innerHTML: '', childNodes: [] }), vak = { ...leeg(), children: [leeg(), leeg()] }; viewProfiel({ querySelector: q => (q === '.pdeel' ? vak : leeg()) }); return vak.innerHTML + vak.children.map(x => x.innerHTML).join('') };
+const profiel = deel => { S.cv = deel; const leeg = () => ({ innerHTML: '', childNodes: [] }), stukken = [leeg(), leeg(), leeg()], vak = { ...leeg(), querySelectorAll: () => stukken }; viewProfiel({ querySelector: q => (q === '.pdeel' ? vak : leeg()) }); return vak.innerHTML + stukken.map(x => x.innerHTML).join('') };
 const DELEN = ['profiel', 'dagboek', 'films', 'lijsten'];
 
 before(async () => { await store.init(); store.subscribe(e => events.push(e.type)) });

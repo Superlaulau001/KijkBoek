@@ -3,6 +3,7 @@
 import { S } from '../../core/shell.js';
 import { T } from '../../core/tmdb/client.js';
 import { META, want, hasFailed } from '../../core/tmdb/meta.js';
+import { search } from '../../core/eigenzoeken.js';
 import { favs, milestones, saveDoc, titelVan } from '../../core/films.js';
 import { bekendProfiel } from '../../core/gedeeld/profiel.js';
 import { echtAan, laadAlsNodig } from '../vrienden/echt-logic.js';
@@ -31,6 +32,8 @@ export const makers = () => likes().map(p => ({ ...p, foto: T.key && p.ph ? p.ph
 
 /** Je gekeken films in de gekozen sortering. */
 export const myFilms = (docs = eigen(), sort = S.sort) => gesorteerd(docs, sort);
+/** Dezelfde films, maar alleen wat bij q past: de beste eerst, en bij gelijke stand in de gekozen sortering. */
+export const zoekMijnFilms = (q, films = myFilms()) => (q ? search(q, films, titelVan) : films);
 /** Jaren met kijkbeurten, nieuwste eerst: [{y, n}] */
 export const years = (docs = eigen()) => jarenVan(docs);
 export const recentMilestones = () => milestones().slice(0, 5);

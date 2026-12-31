@@ -1,13 +1,14 @@
 /* Chat op een groot scherm (styles/groot.css): regels die niet eindeloos breed worden, en op een laptop zie je in de lijst welk gesprek open is. */
 @media (min-width: 700px) {
   html.groot :is(.vrij, .vverzoek) { padding-inline: var(--zij); }
-  html.groot .vpen { right: var(--rand); bottom: 28px; }
+  html.groot .vpen { right: var(--rand); bottom: 28px; } html.groot .penvak { right: var(--rand); bottom: 100px; } html.groot .penwaas { left: var(--menu); }
   html.groot .panel.kaal > .gesprek { padding-inline: var(--zij); }
   html.groot .gvoet { padding: 12px var(--zij) 18px; }
   html.groot .gb { max-width: min(84%, 500px); } html.groot .gb:is(.breed, .vol) { max-width: 100%; }
 }
 @media (min-width: 1100px) {
-  html.groot .vpen { right: auto; left: calc(var(--menu) + var(--lijst) - 82px); }
+  html.groot .vpen { right: auto; left: calc(var(--menu) + var(--lijst) - 82px); } html.groot .penvak { right: calc(100vw - var(--menu) - var(--lijst) + 24px); }
+  html.groot .penwaas { right: auto; width: var(--lijst); }
   html.groot .vrij[aria-current="true"] { background: var(--kleur-vlak-2); } html.groot .vrij[aria-current="true"] .stil { background: var(--kleur-achtergrond); }
 }
 @media (hover: hover) and (pointer: fine) { html.web .vrij:not([aria-current="true"]):hover { background: var(--kleur-vlak); } }

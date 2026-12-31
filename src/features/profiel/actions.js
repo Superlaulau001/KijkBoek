@@ -3,10 +3,19 @@ import { $, stopScroll, focusKnop } from '../../core/dom.js';
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { show, back } from '../../core/sheets.js';
 import { S, render, markStale } from '../../core/shell.js';
+import { metMuis } from '../../core/groot.js';
+import { isNative } from '../../core/platform.js';
+import { maakLoep, sluitLoep } from '../../ui/loep.js';
+import { mag } from '../../ui/beweeg/basis.js';
+import { onthoudTeken } from '../../ui/beweeg/teken.js';
+import { onthoudVak } from '../../ui/beweeg/vak.js';
 import { beginStand, zetKop, kopBeeld } from './logic.js';
 
+const GEKOZEN = '#v-profiel .ptabs [aria-selected="true"]', RECHTS = '#v-profiel .pnaam > button:last-child';   // rechtsboven: drie puntjes, en bij je lijsten een plus
 let plekken = {};   // per onderdeel: hoe ver je was, zolang je op deze tab bent
 const teken = () => { markStale('profiel'); render(false) };
+/** Een ander onderdeel tekenen: het vak gaat naar de nieuwe knop, en rechtsboven wisselt het teken. */
+function wissel(v) { const vak = onthoudVak($(GEKOZEN)), rechts = onthoudTeken($(RECHTS)); sluitLoep('films', { stil: true }); S.cv = v; teken(); vak($(GEKOZEN)); rechts($(RECHTS)) }
 
 /** Vanaf deze scrollplek staat het onderdeel tegen de kop die onder de statusbalk vaststaat. Op het eerste onderdeel is dat eerder: dat ligt deels over de foto. */
 function grens(sc) {
@@ -19,14 +28,26 @@ export function kiesDeel(v) {
   if (S.cv === v) return;
   const sc = $('#scroller'), g = grens(sc), y = sc.scrollTop, vast = y >= g - 1 && (g > 0 || y > 0 || !kopBeeld()), knop = focusKnop();
   if (vast) plekken[S.cv] = y;
-  S.cv = v; teken();
+  wissel(v);
   if (knop && !knop.isConnected && !focusKnop()) $(`#v-profiel .pbalk [data-cv="${v}"]`)?.focus({ preventScroll: true });   // een knop als 'Alle lijsten' staat niet op het nieuwe onderdeel
   stopScroll(sc, vast ? Math.max(grens(sc), plekken[v] || 0) : Math.min(y, grens(sc)));
 }
 /** Langer dan 2 minuten weg geweest: alles vanaf het begin. */
-export function opnieuw() { plekken = {}; beginStand() }
+export function opnieuw() { plekken = {}; sluitLoep('films', { stil: true }); beginStand() }
 /** Nog eens op de tab getikt: terug naar het eerste onderdeel. */
-export function thuis() { plekken = {}; if (S.cv === 'profiel') return false; S.cv = 'profiel'; return true }
+export function thuis() { plekken = {}; if (S.cv !== 'profiel') wissel('profiel'); return false }
+
+maakLoep('films', {
+  lijst: '#v-profiel .pfkop + div',
+  /** Het veld komt meteen onder de kop: dan staan de films die je vindt in beeld, ook met het toetsenbord erbij. Met een muis is er geen toetsenbord op je scherm, dus dan blijft de pagina staan. */
+  voor() {
+    if (metMuis()) return null;
+    const sc = $('#scroller'), g = grens(sc), er = () => Math.abs(sc.scrollTop - g) < 2;
+    if (!er()) sc.scrollTo({ top: g, behavior: mag() && isNative() ? 'smooth' : 'auto' });   // in een browser komt het toetsenbord meteen, en dan stopt Safari halverwege met rollen
+    return er;
+  },
+  teken() { teken(); const sc = $('#scroller'); sc.scrollTop = Math.min(sc.scrollTop, grens(sc)) }
+});
 
 registerAttrs({
   cv: (b, e, v) => kiesDeel(v),

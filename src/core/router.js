@@ -14,7 +14,7 @@ let uitleg = () => null;         // zie opAccountNodig
  * Tab registreren.
  * @param {{id:string, view:(sec:HTMLElement)=>void, reset?:()=>void, thuis?:()=>boolean, icon?:string, nav?:boolean, enabled?:()=>boolean, order?:number}} tab
  *   reset = de begin-stand terugzetten (zoekterm, filters, onderdeel) als je langer dan 2 minuten weg was (core/tabstand.js).
- *   thuis = nog eens op de open tab getikt: terug naar het eerste onderdeel (geeft true als er iets veranderde).
+ *   thuis = nog eens op de open tab getikt: terug naar het eerste onderdeel (geeft true als de tab daarna nog getekend moet worden).
  *   nav:false = wel een pagina, maar geen knop in de tabbalk (bijv. de kijklijst).
  *   enabled = is deze tab er nu? Een vlag, of alleen als er iets te zien is. Zo niet: geen knop, en via een adres kom je er ook niet.
  *   order = plek in de tabbalk (laag = links), zodat de volgorde niet afhangt van welke feature eerst laadt.

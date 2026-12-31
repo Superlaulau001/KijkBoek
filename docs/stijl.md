@@ -38,7 +38,7 @@ Blauw, maar bijna zwart, gekozen op 24 december 2026 (versie 13.28) omdat het fe
 - **Knoppen**: `vlak-2`, met hoeken van 8. Hooguit één knop in accentkleur in beeld: wat je hier het liefst doet.
 - **Teksten**: kort, gewoon Nederlands, kleine letters behalve de eerste. Een knop zegt wat er gebeurt. Geen hoofdletterlabels, geen labeltjes boven koppen, geen pijltje in een knoptekst. Alles ook in het Engels.
 - **Aanraken**: elk raakvlak minstens 44 bij 44.
-- **Beweging**: met 'Verminder beweging' beweegt er niets. Laat iets alleen schuiven of vervagen (`transform` en `opacity`), zonder wachttijd ervoor (`transition-delay`): dat blijft soepel, ook als de app het druk heeft. Een breedte, hoogte of marge die meebeweegt, hapert op een iPhone. Komt er een toetsenbord bij, laat de beweging dan daarmee gelijk lopen: begin op het seintje van `visualViewport`, en laat bij de tik zelf al iets zien, zoals de blauwe rand (keuze van Laurens bij het zoekveld, 28 december 2026).
+- **Beweging**: met 'Verminder beweging' beweegt er niets. Gebruik wat er al is (zie [Bewegingen](#bewegingen)) en verzin er geen bij zonder het te vragen. Na één tik beweegt er nooit meer dan één ding dat opvalt, het duurt ongeveer een halve seconde of korter, en je kunt altijd meteen verder tikken. Laat iets alleen schuiven of vervagen (`transform` en `opacity`), zonder wachttijd ervoor (`transition-delay`): dat blijft soepel, ook als de app het druk heeft. Een breedte, hoogte of marge die meebeweegt, hapert op een iPhone. Komt er een toetsenbord bij, laat de beweging dan daarmee gelijk lopen: begin op het seintje van `visualViewport`, en laat bij de tik zelf al iets zien, zoals de blauwe rand (keuze van Laurens bij het zoekveld, 28 december 2026).
 - **Groot scherm** (website, vanaf 700 breed): dezelfde schermen met extra opmaak, nooit een eigen scherm. Het menu staat links, een rooster heeft 4, 6 of 8 posters per rij, en een korte vraag is een klein venster in het midden over de pagina waar je was. Lopende tekst en lijsten worden niet breder dan prettig leest. Foto's en maten: [ontwerp/website](ontwerp/website/README.md).
 - **Statusbalk**: altijd lichte tekst. Een scherm met een foto bovenaan legt daar een donker verloop overheen.
 
@@ -77,6 +77,28 @@ Alle kleuren staan als rol in `src/styles/tokens.css`. Gebruik de rol, niet de k
 
 De kleurtegels op Zoeken (`--kp-…` met `--kp-tekst-…`) en de zestien avatarkleuren (`--avatar-…`) staan ook in `tokens.css`. Tegels en banen (`--baan-…`) zijn gedempt en donker, met lichte tekst.
 
+## Bewegingen
+
+Gekozen door Laurens op 31 december 2026, uit dertig voorbeelden die je kon afspelen. Ze staan in `src/ui/beweeg/`, en gaan allemaal op dezelfde manier: onthoud wat er staat, teken gewoon het nieuwe scherm, en laat daarna een laagje van het oude naar het nieuwe gaan. Het scherm klopt dus al vanaf je tik, en een schermlezer merkt er niets van. Hoe lang iets duurt staat op één plek: `DUUR` in `stappen.js`. Uit met `flags.bewegingen` (noodrem).
+
+| Wat je ziet | Waar | Code in `ui/beweeg` |
+| --- | --- | --- |
+| Een teken wordt een ander teken | de plus op een poster (vinkje), 'Zet op kijklijst' bij een zegel en in een gesprek, filters en kruisje bij Zoeken, rechtsboven op Profiel | `onthoudTeken` in `teken.js` |
+| Een knop wordt een andere knop | de ronde knop bij een film (ligt het menu erover, dan zodra dat weggaat) | `onthoudGezicht` in `teken.js` |
+| Een getal draait door | het aantal films van een lijst, de teller van Snel raten | `onthoudGetal` in `teken.js` |
+| Een woord wordt een ander woord | de titel op Vrienden, inloggen en opslaan ('Even inloggen…'), 'Vraag' en 'Intrekken' | `onthoudWoord`, `onthoudKnop` in `woord.js`; een knop die vertelt hoe ver hij is: `ui/doeknop.js` |
+| Het gekozen vak gaat naar je nieuwe keuze | de delen van Profiel en Vrienden, de keuzes bij Zoeken, in Instellingen en bij een review | `onthoudVak`, `kiesKnop` in `vak.js` |
+| De streep bij de open tab gaat mee, een schakelaar gaat om | de tabbalk (en het menu links op een groot scherm), de meldingen van de quiz | `onthoudStreep`, `schakel` in `vak.js` |
+| Dingen komen vlak na elkaar | het menu van een film, de pen in Chat (`features/chat/pen.js`), een nieuw vel op maandag (`features/start/neerleggen.js`), de uitslag van een import | `naElkaar` in `basis.js` |
+| Een ring wordt een vinkje | een import, een vriend accepteren (`features/vrienden/verzoek.js`), vrienden aanvinken | `ring.js` |
+| Iets vliegt in een boog | een affiche naar Profiel als je hem op je kijklijst zet (`features/film/vlucht.js`), een vriend naar zijn stoel (`features/groepen/plaatsnemen.js`) | `vlieg` in `boog.js` |
+| Een gloed langs de rand van het scherm | je films laden na het inloggen (`core/onderweg.js`), 'Raad een film aan' | `gloed` in `gloed.js` |
+| Een loep wordt een zoekveld | je films op Profiel, je gesprekken op Vrienden | `zoekveld.js`, via `ui/loep.js` |
+
+Komt er een toetsenbord bij, vraag daar dan pas om als de pagina op zijn plek staat: op een iPhone breekt `focus()` een pagina die nog soepel naar boven rolt halverwege af, en dan verspringt hij (`typ` in `ui/loep.js`).
+
+Laurens koos bewust niet voor: een venster dat in een knop wordt gezogen (het genie-effect), en een cijfer dat meerolt met je vinger bij de sterren.
+
 ## Onderdelen
 
 Gebruik deze in plaats van zelf iets te maken. De foto laat zien hoe het eruit hoort te zien.
@@ -88,6 +110,7 @@ Gebruik deze in plaats van zelf iets te maken. De foto laat zien hoe het eruit h
 | Knoppen of keuzes bovenaan | `balk`, `balkKeuze` in `ui/balk.js` | [vrienden-chat](ontwerp/fotos/vrienden-chat.webp) |
 | Naam van de app, alleen op Start | `naamBalk` in `ui/balk.js` | [0-balk](ontwerp/start/foto/0-balk.webp) |
 | Titel van een hoofdpagina | `titelBalk` in `ui/balk.js` | [1-rust](ontwerp/zoeken/foto/1-rust.webp) |
+| Een loep die uitklapt tot een zoekveld, over de regel waar hij in staat | `maakLoep`, `loepHtml`, `zetLoep` in `ui/loep.js` | nog geen foto |
 | Zoekveld met knoppen, en 'Annuleren' | `kopHtml` in `features/zoeken/veld.js` | [2-open](ontwerp/zoeken/foto/2-open.webp), [3-makers](ontwerp/zoeken/foto/3-makers.webp) |
 | Tabbalk | `ui/tabbar.js` | [start-1](ontwerp/fotos/start-1.webp) |
 | Poster met cijfer | `affiche` in `ui/affiche.js` | [profiel-3](ontwerp/fotos/profiel-3.webp) |

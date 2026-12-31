@@ -13,14 +13,14 @@ function zoektitel(t) {
   return k;
 }
 
-/** Je eigen films die bij q passen ({id, t, custom}): precies de titel eerst, dan 'begint met', dan woord, dan de rest. */
-export function search(q) {
+/** Je eigen films die bij q passen ({id, t, custom}): precies de titel eerst, dan 'begint met', dan woord, dan de rest. docs = in welke films, titel = hoe ze op je scherm heten. */
+export function search(q, docs = store.films.all(), titel = d => d.t) {
   const nq = norm(q); if (!nq) return [];
   const words = nq.split(' '), cq = nq.replace(/ /g, '');
   const tier = (n, c) => n === nq || c === cq ? 0 : n.startsWith(nq) || c.startsWith(cq) ? 1 : (' ' + n).includes(' ' + words[0]) ? 2 : 3;
   const hits = [];
-  for (const d of store.films.all()) {
-    const [n, c] = zoektitel(d.t);
+  for (const d of docs) {
+    const [n, c] = zoektitel(titel(d));
     if (words.every(w => n.includes(w)) || c.includes(cq)) hits.push({ f: { id: d.id, t: d.t, custom: !!d.custom }, k: tier(n, c) });
   }
   return hits.sort((a, b) => a.k - b.k).map(h => h.f);   // sort is stabiel: bij gelijke stand de volgorde van je films

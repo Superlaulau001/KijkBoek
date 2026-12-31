@@ -7,7 +7,8 @@ import { t } from '../../core/i18n/index.js';
 import { $ } from '../../core/dom.js';
 import { bron, opWijziging } from '../vrienden/bron.js';
 import { kiesStoel } from './zaal.js';
-import { zetNieuweGroep } from './nieuw-screen.js';
+import { zetNieuweGroep, zetVink } from './nieuw-screen.js';
+import { onthoudZaal } from './plaatsnemen.js';
 import { magMaken, LEDEN_MAX } from './logic.js';
 
 const open = k => { const d = topS(); return d && d.k === k ? d : null };
@@ -28,7 +29,8 @@ registerAttrs({
     const d = open('nieuweGroep'); if (!d) return;
     const al = d.groep ? bron().groep(d.groep).groep?.leden.length ?? 1 : 1;
     if (!d.leden.includes(v) && al + d.leden.length >= LEDEN_MAX) return toast(t('groepen.vol', { n: LEDEN_MAX }));
-    d.leden = d.leden.includes(v) ? d.leden.filter(x => x !== v) : [...d.leden, v]; feedback('zaal-stoel'); zetNieuweGroep(d);
+    const erbij = !d.leden.includes(v), erna = onthoudZaal();
+    d.leden = erbij ? [...d.leden, v] : d.leden.filter(x => x !== v); feedback('zaal-stoel'); zetNieuweGroep(d); erna(erbij ? v : null);
   }
 }, { account: 'vrienden' });
 registerActions({
@@ -57,7 +59,7 @@ registerActions({
     const d = open('groepMenu'); if (!d) return;
     return eenKeer('groep:' + d.id, async () => {
       const g = bron().groep(d.id).groep; if (!g) return;
-      const r = await bron().demp(d.id, !g.gedempt); if (r.fout) mis(r.fout); else if (topS() === d) keepTop();
+      const aan = !g.gedempt, r = await bron().demp(d.id, aan); if (r.fout) mis(r.fout); else if (topS() === d) { keepTop(); zetVink($('#panel [data-act="groepDemp"]'), aan) }
     });
   },
   /** Eerste tik: uitleg; tweede tik: echt weg. */

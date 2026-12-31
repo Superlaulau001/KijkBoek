@@ -7,6 +7,7 @@ import { genavigeerd } from '../../core/router.js';
 import { zodraLos } from '../../core/vinger.js';
 import { opOnline } from '../../core/levensloop.js';
 import { bron, opWijziging } from '../vrienden/bron.js';
+import { naVerzoek } from '../vrienden/verzoek.js';
 import { renderResults } from './screen.js';
 import { zetWaar, zoekWie } from './waar-actions.js';
 import { inVrienden } from './waar.js';
@@ -22,6 +23,8 @@ registerActions({
 
 // Iemand gevonden, gevraagd of geaccepteerd, of net een profiel gemaakt: opnieuw tekenen. Niet onder je vinger.
 const bij = () => { if (S.tab === 'browse' && inVrienden()) renderResults() };
-opWijziging(wat => { if (wat !== 'film') zodraLos(bij) });
+const straks = () => naVerzoek(bij);   // net iemand geaccepteerd: eerst zie je dat het gelukt is
+export const ververs = () => (inVrienden() ? straks() : renderResults());
+opWijziging(wat => { if (wat !== 'film') zodraLos(straks) });
 onSheetClose(bij);
 opOnline(() => { if (inVrienden() && bron().anderen().stand === 'fout') zoekWie() });

@@ -12,6 +12,7 @@
   "accepteer": "Accept {naam}",
   "weiger": "Decline {naam}",
   "nuVrienden": "You and {naam} are now friends",
+  "nuVriendenKort": "you are now friends",
   "verzoekWeg": "Request from {naam} declined",
   "doen": {
     "gezien": "Watched this film {w}",

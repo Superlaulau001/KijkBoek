@@ -25,7 +25,7 @@ import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { P, SCHERMEN, kiesScherm, beginPoort, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand, bestandKlaar, legKlaar, gooiGeweigerdWeg } from './logic.js';
 import {
-  tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, accountBlok, uitWaarschuwing, paginaRegel, toonPagina, sluitPrivacy, syncStand
+  tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, zetBinnen, accountBlok, uitWaarschuwing, paginaRegel, toonPagina, sluitPrivacy, syncStand
 } from './screen.js';
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
@@ -38,13 +38,15 @@ function naarScherm(s) {
 }
 /** De poort gaat weg: er is iemand ingelogd, of je kijkt rond zonder account. */
 function naarApp() { beurt++; P.bezig = false; kiesScherm('inloggen'); sluitPoort(); poortDicht() }
-/** Een verzoek van de poort, één tegelijk. → het antwoord. Ging je intussen naar een ander scherm, dan null: het hoort daar niet bij (behalve als je binnen bent). */
-async function vraag(doe) {
+/** Een verzoek van de poort, één tegelijk. → het antwoord. Ging je intussen naar een ander scherm, dan null: het hoort daar niet bij (behalve als je binnen bent).
+ *  vertel = het verzoek van de hoofdknop: die zegt zelf hoe ver het is. */
+async function vraag(doe, vertel = false) {
   if (P.bezig) return null;
-  const nr = ++beurt; zetFout(null); zetBezig(true);
+  const nr = ++beurt; zetFout(null); zetBezig(true, vertel);
   let r; try { r = await doe() } catch (e) { console.error(e); r = { fout: 'onbekend' } }
   if (nr !== beurt && !r.klaar) return null;
-  zetBezig(false); return r;
+  if (!r.klaar) zetBezig(false, vertel);
+  return r;
 }
 const dicht = () => { const was = sluitPrivacy(); if (was) genavigeerd(); return was };
 /** Escape: het privacybeleid dicht (dat ligt over alles heen), of terug naar de app als je rondkeek. Typte je iets, dan gaat eerst alleen de cursor eruit. */
@@ -57,11 +59,11 @@ function escape(e) {
 
 async function opVersturen(e) {
   e.preventDefault();
-  const r = await vraag(() => verstuur(P.scherm, formulier())); if (!r) return;
+  const r = await vraag(() => verstuur(P.scherm, formulier()), true); if (!r) return;
   Object.assign(P, r.zet); if (r.naar) naarScherm(r.naar);
   if (r.fout) { feedback('fout'); return zetFout(r.fout) }
   if (!r.klaar) return;
-  feedback('ingelogd');
+  feedback('ingelogd'); await zetBinnen();
   if (!P.basis) { sluitLagen(); closeSheet(); render() }   // je keek rond: alles opnieuw, met jouw films. Waar je was zet core/adres.js zo weer neer
   naarApp();
 }

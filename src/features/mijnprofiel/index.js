@@ -9,8 +9,10 @@ import { show, back, topS, keepTop, refreshSheet } from '../../core/sheets.js';
 import { markStale, render } from '../../core/shell.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import { feedback } from '../../core/feedback/index.js';
-import { toast } from '../../core/toast.js';
+import { toast, zeg } from '../../core/toast.js';
 import { shareText } from '../../core/share.js';
+import { kiesKnop } from '../../ui/beweeg/vak.js';
+import { onthoudDoe, zetKlaar } from '../../ui/doeknop.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
@@ -26,6 +28,9 @@ registerSheet('profielBewerken', drawProfielBewerken);
 registerSettingsPart('acties', profielBlok);   // toont niets zolang flags.vrienden uit staat (zie logic.aan)
 
 const foutTekst = f => t('mijnprofiel.fout.' + f);
+const knop = () => $('#panel [data-act="profielOpslaan"]');
+/** Het formulier opnieuw tekenen: de knop vertelt mee hoe ver het is. */
+const teken = () => { const erna = onthoudDoe(knop()); keepTop(); erna(knop()) };
 const isFormulier = d => d && (d.k === 'profielMaken' || d.k === 'profielBewerken');
 /** Je naam staat bovenaan de tab Profiel, en Vrienden vroeg je om een profiel. Die tab kan nog te zien zijn: op een laptop links, naast de quiz. */
 const overalBij = () => { markStale('sociaal', 'profiel'); render(false) };
@@ -37,16 +42,16 @@ registerActions({
   async profielOpslaan() {
     const d = topS(); if (!isFormulier(d) || d.bezig) return;
     const w = formulierWaarden();
-    Object.assign(d, { naam: w.gebruikersnaam, weergave: w.weergavenaam, bio: w.bio, fout: null, bezig: true }); keepTop();
+    Object.assign(d, { naam: w.gebruikersnaam, weergave: w.weergavenaam, bio: w.bio, fout: null, bezig: true }); teken();
     const r = d.k === 'profielMaken' ? await maak(w) : await bewaar(w);
-    d.bezig = false;
     if (topS() !== d) {   // intussen ging je terug. Dat het niet lukte moet je wel weten; lukte het, dan vroegen Vrienden en de quizpagina je er nog om
       if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) } else { overalBij(); refreshSheet(); hertekenInstellingen() }
       return;
     }
-    if (r.fout) { d.fout = r.fout; feedback('fout'); keepTop(); return }
-    toast(r.al ? foutTekst('al-profiel') : t(d.k === 'profielMaken' ? 'mijnprofiel.gemaakt' : 'mijnprofiel.opgeslagen'));
-    back();
+    if (r.fout) { Object.assign(d, { fout: r.fout, bezig: false }); feedback('fout'); teken(); return }
+    const tekst = r.al ? foutTekst('al-profiel') : t(d.k === 'profielMaken' ? 'mijnprofiel.gemaakt' : 'mijnprofiel.opgeslagen');
+    if (!r.al && await zetKlaar(knop(), tekst)) zeg(tekst); else toast(tekst);
+    if (topS() === d) back();   // je kunt intussen al zelf terug zijn gegaan
     overalBij();
   },
   profielDeel: () => eenKeer('profielDeel', async () => {
@@ -65,11 +70,13 @@ registerActions({
   }
 }, { account: 'profiel' });
 
+let beurt = 0;
 registerAttrs({
   async openbaar(b, e, v) {
-    const r = await zetOpenbaar(v === '1');
+    const mijn = ++beurt, was = b.parentElement.querySelector('.on'), [r] = await Promise.all([zetOpenbaar(v === '1'), kiesKnop(b)]);
+    if (mijn !== beurt) return;   // je tikte intussen al op de andere
+    if (r.fout) { kiesKnop(was); feedback('fout'); toast(foutTekst(r.fout)) }
     hertekenInstellingen();
-    if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) }
   }
 }, { account: 'profiel' });
 
