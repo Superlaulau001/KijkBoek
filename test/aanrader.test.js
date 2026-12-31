@@ -31,6 +31,12 @@ test('past er precies één film, dan zegt Andere film dat, en niet dat er niets
   opDienst = []; setServ([++dienst]); await store.films.putMany([1, 2].map(id => ({ key: 'm' + id, id, t: 'Film ' + id, custom: false, rating: 80, watch: false, logs: [{ d: '2026-12-01', r: 80, rev: '', at: 1 }] })));
   assert.deepEqual(await L.suggestFilm(), { id: 3 }); assert.deepEqual(await L.suggestFilm(), { fout: 'enige' }); assert.match(L.aanraderKop({ f: { id: 3 } }), /vonden we niets/, 'die film staat er nog, met waarom');
 });
+test('vroeg je er nog een, maar ging je intussen ergens anders heen, dan blijft de uitleg staan bij de film die je al zag', async () => {
+  const vraag = async dienstFilms => { opDienst = dienstFilms; setServ([++dienst]); return (await L.suggestFilm()).id }, uitleg = id => /vonden we niets/.test(L.aanraderKop({ f: { id } }));
+  const a = await vraag([]), b = await vraag([]); assert.notEqual(a, b); assert.deepEqual([uitleg(a), uitleg(b)], [true, true], 'twee keer niets op je diensten');
+  assert.equal(await vraag([9]), 9); assert.deepEqual([uitleg(a), uitleg(b), uitleg(9)], [true, true, false]);
+  assert.equal(await vraag([a]), a); assert.deepEqual([uitleg(a), uitleg(b)], [false, true], 'nu komt hij wel van je diensten');
+});
 test('is er helemaal niets, of doet de server het niet, dan zegt de app dat', async () => {
   await store.films.putMany([1, 2, 3].map(id => ({ key: 'm' + id, id, t: 'Film ' + id, custom: false, rating: 80, watch: false, logs: [{ d: '2026-12-01', r: 80, rev: '', at: 1 }] })));
   assert.deepEqual(await L.suggestFilm(), { fout: 'niets' }, 'je zag alles al'); stuk = true; setServ([++dienst]); assert.deepEqual(await L.suggestFilm(), { fout: 'mislukt' });

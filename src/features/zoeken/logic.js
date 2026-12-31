@@ -120,9 +120,10 @@ export async function fSearch(desc) {
 S.sugMine = cacheRaw('kb-sugmine') === '1';
 export function toggleSugMine() { S.sugMine = !S.sugMine; cacheSetRaw('kb-sugmine', S.sugMine ? '1' : '0') }
 export const hasServices = () => SERV.size > 0;
-let lastSug = null, buiten = null, enige = false; const sugTotal = {};   // enige: er past er precies één, en die had je net al
-/** Komt deze aanrader niet van je diensten, terwijl je dat wel vroeg? (Daar was niets te vinden.) */
-export const vanBuiten = id => buiten !== null && buiten === id;
+let lastSug = null, enige = false; const sugTotal = {}, buiten = new Set();   // enige: er past er precies één, en die had je net al
+/** Kwam deze aanrader niet van je diensten, terwijl je dat wel vroeg? (Daar was niets te vinden.) Per film: vroeg je intussen nog een aanrader die je niet te zien kreeg,
+ *  dan klopt de uitleg bij deze nog. */
+export const vanBuiten = id => buiten.has(id);
 /** Een aanrader zoeken. mine = alleen op je diensten. → het id, of null als er niets is */
 async function zoekAanrader(mine) {
   const base = { include_adult: 'false', include_video: 'false', 'vote_average.gte': '6', 'vote_average.lte': '10', 'vote_count.gte': '300', sort_by: 'popularity.desc' };
@@ -149,6 +150,6 @@ export async function suggestFilm() {
   if (!navigator.onLine) return { fout: 'offline' };
   try {
     const mine = S.sugMine && SERV.size > 0, eerst = await zoekAanrader(mine), id = eerst ?? (mine && !enige ? await zoekAanrader(false) : null);
-    if (id === null) return { fout: enige ? 'enige' : 'niets' }; buiten = eerst === null ? id : null; return { id };
+    if (id === null) return { fout: enige ? 'enige' : 'niets' }; if (eerst === null) buiten.add(id); else buiten.delete(id); return { id };
   } catch (e) { if (e.auth) { keyBad(); return { fout: 'stil' } } return { fout: 'mislukt' } }
 }
