@@ -85,7 +85,7 @@ export function gesprek(id) {
   }
   const ander = i && !inGroep && met(i), nieuw = weet ? 0 : null;   // staat hij niet in de lijst, dan is er nog niets geschreven
   // een lijst van de vorige keer weet niet tot waar je intussen las
-  const info = g ? { ...rij(g), ...(!weet && { ongelezen: null, las: null }) } : ander ? { id, soort: i.soort || 'twee', met: ander, groep: null, moment: 0, ongelezen: nieuw, las: nieuw, gedempt: false, laatste: null, film: null, quiz: null } : null;
+  const info = g ? { ...rij(g), ...(!weet && { ongelezen: null, las: null }) } : ander ? { id, soort: i.soort || 'twee', met: ander, groep: null, moment: 0, ongelezen: nieuw, las: nieuw, gedempt: false, laatste: null, mislukt: null, film: null, quiz: null } : null;
   // met wie dit is weten we nog niet (de lijst is er nog niet, ophalen mislukte, of deze groep ging net open): dan eerst dat. Typen kan alvast
   if (!info && s.stand === 'ok') { const stand = alle.stand !== 'ok' ? alle.stand : alle.oud ? (alle.fout && !alle.laadt ? 'fout' : 'laden') : alle.laadt ? 'laden' : 'weg'; return { stand, fout: alle.fout, info, kanSturen: stand !== 'weg', berichten: [] } }
   return { ...s, info, kanSturen: i?.kanSturen !== false, gelezenTot: gelezenMoment(s.berichten, i?.anderGelezenTot || 0), berichten: s.berichten.map(b => berichtVan(b, inGroep ? zender(i, b) : ander || persoonVan({}), kijkVan)) };

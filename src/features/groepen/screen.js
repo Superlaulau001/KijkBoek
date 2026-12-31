@@ -12,7 +12,7 @@ import { cijferTekst } from '../../ui/stars.js';
 import { phHtml, bigPoster } from '../film/parts.js';
 import { afficheMini } from '../lijsten/affiche.js';
 import { afficheVanAnder } from '../lijsten/logic.js';
-import { teller, voorproef } from '../chat/lijst-screen.js';
+import { teller, regelVan } from '../chat/lijst-screen.js';
 import { naarLijst } from '../vrienden/alles-screen.js';
 import { bron } from '../vrienden/bron.js';
 import { ledenTekst } from './leden.js';
@@ -40,7 +40,7 @@ export function drawGroep(d) {
   if (!s.zaal.some(x => x.wie.id === d.gekozen)) d.gekozen = s.zaal[0]?.wie.id;
   openSheet(`${kopBalk({ teken: groepsTeken(g.leden, 44), titel: esc(naam), onder: esc(ledenTekst(g.leden, g.aantal)), rechts: { attr: `data-groep-menu="${esc(g.id)}"`, label: esc(tk('meer', { naam })) } })}
     <div class="groep">${zaalHtml(s.zaal, d.gekozen, naam)}
-    ${chat ? `<div class="gchatvak"><button class="gchat" data-act="groepChat">${svg('quote', 2.1)}<span><b>${tk('chat')}</b><small>${esc(voorproef(chat.laatste, true))}</small></span>${teller(g.ongelezen, g.gedempt)}</button></div>` : ''}
+    ${chat ? `<div class="gchatvak"><button class="gchat" data-act="groepChat">${svg('quote', 2.1)}<span><b>${tk('chat')}</b><small>${regelVan(chat)}</small></span>${teller(g.ongelezen, g.gedempt)}</button></div>` : ''}
     ${s.items.length ? `<div class="gakopvak">${sectieKop(tk('activiteit'))}</div><ul class="gact">${s.items.slice(0, n).map(activiteit).join('')}</ul>${s.items.length > n || s.meer ? `<div class="gameer">${button({ label: t('vrienden.meer'), act: 'groepMeer' })}</div>` : ''}` : ''}</div>`, { kaal: true, tabs: true, smal: true });
   const z = $('#g-zaal'); if (!z) return;
   z.scrollTop = d.rol || 0; z.addEventListener('scroll', () => { d.rol = z.scrollTop }, { passive: true });

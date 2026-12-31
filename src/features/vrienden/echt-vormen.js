@@ -66,10 +66,10 @@ export const berichtVan = (b, met, kijkVan) => ({
   id: b.id, nr: b.volgnr ?? null, van: b.vanMij ? ikPersoon() : met, tekst: b.tekst, filmId: b.filmId, titel: b.filmId ? titelVan(b.filmId) : '', stem: null, moment: b.moment,
   status: b.status || 'ok', fout: b.fout || null, verwijderd: !!b.verwijderd, verborgen: !!b.verborgen, kaart: b.kaart || null, kijk: b.filmId ? kijkVan(b.vanMij ? JIJ : met.id, b.filmId) : null
 });
-/** g = een gesprek uit chat/logic (gesprekkenStand); las = tot en met welk nummer je het las; groep = Groep bij een groepschat, van = wie het laatste bericht stuurde. De film in de rij: alleen als het laatste bericht er een is, meer stuurt de server niet. */
+/** g = een gesprek uit chat/logic (gesprekkenStand); las = tot en met welk nummer je het las; groep = Groep bij een groepschat, van = wie het laatste bericht stuurde. De film in de rij: alleen als het laatste bericht er een is, meer stuurt de server niet. mislukt: je laatste bericht dat niet verstuurd is. */
 export function rijVan(g, met, { groep = null, van = met } = {}) {
   const l = g.laatste, filmId = l && !l.verwijderd && !l.verborgen ? l.filmId : null;
-  return { id: g.id, soort: g.soort, met, groep, moment: l?.moment || g.moment || 0, ongelezen: g.ongelezen || 0, las: g.gelezenTot || 0, gedempt: !!g.gedempt,
+  return { id: g.id, soort: g.soort, met, groep, moment: g.mislukt ? g.moment : l?.moment || g.moment || 0, mislukt: g.mislukt ? berichtVan(g.mislukt, van, () => null) : null, ongelezen: g.ongelezen || 0, las: g.gelezenTot || 0, gedempt: !!g.gedempt,
     laatste: l ? berichtVan(l, van, () => null) : null, film: filmId ? { id: filmId, titel: titelVan(filmId) } : null, quiz: g.quiz || null };
 }
 /** Tot welk moment de ander las. De server geeft een volgnummer, het scherm rekent in tijd. */

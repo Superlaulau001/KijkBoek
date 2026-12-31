@@ -1,6 +1,6 @@
 // Chat 1-op-1 (fase 2, blok S7, flags.chat samen met flags.vrienden) en in groepen: gesprekken en berichten ophalen en bijwerken. Bovenop
 // core/gedeeld/chat.js (server) en core/gedeeld/live.js (seintjes). Het geheugen: geheugen.js. Versturen: versturen.js. De quizgroep die dichtgaat: slot.js.
-// Hoe een grote groep het rustig aan doet: drukte.js.
+// Hoe een grote groep het rustig aan doet: drukte.js. Wat van jou bleef liggen: nietverstuurd.js.
 // - Een seintje (live): ophalen vanaf g.tot, tot waar je alles echt hebt.
 // - Terug in de app, of meer gemist dan een pagina: opnieuw beginnen bij de nieuwste pagina. Er kan ook iets verwijderd of verborgen zijn, en wat ervoor kwam
 //   haal je op met 'Oudere berichten'. Alleen wie op dat moment terugbladert, houdt wat er staat.
@@ -11,11 +11,13 @@ import { openGesprek, haalGesprekken, haalBerichten, isGroep, zetGelezen, MAX_PA
 import { zetLiveAan } from '../../core/gedeeld/live.js';
 import { NETWERK, stand, wisStand, gesprek, wijzig, zetLijst, voegToe, vervang, vergeetGeladen, hoogste } from './geheugen.js';
 import { stuur as verstuur, stuurWachtende, wachtend } from './versturen.js';
+import { inGebruik, metNietVerstuurd, telNiet } from './nietverstuurd.js';
 import { isDicht, isQuizgroep, geloofServer, wachtOpSlot, stopSlot } from './slot.js';
 import { DRUK, KIJK_MS, OPNIEUW_MS, isDruk, stopStraks, straks, toeval, zetInRij } from './drukte.js';
 
 export { opWijziging, naamUitGroep } from './geheugen.js';
 export { isDicht } from './slot.js';
+export { moetZelf } from './nietverstuurd.js';
 export { controleer, opnieuw, verwijder } from './versturen.js';
 
 /** Na zoveel ms de lijst met gesprekken opnieuw ophalen bij het openen. */
@@ -43,7 +45,7 @@ let openId = () => null, bladert = () => false;
 export function gesprekkenStand() {
   const s = stand();
   if (s.lijst === undefined) return s.fout && !s.laadt ? { stand: 'fout', fout: s.fout, lijst: [] } : { stand: 'laden', lijst: [] };
-  return { stand: 'ok', lijst: s.lijst.filter(x => !isDicht(x)), fout: s.fout, laadt: s.laadt, oud: s.oud };
+  return { stand: 'ok', lijst: metNietVerstuurd(s).filter(x => !isDicht(x)), fout: s.fout, laadt: s.laadt, oud: s.oud };
 }
 /** Hoeveel berichten van anderen je nog niet las (alle gesprekken samen). */
 export const ongelezenTotaal = () => gesprekkenStand().lijst.reduce((n, g) => n + (g.ongelezen || 0), 0);
@@ -186,8 +188,6 @@ export async function meerBerichten(id) {
   wijzig(); return r;
 }
 
-/** De gesprekken waar nog iets te halen of te brengen valt: een quizgroep die dicht is niet meer. Wat je daar nog verstuurde, blijft dan liggen. */
-const inGebruik = () => [...stand().g.values()].filter(g => !isDicht(g.info));
 /** Mislukte er iets door het netwerk of de server: de lijst, het open gesprek, of iets van jou dat nog weg moet? (vangnet.js) */
 export const misteIets = open => NETWERK.has(stand().fout) || inGebruik().some(g => (g.id === open && NETWERK.has(g.fout)) || g.gelezenWacht || wachtend(g).length || [...g.weg.values()].includes(true));
 /** Er staat een groot gesprek open en we keken al even niet: het laatste seintje kan zijn weggeraakt (vangnet.js). */
@@ -199,8 +199,8 @@ export function kijkNog(open) {
 export function verstuurWachtende() {
   return Promise.all(inGebruik().map(g => { if (g.gelezenWacht) haalGelezenIn(g); return stuurWachtende(g) }));
 }
-/** Zoveel berichten van jou moeten nog weg. Log je uit, dan zijn ze kwijt: dat zegt de app eerst (index.js). */
-export const nogTeVersturen = () => (chatAan() ? inGebruik().reduce((n, g) => n + g.berichten.filter(b => b.volgnr == null && (b.status === 'bezig' || NETWERK.has(b.fout))).length, 0) : 0);
+/** Zoveel van jou staat nog niet op de server. Zie nietverstuurd.js. */
+export const nogTeVersturen = () => (chatAan() ? telNiet() : 0);
 
 /** Alles in dit gesprek gelezen (het gesprek staat open): tot waar je alles echt hebt. */
 export async function markeerGelezen(id) {

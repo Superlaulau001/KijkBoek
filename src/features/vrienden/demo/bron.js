@@ -115,7 +115,7 @@ const quizGroep = c => ({ id: c.id, naam: quizNaam(c.quiz.genre), leden: c.leden
 function rij(c) {
   const g = c.groep && nu().groepen.find(x => x.id === c.groep), l = c.b[c.b.length - 1];
   return { id: c.id, soort: c.soort || (g ? 'groep' : 'twee'), met: c.met ? persoon(c.met) : null, groep: g ? groepVan(g).groep : c.soort === 'quiz' ? quizGroep(c) : null, moment: l?.moment || c.gemaakt,
-    ongelezen: c.nieuw, las: lasTot(c), gedempt: !!g?.gedempt, laatste: l ? bericht(l, c.b.length - 1) : null, film: filmIn(c.b), quiz: c.quiz || null };
+    ongelezen: c.nieuw, las: lasTot(c), gedempt: !!g?.gedempt, laatste: l ? bericht(l, c.b.length - 1) : null, mislukt: null, film: filmIn(c.b), quiz: c.quiz || null };
 }
 
 // ---------- vragen ----------

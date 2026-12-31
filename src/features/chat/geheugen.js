@@ -1,7 +1,7 @@
 // Het geheugen van de chat: de lijst met gesprekken en per gesprek de berichten. Per account. Van de vorige keer komen alleen de lijst
 // en wat je nog niet verstuurde van het toestel (core/gedeeld/bewaard.js); de berichten zelf blijven daar niet. Ophalen en bijwerken: logic.js. Versturen: versturen.js.
 import { onthoudenAccount } from '../../core/auth/index.js';
-import { bewaar, bewaard, post, vergeetPost } from '../../core/gedeeld/bewaard.js';
+import { bewaar, bewaard, bewaarPost, post, vergeetPost } from '../../core/gedeeld/bewaard.js';
 
 /** Fouten waarbij opnieuw proberen zin heeft (netwerk); de rest zegt de server zelf (te-snel, kan-niet-sturen…). */
 export const NETWERK = new Set(['offline', 'server', 'onbekend']);
@@ -19,10 +19,17 @@ export const VANZELF_MS = 864e5;
 /** De app begint: de lijst van de vorige keer (op = 0, dus nooit vers), en wat er nog weg moet. */
 function vanToestel(nu = Date.now()) {
   const lijst = bewaard('gesprekken'); if (Array.isArray(lijst)) zetLijst(st, lijst, false);
-  for (const { id, gesprek: g, weg, ...b } of post(nu)) {
-    if (weg) gesprek(g).weg.set(id, true);
-    else gesprek(g).berichten.push({ id, volgnr: null, vanMij: true, verwijderd: false, status: 'mislukt', ...b, fout: b.fout || (nu - b.moment < VANZELF_MS ? 'offline' : 'te-oud') });
+  for (const { id, gesprek: g, weg, met, ...b } of post(nu)) {
+    if (weg) { gesprek(g).weg.set(id, true); continue }
+    if (met) gesprek(g).info ??= { ...met, soort: 'twee', kanSturen: true, anderGelezenTot: 0 };   // staat het niet in de lijst, dan weten we zo toch met wie het was
+    gesprek(g).berichten.push({ id, volgnr: null, vanMij: true, verwijderd: false, status: 'mislukt', ...b, fout: b.fout || (nu - b.moment < VANZELF_MS ? 'offline' : 'te-oud') });
   }
+}
+/** Een bericht dat nog weg moet op het toestel zetten, met erbij aan wie. Een nieuw gesprek kent de server pas als er iets in staat: na een herstart weet dan alleen het
+ *  toestel nog met wie het was. */
+export function bewaarBericht(g, b) {
+  const { gebruikersnaam, weergavenaam } = g.info || {};
+  bewaarPost(g.id, { ...b, met: gebruikersnaam ? { gebruikersnaam, weergavenaam } : null });
 }
 /** Een nieuwe lijst met gesprekken. onthoud = van de server, dus ook op het toestel; anders komt hij daar juist vandaan. */
 export function zetLijst(s, lijst, onthoud = true) {

@@ -39,6 +39,7 @@ Lijst      { id, naam, aantal, items: [{ id, custom, titel }], films: [filmId], 
              het affiche uit; volg: de volgorde die hij koos, alleen in `samen`. lijst-logic.js zet de films daarmee op volgorde)
 GesprekRij { id, soort: 'twee'|'groep'|'quiz'|'fillem', met: Persoon, groep: Groep, moment, ongelezen, las, gedempt,
              laatste: { van: Persoon, tekst, filmId, stem, kaart, verwijderd, verborgen },
+             mislukt: Bericht|null (je laatste bericht hier dat niet verstuurd is; kwam er van een nieuw gesprek nog niets aan, dan staat die rij alleen op dit toestel),
              quiz: { id, genre, maandag, openOp, sluitOp } }   (bij de quizgroep en bij Fillem)
 Bericht    { id, nr, van: Persoon, tekst, filmId, stem, kaart, moment, status, fout, verwijderd, verborgen }
 Stem       { vraag, opties: [{ filmId, stemmen: [Persoon] }] }

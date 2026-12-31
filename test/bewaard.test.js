@@ -60,8 +60,40 @@ test('het kwam aan, maar het antwoord niet: na een herstart geen dubbel, ook nie
 test('een bericht van gisteren gaat niet vanzelf alsnog weg: daar kies je zelf voor', async t => {
   stuk = true; await C.stuur(G, { tekst: 'Ben er over tien minuten' }); stuk = false;
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 864e5 + 1000 }); herstart(); assert.deepEqual(mijne(), [['Ben er over tien minuten', 'mislukt', 'te-oud']]);
-  await C.verstuurWachtende(); assert.equal(server.length, 0); assert.equal(C.nogTeVersturen(), 0);
+  await C.verstuurWachtende(); assert.equal(server.length, 0); assert.equal(C.nogTeVersturen(), 1, 'log je uit, dan is het wel weg: dat moet je weten');
   assert.equal((await C.opnieuw(G, C.berichtenStand(G).berichten[0].id)).ok, true); assert.equal(server.length, 1); assert.deepEqual(Bew.post(), []);
+});
+
+// ---------- wat niet verstuurd is, moet je kunnen zien (keuring 29 december 2026, nummers 11 en 12) ----------
+const NIEUW = '22222222-0000-4000-8000-000000000002', inLijst = () => B.gesprekken().lijst.map(l => [l.met.naam, l.mislukt?.tekst || '', l.laatste?.tekst || '']);
+/** Een eerste bericht aan Noor dat niet aankomt, en de app die een dag later weer opengaat. */
+async function strandBijNoor(t, tekst = 'Ik heb kaartjes voor vrijdag') {
+  await laadProfiel(); await laadVrienden(); await C.laadGesprekken(); doe.open_gesprek = () => NIEUW;
+  assert.deepEqual(await B.openMet('noor'), { ok: true, id: NIEUW }); const niet = doe.stuur; doe.stuur = geenNet; await B.stuur(NIEUW, { tekst }); doe.stuur = niet;
+  if (t) { t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 25 * 36e5 }); herstart(); await laadProfiel(); await laadVrienden(); await C.laadGesprekken(); await C.verstuurWachtende() }
+}
+
+test('een eerste bericht dat niet aankwam: het gesprek staat in de lijst, ook een dag later en na een herstart', async t => {
+  await strandBijNoor(); assert.deepEqual(inLijst(), [['noor', 'Ik heb kaartjes voor vrijdag', ''], ['Bob', '', 'Hoi']], 'meteen al');
+  await strandBijNoor(t); assert.equal(server.length, 0, 'na een dag niet meer vanzelf: dat is zo gekozen');
+  assert.equal(inLijst()[0][0], 'noor', 'je weet nog aan wie'); assert.equal(inLijst()[0][1], 'Ik heb kaartjes voor vrijdag');
+  assert.deepEqual([B.gesprek(NIEUW).stand, B.gesprek(NIEUW).info.met.naam, B.gesprek(NIEUW).kanSturen], ['laden', 'noor', true], 'en je kunt erheen');
+  for (const b of C.berichtenStand(NIEUW).berichten) await C.opnieuw(NIEUW, b.id); assert.ok(server.length >= 1); assert.deepEqual(inLijst().find(r => r[0] === 'noor'), ['noor', '', 'Ik heb kaartjes voor vrijdag'], 'verstuurd, en de rij verdwijnt niet tot de server hem noemt');
+});
+
+test('ook in een gesprek dat er al was zegt de lijst dat er iets niet verstuurd is, tot het weg is', async () => {
+  await laadProfiel(); await laadVrienden(); await C.laadGesprekken(); assert.deepEqual(inLijst(), [['Bob', '', 'Hoi']]);
+  stuk = true; await C.stuur(G, { tekst: 'Vanavond film?' }); assert.deepEqual(inLijst(), [['Bob', 'Vanavond film?', 'Hoi']]); assert.equal(C.ongelezenTotaal(), 3, 'en wat ongelezen is blijft tellen');
+  stuk = false; await C.verstuurWachtende(); assert.deepEqual(inLijst(), [['Bob', '', 'Vanavond film?']]);
+  stuk = true; await C.stuur(G, { tekst: 'Oeps' }); await C.verwijder(G, C.berichtenStand(G).berichten.at(-1).id); assert.deepEqual(inLijst(), [['Bob', '', 'Vanavond film?']], 'weggehaald: dan ook niet meer in de lijst');
+});
+
+test('uitloggen: ook een bericht van een dag oud en iets dat nog weggehaald moet worden tellen mee; wat nooit meer kan niet', async t => {
+  await C.laadGesprekken(); kwijt = true; await C.stuur(G, { tekst: 'dit had ik niet moeten sturen' }); kwijt = false; stuk = true; await C.verwijder(G, C.berichtenStand(G).berichten.at(-1).id); await wacht();
+  assert.equal(C.nogTeVersturen(), 1, 'de ander houdt anders een bericht dat jij weg dacht'); assert.equal(C.moetZelf(), false, 'dat gaat vanzelf zodra er internet is'); stuk = false; await C.verstuurWachtende(); await wacht(); assert.equal(C.nogTeVersturen(), 0);
+  stuk = true; await C.stuur(G, { tekst: 'Ben er over tien minuten' }); stuk = false; t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 25 * 36e5 }); herstart(); await C.laadGesprekken();
+  assert.equal(C.nogTeVersturen(), 1); assert.equal(C.moetZelf(), true, 'hier moet je zelf iets doen: dan zegt de app wat'); await C.verwijder(G, C.berichtenStand(G).berichten.at(-1).id); await wacht(); assert.equal(C.nogTeVersturen(), 0);
+  const was = doe.stuur; doe.stuur = () => { throw Object.assign(new Error('kan-niet-sturen'), { code: 'P0001' }) }; await C.stuur(G, { tekst: 'Hoi' }); doe.stuur = was; assert.equal(C.nogTeVersturen(), 0, 'dit kan niet meer verstuurd worden');
 });
 
 test('na dertig dagen is het van het toestel', t => {

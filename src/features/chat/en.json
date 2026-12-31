@@ -37,6 +37,8 @@
   "onbekend": "Update the app to see this message.",
   "nieuwGesprek": "New conversation",
   "nogLeeg": "No messages yet",
+  "lijstMis": "Not sent: {x}",
+  "nogNiet": "There's a message in your chats that wasn't sent.",
   "lijstJij": "You",
   "lijstVan": "{naam}: {x}",
   "naamStuurde": "{naam} sent {t}",

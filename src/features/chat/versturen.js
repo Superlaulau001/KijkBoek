@@ -4,7 +4,7 @@
 // of als je iets nieuws stuurt. Tot het weg is, staat het ook op het toestel: sluit je de app, dan gaat het de volgende keer mee.
 import { stuurBericht, verwijderBericht, MAX_TEKENS } from '../../core/gedeeld/chat.js';
 import { bewaarPost, vergeetPost } from '../../core/gedeeld/bewaard.js';
-import { NETWERK, stand, gesprek, wijzig, opVolgorde, werkLijstBij } from './geheugen.js';
+import { NETWERK, stand, gesprek, wijzig, opVolgorde, werkLijstBij, bewaarBericht } from './geheugen.js';
 
 /** Een bericht dat zo vaak strandde, houdt de berichten erna niet meer tegen. */
 const WACHT_OP = 3;
@@ -24,7 +24,7 @@ export function stuur(id, { tekst = null, filmId = null }) {
   const g = gesprek(id);
   const b = { id: crypto.randomUUID(), volgnr: null, vanMij: true, tekst: tekst || '', filmId: filmId ?? null, moment: Date.now(), verwijderd: false, status: 'bezig' };
   const eerst = wachtend(g);   // wat er nog lag, gaat vóór
-  g.berichten.push(b); bewaarPost(id, b); eerst.forEach(x => inDeRij(g, x));
+  g.berichten.push(b); bewaarBericht(g, b); eerst.forEach(x => inDeRij(g, x));
   const klaar = inDeRij(g, b); wijzig();
   return klaar;
 }
@@ -49,7 +49,7 @@ async function verstuurNu(g, b, s) {
   if (stand() !== s) return r;
   if (r.fout) {
     Object.assign(b, { status: 'mislukt', fout: r.fout, keer: (b.keer || 0) + 1 });
-    if (r.fout === 'niet-gevonden') vergeetPost(b.id); else if (!NETWERK.has(r.fout)) bewaarPost(g.id, b);   // de server wil het niet: dan ook niet steeds opnieuw na een herstart
+    if (r.fout === 'niet-gevonden') vergeetPost(b.id); else if (!NETWERK.has(r.fout)) bewaarBericht(g, b);   // de server wil het niet: dan ook niet steeds opnieuw na een herstart
     // geblokkeerd of geen vrienden meer (de lijst wist dat nog niet): het invoerveld gaat dicht. In een groep zegt de nieuwe lijst wat er is (echt-bron.js):
     // ben je geschorst, of is de quiz afgezegd en de groep weg?
     if (r.fout === 'kan-niet-sturen' && (g.info?.soort || 'twee') === 'twee') {

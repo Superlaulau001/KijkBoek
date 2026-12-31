@@ -30,11 +30,13 @@ export function voorproef(b, inGroep) {
   return met(b.tekst ? tekstVan(b) : tk('onbekend'));   // onbekend: een soort bericht van een nieuwere versie van de app
 }
 
+/** De regel onder de naam. Kwam je laatste bericht niet aan, dan staat dat er: anders denk je dat het verstuurd is. → html */
+export const regelVan = l => (l.mislukt ? `<span class="mis">${esc(tk('lijstMis', { x: l.mislukt.tekst || l.mislukt.titel }))}</span>` : `<span>${esc(voorproef(l.laatste, !!l.groep))}</span>`);
 const naamVan = l => (l.groep ? maskeer(l.groep.naam) : l.met.naam);
 function rijHtml(l) {
   const f = l.film, stil = isStil(l), nieuw = l.ongelezen && !stil;
   return `<li><button class="vrij${nieuw ? ' nieuw' : ''}" data-gesprek="${esc(l.id)}">${l.groep ? groepsTeken(l.groep.leden, 54) : gezicht(l.met, 54)}
-    <span class="vrt"><span class="vrk"><b>${esc(naamVan(l))}</b><span>${fmtKort(l.moment)}</span></span><span class="vrl"><span>${esc(voorproef(l.laatste, !!l.groep))}</span>${teller(l.ongelezen, stil)}</span></span>
+    <span class="vrt"><span class="vrk"><b>${esc(naamVan(l))}</b><span>${fmtKort(l.moment)}</span></span><span class="vrl">${regelVan(l)}${teller(l.ongelezen, stil)}</span></span>
     ${f ? `<span class="vrp">${poster(f.id, 'w92', f.titel) || phHtml(f.titel, true)}<span class="vo">${esc(tk('over', { t: f.titel }))}</span></span>` : ''}</button></li>`;
 }
 /** Wie jou vroeg: tik = zijn profiel, met rechts nee en ja. */
