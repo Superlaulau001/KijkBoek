@@ -27,3 +27,10 @@ test('de rij teruggezet is er een die de app begrijpt, en komt vóór wat er ter
   // anders haalt een telefoon in de tussentijd de oudere versie uit de kopie op, en is kwijt wat er na de kopie veranderde
   assert.ok(blok('terughalen').indexOf('app_vlaggen') < blok('terughalen').indexOf('insert into public.%'), 'het merk eerst');
 });
+
+test('wat een beheerder verborg, blijft na het terugzetten weg, en wie opnieuw begon houdt zijn account', () => {
+  // echt uitgevoerd in tools/backup-proef.mjs; hier alleen dat het er staat, en op de goede plek
+  const o = blok('overdoen'), v = blok('vrijmaken'); assert.ok(o.indexOf('insert into intern.verborgen') < o.indexOf('perform intern.verberg('), 'eerst de rijen, dan de namen');
+  assert.match(v, /b\.j->'nieuw'/); assert.match(v, /not \(b\.j->'accounts' \? u\.id::text\)/, 'nooit een account dat er na de backup nog was');
+  assert.ok(doc.indexOf('```sql vrijmaken') < doc.indexOf('auth.admin.createUser'), 'eerst het adres vrij, dan pas het nieuwe account');
+});

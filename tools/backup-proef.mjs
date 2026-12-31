@@ -61,7 +61,9 @@ insert into intern.beheerders (user_id) values (pg_temp.u('m1'));
 insert into intern.geschorst (user_id, door) values (pg_temp.u('m2'), pg_temp.u('m1'));
 insert into intern.meldingen (melder, soort, doel, doel_user, film_id, reden, toelichting, status, besluit, afgehandeld_at, gemaild_at, inhoud) values
   (pg_temp.u('m1'), 'review', 'x', pg_temp.u('m2'), 5, 'anders', E'een\ntwee "q"', 'open', null, null, now(), E'inhoud\t\\ x'), (null, 'profiel', 'y', null, null, 'spam', null, 'afgehandeld', 'laten', now(), null, null);
-insert into intern.verborgen (soort, doel, doel_user, reden, oud) values ('review', 'x', pg_temp.u('m2'), 'beheer', '{"a": "b\nc\\d", "n": null}'), ('profiel', 'z', null, 'automatisch', null);
+insert into intern.verborgen (soort, doel, doel_user, reden, oud) values ('review', 'x', pg_temp.u('m2'), 'beheer', '{"a": "b\nc\\d", "n": null}'), ('profiel', pg_temp.u('is er niet meer')::text, null, 'automatisch', null),
+  ('tmdb_review', '0123456789abcdef01234567', null, 'beheer', null);
+insert into public.tmdb_verborgen (review) values ('0123456789abcdef01234567');
 insert into intern.ontdek_weg (pad) values ('makers/oud.webp');
 insert into intern.aangekomen (user_id, toestel, bon) values (pg_temp.u('m1'), pg_temp.u('telefoon'), pg_temp.u('bon'));
 insert into public.account_stand (user_id, gewist_op) values (pg_temp.u('m3'), now()), (pg_temp.u('m4'), null);
@@ -265,20 +267,32 @@ try {
   const van = (...n) => n.map(i => md5(`m${i}`)).sort().join(), wis = i => `insert into public.account_stand (user_id, gewist_op) values ('${van(i)}', now()) on conflict (user_id) do update set gewist_op = now(); ${
     ['films', 'kijkbeurten', 'lijsten', 'voorkeuren'].map(t => `delete from public.${t} where user_id = '${van(i)}'`).join('; ')}`;
   const TIJD = /De tijd die je daar invult[^:]*: (\S+)/.exec(weer.tekst)?.[1] || '', invullen = (naam, tijd = TIJD) => blok(naam).replace('2026-12-23T03:00:00Z', tijd);
-  // na de kopie: een nieuw account, 1 verwijderde het zijne, 2 wiste alles, 3 ging op privé, 4 kreeg een andere naam, 5 blokkeerde 8
+  // na de kopie: een nieuw account, 1 verwijderde het zijne, 2 wiste alles, 3 ging op privé, 4 kreeg een andere naam, 5 blokkeerde 8, 6 verwijderde het zijne en
+  // begon opnieuw met hetzelfde mailadres en dezelfde naam, en een beheerder verborg de naam van de groep en die van 7
   await A.exec(`insert into auth.users (id, email, email_confirmed_at, created_at) values ('${md5('na')}', 'na@test.invalid', now(), now()); insert into public.profielen (user_id, gebruikersnaam, weergavenaam, code) values ('${md5('na')}', 'na_de_kopie', 'Na', 'abcdefgh');
     delete from auth.users where id = '${van(1)}'; ${wis(2)}; update public.profielen set openbaar = false where user_id = '${van(3)}'; update public.profielen set weergavenaam = 'Andere naam' where user_id = '${van(4)}';
-    insert into public.blokkades (blokker, geblokkeerd) values ('${van(5)}', '${van(8)}')`);
+    insert into public.blokkades (blokker, geblokkeerd) values ('${van(5)}', '${van(8)}'); delete from auth.users where id = '${van(6)}';
+    insert into auth.users (id, email, email_confirmed_at, created_at) values ('${md5('weer')}', 'Mens6@test.invalid', now(), now()); insert into public.profielen (user_id, gebruikersnaam, weergavenaam, code) values ('${md5('weer')}', 'mens_6', 'Weer', 'bcdefgha');
+    select intern.verberg('groep', '${md5('groep')}', '${van(5)}', 'beheer'), intern.verberg('profiel', '${van(7)}', '${van(7)}', 'beheer')`);
   const bewaard = await een(A, invullen('bewaren')), overdoen = (b, anders = x => x) => anders(blok('overdoen')).replace('PLAK HIER', () => JSON.stringify(b));
   const klopt = naam => een(A, `select (select count(*) from auth.users where id = '${van(1)}') = 0 and exists (select 1 from public.profielen where gebruikersnaam = 'na_de_kopie')
     and (select count(*) > 0 and bool_and(deleted_at is not null) from public.films where user_id = '${van(2)}') and (select not openbaar from public.profielen where user_id = '${van(3)}')
-    and exists (select 1 from public.profielen where user_id = '${van(4)}' and weergavenaam ${naam}) and exists (select 1 from public.blokkades where blokker = '${van(5)}' and geblokkeerd = '${van(8)}')`);
-  /** Stap 3 en 4: alles terug, en het nieuwe account opnieuw maken (op Supabase doet de maildienst van de accounts dat, hier een gewone rij). */
-  const terug = async () => { const s = await script(A, ['alles', bestand], ALLES); for (const u of bewaard.nieuw) await A.query('insert into auth.users (id, email, email_confirmed_at, created_at) values ($1, $2, now(), now())', [u.id, u.email]); return s.code === 0 };
-  zeg(await terug() && !await klopt("= 'Andere naam'") && !await mis(A, overdoen(bewaard)) && await klopt("= 'Andere naam'"), 'het draaiboek: na het terugzetten staat ook weer goed wat zes mensen na de kopie deden', JSON.stringify(bewaard).slice(0, 600));
+    and exists (select 1 from public.profielen where user_id = '${van(4)}' and weergavenaam ${naam}) and exists (select 1 from public.blokkades where blokker = '${van(5)}' and geblokkeerd = '${van(8)}')
+    and (select string_agg(u.id || ' ' || p.weergavenaam, ',') from auth.users u left join public.profielen p on p.user_id = u.id where lower(u.email) = 'mens6@test.invalid') = '${md5('weer')} Weer'
+    and (select naam from intern.gesprekken where id = '${md5('groep')}') = 'Groep' and (select weergavenaam = 'mens_7' and bio is null from public.profielen where user_id = '${van(7)}')
+    and (select string_agg(oud ->> 'naam', '') from intern.verborgen where doel = '${md5('groep')}') like 'Groep 🎬%'`);
+  /** Stap 3 en 4: alles terug, en de nieuwe accounts opnieuw maken. Op Supabase doet de dienst voor de accounts dat, hier een gewone rij; net als daar kan het
+   *  niet als het mailadres al bezet is. */
+  const terug = async () => {
+    const s = await script(A, ['alles', bestand], ALLES); await A.exec(blok('vrijmaken').replace('PLAK HIER', () => JSON.stringify(bewaard))); let er = 0;
+    for (const u of bewaard.nieuw) er += (await A.query(`insert into auth.users (id, email, email_confirmed_at, created_at) select $1::uuid, $2::text, now(), now()
+      where not exists (select 1 from auth.users where lower(email) = lower($2::text)) returning id`, [u.id, u.email])).rows.length;
+    return s.code === 0 && er === bewaard.nieuw.length;
+  };
+  zeg(await terug() && !await klopt("= 'Andere naam'") && !await mis(A, overdoen(bewaard)) && await klopt("= 'Andere naam'"), 'het draaiboek: na het terugzetten staat ook weer goed wat er na de kopie gebeurde', JSON.stringify(bewaard).slice(0, 600));
   await A.exec(invullen('merk'));
   zeg(await een(A, "select waarde from public.app_vlaggen where naam = 'teruggezet'") === TIJD && !Number.isNaN(Date.parse(TIJD)), 'en de telefoons horen vanaf welke tijd ze opnieuw moeten opsturen', TIJD);
-  const kapotte = { ...bewaard, profielen: bewaard.profielen.map(p => ({ ...p, weergavenaam: 'stuk' })) }, weinig = s => s.replace('hooguit int := 20', 'hooguit int := 5');
+  const kapotte = { ...bewaard, profielen: bewaard.profielen.map(p => (p.user_id === md5('weer') ? p : { ...p, weergavenaam: 'stuk' })) }, weinig = s => s.replace('hooguit int := 20', 'hooguit int := 5');
   await terug(); const ervoor = await afdruk(A), rem = await mis(A, overdoen(kapotte, weinig));
   zeg(/te veel profielen/.test(rem) && !verschil(ervoor, await afdruk(A)), 'zit de ramp ook in de profielen, dan stopt hij, en er verandert niets', rem);
   zeg(!await mis(A, overdoen(kapotte, s => weinig(s).replace('alleen_prive boolean := false', 'alleen_prive boolean := true'))) && await klopt("not in ('stuk', 'Andere naam')")

@@ -135,7 +135,17 @@ select jsonb_build_object(
 
 ### 4. Nieuwe accounts opnieuw maken
 
-Staat er bij `nieuw` niemand, dan kun je dit overslaan. Anders met dit scriptje, dat de geheime sleutel uit `.env` gebruikt. Het hoort niet in git en mag daarna weg.
+Staat er bij `nieuw` niemand, dan kun je dit overslaan.
+
+Verwijderde iemand na de backup zijn account en begon die opnieuw met hetzelfde e-mailadres? Dan staat het oude account er nu weer, en is dat adres bezet. Haal het eerst weg, in de **SQL Editor**, met de inhoud van `bewaard.json` op de plek van `PLAK HIER`. Was er zo iemand niet, dan verandert dit niets.
+
+```sql vrijmaken
+with b as (select $bewaard$PLAK HIER$bewaard$::jsonb as j)
+delete from auth.users u using b, jsonb_array_elements(b.j->'nieuw') n
+where lower(u.email) = lower(n->>'email') and not (b.j->'accounts' ? u.id::text);
+```
+
+Daarna met dit scriptje, dat de geheime sleutel uit `.env` gebruikt. Het hoort niet in git en mag daarna weg. Er moet achter elk nummer 'staat er weer' komen. Zo niet, zoek dat eerst uit: stap 5 kan het niet voor je herstellen.
 
 ```js
 import { createClient } from '@supabase/supabase-js';
@@ -182,7 +192,7 @@ begin
   update public.profielen p set openbaar = false from jsonb_populate_recordset(null::public.profielen, b->'profielen') n where n.user_id = p.user_id and not n.openbaar and p.openbaar;
   if not alleen_prive then
     update public.profielen p set gebruikersnaam = n.gebruikersnaam, weergavenaam = n.weergavenaam, bio = n.bio, openbaar = n.openbaar, code = n.code, reviews_gevraagd = n.reviews_gevraagd,
-        naam_gewijzigd_op = n.naam_gewijzigd_op from jsonb_populate_recordset(null::public.profielen, b->'profielen') n
+        naam_gewijzigd_op = n.naam_gewijzigd_op, oude_naam = n.oude_naam from jsonb_populate_recordset(null::public.profielen, b->'profielen') n
       where n.user_id = p.user_id and (p.gebruikersnaam, p.weergavenaam, p.bio, p.openbaar, p.code) is distinct from (n.gebruikersnaam, n.weergavenaam, n.bio, n.openbaar, n.code);
     get diagnostics veranderd = row_count;
     if veranderd > hooguit then raise exception 'Er zouden te veel profielen veranderen'; end if;
@@ -195,6 +205,8 @@ begin
     where (b->'accounts') ? n.blokker::text and (b->'accounts') ? n.geblokkeerd::text on conflict do nothing;
   insert into intern.geschorst select n.* from jsonb_populate_recordset(null::intern.geschorst, b->'geschorst') n on conflict do nothing;
   insert into intern.verborgen select n.* from jsonb_populate_recordset(null::intern.verborgen, b->'verborgen') n on conflict do nothing;
+  -- de naam van een groep en een profiel staan in hun eigen tabel, en daar staan ze nu weer: nog eens weghalen
+  for g in select w.* from intern.verborgen w where w.soort in ('groep', 'profiel') loop perform intern.verberg(g.soort, g.doel, g.doel_user, g.reden); end loop;
 
   -- de vlaggen zoals ze stonden (de noodknop staat dus nog aan)
   insert into public.app_vlaggen (naam, aan, waarde) select v->>'naam', (v->>'aan')::boolean, v->>'waarde' from jsonb_array_elements(b->'vlaggen') v
