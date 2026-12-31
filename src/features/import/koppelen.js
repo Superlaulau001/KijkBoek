@@ -3,6 +3,11 @@
 import { byDate, latest, recompute } from '../../core/films.js';
 import { iso } from '../../core/format.js';
 
+/** Tot 13.57 las de app een CSV die Excel op Windows bewaarde verkeerd: 'Amélie' werd 'Am\uFFFDlie'. Dit is een tekst zoals hij er toen uitzag (een rijtje kapotte tekens
+ *  telt als één), en of t zo'n kapotte versie is van de goede tekst. */
+export const zoalsToen = s => s.replace(/[\u0080-\uFFFF]+/g, '\uFFFD');
+export const isKapot = (t, goed) => !!t?.includes('\uFFFD') && zoalsToen(t) === zoalsToen(goed);
+
 /** (Bijna) hetzelfde moment? Haalde je op Letterboxd iets weg, dan is in een nieuwer bestand het rijnummer van alles erna iets verschoven. */
 export const zelfdeMoment = (a, b) => Math.abs((a || 0) - b) < 36e5;
 /** Is kijkbeurt o in Fillem dezelfde als l uit het bestand? De zekerste manier eerst. `at` is het moment van invoeren: op Letterboxd die dag plus het rijnummer.
@@ -47,6 +52,7 @@ export function voegToe(d, x) {
     if (!o) { d.logs.push(o = { d: l.d, r: l.r, rev: l.los && staatEr ? '' : l.rev, at: l.at }); bij.set(l, o) }
     o.d = o.d || l.d;
     if (l.r && !o.r) o.r = l.r;
+    if (isKapot(o.rev, l.rev)) o.rev = l.rev;
     if (l.rev && !o.rev && !staatEr) { o.rev = l.rev; o.openbaar = false }   // een review uit de import is altijd eerst privé (fase 2, S4)
     // Zelf ingevuld en nu gekoppeld: hij krijgt het moment uit het bestand. Zo herkent een volgende import hem ook als je hier de datum of de tekst verandert.
     // Niet als hij daardoor voor of achter een andere van dezelfde dag komt: het moment bepaalt welke de laatste is, en dus het cijfer van de film.

@@ -9,7 +9,7 @@ import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad, remember } from '../../core/tmdb/meta.js';
 import { keyOf, byDate } from '../../core/films.js';
 import { norm, toStep } from '../../core/format.js';
-import { voegToe, zelfdeMoment } from './koppelen.js';
+import { isKapot, voegToe, zelfdeMoment, zoalsToen } from './koppelen.js';
 import { onthoudImport, telHerkend } from './goud.js';
 
 /** Het scheidingsteken: een komma, of een puntkomma of tab als iemand het bestand in Excel opnieuw bewaarde. */
@@ -221,10 +221,10 @@ export async function importeer(imp, onStep, onWacht) {
   const uit = samenvatting(imp.list, imp.delen); return { ...uit, goud: await onthoudImport(uit.herkend) };
 }
 
-/** Eigen films die er al waren, per titel. */
+/** Eigen films die er al waren, per titel; een titel met een kapot teken ook onder hoe hij toen gelezen werd. */
 function eigenFilms() {
-  const m = new Map();
-  for (const d of store.films.all()) if (d.custom) { const k = norm(d.t); m.set(k, [...(m.get(k) || []), d.id]) }
+  const m = new Map(), erbij = (k, id) => m.set(k, [...(m.get(k) || []), id]);
+  for (const d of store.films.all()) if (d.custom) { erbij(norm(d.t), d.id); if (d.t.includes('\uFFFD')) erbij(zoalsToen(d.t), d.id) }
   return m;
 }
 /** Welke eigen film (ids: die met deze titel) is film x uit het bestand? Eerst die van een eerdere import, te herkennen aan het moment (at) van een kijkbeurt of
@@ -242,16 +242,18 @@ async function bewaarDeel(list, eigen, weg) {
   let docs = null, own = 0;
   await store.films.putMany(() => {
     if (weg()) return [];
-    const out = new Map();
+    const out = new Map(), hersteld = new Set();
     for (const x of list) {
       const custom = x.id == null; if (custom) own++;
-      x.id = eigenVan(x, eigen.get(norm(x.name))) ?? x.id ?? eigenId();
+      const naam = String(x.name).slice(0, 300);
+      x.id = eigenVan(x, eigen.get(norm(naam)) || eigen.get(zoalsToen(naam))) ?? x.id ?? eigenId();
       const key = keyOf(x.id); let d = out.get(key);
-      if (!d) { const er = store.films.get(key); d = er ? store.films.kopie(er) : { key, id: x.id, t: String(x.name).slice(0, 300), custom, rating: null, watch: false, logs: [] }; out.set(key, d) }
+      if (!d) { const er = store.films.get(key); d = er ? store.films.kopie(er) : { key, id: x.id, t: naam, custom, rating: null, watch: false, logs: [] }; out.set(key, d) }
+      if (isKapot(d.t, naam)) { d.t = naam; hersteld.add(d) }
       voegToe(d, x);
     }
     docs = [...out.values()].filter(d => d.logs.length || d.watch);
-    const anders = docs.filter(d => store.films.anders(d)); anders.forEach(d => { d.upd = Date.now() });
+    const anders = docs.filter(d => hersteld.has(d) || store.films.anders(d)); anders.forEach(d => { d.upd = Date.now() });
     return anders;
   });
   if (!docs) return null;

@@ -280,6 +280,25 @@ test('vond TMDB een film eerst niet en later wel, dan staat hij er bij nog eens 
   await doe({ 'diary.csv': DAGBOEK + '2024-06-02,Zelfde naam,1979,,3,,,2020-01-01\n' }); assert.equal(store.films.get('m' + idVan('Zelfde naam')).logs.length, 1); assert.equal(store.films.get('m1800000000001').logs.length, 1);
 });
 
+// Tot 13.57 las de app een CSV die Excel op Windows bewaarde verkeerd: 'Amélie' werd 'Am\uFFFDlie', en een eigen film (bij nummer 41 van de keuring van 29 december 2026)
+test('een bestand dat de app vroeger verkeerd las, nog eens: dezelfde films, en de accenten staan er nu goed', async () => {
+  const eerst = s => s.replace(/[\u0080-\uFFFF]/g, '\uFFFD').replace('\uFFFD\uFFFD!', '\uFFFD!'), tekst = 'Eén van de “mooiste”. Wat een café”!';   // twee kapotte tekens naast elkaar kunnen er één worden
+  const bestand = jaar => ({ 'diary.csv': DAGBOEK + `2024-06-02,Amélie Proef,${jaar},,4,,,2024-06-01\n2024-06-03,Gewoon Proef,${jaar},,4,,,2024-06-03\n`, 'watchlist.csv': WKOP + `2024-06-05,Così Proef,${jaar},\n`,
+    'reviews.csv': RKOP + `2024-06-02,Amélie Proef,${jaar},,4,,${tekst},,2024-06-01\n2024-06-03,Gewoon Proef,${jaar},,4,,Één keer is genoeg,,2024-06-03\n` });
+  const van = () => store.films.all().filter(d => d.t.endsWith(' Proef')).map(d => [d.t, d.custom, d.watch, ...d.logs.map(l => l.rev)]).sort();
+  zoekNep = p => (/^Gewoon/.test(p.query) ? [{ id: 987, title: 'Gewoon Proef', release_date: '1979-01-01' }] : []);
+  try {
+    await doe(Object.fromEntries(Object.entries(bestand(1979)).map(([k, v]) => [k, eerst(v)])));
+    assert.deepEqual(van(), [['Am\uFFFDlie Proef', true, false, eerst(tekst)], ['Cos\uFFFD Proef', true, true], ['Gewoon Proef', false, false, '\uFFFD\uFFFDn keer is genoeg']]); zoekNep = null;
+    zoekNep = p => [{ id: /^Gewoon/.test(p.query) ? 987 : idVan(p.query), title: p.query, release_date: '1980-01-01' }]; await doe(bestand(1980));
+  } finally { zoekNep = null }
+  assert.deepEqual(van(), [['Amélie Proef', true, false, tekst], ['Così Proef', true, true], ['Gewoon Proef', false, false, 'Één keer is genoeg']]);
+  // een andere film die er alleen op lijkt, en een tekst die je hier zelf anders maakte
+  const d = store.films.kopie(store.films.all().find(x => x.t === 'Amélie Proef')); d.t = 'B\uFFFDb Proef'; d.logs[0].rev = 'M\uFFFDn eigen tekst'; await store.films.put(d);
+  await doe({ 'diary.csv': DAGBOEK + '2024-06-02,Bob Proef,1981,,4,,,2024-06-01\n', 'reviews.csv': RKOP + '2024-06-02,Bob Proef,1981,,4,,Mijn tekst,,2024-06-01\n' });
+  assert.deepEqual(van().slice(0, 2), [['Bob Proef', false, false, 'Mijn tekst'], ['B\uFFFDb Proef', true, false, 'M\uFFFDn eigen tekst']]);
+});
+
 test('twee eigen films met dezelfde titel: nog eens importeren maakt er geen vier van', async () => {
   const bestand = { 'diary.csv': DAGBOEK + '2024-06-02,Nergens Tweeling,1950,,3,,,2024-06-01\n2024-06-02,Nergens Tweeling,2015,,4,,,2024-06-02\n' };
   const van = () => store.films.all().filter(d => d.t === 'Nergens Tweeling').map(d => d.logs.map(l => [l.d, l.r, l.rev])).sort();
