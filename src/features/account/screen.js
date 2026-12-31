@@ -2,13 +2,14 @@
 // Alleen tekenen; wat de knoppen doen staat in logic.js.
 import { sectieKop } from '../../ui/balk.js';
 import { APP_NAME, CONTACT } from '../../app.config.js';
-import { dispatch, WACHT_NA } from '../../core/actions.js';
+import { dispatch } from '../../core/actions.js';
 import { $, focusKnop } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { magRondkijken } from '../../core/bezoek.js';
 import { t, lang } from '../../core/i18n/index.js';
 import { bovenlaag } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
+import { doeTekst, zetDoe, zetKlaar } from '../../ui/doeknop.js';
 import { watLoopt, bezigAttrs } from '../instellingen/logic.js';
 import { welkomHtml } from '../welkom/screen.js';
 import { P, MIN_WACHTWOORD, MAX_WACHTWOORD, ingelogd, nietVerstuurd, waaromWacht, geweigerd, opTestproject, bestandKlaar } from './logic.js';
@@ -18,35 +19,36 @@ const veld = (naam, type, auto, extra = '') =>
 const emailVeld = () => veld('email', 'email', 'username', `inputmode="email" autocapitalize="off" spellcheck="false" value="${esc(P.email)}"`);
 const codeVeld = () => veld('code', 'text', 'one-time-code', 'inputmode="numeric" pattern="[0-9]*" maxlength="10"');
 const naar = (scherm, tekst) => `<button type="button" class="linkbtn" data-poort="${scherm}">${tekst}</button>`;
-// de hoofdknop, met direct daaronder de plek voor een fout of melding
-const knop = tekst => `<button type="submit" class="btn pri" id="p-knop">${esc(tekst)}</button>
+// de hoofdknop (die ook vertelt wat er loopt: account.doet), met direct daaronder de plek voor een fout of melding
+const KNOP = { inloggen: 'inloggen', registreren: 'maken', code: 'bevestigen', vergeten: 'stuurCode', nieuw: 'opslaan' };
+const knop = scherm => `<button type="submit" class="btn pri doe" id="p-knop">${doeTekst(t('account.' + KNOP[scherm]))}</button>
     <p class="poort-fout" id="p-fout" role="alert" hidden></p><p class="poort-melding" id="p-melding" role="status" hidden></p>`;
 /** Op de website kun je ook verder zonder account (core/bezoek.js). Zonder P.basis deed je dat al. */
 const zonder = () => (magRondkijken() ? `<p class="poort-zonder"><button type="button" class="linkbtn" data-act="rondkijken">${t(P.basis ? 'bezoek.rondkijken' : 'bezoek.verder')}</button></p>` : '');
 
 const SCHERM = {
   inloggen: () => `${emailVeld()}${veld('wachtwoord', 'password', 'current-password')}
-    ${knop(t('account.inloggen'))}
+    ${knop('inloggen')}
     <div class="poort-links">${naar('vergeten', t('account.vergeten'))}</div>
     <p class="poort-wissel">${t('account.nogGeen')} ${naar('registreren', t('account.maken'))}</p>${zonder()}`,
   registreren: () => `${emailVeld()}${veld('wachtwoord', 'password', 'new-password', `minlength="${MIN_WACHTWOORD}"`)}
     <p class="small">${t('account.wachtwoordEis', { n: MIN_WACHTWOORD })}</p>
     <label class="poort-vink"><input type="checkbox" name="leeftijd16"><span>${t('account.leeftijd16')}</span></label>
     <p class="small">${t('account.privacy', { link: `<button type="button" class="linkbtn" data-act="poortPrivacy">${t('account.privacyLink')}</button>` })}</p>
-    ${knop(t('account.maken'))}
+    ${knop('registreren')}
     <p class="poort-wissel">${t('account.alWel')} ${naar('inloggen', t('account.inloggen'))}</p>${zonder()}`,
   code: () => `<p class="poort-uitleg">${t('account.codeGestuurd', { email: `<b>${esc(P.email)}</b>` })}</p>
     <p class="small">${t('account.codeAlAccount')}</p>${codeVeld()}
     ${P.wachtwoord ? '' : `${veld('wachtwoord', 'password', 'new-password', `minlength="${MIN_WACHTWOORD}"`)}<p class="small">${t('account.codeWachtwoord')}</p>`}
-    ${knop(t('account.bevestigen'))}
+    ${knop('code')}
     <div class="poort-links"><button type="button" class="linkbtn" data-act="poortOpnieuw">${t('account.opnieuw')}</button>${naar('inloggen', t('account.anderAdres'))}</div>`,
   vergeten: () => `<p class="poort-uitleg">${t('account.vergetenUitleg')}</p>${emailVeld()}
-    ${knop(t('account.stuurCode'))}
+    ${knop('vergeten')}
     <div class="poort-links">${naar('inloggen', t('account.terug'))}</div>`,
   nieuw: () => `${P.codeGoed ? `<p class="poort-uitleg">${t('account.codeGoed')}</p>` : `<p class="poort-uitleg">${t('account.codeGestuurd', { email: `<b>${esc(P.email)}</b>` })}</p>${codeVeld()}`}
     ${veld('wachtwoord', 'password', 'new-password', `minlength="${MIN_WACHTWOORD}"`)}
     <p class="small">${t('account.wachtwoordEis', { n: MIN_WACHTWOORD })}</p>
-    ${knop(t('account.opslaan'))}
+    ${knop('nieuw')}
     <div class="poort-links">${P.codeGoed ? '' : `<button type="button" class="linkbtn" data-act="poortOpnieuw">${t('account.opnieuw')}</button>`}${naar('inloggen', t('account.terug'))}</div>`
 };
 
@@ -111,14 +113,14 @@ function zet(sel, tekst) {
   e.scrollIntoView({ block: 'nearest' });
 }
 
-let straks = null, eigen = null;   // eigen = wat er op de knop hoort te staan, zolang er 'Even geduld…' op staat
-/** Er loopt een verzoek. Komt het antwoord niet meteen, dan zegt de knop dat: anders leek er niets te gebeuren als de verbinding bleef hangen. */
-export function zetBezig(aan) {
-  P.bezig = aan; clearTimeout(straks); const k = $('#p-knop'); if (!k) return;
-  k.disabled = aan; k.classList.toggle('bezig', aan); k.setAttribute('aria-busy', aan);
-  if (aan) straks = setTimeout(() => { eigen = { k, tekst: k.textContent }; k.textContent = t('account.loopt.vraag'); k.classList.add('wacht') }, WACHT_NA);
-  else if (eigen?.k === k) { k.textContent = eigen.tekst; k.classList.remove('wacht'); eigen = null }
+/** Er loopt een verzoek: de hoofdknop doet het even niet. vertel = het is zijn eigen verzoek, dus hij zegt wat er gebeurt ('Even inloggen…'); anders wordt hij doffer. */
+export function zetBezig(aan, vertel) {
+  P.bezig = aan; const k = $('#p-knop'); if (!k) return;
+  k.disabled = aan; k.setAttribute('aria-busy', aan); k.classList.toggle('bezig', aan && !vertel);
+  if (vertel) zetDoe(k, t(aan ? 'account.doet.' + P.scherm : 'account.' + KNOP[P.scherm]), aan ? 'bezig' : 'rust');
 }
+/** Je bent binnen: de knop zegt het nog net, en dan gaat de poort weg. */
+export const zetBinnen = () => zetKlaar($('#p-knop'), t('account.binnen'));
 
 /** Wijzigingen die de server blijvend weigert: uitleg en weggooien (tweede tik = zeker). */
 function geweigerdHtml(desc) {

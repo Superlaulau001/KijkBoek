@@ -20,18 +20,18 @@ function zoektitel(t) {
 }
 
 /** Je eigen films die bij q passen ({id, t, custom}): precies de titel eerst, dan 'begint met', dan woord, dan de rest. Past er niets en staat er een
- *  jaartal achter, dan de titel in dat jaar. Een film waarvan we het jaar niet weten doet dan ook mee. */
-export function search(q) {
-  const r = zoek(q), m = r.length ? null : METJAAR.exec(String(q || '').trim()); if (!m) return r;
-  return zoek(m[1]).filter(f => { const y = f.custom ? '' : META.get(f.id)?.y; return !y || String(y) === m[2] });
+ *  jaartal achter, dan de titel in dat jaar. Een film waarvan we het jaar niet weten doet dan ook mee. docs = in welke films, titel = hoe ze op je scherm heten. */
+export function search(q, docs = store.films.all(), titel = d => d.t || META.get(d.id)?.t) {
+  const r = zoek(q, docs, titel), m = r.length ? null : METJAAR.exec(String(q || '').trim()); if (!m) return r;
+  return zoek(m[1], docs, titel).filter(f => { const y = f.custom ? '' : META.get(f.id)?.y; return !y || String(y) === m[2] });
 }
-function zoek(q) {
+function zoek(q, docs, titel) {
   const nq = norm(q); if (!nq) return [];
   const words = nq.split(' '), cq = nq.replace(/ /g, '');
   const tier = (n, c) => n === nq || c === cq ? 0 : n.startsWith(nq) || c.startsWith(cq) ? 1 : (' ' + n).includes(' ' + words[0]) ? 2 : 3;
   const hits = [];
-  for (const d of store.films.all()) {
-    const t = d.t || META.get(d.id)?.t || '', [n, c] = zoektitel(t);
+  for (const d of docs) {
+    const t = titel(d) || '', [n, c] = zoektitel(t);
     if (words.every(w => n.includes(w)) || c.includes(cq)) hits.push({ f: { id: d.id, t, custom: !!d.custom }, k: tier(n, c) });
   }
   return hits.sort((a, b) => a.k - b.k).map(h => h.f);   // sort is stabiel: bij gelijke stand de volgorde van je films

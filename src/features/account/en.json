@@ -30,6 +30,8 @@
   "anderAdres": "Different email address",
   "terug": "Back to log in",
   "opslaan": "Save and log in",
+  "doet": { "inloggen": "Logging in…", "registreren": "Creating account…", "code": "Checking code…", "vergeten": "Sending code…", "nieuw": "Saving…" },
+  "binnen": "Logged in",
   "fout": {
     "email": "That email address doesn't look right.",
     "leeg": "Enter your password.",
@@ -86,7 +88,6 @@
   "downloadNogEens": "Your data is ready. Tap again to save it.",
   "downloadKlaar": "Ready: tap to save",
   "loopt": {
-    "vraag": "One moment…",
     "uitloggen": "Logging out…",
     "downloaden": "Getting your data…",
     "verwijderen": "Deleting…"

@@ -3,11 +3,11 @@
 #main > #v-sociaal { padding: 0 0 var(--ruimte-5); } #v-sociaal > .naambalk { margin-inline: 0; }
 .vdelen.hscroll { display: flex; gap: 6px; margin: 0; overflow: auto hidden; scrollbar-width: none; padding: 8px 14px 4px; }
 .vdelen::-webkit-scrollbar { display: none; }
-:is(.vdelen, .zwaar) button { flex: 1 0 auto; display: grid; align-items: center; height: var(--knop); }
+:is(.vdelen, .zwaar) { --bw-rust: var(--kleur-vlak-2); } :is(.vdelen, .zwaar) button { flex: 1 0 auto; display: grid; align-items: center; height: var(--knop); }
 :is(.vdelen, .zwaar) button > span { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 6px 8px; border-radius: 18px; background: var(--kleur-vlak-2); font-weight: 500; line-height: 1.3; white-space: nowrap; }
 :is(.vdelen, .zwaar) [aria-selected="true"] > span { background: var(--kleur-tekst); color: var(--kleur-achtergrond); }
-.vdelen i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--kleur-accent); }
-.vdelen [aria-selected="true"] i { background: var(--kleur-helder); }
+.vdelen span > i:not(.bw-vak) { position: relative; z-index: 2; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--kleur-accent); }
+.vdelen [aria-selected="true"] span > i:not(.bw-vak) { background: var(--kleur-helder); }
 .vdeel:has(.vpen) { padding-bottom: 68px; }   /* de laatste regel blijft vrij van de zwevende knop */
 .vvoorbeeld { margin: 26px var(--zij) 0; color: var(--kleur-tekst-zacht); text-align: center; }
 

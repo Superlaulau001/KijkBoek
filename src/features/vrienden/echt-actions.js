@@ -5,6 +5,7 @@ import { show, back, topS, keepTop } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
+import { onthoudKnop } from '../../ui/beweeg/woord.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import { bron, opWijziging } from './bron.js';
 import { echtAan } from './echt-logic.js';
@@ -25,10 +26,12 @@ opWijziging(wat => { if (wat === 'persoon' && OVER_IEMAND.includes(topS()?.k)) k
 
 /** Eén ding tegelijk met dezelfde persoon: een dubbeltik gaf 'Verzoek gestuurd' met daarna een fout. */
 const met = (id, werk) => eenKeer('persoon:' + id, async () => { const naam = bron().persoon(id).naam, r = await werk(); return { naam, r } });
-async function doe(id, werk, tekst) { const uit = await met(id, werk); if (uit) { if (uit.r.fout) mis(uit.r.fout); else klaar(tekst, uit.naam) } }
+async function doe(id, werk, tekst) { const uit = await met(id, werk); if (uit) { if (uit.r.fout) mis(uit.r.fout); else klaar(tekst, uit.naam) } return !!uit?.r && !uit.r.fout }
+/** De knop bij iemand wordt na het antwoord een andere: 'Vraag' wordt 'Intrekken', en andersom. De lijst is dan al opnieuw getekend. */
+function wordt(knop, wat, id) { const vak = knop.closest('#panel, section'), erna = onthoudKnop(knop); return () => erna(vak?.querySelector(`[data-vr-${wat}="${CSS.escape(id)}"]`)) }
 registerAttrs({
-  async vrVraag(b, e, v) { const uit = await met(v, () => bron().vraag(v)); if (uit) { if (uit.r.fout) mis(uit.r.fout); else gevraagd(uit.r) } },
-  vrIn: (b, e, v) => doe(v, () => bron().intrekken(v), 'ingetrokken'),
+  async vrVraag(b, e, v) { const erna = wordt(b, 'in', v), uit = await met(v, () => bron().vraag(v)); if (uit) { if (uit.r.fout) mis(uit.r.fout); else { erna(); gevraagd(uit.r) } } },
+  async vrIn(b, e, v) { const erna = wordt(b, 'vraag', v); if (await doe(v, () => bron().intrekken(v), 'ingetrokken')) erna() },
   vrDeblok: (b, e, v) => doe(v, () => bron().deblokkeer(v), 'gedeblokkeerd')
 }, { account: 'vrienden', perStuk: ['vrVraag', 'vrIn', 'vrDeblok'], wacht: ['vrVraag', 'vrIn', 'vrDeblok'] });
 registerActions({

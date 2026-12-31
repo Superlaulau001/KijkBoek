@@ -54,6 +54,16 @@ for (const [waar, taal] of [['telefoon', 'nl'], ['telefoon', 'en'], ['telefoon-k
   await menu(A); gelijk('je cijfer staat er weer', await A.ev(MENU), [true, '4,5', true, false, false, vandaag]); await klaar(A); await op(A, '/film/' + NIEUW, 'film:' + NIEUW);
 }, { taal });
 
+/** Tellen hoe vaak de ronde knop van teken wisselt (ui/beweeg/teken.js): elk oud teken ligt er dan even als .bw-oud in. */
+const TEL = `window.__oud=0;new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(e=>{if(e.classList?.contains('bw-oud')&&e.closest('#fknop'))window.__oud++}))).observe($('#sheet'),{childList:true,subtree:true})`;
+const GETELD = `await w(150);${STIL};const n=window.__oud;window.__oud=0;return [n,document.querySelectorAll('#fknop .bw-oud').length]`;
+proef('De ronde knop wisselt meteen, en ligt het menu eroverheen dan zodra het weggaat', 'telefoon', async ({ A }) => {
+  await menu(A, NIEUW); await A.ev(TEL); await tik(A, VAK('watch')); gelijk('op je kijklijst: meteen', await A.ev(GETELD), [1, 0]);
+  await tik(A, GEZIEN); await A.ev(GETELD); await tik(A, '#panel #srow', .87); await tot(A, 'op de knop erachter', ACHTER, ['cijfer', '4,5']); gelijk('je cijfer: nog niets te zien', await A.ev(GETELD), [0, 0]);
+  await tik(A, '#panel #srow', .5); await tot(A, 'toch een ander cijfer', `return film(${NIEUW}).cijfer!==90`, true); await A.ev(GETELD); await tik(A, '#panel .fmklaar'); gelijk('het menu gaat weg: één keer, van het vinkje naar je cijfer', await A.ev(GETELD), [1, 0]);
+  await menu(A); await tik(A, '#panel #srow', .87); await A.ev(GETELD); await A.ev(`click('#tabs [data-tab="profiel"]');await tot(()=>$('#sheet').hidden)`); await pagina(A, idVan(185)); gelijk('intussen iets anders gaan doen: een andere film staat er gewoon', await A.ev(GETELD), [0, 0]);
+});
+
 proef('Vegen over de sterren geeft tienden, en omhoog vegen verandert niets', 'telefoon', async ({ A }) => {
   await menu(A, NIEUW); await tik(A, GEZIEN); await A.ev(STIL); const { left, top, width, height } = await A.ev(`return $('#panel #srow').getBoundingClientRect().toJSON()`), punt = (type, x, y) => A.doe('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   const veeg = async (van, naar, dy = 0) => { await punt('touchStart', left + width * van, top + height / 2); for (let i = 1; i <= 8; i++) { await sleep(16); await punt('touchMove', left + width * (van + (naar - van) * i / 8), top + height / 2 + dy * i / 8) } await punt('touchEnd') };

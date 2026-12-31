@@ -5,6 +5,7 @@ import { registerActions, registerAttrs, accountNodig } from '../../core/actions
 import { S, markStale, onRender } from '../../core/shell.js';
 import { genavigeerd } from '../../core/router.js';
 import { vergeetStand } from '../../core/tabstand.js';
+import { onthoudVak } from '../../ui/beweeg/vak.js';
 import { bron } from '../vrienden/bron.js';
 import { onlineSearch, resetQuery, zoekOpnieuw } from './logic.js';
 import { makersOpnieuw, zoekMakers } from './makers-logic.js';
@@ -23,10 +24,11 @@ export function zetWaar(waar, q = S.q) {
   S.zoekIn = waar; resetQuery(); S.q = q; const veld = $('#q'); if (veld) veld.value = q;
   zoekWie();
 }
+const GEKOZEN = '.zwaar [aria-selected="true"]';
 const teken = () => { renderResults(); stopScroll($('#scroller'), 0); genavigeerd() };
 
 /** Een van de knoppen. Je zoekwoord blijft staan en geldt meteen voor de andere. */
-function kies(waar) { if (waar === waarNu() || (waar === 'vrienden' && accountNodig('vrienden'))) return; zetWaar(waar); teken() }
+function kies(waar) { if (waar === waarNu() || (waar === 'vrienden' && accountNodig('vrienden'))) return; const erna = onthoudVak($(GEKOZEN)); zetWaar(waar); teken(); erna($(GEKOZEN)) }
 /** 'Annuleren': het veld leeg en terug op zijn plek, en weer films. Je filters blijven. Typte je niets, dan blijf je staan waar je was. */
 function stop() { if (S.q || !inFilms()) { zetWaar('films', ''); teken() } verlaatVeld() }
 

@@ -53,8 +53,9 @@
 /* De titel van een hoofdpagina (titelBalk, en in de kop van Zoeken): iets kleiner dan de naam op Start, en op dezelfde hoogte */
 .pagtitel { font-family: var(--font-kop); font-weight: var(--gewicht-kop); font-size: var(--tekst-kop); letter-spacing: var(--spatie-kop); line-height: 1.625rem; text-align: center; white-space: nowrap; }
 .naambalk.pagtitel { margin-bottom: 0; } .pagtitel h1 { margin: 0; font: inherit; letter-spacing: inherit; }
-.naambalk button { position: absolute; inset: -4px calc(var(--zij) - 10px) -4px auto; padding: 0 10px; font-weight: 600; font-size: var(--tekst-sm); letter-spacing: 0; font-family: var(--font-tekst); }   /* 'Inloggen', als je rondkijkt zonder account */
-.naambalk button:has(svg) { display: grid; place-items: center; width: var(--knop); padding: 0; color: var(--kleur-accent); } .naambalk svg { width: 26px; height: 26px; }
+.naambalk > button { position: absolute; inset: -4px calc(var(--zij) - 10px) -4px auto; padding: 0 10px; font-weight: 600; font-size: var(--tekst-sm); letter-spacing: 0; font-family: var(--font-tekst); }   /* 'Inloggen', als je rondkijkt zonder account */
+.naambalk > button:has(svg) { display: grid; place-items: center; width: var(--knop); padding: 0; color: var(--kleur-accent); } .naambalk > button svg { width: 26px; height: 26px; }
+.pagtitel .loep { --lh: 2rem; top: calc(4.5px - .1875rem); right: var(--zij); left: var(--zij); }
 .rond {
   flex: none; display: grid; place-items: center; width: var(--knop); height: var(--knop);
   border-radius: 50%; background: var(--kleur-vlak-2); color: var(--kleur-tekst);
@@ -87,6 +88,11 @@
 @keyframes onderweg-zien { from { visibility: hidden; } }
 /* Resultaten van het vorige filter, terwijl de nieuwe laden. */
 .verouderd { opacity: .45; pointer-events: none; transition: opacity var(--duur-normaal); }
+
+/* Een knop die zelf vertelt hoe ver hij is (doeknop.js): vóór het woord een teken, zolang het loopt en als het gelukt is */
+.btn.doe { display: flex; align-items: center; justify-content: center; } .dteken { flex: none; } .dteken svg { display: block; width: 21px; height: 21px; } .dteken > :is(svg, .draaier):not(.bw-oud) { margin-right: 9px; }
+.draaier { display: block; width: 21px; height: 21px; animation: draaier var(--duur-draai) linear infinite; } @keyframes draaier { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .draaier { animation: none; } }
 
 /* Mascotte (ui/mascotte.js): het maatje. Zonder maat in de HTML bepaalt de plek hier hoe groot hij is. */
 .mascotte { flex: none; }
@@ -133,6 +139,20 @@
 .po, .kvak i, :is(.pgroot, .swc, .mkvragen) img, :is([data-fpick^="like"], [data-fpick^="coll"]) .ph:has(img) { border: .7px solid var(--poster-rand); }   /* .7px = twee beeldpunten op een iPhone */
 .kvak i { border-color: var(--poster-rand-tegel); }
 :is(.gdoek, .gzaaltje, .vabeeld, .gbeeld, .pstrook, .kkies, .mkwacht) .po, .po.qpleeg { border: 0; }
+
+/* Een loep die uitklapt tot een zoekveld (ui/loep.js). Het veld ligt over de regel waar de loep in staat. --lh = zo hoog is het; de raakvlakken zijn 44 (--uit steekt uit) */
+.loep { --lh: 2.5rem; --uit: calc((var(--knop) - var(--lh)) / 2); position: absolute; z-index: 1; height: var(--lh); font: 400 var(--tekst-base)/var(--lh) var(--font-tekst); letter-spacing: 0; text-align: left; pointer-events: none; }
+.loep button { position: absolute; top: calc(-1 * var(--uit)); right: calc(-1 * var(--uit)); display: grid; place-items: center; width: var(--knop); height: var(--knop); color: var(--kleur-accent); pointer-events: auto; }
+.loep-knop::before { content: ""; position: absolute; inset: var(--uit); border-radius: 50%; background: var(--kleur-vlak-2); } .loep svg { position: relative; width: 1.25rem; height: 1.25rem; }
+.loep-veld { position: absolute; top: 0; right: 0; width: min(100%, 26rem); height: 100%; visibility: hidden; } .loep:is(.open, .gaat) .loep-veld { visibility: visible; } .loep.open .loep-veld { pointer-events: auto; }
+.loep:is(.open, .gaat) .loep-knop svg { visibility: hidden; }   /* de loep zit nu voorin het veld */
+.loep-schuif { position: absolute; inset: 0; overflow: hidden; border-radius: var(--radius-lg); } .loep-vlak { position: absolute; inset: 0; border-radius: inherit; background: var(--kleur-vlak-2); }
+.loep-teken { position: absolute; inset: 0 auto 0 0; display: grid; place-items: center; width: var(--lh); color: var(--kleur-accent); }
+.loep-leeg { position: absolute; inset: 0 var(--knop) 0 calc(var(--lh) + 1px); overflow: hidden; color: var(--kleur-tekst-zacht); text-overflow: ellipsis; white-space: nowrap; } .loep-veld:has(input:not(:placeholder-shown)) .loep-leeg { visibility: hidden; }
+.loep input { position: absolute; inset: 0 var(--knop) 0 calc(var(--lh) + 1px); width: auto; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; outline-color: transparent; background: none; color: var(--kleur-tekst); font: inherit; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text; }
+.loep input::-webkit-search-cancel-button, .loep input::-webkit-search-decoration { display: none; -webkit-appearance: none; appearance: none; }
+.loep-rand { position: absolute; inset: 0; border-radius: var(--radius-lg); box-shadow: inset 0 0 0 2px var(--kleur-accent); opacity: 0; pointer-events: none; } .loep-veld:has(input:focus) .loep-rand { opacity: 1; }
+.loep.komt input { caret-color: transparent; } .loep button.loep-kruis { color: var(--kleur-tekst-zacht); }
 
 /* Affiche (ui/affiche.js) met linksboven een cijfer: klein en doorzichtig, zodat de poster zichtbaar blijft.
    De ster is gekleurd bij jouw cijfer en wit bij dat van iemand anders. */

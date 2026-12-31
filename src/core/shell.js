@@ -7,6 +7,7 @@ import { $, zetHtml, stopScroll, rolNaarBoven } from './dom.js';
 import { t } from './i18n/index.js';
 import { tabs, navTabs, getTab, tabAan, accountUitleg } from './router.js';
 import { tabbarHtml } from '../ui/tabbar.js';
+import { onthoudStreep } from '../ui/beweeg/vak.js';
 import { store } from './store/index.js';
 import { onMetaChange, clearFailed, probeerWeer, wantAllDocs, tmdbRustig } from './tmdb/meta.js';
 import { refreshSheet, closeSheet } from './sheets.js';
@@ -77,7 +78,7 @@ export function render(force = true) {
   const blijf = S.tab === zichtbaar;
   if (!blijf) { bewaarStand(zichtbaar, $('#scroller'), $('#v-' + zichtbaar)); zichtbaar = S.tab }   // vóór het wisselen
   const ttl = S.tab === 'zoek' ? APP_NAME : t('tab.' + (getTab(S.tab) ? S.tab : 'clips')); $('#title').textContent = ttl;   // onzichtbaar: de kop voor VoiceOver
-  zetHtml($('#tabs'), tabbarHtml(menu(), S.tab, { inloggen: isBezoeker() }));
+  const erna = onthoudStreep($('#tabs .on')); zetHtml($('#tabs'), tabbarHtml(menu(), S.tab, { inloggen: isBezoeker() })); erna($('#tabs .on'));
   if (force) S.ver++;
   document.querySelectorAll('#main>section').forEach(x => { x.hidden = x.id !== 'v-' + S.tab });
   for (const f of hooks) { try { f() } catch (e) { console.error('Bij het tekenen:', e) } }

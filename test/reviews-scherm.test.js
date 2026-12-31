@@ -28,7 +28,7 @@ const { show, closeSheet, topS } = await import('../src/core/sheets.js'), { disp
 await import('../src/features/film/index.js'); await import('../src/features/melden/index.js');
 const { verbergTmdb, vergeetMelden } = await import('../src/features/melden/logic.js'), { laadProfiel } = await import('../src/core/gedeeld/profiel.js'), { store } = await import('../src/core/store/index.js');
 const R = await import('../src/features/reviews/logic.js'), F = await import('../src/features/film/logic.js');
-await import('../src/features/reviews/index.js'); await import('../src/features/vrienden/index.js'); const { viewVrienden } = await import('../src/features/vrienden/screen.js');
+await import('../src/features/reviews/index.js'); await import('../src/features/vrienden/index.js'); const { viewVrienden } = await import('../src/features/vrienden/screen.js'), { vergeetHtml } = await import('../src/core/dom.js');
 const paneel = () => document.querySelector('#panel').innerHTML, wacht = (ms = 30) => new Promise(r => setTimeout(r, ms));
 const open = async id => { closeSheet(); show({ k: 'reviews', id, t: 'Film', eigen: [] }); await wacht(); return paneel() };
 
@@ -58,7 +58,9 @@ test('alleen het cijfer van een oude review aanpassen is geen keuze: de vraag ga
 
 test('geschorst: dan komt de vraag over je oude reviews niet, want niemand kan ze zien (104)', async () => {
   await store.films.put({ key: 'm9', id: 9, t: 'Negen', rating: 50, logs: [{ d: '2026-01-09', r: 50, rev: 'Oud', at: 9 }] });
-  const vak = document.querySelector('#v-sociaal'), tab = async () => { viewVrienden(vak); await wacht(); viewVrienden(vak); return vak.innerHTML };
+  const vak = Object.assign(document.querySelector('#v-sociaal'), { replaceChildren() { vak.innerHTML = '' }, insertAdjacentHTML(plek, h) { vak.innerHTML = h + vak.innerHTML } });   // de pagina komt er in stukken in, het onderste eerst
+  document.querySelector('[data-loep="gesprekken"]').querySelector = () => ({ value: '' });   // het zoekveld naast de titel van Chat
+  const teken = () => { vergeetHtml(vak); viewVrienden(vak) }, tab = async () => { teken(); await wacht(); teken(); return vak.innerHTML };
   assert.match(await tab(), /rv-vraag/); geschorst = true; vergeetMelden();
   const nu = await tab(); assert.match(nu, /md-geschorst/); assert.doesNotMatch(nu, /rv-vraag/);
 });

@@ -89,7 +89,7 @@ export const SCHERMEN = [
   ['kaartje-film', won(0, `${vullen};click('[data-qp-film="1"]');await w(1200)`)], ['kaartje-zoeken', won(1, `${vullen};click('[data-qp-film="2"]');await w(900);const q=$('#qp-zoek');q.value='de';q.dispatchEvent(new Event('input',{bubbles:true}));await w(1500)`)],
   ['kaartjes', won(2, `click('[data-qp-bekijk]');await w(1200)`, 2)], ['-kaartjes-dicht', `click('[data-act="qpSluit"]');await w(300)`],
   // vensters en kleinere schermen
-  ['nieuw-gesprek', `${soc('chat')};click('[data-act="nieuwGesprek"]');await w(800)`],
+  ['pen', `${soc('chat')};click('#v-sociaal .vpen');await w(700)`], ['nieuw-gesprek', `${soc('chat')};click('#v-sociaal .vpen');await w(300);click('.penvak [data-act="nieuwGesprek"]');await w(800)`],
   ['film-sturen', `${soc('chat')};click('[data-gesprek="milan"]');await w(700);click('[data-act="filmKiezen"]');await w(800)`],
   ['nieuwe-groep', `${soc('groepen')};click('[data-act="nieuweGroep"]');await w(800)`],
   ['persoon-menu', `${soc('act')};click('[data-vriend="demo-milan"]');await w(800);click('[data-persoon-menu]');await w(700)`],

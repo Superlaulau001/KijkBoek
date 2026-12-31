@@ -81,4 +81,4 @@ html.kbd .gvoet { padding-bottom: 8px; } .gvoet:empty { display: none; }
 .nleeg { margin: 26px 0 0; color: var(--kleur-tekst-zacht); text-align: center; }
 .fkgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } .fkgrid button { position: relative; font-size: var(--tekst-xs); } .fkgrid .po { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 6px; } #fk-uit .skop { margin: 22px 0 10px; }
 .nander { display: flex; align-items: center; gap: 10px; } .nander > .nrij { flex: 1; min-width: 0; }
-.ndoe { flex: none; min-height: var(--knop); padding: 0 14px; border-radius: 10px; background: var(--kleur-vlak-2); font-weight: 600; } .ndoe.pri { background: var(--kleur-accent); color: var(--kleur-achtergrond); }
+.ndoe { flex: none; isolation: isolate; min-height: var(--knop); padding: 0 14px; border-radius: 10px; background: var(--kleur-vlak-2); font-weight: 600; } .ndoe.pri { background: var(--kleur-accent); color: var(--kleur-achtergrond); }

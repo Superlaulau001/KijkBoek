@@ -18,6 +18,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 ## Nieuw ontwerp (22 december 2026)
 
+- **Ontwerp gekozen, nog te bouwen (31 december 2026):** een nieuw account en Instellingen, zie [ontwerp/account-en-instellingen](ontwerp/account-en-instellingen/README.md).
 - **Nog geen eigen ontwerp:** Instellingen, inloggen en snel raten. Ze hebben de nieuwe kleuren, letters en koppen, maar dezelfde indeling als eerst. Bij Instellingen speelt ook de wens van 10 december ('Ontwerpfase'): 'Alles wissen' en 'Account verwijderen' duidelijk scheiden.
 - **Persoon:** het werk van een maker als affiches in plaats van rijen. **Logboek:** per maand, zoals het Dagboek op Profiel.
 - ~~**Iemand uit een groep halen en een tweede beheerder maken**: de server kan het al, maar er is nog geen knop.~~ Gedaan (26 december, 13.36): zie [ontwerp/groep-beheren/README.md](ontwerp/groep-beheren/README.md). Wat nog niet kan:
@@ -332,3 +333,7 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 
 - Wie de app al had in de opslag van vóór versie 3 (alleen als webapp, dus alleen Laurens' testopstellingen) houdt na 'Alles wissen' een onzichtbaar archief op het toestel (`core/store/local.js`).
 - Website: wie rondkijkt, een account maakt en de pagina ververst voor de code is ingevuld, staat weer als bezoeker in de app. Eén tik op 'Inloggen' brengt het codescherm terug (`core/sessie.js`, `begin`).
+
+## Bewegingen (31 december 2026)
+
+- **Een lijst op een laptop, met een toetsenbord:** in het naamveld van een lijst (`textarea#ln`) en in 'Typ een film om hem erbij te zetten' (`input#lerbij`) zie je niet dat je erin staat, behalve aan de knipperende streep. Geef ze dezelfde rand als de andere velden. Gevonden met `tools/rooktest/toegankelijk.mjs` (`lijst-nieuw` en `lijst-naam`); was al zo in 13.55.

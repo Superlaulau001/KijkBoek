@@ -14,9 +14,9 @@ export function keuzeHtml(c, herteken) {
   zorgVoorProfiel(herteken);
   const open = toonOpenbaar(c);
   const uitleg = open ? 'openbaarUitleg' : profielBekend() && !heeftProfiel() && c.openbaar !== false ? 'geenProfielUitleg' : 'priveUitleg';
-  return `<div class="seg rv-keuze" role="group" aria-label="${esc(t('reviews.keuzeLabel'))}">
-    <button type="button" class="${open ? 'on' : ''}" data-rv-open="1" aria-pressed="${open}">${t('reviews.openbaar')}</button>
-    <button type="button" class="${open ? '' : 'on'}" data-rv-open="0" aria-pressed="${!open}">${t('reviews.prive')}</button>
+  return `<div class="seg keuzerij rv-keuze" role="group" aria-label="${esc(t('reviews.keuzeLabel'))}">
+    <button type="button" class="${open ? 'on' : ''}" data-rv-open="1" aria-pressed="${open}"><span class="ktekst">${t('reviews.openbaar')}</span></button>
+    <button type="button" class="${open ? '' : 'on'}" data-rv-open="0" aria-pressed="${!open}"><span class="ktekst">${t('reviews.prive')}</span></button>
   </div><p class="small">${t('reviews.' + uitleg)}</p>`;
 }
 

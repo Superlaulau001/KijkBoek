@@ -10,7 +10,9 @@ import { leegHtml, standHtml, laadFout } from '../vrienden/stand.js';
 import { bovenaan } from '../vrienden/naast.js';
 import { isStil } from '../vrienden/delen.js';
 import { kaartRegel } from '../quizprijs/kaart-screen.js';
-import { roepnaam } from './gesprek-logic.js';
+import { loepVraag } from '../../ui/loep.js';
+import { roepnaam, zoekGesprekken, zoekMensen } from './gesprek-logic.js';
+import { penHtml } from './pen.js';
 
 const tk = (k, v) => t('chat.' + k, v);
 /** Wat een ander schreef gaat door het woordfilter; wat jij of Fillem zelf schreef niet. */
@@ -50,17 +52,18 @@ const verzoekHtml = p => `<li class="vverzoek"><button class="vvwie" data-vriend
 export const verzoekenHtml = () => { const v = bron().verzoeken(); return v.length ? `<ul class="vrijen">${v.map(verzoekHtml).join('')}</ul>` : '' };
 
 /** De rijen: wat ongelezen is, dan open verzoeken, dan de rest (alles nieuwste eerst). */
-function lijstHtml(rest) {
+function lijstHtml(rest, q = '') {
   const s = bron().gesprekken(), nieuw = s.lijst.filter(bovenaan), v = bron().verzoeken();
   if (s.stand !== 'ok') return { ...s, n: 0 };
+  if (q) { const raak = [...zoekMensen(v, q).map(verzoekHtml), ...zoekGesprekken(s.lijst, q, naamVan).map(rijHtml)]; return { stand: 'ok', n: raak.length, html: `<ul class="vrijen">${raak.join('')}</ul>` } }
   const rijen = [...nieuw.map(rijHtml), ...v.map(verzoekHtml), ...(rest ? s.lijst.filter(l => !bovenaan(l)).map(rijHtml) : [])];
   return { stand: 'ok', n: rijen.length, html: `<ul class="vrijen">${rijen.join('')}</ul>` };
 }
 
 export function chatDeel() {
-  const s = lijstHtml(true);
-  return (standHtml(s, laadFout, 'chatsOpnieuw') || (s.n ? s.html : leegHtml({ kop: tk('geenKop'), tekst: tk('geenUitleg') })))
-    + `<button class="vpen" data-act="nieuwGesprek" aria-label="${tk('nieuwGesprek')}">${svg('pen', 2.1)}</button>`;
+  const q = loepVraag('gesprekken'), s = lijstHtml(true, q);
+  return (standHtml(s, laadFout, 'chatsOpnieuw') || (s.n ? s.html : q ? `<p class="nleeg" role="status">${tk('zoekGeen')}</p>` : leegHtml({ kop: tk('geenKop'), tekst: tk('geenUitleg') })))
+    + penHtml();
 }
 export function ongelezenDeel() {
   const s = lijstHtml(false);

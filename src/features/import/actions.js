@@ -12,12 +12,12 @@ import { bezigMet } from '../../core/rust.js';
 import { zodraLos } from '../../core/vinger.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { store } from '../../core/store/index.js';
-import { zetStap } from './screen.js';
+import { komUitslag, sluitStap, staatVoor, zetStap } from './screen.js';
 
 /** imp: de lopende of gepauzeerde import (logic.js nieuweImport); pauze: wacht op verbinding, met je eigen
  *  films ('films') of met de filmdatabase ('zoeken'); wacht: het zoeken lukt even niet; fout: waarom het niet lukte, een
- *  sleutel uit nl.json (gedeeld met screen.js); begin: hoe het was toen je het bestand koos (store.wisMerk) */
-const st = { busy: false, done: 0, total: 0, res: null, imp: null, pauze: false, wacht: false, fout: '', begin: null };
+ *  sleutel uit nl.json; sluit: alles staat erin, en je ziet de ring dichtgaan (gedeeld met screen.js); begin: hoe het was toen je het bestand koos (store.wisMerk) */
+const st = { busy: false, done: 0, total: 0, res: null, imp: null, pauze: false, wacht: false, fout: '', sluit: false, begin: null };
 /** Gepauzeerd: na zoveel ms vanzelf opnieuw proberen (en meteen als het toestel weer online komt), hooguit zo vaak. */
 export const PAUZE = { opnieuw: 30e3, keer: 30 };
 let pauzeT = 0, pauzes = 0, beurt = 0, afOnline = () => {};   // afOnline: weer afmelden bij 'internet terug'; beurt: welke import de laatste is
@@ -30,7 +30,7 @@ const vanzelf = () => verder(false);
  *  vinger: veegde je het venster net weg, dan bleef het halverwege hangen. */
 function laatZien(melding = '') {
   const mijn = beurt;
-  zodraLos(() => { if (mijn !== beurt) return; refreshSheet(); if (!melding) return; if (!lbBoven()) toast(melding); else if (!st.fout) zeg(melding) });
+  zodraLos(() => { if (mijn !== beurt) return; const was = staatVoor(); refreshSheet(); komUitslag(was); if (!melding) return; if (!lbBoven()) toast(melding); else if (!st.fout) zeg(melding) });
 }
 
 /** Vanaf de quizpagina: eerst de uitleg, als klein venster over die pagina. Loopt er al een import of staat er een op pauze, dan meteen die. */
@@ -86,6 +86,7 @@ async function verder(handmatig) {
     else { console.warn('Import mislukt:', fout); st.fout = 'mislukt'; melding = t('import.mislukt') }
   }
   if (imp.klaar) { wantAllDocs(); zodraLos(render) }
+  if (st.res && lbBoven()) { const mijn = beurt; st.sluit = true; await sluitStap(st); st.sluit = false; if (mijn !== beurt) return }   // eerst zie je dat het klaar is, dan de uitslag
   laatZien(melding);
 }
 

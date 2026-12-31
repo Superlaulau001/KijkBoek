@@ -11,6 +11,7 @@ import { opRustigMoment } from '../../core/rust.js';
 import { zodraLos } from '../../core/vinger.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
+import { onthoudTeken } from '../../ui/beweeg/teken.js';
 import { bron, laad, opnieuwOver, probeerWeer, teZien, vanInternet } from './bron.js';
 import { vergeet } from './demo/bron.js';
 import { vergeetEcht } from './echt-bron.js';
@@ -31,7 +32,7 @@ registerAttrs({
   straat(b, e, i) { loopNaar(+i) },
   straatStap(b, e, n) { stap(+n) },
   agendaHuis(b, e, i) { loopNaar(+i, { boven: true }) },
-  mkKijk(b, e, id) { if (bron()?.wissel?.(id)) toast(t('ontdek.voorbeeldLijst')); zetKijk() },
+  mkKijk(b, e, id) { const erna = onthoudTeken(b); if (bron()?.wissel?.(id)) toast(t('ontdek.voorbeeldLijst')); zetKijk(); erna(b) },
   baan(b, e, id) { klap(id) },
   gezicht(b, e, id) { const wie = b.getAttribute('aria-pressed') === 'true' ? '' : id; if (b.closest('#panel')) topS().wie = wie; zetGezicht(b.closest('.mkmee'), wie) }
 }, { account: { mkKijk: 'kijklijst' } });

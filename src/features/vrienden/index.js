@@ -14,7 +14,7 @@ import en from './en.json' with { type: 'json' };
 import { viewVrienden } from './screen.js';
 import { beginStand, delen, EERSTE_DEEL } from './delen.js';
 import { bron } from './bron.js';
-import { opnieuw, thuis } from './actions.js';
+import { opnieuw, thuis, ververs } from './actions.js';
 import { vergeet as vergeetDemo } from './demo/bron.js';
 import { echtAan, wisZoek, vergeetEcht } from './echt-logic.js';
 import { vergeetAlles as vergeetProfielen } from './profielvan-logic.js';
@@ -37,7 +37,7 @@ bijUitloggen(() => { vergeetEcht(); vergeetActiviteit(); vergeetProfielen(); ver
 const zichtbaar = () => flags.vrienden || flags.vriendenDemo;
 registerTab({
   id: 'sociaal', account: 'vrienden', order: 40, enabled: zichtbaar, view: viewVrienden,
-  reset: () => { beginStand(); opnieuw(); wisZoek() }, thuis, refresh: () => buildTab('sociaal'),
+  reset: () => { beginStand(); opnieuw(); wisZoek() }, thuis, refresh: ververs,
   adres: {
     pad: 'vrienden', veld: 'soc', delen: { act: '', chat: 'chat', groepen: 'groepen', nieuw: 'ongelezen' }, heeft: d => delen().includes(d),
     titel: d => t(d === EERSTE_DEEL ? 'tab.sociaal' : 'vrienden.deel.' + d)

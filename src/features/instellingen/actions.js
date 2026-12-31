@@ -4,6 +4,7 @@ import { show, topS, keepTop } from '../../core/sheets.js';
 import { render } from '../../core/shell.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
+import { kiesKnop } from '../../ui/beweeg/vak.js';
 import { wisAlles, kiesDienst, kiesTaal, kiesRegio, metBezig, watLoopt } from './logic.js';
 import { hertekenInstellingen } from './screen.js';
 
@@ -23,8 +24,8 @@ registerActions({
 
 registerAttrs({
   svc: (b, e, v) => { kiesDienst(+v); b.setAttribute('aria-pressed', b.classList.toggle('on')); render(); },
-  // andere taal: herladen, zodat echt alle teksten (ook wat al getekend was) in de nieuwe taal staan
-  taal: (b, e, v) => { if (kiesTaal(v)) location.reload(); },
+  // andere taal: herladen, zodat echt alle teksten (ook wat al getekend was) in de nieuwe taal staan. Eerst gaat het vak nog naar je keuze (nog geen halve seconde)
+  taal: async (b, e, v) => { if (kiesTaal(v)) { await kiesKnop(b); location.reload() } },
   // andere regio: herladen, zodat planken, bioscoop en streaming opnieuw worden opgebouwd
-  regio: (b, e, v) => { if (kiesRegio(v)) location.reload(); }
+  regio: async (b, e, v) => { if (kiesRegio(v)) { await kiesKnop(b); location.reload() } }
 }, { account: { svc: 'diensten' } });

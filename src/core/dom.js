@@ -71,8 +71,35 @@ export function zetHtml(el, html, sleutel = html) {
   focus?.();
   return true;
 }
-/** De volgende zetHtml(el) vervangt altijd, ook bij gelijke html: el toont straks iets anders, of er is los in gewijzigd. */
-export const vergeetHtml = el => { el.__kbHtml = null };
+/** Html in el zetten, vóór het element na (of achteraan). → wat erbij kwam */
+function zetErin(el, html, na) {
+  const voor = na ? na.previousSibling : el.lastChild, uit = [];
+  if (na) na.insertAdjacentHTML('beforebegin', html); else el.insertAdjacentHTML('beforeend', html);
+  for (let n = voor ? voor.nextSibling : el.firstChild; n && n !== na; n = n.nextSibling) uit.push(n);
+  return uit;
+}
+/**
+ * zetHtml voor een pagina in stukken: alleen een stuk dat anders is wordt vervangen. Komt er onderaan iets binnen, dan blijven de titel en de knoppen gewoon staan,
+ * en loopt een beweging daarin door. Een stuk is leeg of begint met een element, en het zijn er altijd evenveel. Geeft true als er echt iets is vervangen.
+ */
+export function zetStukken(el, stukken) {
+  const oud = el.__kbStukken, staat = oud?.flatMap(s => s.nodes), heel = oud?.length === stukken.length && staat.length === el.childNodes.length && staat.every((n, i) => n === el.childNodes[i]);
+  if (heel && stukken.every((html, i) => html === oud[i].html)) return false;
+  const focus = onthoudFocus(el), nieuw = []; let na = null;
+  if (!heel) el.replaceChildren();
+  for (let i = stukken.length - 1; i >= 0; i--) {   // van achter naar voren, en eerst het nieuwe erin: zo is de pagina nooit even te kort
+    const html = stukken[i], zelfde = heel && html === oud[i].html;
+    nieuw[i] = zelfde ? oud[i] : { html, nodes: zetErin(el, html, heel && oud[i].nodes[0] ? oud[i].nodes[0] : na) };
+    if (heel && !zelfde) oud[i].nodes.forEach(n => n.remove());
+    na = nieuw[i].nodes[0] || na;
+  }
+  el.__kbHtml = null; el.__kbStukken = nieuw; focus?.(); return true;
+}
+/** De volgende zetHtml(el) of zetStukken(el) vervangt altijd, ook bij gelijke html: el toont straks iets anders, of er is los in gewijzigd. */
+export const vergeetHtml = el => { el.__kbHtml = el.__kbStukken = null };
+/** Een laagje dat er even bij ligt (een beweging, ui/beweeg). zetHtml merkt er niets van: met dezelfde html blijft het vak met rust, en het laagje dus ook. */
+export function legErop(el, laagje) { el.append(laagje); if (el.__kbHtml) el.__kbHtml.n++ }
+export function haalEraf(laagje) { const v = laagje.parentElement?.__kbHtml; laagje.remove(); if (v) v.n-- }
 // Een kaart zonder de laadstand van zijn poster (ui/poster.js): die hoort niet mee te tellen als 'veranderd'.
 export const kern = h => h.replace(/<img class="fi[^>]*>/g, i => (i.match(/data-pc="([^"]*)"/) || i.match(/src="([^"]*)"/) || ['', ''])[1]);
 function vulRij(rij, kaarten) {

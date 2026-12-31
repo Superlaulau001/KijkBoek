@@ -10,6 +10,7 @@ import { ietsGezien, recentFilms } from './logic.js';
 import { velNu } from './vellen.js';
 import { topTienHtml } from './top10.js';
 import { velHtml, zetZegels } from './vel.js';
+import { legNeer } from './neerleggen.js';
 import { zegelBij } from './zegel.js';
 import { onderwegHtml } from '../../core/onderweg.js';
 import { mascotte } from '../../ui/mascotte.js';
@@ -34,6 +35,6 @@ export function viewHome(m) {
   const kaarten = cards.map(c => c.fn()).join(''), { html: top, rij: top10 } = topTienHtml(), vel = velNu();
   const gast = isBezoeker(), midden = gast ? (top || vel ? '' : `<p class="empty">${t('ui.tmdbFout')}</p>`) : !ietsGezien() ? onderwegHtml() || welkom() : top || vel ? '' : laatstLijst();
   zetRijen(m, naamBalk(APP_NAME, gast ? inlogKnop() : '') + kaarten + top + midden + (vel ? favorieten(vel) : ''), { top10 });
-  if (vel) zetZegels($('.velrij', m), vel);
+  if (vel) { zetZegels($('.velrij', m), vel); legNeer($('.velrij', m), vel) }
   zegelBij();
 }

@@ -31,6 +31,8 @@
   "naamRegels": "3–20 characters: lowercase letters, numbers and _",
   "naamWijzigUitleg": "You can change your username once every 30 days.",
   "opslaan": "Save",
+  "opslaanBezig": "Saving…",
+  "makenBezig": "Creating profile…",
   "gemaakt": "Your profile is ready",
   "opgeslagen": "Saved",
   "restBewaard": "The rest has been saved.",

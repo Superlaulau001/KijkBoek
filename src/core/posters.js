@@ -68,6 +68,13 @@ export async function posterUrl(k) {
   return posterSrc(k) || await haalOnce(k);
 }
 
+/** Een poster die zo in beeld komt alvast laden. → true zodra hij er is, of null als dat niet lukt. */
+export async function laadPoster(k) {
+  const src = posterCacheAan() ? await posterUrl(k) : IMG + k; if (!src) return null; if (isGeladen(src)) return true;
+  const img = new Image(); img.src = src; try { await img.decode() } catch (e) { return null }
+  markeerGeladen(src); return true;
+}
+
 async function vul(img) {
   const k = img.dataset.pc;
   if (meetAan()) { tel('posters'); if (img.closest?.('[hidden]')) tel('posters in verborgen tab') }   // opstartmeting

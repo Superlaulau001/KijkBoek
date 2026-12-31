@@ -55,6 +55,9 @@ button.zg:active { opacity: .75; }
 .zo > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* gezien: gestempeld. Op je kijklijst: van het vel af, met de titel in het gat */
 .zg.gezien .po { opacity: .5; }
+/* een nieuw vel (neerleggen.js): lege plekken waar de zegels één voor één op vallen */
+.velrij.leeg .zg > * { opacity: 0; } .velrij.legt .zg { overflow: visible; } .velrij.legt .po { position: relative; }
+.velrij.legt .zg:not(.weg)::before { content: ""; position: absolute; left: calc(6 * var(--u)); right: calc(6 * var(--u)); top: calc(9.5 * var(--u)); aspect-ratio: 96 / 141; background: var(--zegel-vlak); }
 .zg.weg { background: var(--kleur-achtergrond); } .zg.weg > .po, .zg.weg .zo { visibility: hidden; }
 .zgat { position: absolute; inset: calc(7 * var(--u)) 0 0; display: grid; place-content: center; justify-items: center; gap: 7px; padding: 0 calc(12 * var(--u)); color: var(--kleur-tekst-zacht); font-size: min(var(--tekst-sm), max(13px, 15.5 * var(--u))); line-height: 1.25; text-align: center; }
 .zgat svg { width: 24px; height: 24px; color: var(--kleur-accent); }

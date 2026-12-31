@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { kaartVan, topTien, beginPagina, volgendePagina, FAV_PAGINAS, voegToe, velFilms, standVan, OP_VEL } from '../src/features/start/kies.js';
+import { GEDULD, isNieuw } from '../src/features/start/neerleggen.js';
 import { metaOf } from '../src/core/tmdb/map.js';
 import { weekNr } from '../src/core/tijd.js';
 import { setSetting } from '../src/core/settings.js';
@@ -61,4 +62,12 @@ test('een kaart op Start bevat nooit de score van TMDB', () => {
 
 test('een nieuwe pagina films: achteraan en zonder dubbele', () => {
   assert.deepEqual(voegToe([{ id: 1 }, { id: 2 }], [{ id: '2' }, { id: 3 }, { id: 3 }]).map(x => x.id), [1, 2, 3]);
+});
+
+test('een nieuw vel wordt één keer neergelegd: alleen dat van deze week, en niet nog eens als je het al zag', () => {
+  assert.equal(isNieuw(2976, null, 2976), true, 'de allereerste keer');
+  assert.equal(isNieuw(2976, 2975, 2976), true, 'je zag alleen het vorige');
+  assert.equal(isNieuw(2976, 2976, 2976), false, 'je zag het al');
+  assert.equal(isNieuw(2975, 2974, 2976), false, "bij 'Vorige vellen' ligt alles er gewoon");
+  assert.ok(GEDULD.films + GEDULD.posters <= 8000, 'laadt het traag, dan staat het vel er na een paar seconden gewoon');
 });

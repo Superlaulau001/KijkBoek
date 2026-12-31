@@ -11,13 +11,13 @@ import { kopOpen, plekken, waarNu, zetBezig } from './waar.js';
 const veldTekst = () => t(kopOpen() ? 'zoeken.waar.typ.' + waarNu() : 'zoeken.waar.leeg.' + plekken().join('-'));
 /** Met een hoofdletter beginnen terwijl je typt: elk woord van een naam, en bij een gebruikersnaam nooit. */
 const HOOFDLETTER = { films: 'sentences', vrienden: 'off', makers: 'words' };
-const knop = w => `<button role="tab" data-zoek-in="${w}"><span>${t('zoeken.waar.' + w)}</span></button>`;
+const knop = w => `<button role="tab" data-zoek-in="${w}"><span><span class="ktekst">${t('zoeken.waar.' + w)}</span></span></button>`;
 export const kopHtml = () => `<div class="zkop${kopOpen() ? ' open' : ''}"><div class="ztitel pagtitel" aria-hidden="true">${t('tab.browse')}</div>
   <div class="zveld"><button class="zterug" id="tback" data-act="fhome" aria-label="${t('ui.terugFilters')}" hidden>${svg('back', 2.2)}</button><i class="zvlak"></i>
   <div class="search">${svg('browse', 2)}<input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>
   <div class="zschuif"><div class="zeind"><button class="filterknop" data-act="fcats" aria-label="${t('zoeken.alleFilters')}">${svg('schuiven', 2)}</button><button class="clear" data-act="clearq" aria-label="${t('zoeken.leegmaken')}" hidden>${svg('x', 2.2)}</button></div>
   <button class="zstop" data-act="zoekStop"><span>${t('zoeken.waar.stop')}</span></button></div></div>
-  <div class="zwaar hscroll" role="tablist" aria-label="${t('zoeken.waar.kies')}"></div></div>`;
+  <div class="zwaar keuzerij hscroll" role="tablist" aria-label="${t('zoeken.waar.kies')}"></div></div>`;
 
 const kop = () => $('#v-browse .zkop'), inKop = el => !!el && !!kop()?.contains(el);
 /** De rand om het veld: hier typ je. Hij komt en gaat samen met het schuiven, ook als het toetsenbord pas iets later volgt. */

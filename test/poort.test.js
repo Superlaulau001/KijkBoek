@@ -37,11 +37,10 @@ test('een code aangevraagd en de app ging dicht: hij opent weer op het codescher
 
 // Keuring 29 december 2026, nummer 98: een minuut lang was de knop alleen iets doffer
 test('de server antwoordt niet meteen: de knop zegt dat hij bezig is, en daarna staat zijn eigen tekst er weer', async () => {
-  const k = vind('#p-knop'), { p, los } = later(), klas = new Set(); k.textContent = 'Inloggen'; k.classList = { add: c => klas.add(c), remove: c => klas.delete(c), toggle: (c, aan) => (aan ? klas.add(c) : klas.delete(c)), contains: c => klas.has(c) };
+  const k = vind('#p-knop'), { p, los } = later(), staat = () => k.innerHTML.replace(/<svg.*?<\/svg>|<[^>]*>/g, '');
   L.kiesScherm('inloggen'); met({ signInWithPassword: () => p }); const klaar = druk({ email: 'anna@x.nl', wachtwoord: 'geheim1234' });
-  await rust(); assert.equal(k.textContent, 'Inloggen', 'een gewoon antwoord is er eerder: dan verspringt er niets'); assert.equal(k.disabled, true);
-  await new Promise(r => setTimeout(r, 450)); assert.equal(k.textContent, 'Even geduld…'); assert.ok(klas.has('wacht'));
-  los({ data: null, error: { code: 'invalid_credentials', status: 400, message: 'x' } }); await klaar; assert.equal(k.textContent, 'Inloggen'); assert.deepEqual([k.disabled, klas.has('wacht')], [false, false]); assert.notEqual(fout(), '');
+  await rust(); assert.deepEqual([staat(), k.disabled], ['Even inloggen…', true]);
+  los({ data: null, error: { code: 'invalid_credentials', status: 400, message: 'x' } }); await klaar; assert.deepEqual([staat(), k.disabled], ['Inloggen', false]); assert.notEqual(fout(), '');
 });
 
 test('een ander scherm gekozen of kapotte opslag: gewoon Inloggen', () => {

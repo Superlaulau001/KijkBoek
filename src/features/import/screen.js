@@ -4,6 +4,10 @@ import { APP_NAME } from '../../app.config.js';
 import { $ } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
+import { an, daarna, mag, naElkaar } from '../../ui/beweeg/basis.js';
+import { afRing, ringHtml, vulRing } from '../../ui/beweeg/ring.js';
+import { DUUR, VAART } from '../../ui/beweeg/stappen.js';
+import { onthoudWoord } from '../../ui/beweeg/woord.js';
 import { goudenStoel } from '../groepen/zaal.js';
 import { GOUD_MIN, goudVooraf } from './goud.js';
 
@@ -28,24 +32,50 @@ export function drawLbStart({ fout } = {}) {
   <div class="acts"><button class="btn pri" data-act="lbimport">${t('import.knop')}</button></div>`);
 }
 
-/** De regel met de voortgang. Hij staat niet in de html hieronder: die blijft zo de hele import gelijk, en wordt dus niet steeds opnieuw neergezet. */
-export const zetStap = ({ done, total, wacht }) => {
-  const e = $('#lbprog'); if (e) e.textContent = wacht ? t('import.wachten') : total ? t('import.koppelen', { done, total }) : t('import.lezen');
-};
+const LEES = 1400;   // zo lang blijft 'Import klaar' staan voordat de uitslag komt
+const ring = () => $('#lbring')?.querySelector('.bw-ring');
+/** Hoe ver het is: de ring loopt vol, met eronder hoeveel films er al in zitten. Dat staat niet in de html hieronder: die blijft zo de hele import gelijk, en wordt
+ *  dus niet steeds opnieuw neergezet. */
+export function zetStap({ done, total, wacht }) {
+  const r = ring(), wat = $('#lbwat'), regel = $('#lbprog'); if (!regel) return;
+  wat.textContent = t(total ? 'import.koppelen' : 'import.lezen'); regel.textContent = wacht ? t('import.wachten') : total ? t('import.stand', { done, total }) : '';
+  if (r && total) vulRing(r, done / total);
+}
+/** Alles staat erin: de ring sluit met een vinkje en de tekst zegt het. → een belofte: je hebt het kunnen lezen. Beweegt er niets, dan staat de uitslag er meteen. */
+export async function sluitStap({ total }) {
+  const r = ring(), wat = $('#lbwat'); if (!r || !mag()) return;
+  const erna = onthoudWoord(wat, { duur: DUUR.zin }); wat.textContent = t('import.klaarTitel'); erna(wat);
+  $('#lbprog').textContent = t('import.staanErin', { n: total, app: APP_NAME }); $('#lbopen').style.visibility = 'hidden';
+  vulRing(r, 1); afRing(r); await new Promise(ok => setTimeout(ok, LEES));
+}
+/** Vlak voor de uitslag: waar de bovenkant van het venster staat. Niets als er geen ring in staat: dan komt er ook geen uitslag voor in de plaats. */
+export const staatVoor = () => (mag() && ring() ? $('#panel').getBoundingClientRect().top : null);
+/** De uitslag staat er net: het venster schuift naar zijn nieuwe hoogte en de regels komen na elkaar op. was = staatVoor(). */
+export function komUitslag(was) {
+  const p = $('#panel'), uit = was != null && $('.lbuit', p); if (!uit) return; const { top, bottom } = p.getBoundingClientRect(), ver = was - top;
+  if (ver && bottom >= innerHeight - 1) {   // op een groot scherm ligt het venster in het midden: dan blijft het staan
+    p.classList.add('verschuift'); daarna(an(p, [{ transform: `translateY(${ver}px)` }, { transform: 'none' }], DUUR.menu, { vaart: VAART.venster }), () => p.classList.remove('verschuift'));
+  }
+  naElkaar(uit.children, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { stap: DUUR.menuStap, duur: 280 });
+}
 
-/** desc.st = {done, total, res, pauze, imp, wacht, fout} (gedeeld met actions.js) */
+/** desc.st = {done, total, res, pauze, imp, wacht, fout, sluit} (gedeeld met actions.js) */
 export function drawLB({ st }) {
   const { total, res: r, pauze, imp } = st;
   if (st.fout) return drawLbStart(st);
+  if (st.sluit && ring()) return;   // de uitslag komt zo: nieuwe filmgegevens tekenen dit venster intussen niet over
   if (pauze && imp) {
     openSheet(`<h3 class="mq">${t('import.pauzeTitel')}</h3>
     <p class="small">${t(pauze === 'films' ? 'import.pauzeFilms' : 'import.pauze')}${imp.klaar ? ' ' + t('import.pauzeKlaar', { n: imp.klaar, total }) : ''}</p>
     <div class="acts"><button class="btn" data-act="close">${t('import.sluiten')}</button><button class="btn pri" data-act="lbverder">${t('import.verder')}</button></div>`);
     return;
   }
-  if (!r) { openSheet(`<h3 class="mq">${t('import.kop')}</h3><div class="sub" id="lbprog"></div><p class="small">${t('import.openLaten')}</p>`); zetStap(st); return }
+  if (!r) {
+    openSheet(`<div class="lbbezig"><h3 class="mq">${t('import.kop')}</h3><div id="lbring">${ringHtml({ maat: 132, dik: 2.2 })}</div><p class="lbwat"><span id="lbwat"></span></p><p id="lbprog"></p><p class="small" id="lbopen">${t('import.openLaten')}</p></div>`);
+    zetStap(st); return;
+  }
   const kv = (l, v) => `<div class="kv"><span>${l}</span><b>${v}</b></div>`;
-  openSheet(`<h3 class="mq">${t('import.klaarTitel')}</h3><div class="sub">${t('import.klaarSub', { app: APP_NAME })}</div>
+  openSheet(`<div class="lbuit"><h3 class="mq">${t('import.klaarTitel')}</h3><div class="sub">${t('import.klaarSub', { app: APP_NAME })}</div>
   ${r.goud === 'gelukt' ? goudVak(t('import.goudGelukt')) : ''}
   <div style="margin-top:14px">
   ${kv(t('import.filmsGezien'), r.films)}
@@ -56,5 +86,5 @@ export function drawLB({ st }) {
   </div>
   ${r.own ? `<p class="small">${t('import.eigen', { n: r.own })}</p>` : ''}
   ${r.goud === 'te-weinig' ? `<p class="small">${t('import.goudTeWeinig', { n: r.herkend, min: GOUD_MIN })}</p>` : ''}
-  <div class="acts"><button class="btn pri" data-act="close">${t('import.klaar')}</button></div>`);
+  <div class="acts"><button class="btn pri" data-act="close">${t('import.klaar')}</button></div></div>`);
 }

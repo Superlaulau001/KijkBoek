@@ -48,6 +48,7 @@ Prioriteiten: (1) de basis: account, beoordelen, zoeken, dagboek, in nl + en; (2
 - Kleuren, fonts, lettergroottes (rem), afstanden, radius en animatieduur alleen als variabelen in `src/styles/tokens.css`.
 - Gebeurtenissen voor trilling/geluid/animatie via `feedback('naam')`; koppelingen in `core/feedback/config.js`.
 - Nieuwe functies achter een vlag in `src/flags.js`. Nieuwe functie toevoegen: zie `docs/nieuwe-functie.md`.
+- Nieuwe pagina, nieuw venster, nieuw onderdeel of een nieuw ontwerp (ook een schets of voorbeeldpagina)? Neem de bewegingen van de app er vanaf het begin in mee: [docs/stijl.md](docs/stijl.md#bewegingen), 'Bij iets nieuws'. Gebruik wat er in `src/ui/beweeg/` staat en verzin er geen bij zonder het te vragen.
 - Nieuwe id's altijd met `crypto.randomUUID()`.
 - Echte backups om mee te testen staan in `backups/` en gaan nooit in git.
 

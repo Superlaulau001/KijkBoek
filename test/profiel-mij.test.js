@@ -77,7 +77,7 @@ test('naam en zin: één regel, hooguit 40 tekens, en nooit een halve emoji', as
 test('bovenaan: Instellingen, je naam en drie puntjes, en daaronder de vier onderdelen. Zonder naam vraagt de app erom', async () => {
   const kop = () => { viewProfiel(scherm); return document.querySelector('.pbalk').innerHTML };
   assert.match(kop(), /^<div class="pnaam"><button id="tset" data-act="settings" aria-label="Instellingen">.*?<\/button>\s*<b>Laura<\/b>\s*<button data-act="mij" aria-label="Profiel aanpassen">/s);
-  assert.deepEqual([...kop().matchAll(/data-cv="(\w+)"[^>]*>([^<]+)</g)].map(m => m[2]), ['Profiel', 'Dagboek', 'Films', 'Lijsten']);
+  assert.deepEqual([...kop().matchAll(/data-cv="(\w+)"[^>]*><span class="ktekst">([^<]+)</g)].map(m => m[2]), ['Profiel', 'Dagboek', 'Films', 'Lijsten']);
   await M.zetWoorden({ naam: '<b>x' }); assert.match(kop(), /<b>&lt;b&gt;x<\/b>/);
   await M.zetWoorden({ naam: '' }); assert.match(kop(), /<button class="leeg" data-act="mijNaam">Vul je naam in<\/button>/); await M.zetWoorden({ naam: 'Laura' });
 });

@@ -1,0 +1,36 @@
+/* De laagjes van de bewegingen (ui/beweeg). Ze staan er alleen zolang iets beweegt; wat je daarna ziet is altijd het gewone scherm. Alleen tokens uit tokens.css. */
+.bw-anker { position: relative !important; }
+
+/* Tekst: de echte tekst blijft staan (ook voor VoiceOver) maar is zolang doorzichtig, en het laagje erboven beweegt */
+.bw-stil { -webkit-text-fill-color: transparent; }
+.bw-regel, .bw-letters { position: absolute; inset: 0; padding: inherit; pointer-events: none; -webkit-text-fill-color: currentColor; }
+.bw-letter { position: absolute; white-space: pre; }
+.bw-cijfer { position: relative; display: inline-block; white-space: pre; } .bw-komt, .bw-rest { display: inline-block; white-space: pre; } .bw-gaat { position: absolute; left: 0; top: 0; white-space: pre; }
+.bw-oud { white-space: nowrap; pointer-events: none; } .bw-kleur { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+
+/* Een rij knoppen waarvan het vak meebeweegt (vak.js): het vak gaat over de andere knoppen heen, maar onder de tekst door */
+.keuzerij { isolation: isolate; } .ktekst { position: relative; z-index: 2; }
+.bw-keuze { background: var(--bw-rust, transparent) !important; }
+.bw-vak { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.bw-vak > i { position: absolute; top: 0; bottom: 0; background: currentColor; } .bw-vak > :nth-child(2) { left: var(--bw-rond); right: var(--bw-rond); }   /* een rond uiteinde, het midden, en nog een uiteinde. Ze liggen een stukje over elkaar, anders zie je een naad */
+.bw-vak > :first-child { left: 0; width: calc(var(--bw-rond) + 4px); border-radius: var(--bw-rond) 0 0 var(--bw-rond); } .bw-vak > :last-child { right: 0; width: calc(var(--bw-rond) + 4px); border-radius: 0 var(--bw-rond) var(--bw-rond) 0; }
+.tabs .bw-tab { border-color: transparent !important; }
+.bw-streep { position: absolute; inset: -3px 0 auto; z-index: 1; height: 3px; background: var(--kleur-accent); pointer-events: none; }
+.bw-streep.staand { inset: 0 -3px 0 auto; width: 3px; height: auto; }
+
+/* De gloed langs de rand (gloed.js), over alles heen. Een iPhone zonder thuisknop heeft ronde hoeken: dan loopt de lijn daarmee mee */
+.bw-gloed { position: fixed; inset: 0; z-index: 40; overflow: hidden; border-radius: calc(var(--veilig-onder) * 1.62); pointer-events: none; }
+.bw-rand { position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--gloed-rand); }
+.bw-licht { position: absolute; top: -130px; left: 0; width: 104px; height: 260px; margin-left: -52px; background: var(--gloed-licht); } .bw-licht.rechts { left: 100%; }
+
+/* Iets dat in een boog vliegt (boog.js) */
+.bw-vlucht { position: fixed; z-index: 40; pointer-events: none; } .bw-vlucht-hoog, .bw-vlucht-maat { width: 100%; height: 100%; }
+.bw-vlucht-maat > * { box-shadow: 0 8px 18px var(--kleur-schaduw); } .bw-affiche { overflow: hidden; width: 100%; height: 100%; border-radius: 8px; } .bw-affiche .po { display: block; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+
+/* De ring die een vinkje wordt (ring.js) */
+.bw-ring { overflow: visible; fill: none; } .bw-ring :is(circle, path, g) { transform-origin: 14px 14px; }
+.rspoor { stroke: var(--ring-spoor); stroke-width: var(--dik); } .rdraai { transform: rotate(-90deg); }
+.rboog { stroke: var(--kleur-accent); stroke-width: var(--dik); stroke-linecap: round; stroke-dasharray: 0, 100; opacity: 0; } .bw-ring.bezig .rboog { opacity: 1; }
+.rvol { fill: var(--kleur-accent); opacity: 0; } .rgat { fill: var(--bw-gat, var(--kleur-achtergrond)); opacity: 0; transform: scale(0); }
+.rvink { stroke: var(--kleur-op-accent); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; } .rpuls { stroke: var(--kleur-accent); stroke-width: 1; opacity: 0; }
+.bw-ring.af :is(.rvol, .rgat, .rvink) { opacity: 1; } .bw-ring.af .rvink { stroke-dashoffset: 0; }

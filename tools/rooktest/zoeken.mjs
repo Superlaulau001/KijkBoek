@@ -136,7 +136,7 @@ for (const taal of ['nl', 'en']) proef(`Iemand vinden, vragen, je verzoek intrek
 }, { taal });
 
 proef("'Vriend toevoegen' brengt je naar Zoeken, met Vrienden aan en het toetsenbord open", 'telefoon', async ({ A }) => {
-  await naarTab(A, 'sociaal'); await tik(A, '#v-sociaal [data-soc="chat"]'); await tik(A, '#v-sociaal .vpen'); await tik(A, '#n-zoek'); await typ(A, 'oma'); await tot(A, 'in Nieuw gesprek alleen je vrienden', `return [$('#n-zoek').placeholder,$('#n-lijst').innerText.trim()]`, ['Zoek in je vrienden', 'Niemand gevonden met die naam.']);
+  await naarTab(A, 'sociaal'); await tik(A, '#v-sociaal [data-soc="chat"]'); await tik(A, '#v-sociaal .vpen'); await tik(A, '.penvak [data-act="nieuwGesprek"]'); await tik(A, '#n-zoek'); await typ(A, 'oma'); await tot(A, 'in Nieuw gesprek alleen je vrienden', `return [$('#n-zoek').placeholder,$('#n-lijst').innerText.trim()]`, ['Zoek in je vrienden', 'Niemand gevonden met die naam.']);
   await tik(A, '#panel [data-act="zoekVrienden"]'); await tot(A, 'de naam gaat mee', VELD, wie('oma')); await tot(A, 'Omar', MENSEN, ['Andere mensen: Omar (Vraag)']); gelijk('het venster is dicht', await A.ev(`return $('#sheet').classList.contains('open')`), false);
 });
 /** Wat je bij Vrienden kunt aantikken om iemand toe te voegen, als je nog niemand hebt of als er geen chat is. */
@@ -163,6 +163,7 @@ proef('Alles past op de kleinste telefoon, ook met grote letters, en is goed te 
       await tot(A, `${op}: gekozen, en helemaal in beeld`, `const b=$('.zwaar [aria-selected="true"]'),r=b.firstElementChild.getBoundingClientRect();return [b.dataset.zoekIn,r.left>=0&&(r.right<=innerWidth||r.width>innerWidth-40)]`, [w, true]); te.push(await A.ev(past));
     }
     if (letters === 100) gelijk(`${op}: de vier teksten passen in het veld (punten te breed)`, te.map(x => Math.max(0, x)), [0, 0, 0, 0]); gelijk(`${op}: er is plek om te typen`, await A.ev(`const q=$('#q'),s=getComputedStyle(q);return q.offsetWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)>=80`), true);
+    await A.ev(STIL);   // het vak achter de gekozen knop schuift nog
     const mis = await A.ev(`const k=$('.zkop').getBoundingClientRect();return [...document.querySelectorAll('.zwaar button,.zstop')].map(b=>{const r=b.getBoundingClientRect(),s=b.firstElementChild,v=s.getBoundingClientRect();return [r.height>=44,s.scrollWidth<=Math.ceil(v.width)+1,v.top>=k.top&&v.bottom<=k.bottom]})`); gelijk(`${op}: 44 hoog, de tekst past, en binnen de kop`, mis, Array(4).fill([true, true, true]));
     await typ(A, 'oma'); await tot(A, 'Omar', `return document.querySelectorAll('#res .ndoe').length`, 1); gelijk(`${op}: niets steekt uit`, await A.ev(`return [...document.querySelectorAll('#res .nrij,#res .ndoe,#res p')].filter(e=>e.getBoundingClientRect().right>innerWidth+1||e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)`), []);
   }
@@ -182,7 +183,7 @@ proef('Alleen met het toetsenbord', 'laptop', async ({ A }) => {
 
 proef('De vlag voor vrienden uit: je kiest uit films en makers, en mensen zoek je in Nieuw gesprek', 'telefoon', async ({ A }) => {
   await naarTab(A, 'browse'); await tot(A, 'in rust', VELD, ['Film of maker', '', '', false]); await tik(A, '#q'); await tot(A, 'het veld', VELD, ['Filmtitel', `Films* ${M}`, '', true]);
-  await naarTab(A, 'sociaal'); await tik(A, '#v-sociaal [data-soc="chat"]'); await tik(A, '#v-sociaal .vpen'); await tik(A, '#n-zoek'); await typ(A, 'oma'); await tot(A, 'Omar', `return $('#n-lijst .nander b')?.textContent`, 'Omar'); await tik(A, '#n-lijst .ndoe'); await tot(A, 'gevraagd', `return $('#n-lijst .ndoe').textContent`, 'Intrekken');
+  await naarTab(A, 'sociaal'); await tik(A, '#v-sociaal [data-soc="chat"]'); await tik(A, '#v-sociaal .vpen'); await tik(A, '.penvak [data-act="nieuwGesprek"]'); await tik(A, '#n-zoek'); await typ(A, 'oma'); await tot(A, 'Omar', `return $('#n-lijst .nander b')?.textContent`, 'Omar'); await tik(A, '#n-lijst .ndoe'); await tot(A, 'gevraagd', `return $('#n-lijst .ndoe').textContent`, 'Intrekken');
 }, { vlaggen: [{ naam: 'zoekVrienden', aan: false, waarde: null }] });
 
 proef('De vlag voor makers uit: je kiest uit films en vrienden', 'telefoon', async ({ A }) => {
