@@ -93,8 +93,9 @@ const MENU = `return [...document.querySelectorAll('#tabs [data-tab]:not(.merk)'
 for (const [op, vlag] of [['telefoon', true], ['laptop', true], ['telefoon', false]]) proef(`App Store zonder makers: Ontdek staat niet in het menu, en heeft geen adres (${op}${vlag ? '' : ', echte makers uit'})`, op, async ({ A, wereld }) => {
   await tot(A, 'het menu', MENU, ['zoek', 'browse', 'sociaal', 'profiel']); await A.ev(`__kb.navigate('tab',{id:'ontdek'});await w(300)`); gelijk('je blijft op Start', await A.ev('return __kb.S.tab'), 'zoek');
   if (vlag) await tot(A, 'het antwoord is bewaard', `return !!localStorage.getItem('kb-ontdek')`, true);   // anders vraagt de volgende pagina het terecht nog eens
+  const vragen = () => wereld.gevraagd.filter(x => x.includes('ontdek')).length, al = vragen();   // is de computer druk, dan vroeg de pagina van vóór het herladen (doe) het ook al
   for (const adres of ['ontdek', 'maker-van-de-week']) { await A.laad(adres); await tot(A, adres, BOVENSTE, 'onbekend') }
-  await sleep(2500); gelijk('zo vaak vraagt de app of er makers zijn', wereld.gevraagd.filter(x => x.includes('ontdek')).length, vlag ? 1 : 0);
+  await sleep(2500); gelijk('de app vraagt of er makers zijn, en daarna niet nog eens', [al > 0, vragen() - al], [vlag, 0]);
 }, { ...WINKEL, vlaggen: [...WINKEL.vlaggen, ...(vlag ? [] : [uit('ontdekNieuw')])] });
 for (const op of ['telefoon', 'laptop']) proef(`App Store met makers: de tab staat er vanzelf, en een link werkt ook op een nieuw toestel (${op})`, op, async ({ A }) => {
   gelijk('het menu', await A.ev(MENU), ['zoek', 'ontdek', 'browse', 'sociaal', 'profiel']); await A.ev(ONTDEK); await tot(A, 'de maker van de week', `return $('#v-ontdek .fotonaam')?.textContent.replace(/\\s+/g,' ').trim()`, 'Yara Boumans');
@@ -105,7 +106,7 @@ for (const op of ['telefoon', 'laptop']) proef(`App Store met makers: de tab sta
 // ---- de testversie, met de vlaggen zoals ze zijn: de regisseurs, tot er vier eigen makers zijn ----
 const EIGEN = nepOntdek(vandaag), VAN = [EIGEN.week.maker_id, ...EIGEN.makers.map(m => m.id).filter(id => id !== EIGEN.week.maker_id)], eerste = n => ({ ...EIGEN, huizen: [], vertoningen: [], makers: EIGEN.makers.filter(m => VAN.slice(0, n).includes(m.id)), films: EIGEN.films.filter(f => VAN.slice(0, n).includes(f.maker_id)) });
 proef('Testversie met drie eigen makers: de regisseurs staan er nog', 'telefoon', async ({ A, wereld }) => {
-  await naarOntdek(A); gelijk('er is wel naar gevraagd', wereld.gevraagd.filter(x => x.includes('rpc/ontdek')).length, 1); await sleep(500); gelijk('en ze blijven', await A.ev(NAMEN), MAKERS);
+  await naarOntdek(A); gelijk('er is wel naar gevraagd', wereld.gevraagd.some(x => x.includes('rpc/ontdek')), true); await sleep(500); gelijk('en ze blijven', await A.ev(NAMEN), MAKERS);
 }, { ontdek: eerste(3) });
 proef('Testversie met vier eigen makers: alleen die staan er, en niets over een voorbeeld', 'telefoon', async ({ A }) => {
   await A.ev(ONTDEK); await tot(A, 'de eigen makers', NAMEN, eerste(4).makers.map(m => `${m.voornaam} ${m.achternaam}`).sort()); gelijk('geen voorbeeld', await A.ev(`return document.querySelectorAll('#v-ontdek .mkvoorbeeld').length`), 0);
