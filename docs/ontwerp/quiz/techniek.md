@@ -9,6 +9,7 @@ Het waarom en de regels staan in [plan-quiz.md](../../plan-quiz.md). Hier staat 
 | 39 | `20261225120000_quiz_chat.sql` | De chat van de quizgroep, en het gesprek met Fillem |
 | 40 | `20261225130000_quiz_prijs.sql` | De kaartjes, de bak in Storage en de mails |
 | 41 | `20261225140000_quiz_spelen.sql` | Meedoen, spelen, de uitslag, het beheer en de geplande taak |
+| 57 | `20261231170000_quiz_klein.sql` | Drie kleine verbeteringen (keuring van 29 december): nog eens afmelden mag, een vraag houdt zijn nummer, en bij een prijs staat of hij vervallen is |
 
 ## De klok
 
@@ -107,7 +108,7 @@ Alle functies geven jsonb. Fouten zijn `P0001` met een sleutel. Tijden zijn ISO-
 | Functie | Geeft | Fouten |
 | --- | --- | --- |
 | `quiz_meedoen(quiz, akkoord, versie)` | de nieuwe stand | in deze volgorde: `niet-gevonden`, `uitgesloten`, `geschorst`, `beheerder`, `geen-profiel`, `dicht`, `gewonnen`, `te-weinig-films`, `oude-app` (er zijn nieuwere spelregels dan `versie`), `geen-akkoord`, `te-veel-vandaag`, `vol` |
-| `quiz_afmelden(quiz)` | de nieuwe stand. Vóór de start doe je dan niet meer mee; daarna ga je alleen uit de groepschat. Is het aanmelden net dicht, dan tel je nog mee voor het minimum. | `niet-gevonden`, `uitgesloten` |
+| `quiz_afmelden(quiz)` | de nieuwe stand. Vóór de start doe je dan niet meer mee; daarna ga je alleen uit de groepschat. Is het aanmelden net dicht, dan tel je nog mee voor het minimum. Was je al afgemeld, dan krijg je gewoon de stand: geen fout. | `niet-gevonden`, `uitgesloten` |
 | `quiz_vraag(quiz, nr)` | `{nr, vraag, antwoorden: [4], over_ms, antwoord: null \| {keuze, weg}}` | `niet-gevonden`, `uitgesloten`, `afgezegd`, `ongeldig`, `te-vroeg`, `te-laat` |
 | `quiz_antwoord(quiz, nr, keuze, weg)` | `{keuze, weg}`: wat er staat (het eerste antwoord telt) | dezelfde |
 | `quiz_uitkomst(quiz, nr)` | `{nr, vraag, antwoorden, goed, keuze, weg, punten, geschrapt, totaal, aantal_goed, film_id}`. `film_id` (of `null`) is de film waar de vraag over ging, voor het beeld op het doek; bij `quiz_vraag` staat hij er niet, want dat verklapt het antwoord. | dezelfde |
@@ -128,7 +129,7 @@ Elke functie begint met de controle (`Niet ingelogd`, `geen-toegang`). Wat iets 
 | `quiz_beheer()` | `{nu, aan, minimum, films_nodig, max, genres, weken: [Week]}`: vijf weken vooruit en acht terug, en elke oudere week waarvan er nog een prijs is |
 | `quiz_beheer_week(quiz)` | `{week, vragen, spelers, prijzen}` |
 | `quiz_zet_aan(aan)` | de hele quiz aan of uit; geeft `quiz_beheer()` |
-| `quiz_zet(quiz, genre, films, vragen, kaartjes, versie)` | wat `null` is, blijft. Genre en `kaartjes` tot de groep opengaat; films (hooguit 8) en vragen tot de start. `vragen` = een lijst van hooguit 15 (`{vraag, antwoorden, goed, film_id, bron, niveau}`) en vervangt alles. In het laatste uur moeten het er precies 15 zijn (`te-weinig`). `versie` = die van de week waar de app net naar keek. Veranderde een ander toestel er daarna iets, dan doet hij niets (`tussendoor`); `null` = niet nakijken. |
+| `quiz_zet(quiz, genre, films, vragen, kaartjes, versie)` | wat `null` is, blijft. Genre en `kaartjes` tot de groep opengaat; films (hooguit 8) en vragen tot de start. `vragen` = een lijst van hooguit 15 (`{nr, vraag, antwoorden, goed, film_id, bron, niveau}`) en vervangt alles. Een vraag houdt het `nr` dat de app meestuurt, ook als er nog een lege vóór zit; zonder `nr` telt de volgorde. Twee keer hetzelfde nummer, of een nummer buiten 1 tot en met 15, is `ongeldig`. In het laatste uur moeten het er precies 15 zijn (`te-weinig`). `versie` = die van de week waar de app net naar keek. Veranderde een ander toestel er daarna iets, dan doet hij niets (`tussendoor`); `null` = niet nakijken. |
 | `quiz_schrap(quiz, nr, aan)` | een foute vraag telt voor niemand mee; vanaf de start tot de uitslag |
 | `quiz_sluit_uit(quiz, naam, reden)` | uit de uitslag en uit de groep; `reden` null = weer terug, een lege reden is `leeg`. Kan ook na de uitslag: de plekken schuiven dan op. Was het de winnaar, dan leest die in het gesprek waarom, en kan de prijs meteen worden doorgegeven. Wie terugkomt, krijgt zijn plek altijd terug: de groep kan daardoor één over het maximum gaan. Wie bij de uitslag al was uitgesloten, kan er achteraf niet meer in (`te-laat`). |
 | `quiz_verzet(quiz, tijden)` | `tijden` = de tijden die veranderen (`{"start_op": "…"}`). Tot de uitslag er is. Was de quiz al begonnen, dan begint hij helemaal opnieuw: de antwoorden gaan weg, elke speler krijgt een nieuwe volgorde (nieuw `zout`), en de vragen die iemand al zag (`gezien_op`) zijn geschrapt tot `quiz_zet` nieuwe neerzet. Haalt een speler op datzelfde moment een vraag als eerste op, dan is hij of net op tijd (en telt de vraag niet meer), of hij krijgt hem niet. Lag de server er vanaf het begin uit, dan zag niemand iets en blijven alle vragen staan. `botst` = er loopt dan al een andere week, of hij springt voorbij een andere. |
@@ -142,7 +143,7 @@ Fouten: `niet-gevonden`, `ongeldig`, `te-laat`, `te-vroeg`, `te-weinig`, `geen-v
 - **Week:** `{id, maandag, genre, films, …de zes tijden, vragen (aantal), bezet, spelers, geteld, afgezegd, uitslag (boolean), prijs}`. `geteld`: het aanmelden is dicht en de server heeft gekeken of er genoeg waren. Dat gebeurt één keer; meldt iemand zich daarna af, dan verandert dat niets meer. `prijs` is `null` of `{stand, wacht}` (`wacht`: de winnaar schreef en jij hebt nog niet geantwoord). Heeft de winnaar geen account meer en kan een ander ze nog krijgen, dan is `stand` `voorbij` terwijl `prijzen` leeg is.
 - **Vraag:** `{nr, vraag, antwoorden, goed, film_id, bron, niveau, gezien, geschrapt, gespeeld, goed_door}`. `gezien`: een speler kreeg hem al te zien; wordt de quiz daarna verzet, dan telt hij niet meer mee.
 - **Speler:** `{gebruikersnaam, weergavenaam, punten, goed, ms, plek, gespeeld, weg, uitgesloten, geschorst}`, op volgorde van de uitslag. Tot die er is, is dit de voorlopige stand. `weg` = bij hoeveel vragen diegene uit de app ging.
-- **Prijs:** wat `quiz_prijs` geeft, plus `{plek, gebruikersnaam, weergavenaam, gesprek, berichten: [{id, van_fillem, tekst, kaart, film_id, created_at}]}`.
+- **Prijs:** wat `quiz_prijs` geeft, plus `{plek, gebruikersnaam, weergavenaam, vervallen, gesprek, berichten: [{id, van_fillem, tekst, kaart, film_id, created_at}]}`. `vervallen`: de kaartjes gingen al naar de volgende. Deze winnaar kan dan niets meer krijgen, ook niet als die volgende er niet meer is.
 
 ## De chat
 

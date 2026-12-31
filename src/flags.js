@@ -47,7 +47,8 @@ export const flags = {
   zoekMakers: true,   // Zoeken: in hetzelfde veld ook regisseurs, acteurs en studio's zoeken (features/zoeken/makers-logic.js). Uit = noodrem, dan is die knop er niet.
                       // Staan ze allebei uit, dan komen er geen knoppen, en schuift het veld niet omhoog
   reviews: false,     // openbare reviews (fase 2, S4): keuze bij het schrijven, reviews van anderen onder de film, eenmalige vraag.
-                      // Werkt alleen samen met vrienden (een openbare review vraagt een profiel)
+                      // Werkt alleen samen met vrienden (een openbare review vraagt een profiel). Op afstand pas aan vanaf versie 13.57, en eerst migratie 50 op het
+                      // project: een oudere app stuurt niet mee dat je zelf voor openbaar koos, en dan blijft je review privé
   vriendenDemo: true, // de demo-tab Vrienden (nepmensen, nepchats): aan zolang Laurens test (ook in de iOS-app); vóór stap 11 beslissen, uit vóór de App Store (RELEASE=1 bewaakt dat)
   ontdekDemo: true,   // de nieuwe Ontdek met verzonnen makers en filmhuizen (features/ontdek/demo): aan zolang Laurens test (ook in de iOS-app),
                       // uit vóór de App Store (RELEASE=1 bewaakt dat). Staan alle drie de vlaggen van Ontdek uit, dan is de tab er niet. Zie docs/plan-nieuw-ontdek.md

@@ -29,17 +29,19 @@ per seconde 100 / 2.500). Zie `docs/plan-fase2.md` ('Ontwerp').
 
 ## Wat er al is
 
-- `naam.js`: regels voor gebruikersnaam, weergavenaam, bio en code (puur, getest).
+- `naam.js`: regels voor gebruikersnaam, weergavenaam, bio en code (puur, getest). Je vorige gebruikersnaam blijft op de server nog 30 dagen van jou (migratie 51).
 - `rpc.js`: gedeelde hulp: een aanroep veilig doen en fouten omzetten in vaste soorten (`{ok}` of `{fout}`).
 - `vrienden.js`: vriendschappen en blokkades (blok S2): lijst, zoeken, verzoek op naam of code, accepteren,
   verwijderen, blokkeren. Per account; je vrienden blijven ook op het toestel (`bewaard.js`); anderen alleen als gebruikersnaam + weergavenaam.
+  Naar mensen zoeken kan hooguit 300 keer per dag; iemand toevoegen met een code kan daarna nog gewoon (migratie 51).
 - `anderen.js`: het profiel van een ander (blok S3): profiel, films (per pagina tot een lege pagina) en lijsten,
-  precies zoals de server ze geeft (die beslist wat je mag zien).
+  precies zoals de server ze geeft (die beslist wat je mag zien). Bij een lijst staat in `volg` welke volgorde de maker koos (migratie 52).
 - `activiteit.js`: activiteit van vrienden (blok S5): kijkbeurten, kijklijst en nieuwe lijsten, per pagina.
 - `reviews.js`: openbare reviews van anderen onder een film (blok S4), per pagina, vrienden apart van anderen. Je
   eigen review openbaar maken gaat níet hier: dat is een veld (`openbaar`) van je kijkbeurt in `core/store`.
-- `profiel.js`: je eigen profiel ophalen, maken en wijzigen (blok S1). Alleen in het geheugen, per account; geen
-  opslag op het toestel. De server-logica staat in het schema `intern` (migratie 8), zie `docs/ontwerp-fase2.md`.
+- `profiel.js`: je eigen profiel ophalen, maken en wijzigen (blok S1). In het geheugen, per account; op het toestel blijft
+  alleen hoe je heet (`bewaard.js`), zodat de app dat ook zonder internet weet. `opProfiel(fn)` seint als er iets aan
+  verandert. De server-logica staat in het schema `intern` (migratie 8), zie `docs/ontwerp-fase2.md`.
 - `chat.js`: chat 1-op-1 (blok S7): gesprekken, berichten per pagina (terugbladeren en bijwerken), versturen met een
   eigen id (zelfde id nog eens = nooit dubbel), gelezen, verwijderen en je eigen berichten voor de download.
 - `groepen.js`: groepen (blok S8a, migratie 24; op beide projecten, vlag uit): maken, leden, zaal, activiteit, dempen, verlaten.
@@ -54,7 +56,8 @@ per seconde 100 / 2.500). Zie `docs/plan-fase2.md` ('Ontwerp').
   beslist; een verzoek tijdens het spelen dat blijft hangen, wordt na een paar seconden afgebroken en opnieuw gedaan. De
   quizgroep zelf is een gesprek van soort `quiz` en het gesprek met Fillem een van soort `fillem`: die gaan via `chat.js`.
 - `quizbeheer.js`: hetzelfde voor de beheerder: de weken, films en vragen klaarzetten, nakijken, uitsluiten en de kaartjes sturen.
-- `bewaard.js`: wat er per account op het toestel blijft, hooguit 30 dagen: berichten die nog niet verstuurd zijn, en de laatst bekende
+- `bewaard.js`: wat er per account op het toestel blijft, hooguit 30 dagen: berichten die nog niet verstuurd zijn (met aan wie), en de laatst bekende
   vrienden, gesprekken en activiteiten. Die lijsten gelden nooit als vers. Weg bij uitloggen.
 - `live.js`: het enige live kanaal: privé `gebruiker:<id>`, alleen zolang de app voorop staat. Er komen alleen
-  seintjes binnen (`{soort, gesprek, volgnr}`, nooit tekst); de app haalt daarna zelf op wat nieuw is.
+  seintjes binnen (`{soort, gesprek, volgnr}`, nooit tekst); de app haalt daarna zelf op wat nieuw is. Het seintje `vriend` heeft geen gesprek: iemand
+  vroeg je als vriend of zei ja (migratie 51). Er staat niet in wie; de app haalt dan je vrienden opnieuw op.

@@ -62,7 +62,7 @@ Daaronder staan altijd de week in vier regels, hoe het werkt, 'Oefen met drie vr
 
 **Het kaartje van de winnaar** komt vanzelf in een gesprek met Fillem. Het is licht papier met een scheurrand: film, tweede keus, bioscoop en wanneer. Stuurt Laurens de echte kaartjes, dan staan ze in hetzelfde gesprek. Een tik zet ze groot op het scherm, op wit, zodat de bioscoop de code kan scannen.
 
-**Een gouden stoel** krijg je als je minstens 50 films importeert uit een andere app. Hij staat in elke zaal waar je in zit, en in de zaal van de quiz.
+**Een gouden stoel** krijg je als je minstens 50 films importeert uit een andere app. Hij staat in elke zaal waar je in zit, en in de zaal van de quiz. Je houdt hem, ook als je later films weghaalt; alleen met 'Alles wissen' ben je hem kwijt.
 
 **Op een groot scherm** staan de vier antwoorden naast elkaar en antwoord je met de toetsen 1 tot en met 4. De week en de uitleg staan naast elkaar. Op een laptop staat de quizpagina naast de lijst met groepen.
 
