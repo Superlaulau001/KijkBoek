@@ -59,10 +59,11 @@ export function openZaal(film) {
     wacht = plek; toonLader(0, plek);
     try { await werk(); toonLader(null, plek); return true } catch (e) { console.warn('De zaal laadt niet:', e); toonLader('fout', mislukt = plek); return false } finally { wacht = null }
   }
+  /** Daarna sta je op het vak met de film, niet op een knop: op 'Sta op' liet de spatiebalk je opstaan in plaats van de film pauzeren. Tab brengt je bij de knoppen. */
   async function neemPlaats() {
     bediening.ontgrendel();   // in de klik zelf: dan mag de film straks vanzelf met geluid beginnen
     if (!await wachtOp('stoel', zaal.stoelKlaar) || s.zit) return;
-    s.zit = true; tik(); zetWekker(); houdWakker(); if (s.zit) el('b-sta').focus({ preventScroll: true });
+    s.zit = true; tik(); zetWekker(); houdWakker(); if (s.zit) vak.focus({ preventScroll: true });
   }
   function staOp() {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});

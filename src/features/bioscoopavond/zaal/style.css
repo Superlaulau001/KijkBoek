@@ -2,6 +2,7 @@
    je ziet hem door een gat op de plek van het doek; --film-x, -y, -b en -h zijn die plek (zaal.js). Alles daarboven is gewone opmaak. */
 .bzaal { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--loge-nacht); color: var(--loge-tekst); -webkit-user-select: none; user-select: none; }
 .bzaal [hidden] { display: none; }
+.bzaal:focus { outline: none; }   /* zit je, dan staat de focus op het hele vak, zodat de spatiebalk pauzeert: daar hoort geen rand omheen */
 .bzaal :focus-visible { outline: 3px solid var(--loge-knop); outline-offset: 2px; }
 .bzaal video { position: absolute; left: var(--film-x, 0); top: var(--film-y, 0); width: var(--film-b, 0); height: var(--film-h, 0); object-fit: contain; background: var(--film-zwart); }
 .bzaal canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

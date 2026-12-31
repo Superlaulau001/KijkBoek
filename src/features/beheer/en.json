@@ -35,6 +35,7 @@
   "schorsenUitleg": "Suspended: others no longer see the profile and reviews, and the person can no longer send messages. Old one-to-one chats stay readable for the other person. The person can still log in, download their data and delete the account.",
   "opheffen": "Lift suspension",
   "klaar": "Done",
+  "nogVerborgen": "Suspension lifted. The profile is still hidden.",
   "fout": {
     "geen-toegang": "You are not (or no longer) a moderator.",
     "niet-gevonden": "This report no longer exists.",

@@ -68,30 +68,33 @@ export const ververs = herteken => Promise.all([laadMeldingen(herteken, true), l
 /** De schorsing opheffen. Bestaat de naam niet (meer) of was die al opgeheven, dan is dat geen 'Afgehandeld'. */
 const hefOp = async naam => { const r = await hefSchorsingOp(naam); return r.ok && !r.gelukt ? { fout: 'niet-gevonden' } : r };
 
+/** Is het profiel van deze persoon nog verborgen? Schorsen verbergt het ook, maar opheffen zet het niet terug: of anderen het weer mogen zien, kies je apart. */
+const nogVerborgen = naam => [...(stand().lijst || []).filter(m => m.verborgen), ...(stand().overzicht || [])].some(x => x.soort === 'profiel' && x.gebruikersnaam === naam);
+
 const sleutel = m => m.soort + ':' + m.doel;
 /** De melding met deze sleutel (soort:doel). */
 export const meldingMet = k => (stand().lijst || []).find(m => sleutel(m) === k) || null;
 export { sleutel };
 
-/** Na een besluit: knoppen weer aan en de lijsten opnieuw, ook als het ding er niet meer was. */
-async function na(st, r, herteken) {
+/** Na een besluit: knoppen weer aan en de lijsten opnieuw, ook als het ding er niet meer was. vrij = van wie je net de schorsing ophief. */
+async function na(st, r, herteken, vrij = null) {
   if (stand() !== st) return r;
   st.bezig = null;
   if (r.fout && r.fout !== 'niet-gevonden') { herteken(); return r }
   await ververs(herteken);
-  return r.fout ? r : { ok: true };
+  return r.fout ? r : { ok: true, ...(vrij && nogVerborgen(vrij) && { nogVerborgen: true }) };
 }
 
 /**
  * Een besluit over een gemeld ding: 'verbergen' | 'terugzetten' | 'laten' | 'schorsen' | 'opheffen' (schorsing
- * opheffen; de meldingen blijven open). → {ok} of {fout}
+ * opheffen; de meldingen blijven open). → {ok, nogVerborgen?} (zie nogVerborgen hierboven) of {fout}
  */
 export async function besluit(k, wat, herteken) {
   const st = stand(), m = meldingMet(k);
   if (!m || st.bezig) return { fout: 'ongeldig' };
   st.bezig = k; herteken();
-  const r = wat === 'opheffen' ? await hefOp(m.gebruikersnaam) : await handelAf(m.soort, m.doel, wat);
-  return na(st, r, herteken);
+  const vrij = wat === 'opheffen' ? m.gebruikersnaam : null, r = wat === 'opheffen' ? await hefOp(vrij) : await handelAf(m.soort, m.doel, wat);
+  return na(st, r, herteken, vrij);
 }
 
 /** → {stand: 'laden' | 'fout' | 'ok', lijst, fout, bezig}: geschorste accounts en verborgen dingen zonder open meldingen. */
@@ -107,13 +110,13 @@ export const laadOverzicht = (herteken, vers) => haalOp('overzicht', 'overzichtF
 const okSleutel = o => o.soort + ':' + o.doel;
 export { okSleutel };
 
-/** Uit het overzicht: 'opheffen' (een schorsing) of 'terugzetten' (iets verborgens). → {ok} of {fout} */
+/** Uit het overzicht: 'opheffen' (een schorsing) of 'terugzetten' (iets verborgens). → {ok, nogVerborgen?} of {fout} */
 export async function besluitOverzicht(k, wat, herteken) {
   const st = stand(), o = (st.overzicht || []).find(x => okSleutel(x) === k);
   if (!o || st.bezig) return { fout: 'ongeldig' };
   st.bezig = k; herteken();
-  const r = wat === 'opheffen' ? await hefOp(o.gebruikersnaam) : await maakZichtbaar(o.soort, o.doel);
-  return na(st, r, herteken);
+  const vrij = wat === 'opheffen' ? o.gebruikersnaam : null, r = wat === 'opheffen' ? await hefOp(vrij) : await maakZichtbaar(o.soort, o.doel);
+  return na(st, r, herteken, vrij);
 }
 
 // Een gemelde TMDB-review: schrijver en begin van de tekst uit de reviews van de film (dezelfde TMDB-weg en cache als

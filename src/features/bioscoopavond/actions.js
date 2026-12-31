@@ -84,7 +84,11 @@ export function bedien(film, zaal = null) {
   luister('webkitplaybacktargetavailabilitychanged', e => zet({ tv: e.availability === 'available' }));   // er is een tv met AirPlay in de buurt (alleen Safari)
   opOffline(werkBij);
   if (zaal) luister('ended', zaal.bijEinde);
-  opOnline(() => { if (s.laadt) begin(speler.opnieuw) });   // het internet is terug: vanzelf verder waar je was
+  // Het internet is terug: vanzelf verder waar je was. Wacht je in de zaal nog op het begin, dan zetten we de film alleen weer klaar: beginnen doet hij op de klok.
+  opOnline(() => {
+    if (s.begonnen) { if (s.laadt) begin(speler.opnieuw) }
+    else if (s.kapot) { laden(false); s.kapot = false; speler.klaarzetten(0) }
+  });
 
   // Ondertitels. Alleen ons menu kiest, behalve in de speler van Apple (volledig scherm op een iPhone): die heeft een eigen menu, en dat nemen we over.
   const sporen = video.textTracks;

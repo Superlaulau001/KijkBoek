@@ -13,6 +13,7 @@ import { MENU, paginaHtml } from '../src/features/bioscoopavond/screen.js';
 import { maakSpeler, volScherm } from '../src/features/bioscoopavond/speler.js';
 import { CINEMA_MAP, csp, filmCsp, hostRegels } from '../tools/pwa-plugin.js';
 import { metCinema } from '../tools/website.mjs';
+import { Film } from './hulp/nepfilm.js';
 
 const lees = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const [nl, en] = ['nl', 'en'].map(taal => JSON.parse(lees(`src/features/bioscoopavond/${taal}.json`)));
@@ -104,20 +105,6 @@ test('het menu op de pagina zelf: dezelfde tabs en adressen als in de app, en da
     .filter(r => !/nav: false/.test(r)).sort((a, b) => los(a, /order: (\d+)/) - los(b, /order: (\d+)/)).map(r => ({ id: los(r, /\bid: '(\w+)'/), href: '/' + los(r, /\bpad: '(\w*)'/) }));
   assert.equal(tabs[0].id, 'zoek'); assert.deepEqual(MENU, [...tabs, { id: 'bioscoop', href: ZAAL }], 'is er een tab bij gekomen of veranderd? Zet hem dan ook in MENU (features/bioscoopavond/screen.js)');
 });
-
-/** Een <video> van Safari, zonder browser: onthoudt wat de speler ermee doet. */
-class Film extends EventTarget {
-  paused = true; muted = false; currentTime = 0; src = ''; gespeeld = 0;
-  canPlayType() { return 'maybe' }
-  play() { this.gespeeld++; if (this.weiger) return Promise.reject(Object.assign(new Error('eerst klikken'), { name: 'NotAllowedError' })); this.paused = false; return Promise.resolve() }
-  load() { this.geladen = (this.geladen ?? 0) + 1 }
-  removeAttribute(naam) { if (naam === 'src') this.src = '' }
-  pause() { this.paused = true }
-  webkitDisplayingFullscreen = false;   // de speler van Apple op een iPhone
-  webkitEnterFullscreen() { this.webkitDisplayingFullscreen = true }
-  webkitExitFullscreen() { this.webkitDisplayingFullscreen = false }
-  meld(naam) { this.dispatchEvent(new Event(naam)) }
-}
 
 test('Safari: beginnen, pauze, geluid, en na een fout verder waar je was', () => {
   const film = new Film(); let fouten = 0; const speler = maakSpeler(film, 'film.m3u8', () => fouten++);

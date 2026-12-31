@@ -206,6 +206,16 @@ test('beheer: overzicht van geschorst en verborgen; opheffen en terugzetten', as
   assert.deepEqual(await B.besluitOverzicht('bestaat:niet', 'opheffen', () => {}), { fout: 'ongeldig' });
 });
 
+// Keuring 29 december 2026, nummer 47: schorsen verbergt ook het profiel, maar opheffen zet het niet terug (twee keuzes, zie beheer_overzicht.test.sql)
+test("beheer: is na het opheffen van een schorsing het profiel nog verborgen, dan zegt de app dat, en niet alleen 'Afgehandeld'", async () => {
+  const s = opnieuw({ beheerder: true }), profiel = (doel, gebruikersnaam) => ({ soort: 'profiel', doel, gebruikersnaam, sinds: '2026-12-21T09:00:00Z', reden: 'beheer', inhoud: 'Dirk', film_id: null });
+  s.db.overzicht.push(profiel('u9', 'dirk_d')); await B.ververs(() => {});
+  assert.deepEqual(await B.besluitOverzicht('schorsing:u9', 'opheffen', () => {}), { ok: true, nogVerborgen: true });
+  assert.deepEqual(await B.besluitOverzicht('profiel:u9', 'terugzetten', () => {}), { ok: true });
+  s.db.open[1].verborgen = true; await B.ververs(() => {}); assert.deepEqual(await B.besluit('profiel:u2', 'opheffen', () => {}), { ok: true, nogVerborgen: true }, 'ook bij een open melding');
+  s.db.open[1].verborgen = false; s.db.overzicht.push(profiel('u5', 'iemand_anders')); await B.ververs(() => {}); assert.deepEqual(await B.besluit('profiel:u2', 'opheffen', () => {}), { ok: true }, 'het profiel van een ander telt niet');
+});
+
 test('beheer: een besluit terwijl de lijst nog laadt: daarna toch opnieuw; een schorsing die er niet meer is, is niet Afgehandeld', async () => {
   const s = opnieuw({ beheerder: true });
   await B.ververs(() => {}); assert.deepEqual([aanroepen(s, 'open_meldingen').length, aanroepen(s, 'moderatie_overzicht').length], [1, 1]);

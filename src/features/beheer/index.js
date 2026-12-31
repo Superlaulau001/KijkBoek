@@ -20,6 +20,9 @@ bijUitloggen(vergeetBeheer);
 registerSheet('beheer', drawBeheer);
 registerSettingsPart('acties', beheerBlok);
 
+/** Hief je een schorsing op, maar zien anderen het profiel nog niet? Dan zeggen we dat: de knop Terugzetten staat dan nog in het overzicht. */
+const klaarTekst = r => t(r.nogVerborgen ? 'beheer.nogVerborgen' : 'beheer.klaar');
+
 registerActions({
   beheerOpen() { show({ k: 'beheer' }); ververs(hertekenBeheer) },
   beheerVernieuw() { ververs(hertekenBeheer); keepTop() },
@@ -34,13 +37,13 @@ registerAttrs({
     d.zeker = null;
     const r = await besluit(k, wat, hertekenBeheer);
     if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)); return }
-    feedback('beheer-besluit'); toast(t('beheer.klaar'));
+    feedback('beheer-besluit'); toast(klaarTekst(r));
   },
   // uit het overzicht 'Geschorst en verborgen': opheffen of terugzetten (één tik: het maakt iets weer zichtbaar)
   async beheerO(b, e, wat) {
     const d = topS(); if (!d || d.k !== 'beheer') return;
     const r = await besluitOverzicht(b.dataset.beheerK, wat, hertekenBeheer);
     if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)); return }
-    feedback('beheer-besluit'); toast(t('beheer.klaar'));
+    feedback('beheer-besluit'); toast(klaarTekst(r));
   }
 }, { account: 'profiel' });

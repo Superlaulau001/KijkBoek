@@ -71,11 +71,12 @@ const proeven = [], proef = (naam, tot, fn, opties = {}) => proeven.push({ naam,
 proef('Een avond: gaan zitten, aftellen, en de film begint vanzelf met geluid', 11, async t => {
   await deur(t); const [r, g, b] = await kleur(t, [650, 330, 200, 120]); if (r < 100 || r < 3 * Math.max(g, b)) throw new Error(`het gordijn is niet rood: ${[r, g, b]}`);
   gelijk('bij de deur', await t.ev(`return [$('h1').textContent,$('#b-stand').textContent,$('#b-menu').inert,film.ariaHidden]`), [TESTFILM.titel, 'De zaal is open. Nog 1 minuut.', false, 'true']);
-  await neemPlaats(t); gelijk('je zit', await t.ev(`return [${lees},$('#b-menu').inert,document.activeElement.id]`), ['Je zit. De film begint over 1 minuut.', true, 'b-sta']);
+  await neemPlaats(t); gelijk('je zit', await t.ev(`return [${lees},$('#b-menu').inert,document.activeElement.id]`), ['Je zit. De film begint over 1 minuut.', true, 'b-speler']);
   await totDat(t, 'het licht gaat uit', `${lees}==='Het licht gaat uit en het gordijn gaat open.'`, 14); gelijk('eerst het gordijn, dan de film', await t.ev('return film.paused'), true);
   await totDat(t, 'de film begint', speelt, 12); const s = await stand(t); ongeveer('de film loopt gelijk met de klok', s.film, s.klok - FILM, 1.5); gelijk('met geluid', s.dempt, false);
   await sleep(2500); const donker = await kleur(t, [20, 300, 60, 200]); if (Math.max(...donker) > 40) throw new Error(`de zaal is niet donker: ${donker}`);
-  await spatie(t); await totDat(t, 'spatie is pauze', 'film.paused'); await spatie(t); await totDat(t, 'en weer verder', speelt);
+  const ZIT = `$('#b-balie').classList.contains('weg')&&!!film.getAttribute('src')`;   // sta je op, dan stopt de film ook: dat is geen pauze
+  await spatie(t); await totDat(t, 'spatie is pauze', `film.paused&&${ZIT}`); await spatie(t); await totDat(t, 'en weer verder', `${speelt}&&${ZIT}`);
   await klik(t, '#b-sta'); await totDat(t, 'je staat weer bij de deur', `!$('#b-balie').classList.contains('weg')&&!film.getAttribute('src')&&film.paused`); gelijk('je kunt weer naar binnen', await t.ev(`return [$('#b-neem').hidden,$('#b-menu').inert]`), [false, false]);
 });
 

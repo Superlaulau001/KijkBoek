@@ -1,5 +1,6 @@
 // Mijn profiel: het blok 'Profiel' in Instellingen en de sheets 'profielMaken' en 'profielBewerken'.
 // Alleen tekenen; wat de knoppen doen staat in index.js.
+import { CONTACT } from '../../app.config.js';
 import { openScherm } from '../../ui/scherm.js';
 import { sectieKop } from '../../ui/balk.js';
 import { $ } from '../../core/dom.js';
@@ -37,7 +38,7 @@ export function profielBlok(desc) {
 }
 
 /** Waarom het niet lukte. deels: de rest is wel bewaard. */
-export const foutTekst = ({ fout, deels }) => t('mijnprofiel.fout.' + fout) + (deels ? ' ' + t('mijnprofiel.restBewaard') : '');
+export const foutTekst = ({ fout, deels }) => t('mijnprofiel.fout.' + fout, { mail: CONTACT }) + (deels ? ' ' + t('mijnprofiel.restBewaard') : '');
 
 const veld = (naam, waarde, extra) =>
   `<label class="lab" for="pf-${naam}">${t('mijnprofiel.' + naam)}</label><input class="field" id="pf-${naam}" name="${naam}" value="${esc(waarde ?? '')}" ${extra}>`;

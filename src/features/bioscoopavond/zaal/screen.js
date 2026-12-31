@@ -13,7 +13,7 @@ const zetTekst = (id, tekst) => { if ($(id).textContent !== tekst) $(id).textCon
 
 /** Het beeld van de zaal vult het hele venster; het menu ligt er links overheen, tot je gaat zitten. De film speelt achter het canvas (beeldbouwer.js). */
 export const zaalHtml = film => `<nav class="tabs" id="b-menu">${tabbarHtml(MENU, 'bioscoop')}</nav>
-<main><div class="bzaal" id="b-speler">
+<main><div class="bzaal" id="b-speler" role="group" aria-label="${T('speler')}" tabindex="-1">
   <video id="b-film" data-act="bioBeeld" playsinline preload="auto" crossorigin="anonymous" aria-label="${esc(film.titel)}" aria-hidden="true"></video>
   <canvas id="b-beeld" role="img" aria-label="${T('zaalBeeld')}"></canvas>
   <div class="bsluier" id="b-sluier"></div>
