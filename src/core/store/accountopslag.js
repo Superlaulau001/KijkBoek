@@ -13,6 +13,9 @@ export function syncCursors(id) {
   return { get: t => lees()[t] || null, set: (t, v) => { cacheSet(k, { ...lees(), [t]: v }) } };   // opslag vol: cacheSet gooit eerst oude TMDB-gegevens weg
 }
 
+/** Wanneer koos je voor het laatst 'Alles wissen', hier of ergens anders? Servertijd, of '' (nooit, of dit toestel weet het nog niet). */
+export const laatstGewist = id => (id && (syncCursors(id).get('gewist') || {}).at) || '';
+
 /** Tot waar er is opgehaald, klopt niet meer. Wanneer er voor het laatst gewist is, blijft staan. */
 function alleenGewist(k) {
   const { gewist } = JSON.parse(localStorage.getItem(k)) || {};

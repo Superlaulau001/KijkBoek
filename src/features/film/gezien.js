@@ -1,6 +1,6 @@
 // 'Gezien' in het menu van een film. Eén tik zet een kijkbeurt van vandaag in je dagboek; daarna komen de sterren in beeld, en die horen bij die
 // kijkbeurt. Nog een tik haalt hem weer weg. Hier staat wat er gebeurt; tekenen doet menu.js.
-import { today } from '../../core/format.js';
+import { today, geldigeDag, toStep } from '../../core/format.js';
 import { BEDENKTIJD } from '../../core/actions.js';
 import { werkkopie, filmOf, recompute, saveDoc, latest, milestones } from '../../core/films.js';
 import { openInvoer, deleteLog, haalBij } from './logic.js';
@@ -15,12 +15,15 @@ function naarLaatste(c) { const l = latest(c.d); if (l) openInvoer(c, l); else O
 /** Veranderde de film intussen ergens anders (ander toestel, ander tabblad), dan gaat het menu over wat er nu staat. */
 export function menuBij(c) { haalBij(c); if (!c.log) naarLaatste(c) }
 
+/** Wat je op de pagina zelf al koos voor een nieuwe kijkbeurt (c = die pagina): sterren en datum. De sterren en de dag die er vanzelf stonden (begin) koos je niet. */
+export const gekozen = ({ rt, date, begin }) => ({ ...(rt !== begin.rt && { r: toStep(rt) }), ...(date !== begin.date && geldigeDag(date) && { d: date }) });
+
 /**
- * Een kijkbeurt van vandaag erbij. Zag je de film al eens, dan begint hij met je vorige cijfer: anders verloor de film zijn cijfer tot je opnieuw koos.
- * Geeft null als bewaren mislukte, anders {mijlpaal?}.
+ * Een kijkbeurt erbij: van vandaag, of met wat je op de pagina al koos (keuze). Zag je de film al eens, dan begint hij met je vorige cijfer: anders verloor de film
+ * zijn cijfer tot je opnieuw koos. Geeft null als bewaren mislukte, anders {mijlpaal?}.
  */
-export async function zetGezien(c) {
-  const { d } = c, { watch, watchAt } = d, log = { d: today(), r: d.rating || null, rev: '', at: Date.now() }, had = new Set(milestones().map(m => m.lbl));
+export async function zetGezien(c, keuze = {}) {
+  const { d } = c, { watch, watchAt } = d, log = { d: today(), r: d.rating || null, ...keuze, rev: '', at: Date.now() }, had = new Set(milestones().map(m => m.lbl));
   d.logs.push(log); d.watch = false; recompute(d);
   if (!await saveDoc(d)) { d.logs.splice(d.logs.indexOf(log), 1); Object.assign(d, { watch, watchAt }); recompute(d); return null }
   c.gemaakt = { id: log.id, watch, watchAt, om: performance.now() }; openInvoer(c, log);

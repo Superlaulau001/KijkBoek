@@ -2,6 +2,7 @@
 // Puur: geen opslag, geen netwerk. Zie docs/plan-fase1.md ('Sync', punt 4–6, en 'Overzetten', punt 3).
 
 import { SLEUTEL } from './servervorm.js';
+import { filmDrieweg, waardeDrieweg } from './drieweg.js';
 
 const kaart = (arr, f) => new Map((arr || []).map(x => [f(x), x]));
 
@@ -24,17 +25,34 @@ export function vulTmdbAan(store, binnen, lokaal) {
 }
 
 /**
+ * Dezelfde film of voorkeur, hier en op de server los van elkaar gemaakt (ze hebben een ander id): dit toestel kende die van de server nog niet. Bijvoorbeeld op een
+ * nieuwe telefoon, waar het ophalen eerst niet lukte. Wat je hier koos gaat voor, de rest blijft zoals het op de server staat. Anders haalde één hartje hier al je
+ * andere favoriete makers weg, en was een favoriete film die je hier op je kijklijst zette geen favoriet meer.
+ * gelogd = er staat hier een kijkbeurt bij die film: dan is hij van je kijklijst af, zoals altijd na het loggen.
+ */
+function losGemaakt(store, lokaal, binnen, gelogd) {
+  const kop = { id: binnen.id, created_at: binnen.created_at };
+  if (binnen.deleted_at) return { ...lokaal, ...kop };               // daar weggehaald, en hier opnieuw gekozen
+  if (lokaal.deleted_at) return vulTmdbAan(store, binnen, lokaal);   // hier alweer weg: aan die van de server verandert niets
+  const nogWeg = { ...kop, updated_at: lokaal.updated_at, dirty: 1 };
+  if (store === 'prefs') return { ...binnen, value: waardeDrieweg(undefined, lokaal.value, binnen.value), ...nogWeg };
+  const film = { ...filmDrieweg(null, { ...lokaal, logs: [] }, { ...binnen, logs: [] }), ...nogWeg }; delete film.logs;   // kijkbeurten zijn eigen records
+  if (gelogd && !lokaal.watch) { film.watch = false; delete film.watchAt }
+  return film;
+}
+
+/**
  * Eén record van de server tegenover het lokale (gezocht op id, en anders op de natuurlijke sleutel: film-key of
  * voorkeurnaam). → {record, weg}
  *   record: wat lokaal bewaard moet worden (null = niets doen);
  *   weg: id van een lokaal record dat moet verdwijnen (zelfde film met een ander id; de server-id wint).
  * Regel: de server wint, behalve als het lokale record nog niet verstuurd is (dirty): dat gaat bij de volgende push
- * omhoog. Krijgt het dan wel het id van de server, zodat er geen dubbele film ontstaat.
+ * omhoog. Heeft het een ander id, dan worden de twee eerst één (losGemaakt), met het id van de server: zo ontstaat er geen dubbele film.
  */
-export function bijOphalen(store, lokaal, binnen) {
+export function bijOphalen(store, lokaal, binnen, gelogd = false) {
   if (!lokaal) return { record: binnen.deleted_at ? null : binnen, weg: null };   // verwijderd en hier nooit gehad: niets te doen
   const ander = lokaal.id !== binnen.id ? lokaal.id : null;
-  if (lokaal.dirty) return ander ? { record: { ...lokaal, id: binnen.id, created_at: binnen.created_at }, weg: ander } : { record: null, weg: null };
+  if (lokaal.dirty) return ander ? { record: losGemaakt(store, lokaal, binnen, gelogd), weg: ander } : { record: null, weg: null };
   return { record: vulTmdbAan(store, binnen, lokaal), weg: ander };
 }
 

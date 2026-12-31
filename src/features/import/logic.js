@@ -32,6 +32,14 @@ export function parseCSV(text) {
   return rows.filter(r => r.length > 1 || r[0]).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
 }
 
+/** De tekst van een CSV-bestand. Letterboxd gebruikt UTF-8, maar Excel op Windows bewaart een gewone CSV in de oude Windows-codering: 'Amélie' werd dan 'Am\uFFFDlie',
+ *  en kwam als eigen film in je lijst. Is het geen UTF-8, dan dus die. Tenzij er meer goede accenten in staan dan kapotte: dan is er alleen een teken beschadigd. */
+function tekstUit(bytes) {
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes) } catch (e) { /* geen (hele) UTF-8 */ }
+  const utf8 = new TextDecoder().decode(bytes), hoeveel = re => (utf8.match(re) || []).length;
+  return hoeveel(/[\u0080-\uFFFC]/g) > hoeveel(/\uFFFD/g) ? utf8 : new TextDecoder('windows-1252').decode(bytes);
+}
+
 /** Alle CSV-bestanden uit een ZIP (ArrayBuffer) → {naam: tekst}. Gooit Error('zip') of Error('inflate'). */
 export async function unzipCsv(buf) {
   const dv = new DataView(buf), u8 = new Uint8Array(buf), out = {};
@@ -51,7 +59,7 @@ export async function unzipCsv(buf) {
       bytes = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())
     }
     else continue;
-    out[name] = new TextDecoder().decode(bytes);
+    out[name] = tekstUit(bytes);
   }
   return out;
 }
@@ -63,7 +71,7 @@ export async function readFiles(fileList) {
     if (/\.zip$/i.test(f.name) || f.type.includes('zip')) {
       const all = await unzipCsv(await f.arrayBuffer());
       for (const n in all) { const parts = n.split('/'), base = parts.pop().toLowerCase(); if (parts.some(x => /^(lists|likes|deleted|orphaned)$/i.test(x))) continue; files[base] = all[n] }
-    } else if (/\.csv$/i.test(f.name)) files[f.name.toLowerCase().replace(/[ -]?\(?\d+\)?(?=\.csv$)/, '')] = await f.text();   // 'diary 2.csv', 'diary (1).csv'
+    } else if (/\.csv$/i.test(f.name)) files[f.name.toLowerCase().replace(/[ -]?\(?\d+\)?(?=\.csv$)/, '')] = tekstUit(await f.arrayBuffer());   // 'diary 2.csv', 'diary (1).csv'
   }
   return files;
 }
@@ -177,8 +185,8 @@ const eigenId = () => (laatsteEigen = Math.max(Date.now(), laatsteEigen + 1));  
 
 const wie = () => store.status().gebruiker;
 /** Een import: de films uit het bestand, voor wie, hoeveel er al bewaard zijn en wat elk deel opleverde (zo gaat hij na een pauze verder).
- *  stop: hij hoeft niet meer (uitgelogd of alles gewist, zie actions.js). */
-export const nieuweImport = list => ({ list, voor: wie(), klaar: 0, delen: [], eigen: null, stop: false });
+ *  begin: wanneer je het bestand koos; stop: hij hoeft niet meer (uitgelogd of alles gewist, zie actions.js). */
+export const nieuweImport = (list, begin = Date.now()) => ({ list, begin, voor: wie(), klaar: 0, delen: [], eigen: null, stop: false });
 
 /** Met een account haalt een import eerst op wat er op de server staat. Anders zag hij niet dat een film er al was: elke kijkbeurt kwam er dubbel bij, en je
  *  hartjes waren weg. Op een nieuw toestel (of na opnieuw installeren) wachten we tot je films er zijn. Stonden ze hier al, dan deed je misschien net dezelfde
@@ -195,10 +203,10 @@ async function eerstJeFilms() {
  * Gooit {onderbroken} als er ook na een minuut geen verbinding is: wat bewaard is, blijft staan en importeer(imp) gaat later
  * verder waar hij was. Wordt de app halverwege gesloten, dan staat wat al bewaard was gewoon in je films, en nog eens
  * importeren voegt de rest toe (geen dubbele kijkbeurten, geen tweede eigen film). Gooit ook als bewaren mislukt.
- * → null als de import gestopt is of er intussen iemand anders is ingelogd: dan wordt er niets meer bewaard.
+ * → null als de import gestopt is, je intussen ergens anders alles wiste of er iemand anders is ingelogd: dan wordt er niets meer bewaard.
  */
 export async function importeer(imp, onStep, onWacht) {
-  const weg = () => imp.stop || wie() !== imp.voor;
+  const weg = () => imp.stop || wie() !== imp.voor || Date.parse(store.gewistOp()) > imp.begin;
   await eerstJeFilms(); if (weg()) return null;
   imp.eigen = imp.eigen || eigenFilms();
   while (imp.klaar < imp.list.length) {

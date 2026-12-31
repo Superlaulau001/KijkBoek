@@ -44,6 +44,18 @@ test('een bestand dat door Excel ging: puntkomma\'s, komma\'s in cijfers en datu
   const [c] = collectFilms({ 'watched.csv': 'Date\tName\tYear\n3/14/2024\tDune\t2021\n' }); assert.deepEqual(c.logs.map(l => l.d), [''], 'onbekende dag, maar de film gaat niet verloren');
 });
 
+// Excel op Windows bewaart een gewone CSV niet als UTF-8: 'Amélie' werd 'Am\uFFFDlie', en kwam als eigen film in je lijst (keuring 29 december 2026, nummer 41)
+const W1252 = { '€': 0x80, '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '–': 0x96, '…': 0x85 }, windows = s => Uint8Array.from([...s].map(c => W1252[c] ?? c.charCodeAt(0)));
+test('een bestand dat Excel op Windows bewaarde: accenten en krullende aanhalingstekens komen goed over', async () => {
+  const dagboek = 'Date;Name;Year;Rating;Watched Date\r\n2-3-2024;Amélie;2001;4,5;1-3-2024\r\n', reviews = 'Date;Name;Year;Rating;Review;Watched Date\r\n2-3-2024;Amélie;2001;4,5;Eén van de “mooiste”… écht, ’t kost € 5;1-3-2024\r\n';
+  const lees = async van => collectFilms(await readFiles([new File([van(dagboek)], 'diary.csv'), new File([van(reviews)], 'reviews.csv')])).map(x => [x.name, x.logs[0].rev]);
+  const goed = [['Amélie', 'Eén van de “mooiste”… écht, ’t kost € 5']]; assert.deepEqual(await lees(windows), goed); assert.deepEqual(await lees(s => new TextEncoder().encode(s)), goed); assert.deepEqual(await lees(s => new TextEncoder().encode('\uFEFF' + s)), goed);
+});
+test('één kapot teken in een gewoon bestand: alleen dat teken, de andere accenten blijven goed', async () => {
+  const b = new TextEncoder().encode('Date,Name,Year\n2024-01-01,Amélie,2001\n2024-01-01,Così,1999\n2024-01-01,X#Y,1998\n'); b[b.indexOf(35)] = 0xE9;
+  assert.deepEqual(collectFilms(await readFiles([new File([b], 'watched.csv')])).map(x => x.name), ['Amélie', 'Così', 'X\uFFFDY']);
+});
+
 test('opmaak uit een Letterboxd-review: weg, en regeleinden blijven', () => {
   assert.equal(zonderOpmaak('Beter dan <i>Aliens</i>.<br /><br>Tom &amp; Jerry <3 <a href="https://x.nl">hier</a>&#39;s'), "Beter dan Aliens.\n\nTom & Jerry <3 hier's");
   assert.equal(zonderOpmaak('5 < 6 en a > b, <onbekend> blijft'), '5 < 6 en a > b, <onbekend> blijft'); assert.equal(zonderOpmaak(undefined), '');
@@ -74,7 +86,7 @@ test('titels met alleen leestekens zijn verschillende films', () => {
 });
 
 test('readFiles: de tweede download van een bestand telt ook (diary 2.csv, diary (1).csv)', async () => {
-  const f = (name, inhoud) => ({ name, type: 'text/csv', text: async () => inhoud });
+  const f = (name, inhoud) => new File([inhoud], name, { type: 'text/csv' });
   assert.deepEqual(Object.keys(await readFiles([f('diary 2.csv', 'a'), f('Ratings (1).csv', 'b'), f('watched-3.csv', 'c'), f('reviews.csv', 'd'), f('foto.png', '')])), ['diary.csv', 'ratings.csv', 'watched.csv', 'reviews.csv']);
 });
 

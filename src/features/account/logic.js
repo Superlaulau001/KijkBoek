@@ -64,7 +64,7 @@ export async function verstuur(scherm, ruw) {
     if (r.fout === 'niet-bevestigd') { const h = await sb.stuurOpnieuw(v.email); return codeOnderweg(h) ? naarCode : { fout: h.fout } }
   } else if (scherm === 'registreren') {
     r = await sb.registreer(v.email, v.wachtwoord, { leeftijd16: v.leeftijd16 });
-    if (r.ok && r.bevestigen) return naarCode;
+    if (r.ok ? r.bevestigen : codeOnderweg(r)) return naarCode;   // ging je even terug, dan is de code van net nog onderweg
   } else if (scherm === 'code') r = await sb.bevestig(P.email, v.code, P.wachtwoord || v.wachtwoord);
   else if (scherm === 'vergeten') { r = await sb.vraagCode(v.email); if (codeOnderweg(r)) return { naar: 'nieuw', zet: { codeGoed: false } } }
   else if (scherm === 'nieuw') r = await sb.nieuwWachtwoord(P.email, v.code, v.wachtwoord, { codeAlGoed: codeGoed });

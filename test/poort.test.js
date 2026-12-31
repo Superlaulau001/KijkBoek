@@ -41,6 +41,15 @@ test('een ander scherm gekozen of kapotte opslag: gewoon Inloggen', () => {
   for (const kapot of ['{', 'null', '{"scherm":"code"}', `{"scherm":"registreren","email":"a@b.nl","at":${Date.now()}}`]) { mem.set('kb-poort', kapot); L.beginPoort(); assert.equal(P.scherm, 'inloggen', kapot) }
 });
 
+// Keuring 29 december 2026, nummer 44: 'Er is net een code gestuurd', maar geen plek om hem in te vullen
+test('Account maken, even terug en binnen een minuut nog eens: weer naar de code die onderweg is, met het wachtwoord dat je nu koos', async () => {
+  let keer = 0; const kies = w => L.verstuur('registreren', { email: 'anna@x.nl', wachtwoord: w, leeftijd16: true });
+  met({ signUp: async () => (keer++ ? { data: {}, error: LIMIET } : { data: { user: { id: 'u1' }, session: null }, error: null }) });
+  assert.deepEqual([await kies('film1234'), await kies('film5678')], [{ naar: 'code', zet: { wachtwoord: 'film1234' } }, { naar: 'code', zet: { wachtwoord: 'film5678' } }]);
+  met({ signUp: async () => ({ data: {}, error: { code: 'over_email_send_rate_limit', status: 429, message: 'email rate limit exceeded' } }) });
+  const vol = await kies('film1234'); assert.ok(vol.fout && !vol.naar, 'er is géén mail onderweg: dan de fout'); met({ signUp: async () => { throw new TypeError('Failed to fetch') } }); assert.ok((await kies('film1234')).fout);
+});
+
 test('inloggen met een adres dat nog niet bevestigd is: naar de code als er een onderweg is, anders de fout', async () => {
   let mail = null, gestuurd = 0;
   met({ signInWithPassword: async () => ({ data: {}, error: { code: 'email_not_confirmed', status: 400 } }), resend: async () => { gestuurd++; return { error: mail } } });

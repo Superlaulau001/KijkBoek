@@ -26,6 +26,7 @@
   "zipLezen": "Dit ZIP-bestand kan ik niet lezen. Pak het uit en kies de losse CSV-bestanden.",
   "geenGegevens": "Geen Letterboxd-gegevens gevonden. Kies het ZIP-bestand of de losse CSV-bestanden.",
   "mislukt": "Importeren is niet gelukt. Probeer het nog eens.",
+  "gewist": "De import is gestopt, omdat je ergens anders alles hebt gewist.",
   "geimporteerd": { "one": "1 film van Letterboxd geïmporteerd", "other": "{n} films van Letterboxd geïmporteerd" },
   "geimporteerdGoud": "{n} films geïmporteerd. Je hebt nu een gouden stoel.",
   "wachten": "Even geen verbinding. Ik probeer het opnieuw…",

@@ -19,7 +19,7 @@
 //   server.teruggezet() (optioneel) → is de database teruggezet naar een backup? Zie teruggezet.js
 //
 // Volgorde: eerst omhoog (wat dirty is), dan omlaag (alles na de cursor). Laatste aankomst bij de server wint. Iets nog eens versturen omdat het antwoord
-// wegviel, is geen nieuwe aankomst: zie onderweg.js.
+// wegviel, is geen nieuwe aankomst: zie onderweg.js. Haalde dit toestel nog nooit iets op, dan andersom: eerst omlaag (eerstHalen).
 import { TABELLEN, VOLGORDE, naarServer, vanServer, controleer, wachtOpServer, SLEUTEL, EIGEN_ID_VANAF } from './servervorm.js';
 import { bijOphalen, naVersturen, zoekLokaal } from './samenvoegen.js';
 import { naWissen } from './records.js';
@@ -156,31 +156,33 @@ async function ruimTombstonesOp({ lokaal }, nu) {
  * vijf minuten na de laatste rij nog eens terug, dan komt daar niets meer bij: `rustig`. Dan verder precies vanaf die rij. Anders haalde na
  * een import elke ronde al je films opnieuw op, elke keer dat je de app opende.
  * g = de server is teruggezet (teruggezet.js): wat hier uit dat stuk staat en later is dan wat er binnenkomt, blijft.
+ * stores = welke tabellen; eerst = vóór het versturen (eerstHalen): dan hoeft een tabel waar op de server niets in staat niet.
  * o = wat server.overzicht() aan het begin van de ronde zei. Is een tabel `rustig` en staat er niets nieuwers dan zijn cursor, dan vragen we niets. Ook niet als hij hier en daar leeg is. Verder altijd wel: zolang
  * hij niet rustig is, kan er nog iets met een eerder tijdstip bij komen, en dat zie je niet aan de nieuwste rij.
  * → aantal records dat lokaal veranderde
  */
-async function omlaag({ lokaal, server, cursors }, nu, g, o) {
+async function omlaag({ lokaal, server, cursors }, nu, g, o, stores = VOLGORDE, eerst = false) {
   let aantal = 0;
-  for (const store of VOLGORDE) {
+  for (const store of stores) {
     const tabel = TABELLEN[store], leeg = !(await lokaal.alle(store)).length, c = leeg ? null : cursors.get(tabel);
     // gesynct ontbreekt bij oude cursors: dan het moment van de laatste rij (één keer te vaak volledig is niet erg)
     const volledig = !!c && nu - (c.gesynct || Date.parse(c.at)) > VOLLEDIG_DAGEN * DAG;
     const rustig = !!c && !volledig && !!c.rustig;
     const daar = o && !g ? o.laatste[tabel] || '' : null;
-    if (daar !== null && (c ? rustig && daar <= c.at : leeg && !daar)) { if (c) cursors.set(tabel, { ...c, gesynct: nu }); continue }
+    if (daar !== null && (c ? rustig && daar <= c.at : (leeg || eerst) && !daar)) { if (c) cursors.set(tabel, { ...c, gesynct: nu }); continue }
     const vanaf = !c || volledig ? null : rustig ? c.at : new Date(Date.parse(c.at) - OVERLAP_MS).toISOString();
     const rijen = await alleRijen(server, tabel, vanaf, rustig ? c.id : null);
     // niets binnen (de meeste rondes): geen stap in de schrijfrij nodig
     if (rijen.length || volledig) await lokaal.rij(async () => {
       const lokale = await lokaal.alle(store), sl = SLEUTEL[store];
       const opId = new Map(lokale.map(r => [r.id, r])), opSleutel = sl ? new Map(lokale.map(r => [r[sl], r])) : null;
+      const gelogd = new Set(store === 'films_v3' && lokale.some(r => r.dirty) ? (await lokaal.alle('logs')).filter(l => !l.deleted_at).map(l => l.film_key) : []);
       const schrijf = new Map(), weg = new Set();
       for (const rij of rijen) {
         const binnen = vanServer(store, rij), l = zoekLokaal(store, binnen, opId, opSleutel);
         // al bekend (eigen wijziging). Ouder dan wat hier staat, kan alleen na het terugzetten van de server
         if (l && !l.dirty && l.id === binnen.id && (l.updated_at >= binnen.updated_at || hierLater(l, binnen, g))) continue;
-        const { record, weg: w } = bijOphalen(store, l, binnen);
+        const { record, weg: w } = bijOphalen(store, l, binnen, gelogd.has(binnen.key));
         if (w) { weg.add(w); opId.delete(w) }
         if (record) { schrijf.set(record.id, record); opId.set(record.id, record); if (sl) opSleutel.set(record[sl], record) }
       }
@@ -198,6 +200,16 @@ async function omlaag({ lokaal, server, cursors }, nu, g, o) {
     else if (c) { const sinds = c.sinds ?? nu; cursors.set(tabel, { ...c, gesynct: nu, sinds, rustig: rustig || nu - sinds > OVERLAP_MS }) }
   }
   return aantal;
+}
+
+/**
+ * Kwam er van een tabel hier nog nooit iets binnen, en veranderde je er al wel iets in? Een nieuwe telefoon waar het ophalen eerst niet lukte. Dan die tabel eerst
+ * omlaag: wat je hier maakte en wat er al stond wordt één (samenvoegen.js, losGemaakt), en dat gaat daarna omhoog. Lukt het niet, dan gaat er ook niets omhoog.
+ */
+async function eerstHalen(ctx, nu, g, o) {
+  const nieuw = [];
+  for (const s of VOLGORDE) if (!ctx.cursors.get(TABELLEN[s]) && (await ctx.lokaal.alle(s)).some(r => r.dirty)) nieuw.push(s);
+  return nieuw.length ? omlaag(ctx, nu, g, o, nieuw, true) : 0;
 }
 
 /**
@@ -227,7 +239,7 @@ async function wasGewist({ lokaal, server, cursors }, o) {
 }
 
 /**
- * Eén volledige sync: (hoe staat de server ervoor?), (gewist elders?), (nog iets onderweg?), omhoog, omlaag, opruimen. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
+ * Eén volledige sync: (hoe staat de server ervoor?), (gewist elders?), (nog iets onderweg?), (nog nooit iets opgehaald?), omhoog, omlaag, opruimen. Gooit een fout als de server niet bereikbaar is; wat al gelukt is
  * blijft gelukt (dirty records die nog niet verstuurd zijn, gaan de volgende keer mee).
  * Met heel: false alleen het eerste deel (na een eigen wijziging): dat scheelt twee derde van de verzoeken.
  * → {omhoog, omlaag, opgeruimd, fouten, gewist, heel}
@@ -235,7 +247,8 @@ async function wasGewist({ lokaal, server, cursors }, o) {
 export async function syncEenKeer(ctx, nu = Date.now(), { heel = true } = {}) {
   if (ctx.lokaal.begin) await ctx.lokaal.begin();
   const o = heel && ctx.server.overzicht ? await ctx.server.overzicht() : null;
-  const [vooraf, g] = await Promise.all([wasGewist(ctx, o), heel ? gat(ctx, o) : null]), voor = (ctx.cursors.get('onderweg') || {}).brok ? await naElkaar(ctx, n => n) : 0, up = await omhoog(ctx), daar = voor + up.daar, gewist = vooraf || up.gewist;
+  const [vooraf, g] = await Promise.all([wasGewist(ctx, o), heel ? gat(ctx, o) : null]), voor = (ctx.cursors.get('onderweg') || {}).brok ? await naElkaar(ctx, n => n) : 0;
+  const eerst = heel || vooraf ? await eerstHalen(ctx, nu, g, o) : 0, up = await omhoog(ctx), daar = voor + eerst + up.daar, gewist = vooraf || up.gewist;
   if (!heel && !gewist) return { omhoog: up.aantal, omlaag: daar, opgeruimd: 0, fouten: up.fouten, gewist, heel: false };
   const down = daar + await omlaag(ctx, nu, g, o);
   // de server is teruggezet: wat hij kwijt is nog een keer omhoog, en pas daarna opruimen (ook iets weghalen moet hij opnieuw horen)

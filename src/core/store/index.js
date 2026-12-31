@@ -17,7 +17,7 @@ import { opVoorgrond, opWakker } from '../levensloop.js';
 import { startSync, naWijziging, syncNow, isVers } from './sync.js';
 import { binnenTijd } from '../netwerk.js';
 import { adopteer, telMetWeg } from './adopt.js';
-import { syncCursors, wisCursors, verwijderVan } from './accountopslag.js';
+import { syncCursors, wisCursors, verwijderVan, laatstGewist } from './accountopslag.js';
 import { nogOphalen, nieuwePoging, naRonde } from './binnen.js';
 import { bewaarKopie, leesKopie, wisKopie } from './kopie.js';
 import { ruimAndereAccountsOp, ruimKopieOp, wisOudeVan, gooiGeweigerdWeg } from './onderhoud.js';
@@ -281,7 +281,7 @@ export const store = {
   /** Nu synchroniseren (vóór uitloggen). Fouten komen niet terug: kijk daarna naar status().nietVerstuurd. */
   syncNu: syncNow, isVers,
   /** Zijn je films nog niet opgehaald op dit toestel? → '' | 'bezig' | 'mislukt' (binnen.js). haalOpnieuw: nu nog eens proberen. */
-  nogOphalen: () => nogOphalen(user && user.id), haalOpnieuw: () => { nieuwePoging(); elders(); return syncNow() },
+  nogOphalen: () => nogOphalen(user && user.id), gewistOp: () => laatstGewist(user && user.id), haalOpnieuw: () => { nieuwePoging(); elders(); return syncNow() },
 
   askPersist: local.askPersist
 };

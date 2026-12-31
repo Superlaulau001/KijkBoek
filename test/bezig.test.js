@@ -15,7 +15,7 @@ test('je gegevens downloaden: wachten tot het klaar is', async () => {
 });
 
 test('een import: wachten, ook als je het venster intussen dichtdoet', async () => {
-  let lees; kies({ target: { files: [{ name: 'ratings.csv', type: 'text/csv', text: () => new Promise(r => { lees = r }) }] } }); await tot(() => lees);
+  let lees; kies({ target: { files: [{ name: 'ratings.csv', type: 'text/csv', arrayBuffer: () => new Promise(r => { lees = r }) }] } }); await tot(() => lees);
   document.querySelector('#sheet').hidden = true; const a = tel(); mock.timers.tick(60e3); assert.equal(a.n, 0);
-  lees(''); await tot(() => { mock.timers.tick(1000); return a.n === 1 });   // een leeg bestand: dan is hij meteen klaar
+  lees(new ArrayBuffer(0)); await tot(() => { mock.timers.tick(1000); return a.n === 1 });   // een leeg bestand: dan is hij meteen klaar
 });

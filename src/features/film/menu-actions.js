@@ -7,7 +7,7 @@ import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
 import { cur, toggleWatch, toggleFav, openInvoer, sluitInvoer } from './logic.js';
-import { menuStaat, zetGezien, haalGezienWeg, wegSoort } from './gezien.js';
+import { menuStaat, zetGezien, gekozen, haalGezienWeg, wegSoort } from './gezien.js';
 import { werkMenuBij } from './menu.js';
 import { drawKeep } from './screen.js';
 import { nuBewaren, meldMijlpaal } from './actions.js';
@@ -19,11 +19,13 @@ async function inMenu(doe) {
   werkMenuBij(c, r === 'weg');
 }
 
-/** Een kijkbeurt van vandaag erbij: de eerste keer, of nog een keer. */
+/** Een kijkbeurt erbij: de eerste keer, of nog een keer. Stond op de pagina eronder de invoer voor een nieuwe kijkbeurt open, dan is dat deze: de sterren en de datum die
+ *  je daar koos gaan mee, en de invoer gaat dicht. Typte je al aan een review, dan blijft alles daar staan. */
 async function zetErbij(c) {
-  await nuBewaren(); const r = await zetGezien(c); if (!r) return;
+  const p = belowTop(), open = p?.k === 'film' && p.cur.invoer === 'nieuw' && !p.cur.rev.trim() && p.cur;
+  await nuBewaren(); const r = await zetGezien(c, open ? gekozen(open) : {}); if (!r) return;
   feedback(r.mijlpaal ? 'mijlpaal' : 'film-beoordeeld'); render(); if (r.mijlpaal) meldMijlpaal(r.mijlpaal);
-  const p = belowTop(); if (p?.k === 'film' && p.cur.invoer === 'nieuw' && !p.cur.rev.trim()) sluitInvoer(p.cur);   // op de pagina stond nog een lege invoer open
+  if (open) sluitInvoer(open);
 }
 
 registerActions({

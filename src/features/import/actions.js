@@ -15,8 +15,8 @@ import { store } from '../../core/store/index.js';
 import { zetStap } from './screen.js';
 
 /** imp: de lopende of gepauzeerde import (logic.js nieuweImport); pauze: wacht op verbinding; wacht: het zoeken lukt even niet; fout: waarom het niet lukte, een
- *  sleutel uit nl.json (gedeeld met screen.js) */
-const st = { busy: false, done: 0, total: 0, res: null, imp: null, pauze: false, wacht: false, fout: '' };
+ *  sleutel uit nl.json (gedeeld met screen.js); begin: wanneer je het bestand koos */
+const st = { busy: false, done: 0, total: 0, res: null, imp: null, pauze: false, wacht: false, fout: '', begin: 0 };
 /** Gepauzeerd: na zoveel ms vanzelf opnieuw proberen (en meteen als het toestel weer online komt), hooguit zo vaak. */
 export const PAUZE = { opnieuw: 30e3, keer: 30 };
 let pauzeT = 0, pauzes = 0, beurt = 0, afOnline = () => {};   // afOnline: weer afmelden bij 'internet terug'; beurt: welke import de laatste is
@@ -44,7 +44,7 @@ async function importLetterboxd(fileList) {
   if (st.busy) { toast(t('import.bezig')); return }
   if (flags.tmdbUit) { toast(t('import.nuNiet')); return }   // noodknop: anders werd elke film een eigen film, zonder poster
   stopImport(); const mijn = beurt;
-  Object.assign(st, { busy: true, done: 0, total: 0, res: null });
+  Object.assign(st, { busy: true, done: 0, total: 0, res: null, begin: Date.now() });
   // als klein venster over de pagina waar je het bestand koos (de quizpagina of Instellingen): na 'Klaar' sta je daar weer
   if (lbBoven()) drawTop(); else show({ k: 'lb', st, over: true }, { replace: startBoven() });
   // het verwerken (zip lezen, films zoeken) pas laden als iemand echt importeert
@@ -53,9 +53,9 @@ async function importLetterboxd(fileList) {
     const { readFiles, collectFilms, nieuweImport } = await import('./logic.js');
     fout = 'zipLezen'; const files = await readFiles(fileList);
     fout = 'geenGegevens'; list = collectFilms(files);
-    if (list && mijn === beurt) { st.imp = nieuweImport(list); st.total = list.length }
+    if (list && mijn === beurt) { st.imp = nieuweImport(list, st.begin); st.total = list.length }
   } catch (e) { list = null; if (e.message === 'inflate') fout = 'zipInflate' }
-  if (mijn !== beurt) return;   // intussen uitgelogd
+  if (mijn !== beurt) return;   // intussen uitgelogd, of alles gewist
   st.busy = false;
   if (list) return verder(false);
   st.fout = fout; laatZien(t('import.' + fout));   // in het venster staat waarom, met de knop voor een ander bestand
@@ -73,7 +73,7 @@ async function verder(handmatig) {
     const { importeer } = await import('./logic.js'), stap = o => { if (st.imp === imp) zetStap(Object.assign(st, o)) };
     res = await importeer(imp, () => stap({ done: st.done + 1, wacht: false }), () => stap({ wacht: true }));
   } catch (e) { fout = e }
-  if (st.imp !== imp) return;   // gestopt (stopImport): er is niets meer om te laten zien
+  if (st.imp !== imp || gewistElders()) return;   // gestopt (stopImport): er is niets meer om te laten zien
   st.busy = false; let melding = '';
   if (fout?.onderbroken) {
     st.pauze = true; afOnline = opOnline(vanzelf, { eenmalig: true });
@@ -96,8 +96,14 @@ function stopImport() {
   Object.assign(st, { busy: false, imp: null, pauze: false, wacht: false, fout: '' });
 }
 const weg = () => { stopImport(); if (lbBoven()) closeSheet() };
+/** Koos je op een ander toestel (of in een ander tabblad) 'Alles wissen' nadat je hier begon? Dan ook ophouden: anders zette de import de rest van je bestand weer terug,
+ *  ook op je andere toestellen. Het venster zegt waarom: hier zag je dat wissen niet. Was er al gewist vóór je begon, dan gaat de import gewoon door. → gestopt? */
+function gewistElders() {
+  if (!(st.busy || st.imp) || !(Date.parse(store.gewistOp()) > st.begin)) return false;
+  stopImport(); Object.assign(st, { res: null, fout: 'gewist' }); laatZien(t('import.gewist')); return true;
+}
 bijUitloggen(weg);
-store.subscribe(e => { if (e.type === 'wis') weg() });
+store.subscribe(e => { if (e.type === 'wis') weg(); else if (e.type === 'sync') gewistElders() });
 
 registerActions({
   lbStart, lbimport,

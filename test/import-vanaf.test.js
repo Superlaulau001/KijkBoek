@@ -37,7 +37,8 @@ let paginas = 0; V.registerSheetRefresh('quizpagina', () => { paginas++ });
 
 const rij = () => V.stapel().map(d => d.k), kop = () => el('#panel').innerHTML.match(/<h[13][^>]*>([^<]*)/)?.[1], staat = (...a) => el('#panel').innerHTML.includes(t(...a)), stoel = () => /class="zst goud"/.test(el('#panel').innerHTML), wacht = ms => new Promise(r => setTimeout(r, ms));
 const tot = async f => { for (let i = 0; i < 400 && !f(); i++) await wacht(5); assert.ok(f(), String(f)) };
-const bestand = tekst => kies({ target: { files: [{ name: 'diary.csv', type: 'text/csv', text: async () => tekst }] } });
+const bestand = tekst => kies({ target: { files: [new File([tekst], 'diary.csv', { type: 'text/csv' })] } });
+/** dagboek: n films. naam = cijfers die nog geen andere test gebruikte: een film die de app al opzocht komt uit zijn geheugen, en dan wacht de import nergens op. */
 const regel = titel => `2024-01-01,${titel},1999,,4,,,2024-02-01`, dagboek = (n, naam = '') => ['Date,Name,Year,Letterboxd URI,Rating,Rewatch,Tags,Watched Date', ...Array.from({ length: n }, (_, i) => regel(`Film ${naam}${i + 1}`))].join('\n');
 const film = id => ({ key: 'm' + id, id, t: 'F' + id, custom: false, rating: null, watch: false, logs: [{ d: '2024-01-01', r: null, rev: '', at: id }] });
 afterEach(() => { los(); storing = false; V.houdVast(false); gebeurt('pointerup') });   // ook na een fout: anders blijft de import wachten
@@ -117,3 +118,23 @@ test('alles gewist terwijl er een import loopt: dan gaat ook de pagina eronder d
   wachtServer(); dispatch('lbStart'); bestand(dagboek(4, 8)); await tot(() => rij().at(-1) === 'lb'); await wacht(20);
   await store.wisAlles(); assert.deepEqual(rij(), []); los(); await wacht(50); assert.equal(store.films.all().length, 0);
 });
+
+// Op een ander toestel 'Alles wissen': de import hier zette de rest van het bestand daarna gewoon weer terug, ook op de server (keuring 29 december 2026, nummer 40)
+async function elders(fn) {
+  const server = nepServer({ user_id: 'acc-1', loopt: true, start: Date.now() }), stop = store.koppelSync(server); await store.syncNu();
+  try { await fn(server) } finally { storing = false; await stop() }
+}
+test('alles gewist op een ander toestel terwijl de import op pauze staat: hij stopt, en het venster zegt waarom', () => elders(async server => {
+  dispatch('lbStart'); storing = true; bestand(dagboek(5, 88)); await tot(() => staat('import.pauzeTitel')); await wacht(5);
+  await server.wisAlles(); storing = false; await store.syncNu(); await tot(() => staat('import.gewist')); assert.deepEqual(rij(), ['quizpagina', 'lb']); assert.ok(/data-act="lbimport"/.test(el('#panel').innerHTML), 'je kunt opnieuw beginnen');
+  gebeurt('online'); await wacht(50); assert.deepEqual([store.films.all().length, server.tabellen.films.size], [0, 0]);
+  bestand(dagboek(5, 88)); await tot(() => staat('import.klaarTitel')); assert.equal(store.films.all().length, 5, 'zelf opnieuw kiezen mag');
+}));
+test('terwijl hij nog bezig is, met het venster dicht: hij stopt ook, en een melding zegt het', () => elders(async server => {
+  wachtServer(); dispatch('lbStart'); bestand(dagboek(4, 77)); await tot(() => rij().at(-1) === 'lb'); await wacht(20); V.sluit();
+  await server.wisAlles(); await store.syncNu(); await tot(() => el('#toast').textContent === t('import.gewist')); los(); await wacht(50); assert.deepEqual([store.films.all().length, server.tabellen.films.size, rij()], [0, 0, ['quizpagina']]);
+}));
+test('was er al gewist vóór je hier begon (dit toestel wist dat nog niet), dan gaat de import gewoon door', () => elders(async server => {
+  await store.films.putMany([film(77)]); await store.syncNu(); await server.wisAlles(); await wacht(5);
+  dispatch('lbStart'); bestand(dagboek(3)); await tot(() => staat('import.klaarTitel')); assert.deepEqual(store.films.all().map(d => d.id).sort(), [1, 2, 3], 'zonder de film van daarvoor');
+}));
