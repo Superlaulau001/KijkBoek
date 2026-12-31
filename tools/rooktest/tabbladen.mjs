@@ -158,7 +158,7 @@ proef('Uitloggen in A: B toont ook de inlogpoort en er staat niets meer op het t
 
 proef('B sliep terwijl in A iemand anders inlogde: niets van het ene account bij het andere', { account: true, begin: eenFilm(90) }, async ({ A, B, wereld }) => {
   B.geenNet = true; await zetFilm(B, 604, { rating: 40, logs: [beurt(40)] }); await A.ev(`await tot(()=>film(604))`); await B.slaap(); const n = B.geladen;
-  A.geenNet = true; await A.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]');await tot(()=>$('.poort-let'),12000)`); A.geenNet = false;
+  A.geenNet = true; await A.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]');await tot(()=>$('[data-act="uitloggen"].rood'),12000)`); A.geenNet = false;   // de waarschuwing
   const m = A.geladen; await A.ev(`await w(700);click('[data-act="uitloggen"]')`); await A.opnieuw(m);
   await A.ev(`${NAAR_INLOGGEN}$('#p-email').value='${SAM.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden)`);
   await zetFilm(A, 5, { rating: 60, logs: [beurt(60)] }); await A.ev(`await store.syncNu()`); B.geenNet = false; await B.wakker();

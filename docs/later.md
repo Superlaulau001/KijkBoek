@@ -305,6 +305,7 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 - Bij `npm test` ging ook `film-typen` ("de pagina was weg voordat de aanpassing bij je films stond…") een keer mis op een drukke Mac, en daarna weer goed. De test wacht 30 milliseconden tot de opslag open is. Beter is wachten tot de aanpassing echt bij de film staat.
 - `smal.mjs` ("Kleine knoppen in Instellingen, op de Kijklijst…") ging op 25 december één van de drie keer mis: bij een willekeurige film van de Kijklijst was 'Andere kiezen' op een scherm van 320 breed 37 punten hoog te raken in plaats van 44. Waarschijnlijk hangt het af van welke film hij pakt (het raakvlak van de maker erboven). Laat de proef alle films van de Kijklijst nalopen, dan weet je bij welke.
 - Bij `npm test` ging op 25 december één test over het verwijderen van je account mis ('mislukt' in plaats van 'onzeker', `account-weg` of `account`), toen de Mac heel druk was; meteen daarna weer goed. De tests wachten daar 60 milliseconden tot je bent ingelogd.
+- `quizbeheer.mjs` ("kaartjes kiezen, weghalen en sturen met de toetsen") ging op 31 december één keer mis toen er zes proeven tegelijk draaiden: na het kiezen stond je op 'Haal kaartje 3 weg' in plaats van op 'Stuur'. Meteen daarna weer goed. Niet uitgezocht of het aan de proef ligt of aan de app.
 
 ## Filmquiz: later (25 december 2026)
 
