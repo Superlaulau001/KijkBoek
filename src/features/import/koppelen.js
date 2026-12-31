@@ -39,7 +39,7 @@ function koppel(logs, oude) {
  * film heeft het cijfer van de laatste kijkbeurt, en was het jouwe anders kwijt.
  */
 export function voegToe(d, x) {
-  const had = d.rating;
+  const had = d.rating; for (const l of x.logs) for (const o of d.logs) if (isKapot(o.rev, l.rev)) o.rev = l.rev;   // eerst herstellen: dan herkennen we hem hieronder
   const was = new Map(d.logs.map(o => [o, o.d])), hadden = new Set(d.logs.map(o => o.rev)), logs = [...x.logs].sort(byDate);
   const bij = koppel(logs, d.logs), vrij = new Set(d.logs.filter(o => ![...bij.values()].includes(o)));
   const laatste = (l, f) => { const o = [...vrij].filter(f).sort(byDate).at(-1); if (o) { vrij.delete(o); bij.set(l, o) } };
@@ -52,7 +52,6 @@ export function voegToe(d, x) {
     if (!o) { d.logs.push(o = { d: l.d, r: l.r, rev: l.los && staatEr ? '' : l.rev, at: l.at }); bij.set(l, o) }
     o.d = o.d || l.d;
     if (l.r && !o.r) o.r = l.r;
-    if (isKapot(o.rev, l.rev)) o.rev = l.rev;
     if (l.rev && !o.rev && !staatEr) { o.rev = l.rev; o.openbaar = false }   // een review uit de import is altijd eerst privé (fase 2, S4)
     // Zelf ingevuld en nu gekoppeld: hij krijgt het moment uit het bestand. Zo herkent een volgende import hem ook als je hier de datum of de tekst verandert.
     // Niet als hij daardoor voor of achter een andere van dezelfde dag komt: het moment bepaalt welke de laatste is, en dus het cijfer van de film.

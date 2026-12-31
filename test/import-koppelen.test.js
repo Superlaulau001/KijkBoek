@@ -299,6 +299,18 @@ test('een bestand dat de app vroeger verkeerd las, nog eens: dezelfde films, en 
   assert.deepEqual(van().slice(0, 2), [['Bob Proef', false, false, 'Mijn tekst'], ['B\uFFFDb Proef', true, false, 'M\uFFFDn eigen tekst']]);
 });
 
+test('staat zo een film in een lijst, dan staat de titel daarna ook daar goed (die zien je vrienden). En een review zonder datum komt er niet nog eens bij', async () => {
+  const eerst = s => s.replace(/[\u0080-\uFFFF]/g, '\uFFFD'), bestand = { 'watched.csv': WKOP + '2024-06-10,Vélo Proef,1979,\n', 'reviews.csv': RKOP + '2024-06-10,Vélo Proef,1979,,4,,Een café om nooit te vergeten,,\n' };
+  zoekNep = () => [];
+  try {
+    await doe(Object.fromEntries(Object.entries(bestand).map(([k, v]) => [k, eerst(v)]))); const d = store.films.all().find(x => x.t === 'V\uFFFDlo Proef'), lid = crypto.randomUUID();
+    await store.lists.put({ id: lid, name: 'Fietsen', items: [{ id: 5, t: 'Heat', at: 2 }, { id: d.id, t: d.t, at: 1 }], at: 1, upd: 1 });
+    await doe({ ...bestand, 'diary.csv': DAGBOEK + '2024-06-20,Vélo Proef,1979,,4,,,2024-06-01\n' });   // en later zette je hem ook in je dagboek
+    const nu = store.films.get(d.key), L = store.lists.get(lid); assert.deepEqual([nu.t, nu.logs.length, nu.logs.map(l => l.rev).filter(Boolean)], ['Vélo Proef', 2, ['Een café om nooit te vergeten']]);
+    assert.deepEqual(L.items.map(i => i.t), ['Heat', 'Vélo Proef']); assert.ok(L.upd > 1, 'zo gaat het ook naar je andere toestellen');
+  } finally { zoekNep = null }
+});
+
 test('twee eigen films met dezelfde titel: nog eens importeren maakt er geen vier van', async () => {
   const bestand = { 'diary.csv': DAGBOEK + '2024-06-02,Nergens Tweeling,1950,,3,,,2024-06-01\n2024-06-02,Nergens Tweeling,2015,,4,,,2024-06-02\n' };
   const van = () => store.films.all().filter(d => d.t === 'Nergens Tweeling').map(d => d.logs.map(l => [l.d, l.r, l.rev])).sort();

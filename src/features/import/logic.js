@@ -9,6 +9,7 @@ import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad, remember } from '../../core/tmdb/meta.js';
 import { keyOf, byDate } from '../../core/films.js';
 import { norm, toStep } from '../../core/format.js';
+import { lijstTitels } from '../lijsten/titels.js';
 import { isKapot, voegToe, zelfdeMoment, zoalsToen } from './koppelen.js';
 import { onthoudImport, telHerkend } from './goud.js';
 
@@ -236,6 +237,12 @@ function eigenVan(x, ids = []) {
   return store.films.has(keyOf(x.id)) ? undefined : eerder;
 }
 
+/** De titel van een eigen film staat ook in de lijsten waar hij in zit: daar lezen je vrienden hem. Is hij net hersteld, dan daar ook. */
+async function ookInLijsten(docs) {
+  const eigen = new Map(docs.filter(d => d.custom).map(d => [String(d.id), d])), ls = eigen.size ? lijstTitels(store.lists.all(), eigen) : []; if (!ls.length) return;
+  ls.forEach(L => { L.upd = Date.now() }); await store.lists.putMany(ls);
+}
+
 /** Een deel bewaren. Opbouwen gebeurt pas als het bewaren aan de beurt is, dus met de nieuwste stand (de sync kan net iets binnengehaald hebben).
  *  Alleen wat echt verandert: anders ging bij nog eens importeren alles opnieuw naar de server, en naar je andere toestellen. */
 async function bewaarDeel(list, eigen, weg) {
@@ -257,7 +264,7 @@ async function bewaarDeel(list, eigen, weg) {
     return anders;
   });
   if (!docs) return null;
-  store.askPersist();
+  await ookInLijsten(docs); store.askPersist();
   // gezien: alleen wat het bestand zelf als gezien noemt, niet wat je in Fillem al gezien had en daar op je kijklijst staat
   return { gezien: list.filter(x => x.logs.length).map(x => keyOf(x.id)), kijk: docs.filter(d => d.watch).map(d => d.key), own };
 }
