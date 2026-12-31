@@ -2,7 +2,7 @@
 // via features/account/maken-actions.js, want op de inlogpoort staan dezelfde knoppen.
 import { flags } from '../../flags.js';
 import { eenKeer, registerActions, registerAttrs } from '../../core/actions.js';
-import { $ } from '../../core/dom.js';
+import { $, vergeetHtml } from '../../core/dom.js';
 import { feedback } from '../../core/feedback/index.js';
 import { alsGebruikersnaam } from '../../core/gedeeld/naam.js';
 import { metMuis } from '../../core/groot.js';
@@ -59,7 +59,8 @@ const alsnog = () => { const d = zoekt(); if (d) { zorgVoor(d.q, bij(d)); zetKeu
 /** Een andere kleur: op het formulier hoort die bij wat je invult, op je pas zelf bewaart de app hem meteen. */
 export function kiestKleur(kleur) {
   const d = vorm(); if (d) { d.nu.kleur = kleur; return opVorm({ kleur }) }
-  if (kaart()) zetPas(kaart(), { kleur }); return zetKleur(kleur);
+  if (kaart()) { zetPas(kaart(), { kleur }); vergeetHtml($('#panel')) }   // los bijgewerkt: komt je oude kleur terug van een ander tabblad of toestel, dan tekent de pagina die opnieuw
+  return zetKleur(kleur);
 }
 export function kiestWie(openbaar) { const d = vorm(); if (d) { d.nu.openbaar = openbaar; zetWieUitleg('fp-wie', openbaar); opVorm({ open: openbaar }) } }
 const TYP = {

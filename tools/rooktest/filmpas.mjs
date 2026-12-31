@@ -179,6 +179,13 @@ proef('Je pas in Instellingen: een andere kleur, een andere naam, en de pagina h
   gelijk('in de app heet je ook zo', await A.ev(`return (await import('/src/features/profiel/mij-logic.js')).mijnNaam()`), 'Laura Smit'); await A.ev(`await w(500);history.back()`); await tot(A, 'op de lijst', onderNaam, ['Laura Smit', '@laura']); await sleep(400); await klik(A, '#panel .inpen'); await op(A, '/instellingen', 'settings mij'); await A.ev(`await tot(()=>$('#panel [data-act="profielBewerken"]'))`);
 }, { ...INGELOGD, leden: { mensen: MENSEN, profielen: EIGEN } });
 
+proef('Twee tabbladen: zet je in het ene je oude kleur terug, dan verandert je pas in het andere mee', async ({ A, B }) => {
+  const kleur = `const p=$('#panel .pas');return p&&[p.style.getPropertyValue('--pas'),$('#panel [data-paskleur][aria-pressed="true"]')?.dataset.paskleur]`;
+  for (const t of [A, B]) { await naarPas(t); await tot(t, 'je pas', kleur, ['var(--pas-1)', '1']) }
+  await klik(A, '#panel [data-paskleur="3"]'); for (const t of [A, B]) await tot(t, 'een andere kleur', kleur, ['var(--pas-3)', '3']); await sleep(400);
+  await klik(B, '#panel [data-paskleur="1"]'); for (const t of [B, A]) await tot(t, t === A ? 'A volgt B' : 'B zet hem terug', kleur, ['var(--pas-1)', '1']);
+}, { opties: { ...INGELOGD.opties, een: false }, maat: 'telefoon', leden: { mensen: MENSEN, profielen: EIGEN } });
+
 proef('De server werkt niet mee: dat staat er, Nu proberen helpt, en anders komt je pas vanzelf', async ({ A, wereld: { leden } }) => {
   await A.ev(ALHAD); await naarPas(A); await tot(A, 'het formulier', TITEL, 'Maak je filmpas'); leden.mis = r => (r === 'POST rpc/maak_profiel' ? [500, { message: 'stuk' }] : null); await klik(A, '#panel #fp .doe'); const wacht = `return [/^\\s*Je filmpas komt eraan/.test($('#panel .fpwacht')?.textContent),$('#panel [data-act="pasNu"] .dwoord')?.firstChild.data]`;
   await tot(A, 'hij wacht', wacht, [true, 'Nu proberen']); await plaat(A, 'wacht'); await sleep(400); await klik(A, '#panel [data-act="pasNu"]'); await tot(A, 'nog steeds stuk', TOAST, 'Er ging iets mis. Probeer het nog eens.'); await tot(A, 'hij wacht nog', wacht, [true, 'Nu proberen']);

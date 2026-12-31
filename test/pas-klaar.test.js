@@ -12,10 +12,10 @@ globalThis.fetch = async () => { throw new TypeError('geen netwerk in een test')
 const { flags } = await import('../src/flags.js'); Object.assign(flags, { accounts: true, filmpas: true, vrienden: false });
 const { store } = await import('../src/core/store/index.js'), auth = await import('../src/core/auth/supabase.js'), { onthoud, vergeet } = await import('../src/core/auth/index.js'), { laadProfiel, vergeetProfiel } = await import('../src/core/gedeeld/profiel.js');
 const { docFor, docOf, saveDoc } = await import('../src/core/films.js'), { _wis } = await import('../src/features/zoeken/titels.js'), { mijnFoto, mijnNaam, zetWoorden } = await import('../src/features/profiel/mij-logic.js');
-await import('../src/features/profiel/index.js'); await import('../src/features/mijnprofiel/index.js'); await import('../src/features/filmpas/index.js'); await import('../src/features/account/index.js');
+await import('../src/features/profiel/index.js'); await import('../src/features/mijnprofiel/index.js'); await import('../src/features/filmpas/index.js'); await import('../src/features/account/index.js'); await import('../src/features/instellingen/index.js');
 const MP = await import('../src/features/mijnprofiel/logic.js'), { instelKop } = await import('../src/features/profiel/kop.js'), { naamHier, wieBenIk } = await import('../src/features/profiel/logic.js');
 const { bewaarPas, maakAf, pasWacht } = await import('../src/features/filmpas/maken.js'), { mijnKaart, nogOpenbaar, pasStand } = await import('../src/features/filmpas/stand.js'), { haalEraf, keuze, plekken, vol, zetErop } = await import('../src/features/filmpas/films.js');
-const { pasRegel } = await import('../src/features/filmpas/pagina.js');
+const { pasRegel } = await import('../src/features/filmpas/pagina.js'), { kiestKleur } = await import('../src/features/filmpas/actions.js'), { closeSheet, keepTop, show } = await import('../src/core/sheets.js');
 
 const NOOR = { naam: 'Noor Visser', gebruikersnaam: 'noorvisser', kleur: 4, openbaar: true }, PROFIEL = { gebruikersnaam: 'noorvisser', weergavenaam: 'Noor Visser', openbaar: true, code: 'kx4p7tqm', created_at: '2026-12-31T11:00:00Z' };
 const film = async (id, t, extra = {}) => { const d = docFor({ id, t }); Object.assign(d, extra); await saveDoc(d); return d }, gezien = (d, r) => ({ rating: r, logs: [{ d, r }] }), namen = films => films.map(f => f && (f.t ?? f.titel));
@@ -112,6 +112,12 @@ test('de pagina: maken, wachten, en je pas. Tijdens \'Nu proberen\' springt hij 
   await laadProfiel(); const d = {}; assert.equal(pasRegel.naam(d), 'Maak je filmpas'); assert.match(pasRegel.pagina(d), /<form class="fpvorm" id="fp"/); assert.equal(pasRegel.teZien(), false, 'geen regel in de lijst: je naam bovenaan opent hem');
   nep.stuk = () => weg; await maakAf(NOOR); assert.equal(pasRegel.naam(d), 'Je filmpas'); let html = pasRegel.pagina(d); assert.match(html, /Je filmpas komt eraan/); assert.match(html, /@noorvisser/); assert.match(html, /data-act="pasNu"/);
   d.probeert = true; nep.stuk = () => null; await maakAf(); assert.equal(pasWacht(), null); html = pasRegel.pagina(d); assert.match(html, /aria-busy="true"|Nog even/); assert.match(html, /@noorvisser/); d.probeert = false; html = pasRegel.pagina(d); assert.match(html, /data-act="pasDeel"/); assert.match(html, /data-act="profielBewerken"/); assert.match(html, /<div class="pas vol/);
+});
+
+test('een andere kleur past alleen je pas aan, niet de hele pagina. Zet je hem in een ander tabblad of op je andere toestel terug, dan zie je dat hier ook', async () => {
+  await maakAf(NOOR); show({ k: 'instelling', id: 'filmpas' }); const p = document.querySelector('#panel'), stond = p.innerHTML; assert.match(stond, /class="pas vol" style="--pas:var\(--pas-4\)/);
+  p.innerHTML = 'zoals je tik het achterliet'; await kiestKleur(3); assert.equal(store.prefs.get('paskleur'), 3); assert.equal(p.innerHTML, 'zoals je tik het achterliet', 'er wordt niets opnieuw getekend');
+  await store.prefs.set('paskleur', 4); keepTop(); assert.equal(p.innerHTML, stond); closeSheet();
 });
 
 test('een geweigerde naam: het formulier staat klaar met wat je al koos', async () => {
