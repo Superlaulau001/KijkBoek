@@ -4,7 +4,7 @@ import { T, tmdb, tmdbRegion, kanTmdb } from '../../core/tmdb/client.js';
 import { META, keyBad, want, remember } from '../../core/tmdb/meta.js';
 import { metaOf } from '../../core/tmdb/map.js';
 import { DUUR } from '../../core/tmdb/geheugen.js';
-import { search } from '../../core/eigenzoeken.js';
+import { VOORAAN, search } from '../../core/eigenzoeken.js';
 import { zoekTitel, zorgVoor, opnieuw, meer, titelStand } from './titels.js';
 import { rangschik } from './rangorde.js';
 import { cacheRaw, cacheSetRaw } from '../../core/cache.js';
@@ -17,7 +17,6 @@ import { posters, zetPosters } from './tegels.js';
 import { BR, laadFilms, wisFilms, magVanzelf } from './bladeren.js';
 
 export const EERST = 8, STAP = 20;   // zoveel films eerst, en zoveel erbij met 'Meer resultaten'
-const VOORAAN = 3;                    // zoveel zelf toegevoegde films hooguit bovenaan
 Object.assign(S, { q: '', limit: EERST });
 export const tmdbOn = () => !!T.key;
 
@@ -121,7 +120,7 @@ export async function fSearch(desc) {
 S.sugMine = cacheRaw('kb-sugmine') === '1';
 export function toggleSugMine() { S.sugMine = !S.sugMine; cacheSetRaw('kb-sugmine', S.sugMine ? '1' : '0') }
 export const hasServices = () => SERV.size > 0;
-let lastSug = null, buiten = null; const sugTotal = {};
+let lastSug = null, buiten = null, enige = false; const sugTotal = {};   // enige: er past er precies één, en die had je net al
 /** Komt deze aanrader niet van je diensten, terwijl je dat wel vroeg? (Daar was niets te vinden.) */
 export const vanBuiten = id => buiten !== null && buiten === id;
 /** Een aanrader zoeken. mine = alleen op je diensten. → het id, of null als er niets is */
@@ -129,12 +128,12 @@ async function zoekAanrader(mine) {
   const base = { include_adult: 'false', include_video: 'false', 'vote_average.gte': '6', 'vote_average.lte': '10', 'vote_count.gte': '300', sort_by: 'popularity.desc' };
   if (mine) Object.assign(base, { watch_region: tmdbRegion(), with_watch_providers: [...SERV].join('|'), with_watch_monetization_types: 'flatrate|free|ads' });
   const k = mine ? 'mijn:' + [...SERV].sort().join(',') : 'alle';
-  const seen = id => { const d = docOf(id); return d && d.logs.length };
+  const seen = id => { const d = docOf(id); return d && d.logs.length }; enige = false;
   for (let tries = 0; tries < 4; tries++) {
     if (!sugTotal[k]) { const j = await tmdb('/discover/movie', { ...base, page: 1 }); sugTotal[k] = Math.max(1, Math.min(j.total_pages || 1, 300)) }
     const page = 1 + Math.floor(Math.random() * sugTotal[k]);
     const j = await tmdb('/discover/movie', { ...base, page });
-    const cand = (j.results || []).filter(r => (r.vote_average || 0) >= 6 && !seen(r.id) && r.id !== lastSug);
+    const past = (j.results || []).filter(r => (r.vote_average || 0) >= 6 && !seen(r.id)), cand = past.filter(r => r.id !== lastSug); enige ||= past.length > cand.length;
     if (cand.length) {
       const r = cand[Math.floor(Math.random() * cand.length)], m = metaOf(r);
       const old = META.get(r.id); META.set(r.id, old ? { ...old, va: m.va, vc: m.vc } : m); lastSug = r.id;
@@ -143,13 +142,13 @@ async function zoekAanrader(mine) {
   }
   return null;
 }
-/** → {id} of {fout: 'sleutel'|'offline'|'niets'|'mislukt'}. Is er niets op je diensten, dan een andere film, en boven die film staat waarom (open.js). Anders zat je
+/** → {id} of {fout: 'sleutel'|'offline'|'niets'|'enige'|'mislukt'}. Is er niets op je diensten, dan een andere film, en boven die film staat waarom (open.js). Anders zat je
  *  vast: de knop om dat filter uit te zetten staat alleen bij een aanrader. */
 export async function suggestFilm() {
   if (!T.key || T.bad) return { fout: 'sleutel' };
   if (!navigator.onLine) return { fout: 'offline' };
   try {
-    const mine = S.sugMine && SERV.size > 0, eerst = await zoekAanrader(mine), id = eerst ?? (mine ? await zoekAanrader(false) : null);
-    buiten = eerst === null ? id : null; return id === null ? { fout: 'niets' } : { id };
+    const mine = S.sugMine && SERV.size > 0, eerst = await zoekAanrader(mine), id = eerst ?? (mine && !enige ? await zoekAanrader(false) : null);
+    if (id === null) return { fout: enige ? 'enige' : 'niets' }; buiten = eerst === null ? id : null; return { id };
   } catch (e) { if (e.auth) { keyBad(); return { fout: 'stil' } } return { fout: 'mislukt' } }
 }

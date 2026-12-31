@@ -188,6 +188,7 @@
     "offline": "Voor een aanrader heb je internet nodig",
     "nietsMijn": "Op je diensten vonden we niets. Daarom krijg je een andere film.",
     "niets": "Geen film gevonden. Probeer het nog eens.",
+    "enige": "Dit is de enige film die we vonden.",
     "mislukt": "Een aanrader ophalen lukt nu niet. Probeer het later opnieuw.",
     "kop": "Aanrader voor jou",
     "andere": "Andere film",
@@ -227,7 +228,7 @@
     "cert": "Toont films die volgens de Kijkwijzer geschikt zijn tot en met die leeftijd. Niet elke film heeft een Nederlandse keuring."
   },
   "zoekIn": {
-    "theme": "Zoek een ander thema, in het Engels",
+    "theme": "Ander thema (Engels)",
     "studio": "Zoek een studio",
     "coll": "Zoek een filmreeks",
     "crew": "Zoek een regisseur",

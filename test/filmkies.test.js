@@ -52,6 +52,11 @@ test('komt het internet terug, of kom je terug in de app, dan zoekt hij vanzelf 
   const nu = Date.now(); t.mock.method(Date, 'now', () => nu + OPNIEUW_NA + 1); await zien(false); await zien(true); t.mock.restoreAll(); await tot(() => /Zuiderlicht/.test(vak()), 'terug in de app');
 });
 
+test('zonder internet vind je je films ook als je de titel net anders typt', async () => {
+  await store.films.putMany([{ key: '901', id: 901, t: 'Super-Hond', watch: true, watchAt: 1, logs: [], tags: [] }, { key: 'c902', id: 902, t: 'Super-Hond thuis', custom: true, watch: false, logs: [], tags: [] }]);
+  begin(); await internet(false); await typ('fk-zoek', 'superhond'); assert.match(vak(), /Super-Hond/); assert.doesNotMatch(vak(), /thuis/, 'een zelf toegevoegde film bestaat alleen bij jou'); await internet(true);
+});
+
 test('bestaat hij echt niet, dan staat dat er', async () => {
   begin(); await typ('fk-zoek', 'xylofoon'); await tot(() => !/Zoeken…/.test(vak()), 'het antwoord'); assert.equal(vak(), 'Niets gevonden.'); assert.ok(beeld()); mock.restoreAll();
 });

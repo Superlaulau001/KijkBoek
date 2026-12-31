@@ -12,11 +12,11 @@ const { flags } = await import('../src/flags.js');
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
 const { T } = await import('../src/core/tmdb/client.js');
 const { registerTab, navTabs } = await import('../src/core/router.js');
-const { S, render, goTab, buildTab } = await import('../src/core/shell.js');
+const { S, render, goTab, buildTab } = await import('../src/core/shell.js'), { closeSheet, show, topS } = await import('../src/core/sheets.js');
 const { ONBEKEND, plekVan } = await import('../src/core/adressen.js');
 const { KAN, beginBezoek, stopBezoek } = await import('../src/core/bezoek.js');
 const { vergeetOntdek, bekendOntdek } = await import('../src/core/gedeeld/ontdek.js');
-const { probeerWeer } = await import('../src/features/ontdek/bron.js');
+const { probeerWeer } = await import('../src/features/ontdek/bron.js'), { dispatch } = await import('../src/core/actions.js');
 registerTab({ id: 'zoek', view() {}, order: 10, adres: { pad: '' } }); await import('../src/features/ontdek/index.js');
 
 const GENOEG = nepOntdek(DAG), WEINIG = { ...GENOEG, films: GENOEG.films.slice(0, 2) };
@@ -52,6 +52,13 @@ test('zijn het er te weinig, dan gaat de knop weg; komen er meer, dan is hij er 
 test('een link naar Ontdek werkt op een nieuw toestel, ook als je eerst nog moet inloggen', () => {
   mem.delete('kb-account'); assert.equal(plekVan('/ontdek').tab, 'ontdek'); assert.equal(plekVan('/maker-van-de-week').lagen[0].k, 'makerWeek');
   const was = KAN.films; KAN.films = () => true; beginBezoek(); render(); assert.ok(!menu(), 'rondkijken zonder account: de server geeft de makers dan niet'); KAN.films = was; stopBezoek();
+});
+test('de link naar de maker van de week, terwijl Ontdek nog niet geladen is: de pagina komt er vanzelf (keuring van 29 december 2026, 87)', async () => {
+  const paneel = () => document.querySelector('#panel').innerHTML, sheet = document.querySelector('#sheet'), begin = async a => { closeSheet(); sheet.hidden = true; vergeetOntdek(); probeerWeer(); antwoord = a; S.tab = 'ontdek'; show({ k: 'makerWeek' }); render() };
+  Object.assign(globalThis, { requestAnimationFrame: () => 0, cancelAnimationFrame() {} }); sheet.hidden = true;
+  await begin(GENOEG); assert.match(paneel(), /mkwacht/, 'eerst lege vakken'); assert.match(paneel(), /data-act="back"/); await even(); assert.match(paneel(), /makerpagina/); assert.equal(topS().k, 'makerWeek');
+  await begin(null); await even(); assert.match(paneel(), /data-act="ontdekWeer"/, 'een storing: met een knop'); antwoord = GENOEG; dispatch('ontdekWeer'); await even(); assert.match(paneel(), /makerpagina/);
+  await begin(WEINIG); await even(); assert.equal(topS(), undefined, 'er zijn geen makers: dan is die pagina er niet');
 });
 test('lukt de eerste keer ophalen niet, dan een melding met een knop; wat er al was, blijft bij een storing staan', async () => {
   antwoord = null; render(); goTab('ontdek'); await even(); assert.match(pagina(), /data-act="ontdekWeer"/); assert.ok(menu()); assert.equal(bekendOntdek(), null);

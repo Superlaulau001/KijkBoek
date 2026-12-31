@@ -1,6 +1,7 @@
 // Welke films je kunt kiezen om te sturen. Zelf toegevoegde films niet: die bestaan alleen bij jou.
 import { store } from '../../core/store/index.js';
-import { norm, vgl } from '../../core/format.js';
+import { vgl } from '../../core/format.js';
+import { search } from '../../core/eigenzoeken.js';
 import { lastDate, titelVan } from '../../core/films.js';
 
 const AANTAL = 12, HOOGUIT = 24;
@@ -10,6 +11,6 @@ export const laatstGezien = () => echte().filter(d => d.logs.length).map(d => [l
 export const opKijklijst = () => echte().filter(d => d.watch).sort((a, b) => (b.watchAt || 0) - (a.watchAt || 0)).slice(0, AANTAL).map(kort);
 /** Eerst wat TMDB vond, daarna eigen films met dit woord in de titel (die werken ook zonder internet). */
 export function eigenTreffers(q, gevonden) {
-  const w = norm(q), al = new Set(gevonden.map(f => f.id));
-  return [...gevonden, ...echte().filter(d => !al.has(d.id) && norm(d.t || '').includes(w)).map(kort)].slice(0, HOOGUIT);
+  const al = new Set(gevonden.map(f => f.id));
+  return [...gevonden, ...search(q).filter(f => !f.custom && !al.has(f.id)).map(({ id, t }) => ({ id, t }))].slice(0, HOOGUIT);
 }

@@ -10,8 +10,8 @@ import { opOnline, opVoorgrond } from '../../core/levensloop.js';
 import { likeToggle, loadCredits, naamVan, laadNaam } from './logic.js';
 
 const binnen = () => zodraLos(refreshSheet);
-/** Open het persoonsscherm en laad op de achtergrond de andere films. */
-export function openPerson(id, name) { show({ k: 'person', id, name }); loadCredits(id, binnen) }
+/** Open het persoonsscherm en laad op de achtergrond de andere films. ph = zijn foto, als de plek waar je vandaan komt die al had (een zoekresultaat). */
+export function openPerson(id, name, ph = '') { show({ k: 'person', id, name, ph }); loadCredits(id, binnen) }
 /** De naam erbij zoeken als die nog ontbreekt (het scherm ging open via een link). */
 const naamErbij = desc => { if (!desc.name && !desc.onbekend) laadNaam(desc, () => zodraLos(() => { if (topS() === desc) keepTop(); genavigeerd() })) };
 /** Weer internet, terug in de app, of 'Opnieuw': alles van dit scherm wat er nog niet is. */
@@ -25,7 +25,7 @@ export function persoonVan(id) {
   return desc;
 }
 
-registerAttrs({ person: (b, e, v) => openPerson(+v, b.dataset.pname || '') });
+registerAttrs({ person: (b, e, v) => openPerson(+v, b.dataset.pname || '', b.dataset.pfoto) });
 registerActions({
   popnieuw: nogEens,
   plike() {

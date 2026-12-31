@@ -188,6 +188,7 @@
     "offline": "You need internet for a suggestion",
     "nietsMijn": "We found nothing on your services, so here's another film.",
     "niets": "No film found. Please try again.",
+    "enige": "This is the only film we found.",
     "mislukt": "Can't get a suggestion right now. Please try again later.",
     "kop": "Suggested for you",
     "andere": "Another film",
@@ -227,7 +228,7 @@
     "cert": "Shows films rated suitable up to that age by Kijkwijzer. Not every film has a Dutch rating."
   },
   "zoekIn": {
-    "theme": "Search for another theme, in English",
+    "theme": "Another theme (English)",
     "studio": "Search for a studio",
     "coll": "Search for a film series",
     "crew": "Search for a director",

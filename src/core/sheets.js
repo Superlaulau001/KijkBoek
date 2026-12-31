@@ -190,7 +190,7 @@ export function zetStapel(nieuw, { stil = false } = {}) {
 function weggegleden() { sluitT = 0; for (const e of [$('#panel'), $('.scrim')]) { e.style.transform = ''; e.style.transition = ''; e.style.opacity = '' } }
 
 export function closeSheet() {
-  const s = $('#sheet'); if (s.hidden || sluitT) return;
+  const s = $('#sheet'); if (s.hidden) stack = []; if (s.hidden || sluitT) return;   // sluit een scherm zichzelf voordat het open was, dan blijft er niets achter
   const p = $('#panel'), sc = $('.scrim');
   if (p.style.transform) p.style.transform = 'translate3d(0,100%,0)';
   sc.style.opacity = '';

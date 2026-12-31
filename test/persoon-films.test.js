@@ -48,6 +48,12 @@ test('zolang de app het niet weet, zegt hij niet dat je nog niets van iemand zag
   stuk = true; await open(504, 'Pech Petra'); await wacht(); assert.deepEqual(staat(), { zin: ['De films laden lukt nu niet.'] }); stuk = false; werk = { crew: [], cast: [film(302, 'Ongezien', { character: 'Heks' })] };
   dispatch('popnieuw'); await wacht(); assert.deepEqual(staat(), { zin: ['Je hebt nog geen films van deze persoon gelogd.'], 'Jouw films': [], 'Andere films': ['Ongezien | 2014, Heks'] });
 });
+test('open je iemand vanuit Zoeken, dan staat de foto er meteen, en met een hartje bewaar je die mee (keuring van 29 december 2026, 74)', async () => {
+  werk = { cast: [], crew: [] }; const { handle } = await import('../src/core/actions.js'), kop = () => /<span class="ph">(.*?)<\/span>/.exec(document.querySelector('#panel').innerHTML)[1], tik = dataset => handle({ dataset, getAttribute: () => null });
+  tik({ person: '506', pname: 'Fleur Foto', pfoto: '/fleur.jpg' }); await wacht(); assert.match(kop(), /<img src="[^"]*\/w185\/fleur\.jpg"/);
+  dispatch('plike'); assert.equal(store.prefs.get('mensen', [])[0].ph, '/fleur.jpg'); assert.match(kop(), /fleur\.jpg/); closeSheet(); await wacht();
+  tik({ person: '507', pname: 'Zonder Foto' }); await wacht(); assert.equal(kop(), '');
+});
 test('een regisseur die ook veel produceert: eerst wat hij zelf maakte of speelde, dan pas de rest', async () => {
   werk = { cast: [film(403, 'Als Zichzelf', { character: 'Self', popularity: 1 })], crew: [film(401, 'Zijn Film', { department: 'Directing', job: 'Director', popularity: 5 }), film(401, 'Zijn Film', { department: 'Writing', job: 'Writer' }),
     film(402, 'Kaskraker', { department: 'Production', job: 'Executive Producer', popularity: 999 }), film(404, 'Oude Hit', { department: 'Production', job: 'Producer' }), film(405, 'Mijn Lieveling', { department: 'Directing', job: 'Director' })] };

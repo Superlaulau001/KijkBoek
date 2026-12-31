@@ -12,6 +12,7 @@ import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, keyBad } from '../../core/tmdb/meta.js';
 import { metaOf } from '../../core/tmdb/map.js';
 import { norm, zoekVormen } from '../../core/format.js';
+import { METJAAR } from '../../core/eigenzoeken.js';
 import { rangschik, overeenkomst, GEWICHT } from './rangorde.js';
 import { makersVan, nogPassend, VANAF } from './makers.js';
 
@@ -36,7 +37,6 @@ async function haal(vraag, pagina) {
   const films = (j.results || []).filter(r => r && !r.adult && r.id).map(filmVan);
   return { vraag, films: rangschik(films, vraag.q), paginas: Math.min(j.total_pages || 1, MAX_PAGINAS) };
 }
-const METJAAR = /^(.+?)[\s,]+\(?((?:19|20)\d\d)\)?$/;
 /** De eerste pagina. Past er geen enkele film bij alles wat je typte en staat er een jaartal achter, dan de titel in dat jaar. */
 async function haalEerst(q) {
   const r = await haal({ q }, 1), m = METJAAR.exec(q);

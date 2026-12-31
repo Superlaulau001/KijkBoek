@@ -22,7 +22,7 @@ Object.defineProperty(globalThis.navigator, 'onLine', { value: true, configurabl
 
 const { S } = await import('../src/core/shell.js'), { setSetting } = await import('../src/core/settings.js'), { addTexts } = await import('../src/core/i18n/index.js');
 for (const naam of ['zoeken', 'film']) for (const taal of ['nl', 'en']) addTexts(taal, (await import(`../src/features/${naam}/${taal}.json`, { with: { type: 'json' } })).default, naam);
-const { alleMakers, studiosVan, bedoeldeStudios, MAX_STUDIOS } = await import('../src/features/zoeken/makers.js'), { PAUZE } = await import('../src/features/zoeken/titels.js');
+const { alleMakers, studiosVan, bedoeldeStudios, MAX_STUDIOS } = await import('../src/features/zoeken/makers.js'), { OPNIEUW_NA, PAUZE } = await import('../src/features/zoeken/titels.js');
 const { zoekMakers, zorgVoorMakers, makersOpnieuw, makerStand, _wis } = await import('../src/features/zoeken/makers-logic.js'), { makersUit } = await import('../src/features/zoeken/makers-screen.js');
 
 const goed = { '/search/person': MENSEN, '/search/company': BEDRIJVEN };
@@ -75,6 +75,15 @@ test("mislukt het deel met de studio's, dan staan de mensen er gewoon. Mislukt a
   antwoord = goed; await new Promise(r => { let k = 0; makersOpnieuw('yann', () => { if (++k === 2) r() }) }); assert.deepEqual(stand('yann')[2], { klaar: true });
 });
 
+test("vond hij niemand en lukte alleen het deel met de studio's niet, dan staat er niet 'Niets gevonden', en daarna vindt hij de studio gewoon (keuring van 29 december 2026, 73)", async t => {
+  const half = { '/search/person': [], '/search/company': null }, heel = { ...half, '/search/company': [{ id: 81, name: 'Tekenzolder', origin_country: 'IE' }] };
+  antwoord = half; await zoek('tekenzolder'); let u = uit('tekenzolder'); assert.match(tekst(u.html), /^Zoeken lukte even niet\./); assert.match(u.html, /data-act="zoekopnieuw"/); const n = bundels.length;
+  antwoord = heel; zorgVoorMakers('tekenzolder', () => {}); await wacht(20); assert.equal(bundels.length, n, 'niet meteen vanzelf');
+  await new Promise(r => { let k = 0; makersOpnieuw('tekenzolder', () => { if (++k === 2) r() }) }); assert.deepEqual(stand('tekenzolder'), [[], ['Tekenzolder'], { klaar: true }]);
+  antwoord = { ...goed, '/search/company': null }; await zoek('yarrow'); assert.deepEqual(stand('yarrow'), [['Yara Winter', 'Yann Vos'], [], { klaar: true }], 'er staat al iets: dan geen melding');
+  const nu = Date.now(); t.mock.method(Date, 'now', () => nu + OPNIEUW_NA + 1); antwoord = goed; await zoek('yarrow', zorgVoorMakers); assert.deepEqual(stand('yarrow')[1], ['Yarrow Films', 'Yara & Zus'], 'even later zoekt hij het vanzelf nog eens');
+});
+
 test("zonder internet wordt er niet gezocht, en staan alleen de bekende studio's er. Weer internet: vanzelf verder", async () => {
   navigator.onLine = false; zoekMakers('neon', () => assert.fail(), true); await wacht(20); assert.deepEqual([bundels, stand('neon')], [[], [[], ['Neon'], { klaar: true, offline: true }]]);
   assert.equal(tekst(uit('neon').html), 'Studio’s Neon Studio Geen internet.'); assert.equal(makersUit().zeg, 'Geen internet.'); navigator.onLine = true; await zoek('neon', zorgVoorMakers); assert.deepEqual(stand('neon')[2], { klaar: true });
@@ -87,7 +96,7 @@ test("nog niets getypt: wat je kunt zoeken, en een paar bekende studio's", () =>
 test('gevonden: wie, wat hij deed, en waar een tik heen gaat', async () => {
   await zoek('yara'); let u = uit('yara');
   assert.equal(tekst(u.html), 'Mensen Yara Winter maakte Cactusfeest en Mevrouw Okapi Yann Vos speelde in Dubbel zes Studio’s Yarrow Films Studio Yara & Zus Studio, Denemarken'); assert.deepEqual([u.zeg, u.bezig], ['4 resultaten', false]);
-  assert.match(u.html, /data-person="1" data-pname="Yara Winter"/); assert.match(u.html, /data-studio="71\|Yara &amp; Zus"/); assert.match(u.html, /<span class="raak">Yara<\/span> Winter/);
+  assert.match(u.html, /data-person="1" data-pname="Yara Winter" data-pfoto="\/yara\.jpg"/); assert.match(u.html, /data-studio="71\|Yara &amp; Zus"/); assert.match(u.html, /<span class="raak">Yara<\/span> Winter/);
   antwoord = { '/search/person': [], '/search/company': BEDRIJVEN.slice(0, 1) }; await zoek('yara & zus'); assert.equal(tekst(uit('yara & zus').html), 'Studio’s Yara & Zus Studio, Denemarken');
   antwoord = goed; await zoek('pix'); assert.match(tekst(uit('pix').html), /^Studio’s Pixar Studio Mensen Yara Winter .* Meer studio’s Yarrow Films Studio Yara & Zus Studio, Denemarken$/, 'een bekende studio staat boven de mensen, de rest eronder');
 });

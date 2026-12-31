@@ -26,8 +26,7 @@ export function personBody(desc) {
 }
 
 export function drawPerson(desc) {
-  const ph = photoOf(desc.id);
-  desc.ph = ph || desc.ph || ''; const liked = isLiked(desc.id);
+  const ph = desc.ph = photoOf(desc.id) || desc.ph || '', liked = isLiked(desc.id);
   const teken = showPhoto() ? `<span class="ph">${ph ? `<img src="${IMG}w185${ph}" alt="">` : ''}</span>` : '';
   const hart = `<button class="kn plike${liked ? ' on' : ''}" data-act="plike" aria-pressed="${liked}" aria-label="${t('film.favoriet')}">${svg('heart', 2, liked ? 'currentColor' : 'none')}</button>`;
   openScherm({ teken, titel: esc(desc.name), rechts: hart }, `<div id="pbody">${personBody(desc)}</div>`);

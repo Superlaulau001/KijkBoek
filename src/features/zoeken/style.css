@@ -39,6 +39,7 @@
 .search input { display: block; width: 100%; height: 52px; padding: 0 52px 0 45px; border: 0; border-radius: 10px; background: var(--kleur-vlak-2); color: var(--kleur-tekst); font: inherit; font-size: var(--tekst-base); -webkit-appearance: none; appearance: none; }
 .search input::placeholder { color: var(--kleur-tekst-zacht); opacity: 1; }
 .search input:placeholder-shown { padding-right: 48px; text-overflow: ellipsis; } .zveld:has(.filterknop[hidden]) input:placeholder-shown { padding-right: 12px; }   /* rechts staat dan geen knop */
+#panel .search input { padding-right: 14px; }   /* bij een filter staat er ook geen knop */
 .search input::-webkit-search-cancel-button, .search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .zeind button { position: absolute; right: 4px; top: 5px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--kleur-tekst-zacht); pointer-events: auto; }
 .zeind button[hidden] { display: none; }

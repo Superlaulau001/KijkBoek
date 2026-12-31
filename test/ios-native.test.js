@@ -42,6 +42,7 @@ test('Info.plist: naam, talen nl + en, alleen staand, arm64; twee keer draaien v
   assert.match(een, /<key>NSPhotoLibraryAddUsageDescription<\/key>\s*<string>Film &amp; Zo bewaart een afbeelding alleen in Foto's als jij dat kiest\.<\/string>/, "anders sluit iOS de app bij 'Bewaar in Foto's'");
   assert.match(een, /<key>NSCameraUsageDescription<\/key>\s*<string>Film &amp; Zo gebruikt de camera alleen als jij een foto maakt\.<\/string>/, "anders sluit iOS de app bij 'Maak foto'");
   assert.match(een, /<key>UIStatusBarStyle<\/key>\s*<string>UIStatusBarStyleLightContent<\/string>/);
+  assert.match(een, /<key>UIUserInterfaceStyle<\/key>\s*<string>Dark<\/string>/, 'anders komt er op een iPhone die op licht staat een wit toetsenbord in de donkere app');
   assert.match(een, /<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/, 'de app gebruikt alleen gewone https; zonder deze regel vraagt Apple het bij elke upload');
   assert.match(een, /<key>CADisableMinimumFrameDurationOnPhone<\/key>\s*<true\/>/, 'anders blijven bewegingen op een 120 Hz-scherm op 60 beeldjes per seconde');
   assert.equal(pasPlistAan(een, 'Film & Zo'), een);

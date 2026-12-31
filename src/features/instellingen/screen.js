@@ -19,9 +19,9 @@ const link = (href, tekst) => `<a class="linkbtn" style="margin:0" href="${href}
 function tmdbBlok() {
   const st = tmdbStatus();
   if (st === 'uit') return `<p class="small" style="margin-top:0">${t('instellingen.tmdbUit')}</p>`;
-  const namen = mijnDienstNamen() ?? t('instellingen.nietGekozen');
+  const namen = mijnDienstNamen(), lang = namen == null ? '' : 'max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';   // een rij namen kappen we af, 'Nog niet gekozen' niet
   return kv(t('instellingen.tmdb'), st === 'fout' ? t('instellingen.tmdbFout') : t('instellingen.tmdbOk'))
-    + `<button class="kv" style="width:100%;text-align:left" data-act="services"><span>${t('instellingen.mijnDiensten')}</span><b style="max-width:60%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(namen)} ›</b></button>`;
+    + `<button class="kv" style="width:100%;text-align:left" data-act="services"><span>${t('instellingen.mijnDiensten')}</span><b style="${lang}text-align:right">${esc(namen ?? t('instellingen.nietGekozen'))} ›</b></button>`;
 }
 
 /** Opnieuw tekenen als dit scherm nog boven staat (je kunt het intussen gesloten hebben). */

@@ -1,7 +1,7 @@
 // Knoppen en rollen op de nieuwe Ontdek (straat-screen.js en maker-screen.js).
 import { registerActions, registerAttrs } from '../../core/actions.js';
 import { registerSheet } from '../../core/router.js';
-import { show, topS, registerSheetRefresh } from '../../core/sheets.js';
+import { show, topS, keepTop, registerSheetRefresh } from '../../core/sheets.js';
 import { S, onRender, render, markStale } from '../../core/shell.js';
 import { isGroot } from '../../core/groot.js';
 import { opVoorgrond, opOnline, isVoorgrond } from '../../core/levensloop.js';
@@ -51,7 +51,9 @@ window.addEventListener('resize', () => { if (isGroot() && S.tab === 'ontdek') z
 onRender(() => { if (S.tab === 'ontdek') { zetGoed(); ververs() } else kijkOfErMakersZijn() });
 
 // wat van internet komt: ophalen als je Ontdek opent, als de app terugkomt en als er weer internet is. Een open makerpagina blijft staan
-const hertekenen = () => render(false), teken = () => { markStale('ontdek'); zodraLos(hertekenen) };   // ook het menu: de knop van Ontdek kan erbij komen of weggaan
+// (alleen niet als hij nog leeg was: je kwam binnen via de link ernaartoe, en ziet dan wacht.js)
+const hertekenen = () => { render(false); if (topS()?.k === 'makerWeek' && topS().wacht) keepTop() };
+const teken = () => { markStale('ontdek'); zodraLos(hertekenen) };   // ook het menu: de knop van Ontdek kan erbij komen of weggaan
 let weer = 0, gepland = false;
 export async function ververs() {
   await laad(teken); const ms = opnieuwOver(); if (!ms) return;

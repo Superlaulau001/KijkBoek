@@ -7,7 +7,7 @@
 // - apparaateis arm64 (iOS 16+ bestaat alleen voor 64-bit toestellen)
 // - buildnummer (CURRENT_PROJECT_VERSION) = aantal commits, nooit lager dan wat er al staat (TestFlight wil elke upload hoger)
 // - 120 beeldjes per seconde op een iPhone die dat kan (zonder die sleutel houdt iOS bewegingen op 60)
-// - lichte statusbalk vanaf het openen, en de zin waarmee iOS om toestemming voor Foto's vraagt (nl.lproj en en.lproj)
+// - altijd donker (toetsenbord en vensters van iOS), lichte statusbalk vanaf het openen, en de zin waarmee iOS om toestemming voor Foto's vraagt (nl.lproj en en.lproj)
 // - vaste minimale iOS-versie (MIN_IOS, gelijk aan Capacitor); Xcode's 'aanbevolen' waarde schuift mee met elke Xcode-versie
 // Draait vanzelf in `npm run ios` en `npm run ios:sim`, vóór `cap sync`. Schrijft alleen bestanden die echt veranderen.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -65,6 +65,8 @@ export function pasPlistAan(xml, naam) {
   // En zonder deze sluit iOS de app zodra je bij het kiezen van een foto 'Maak foto' aantikt
   xml = sleutel(xml, 'NSCameraUsageDescription', `<string>${esc(CAMERA.nl(naam))}</string>`);
   xml = sleutel(xml, 'UIStatusBarStyle', '<string>UIStatusBarStyleLightContent</string>');   // op het opstartscherm; daarna: plugins in pasConfigAan
+  // De app is altijd donker. Zonder dit volgen het toetsenbord en de vensters van iOS zelf de lichte stand van de iPhone
+  xml = sleutel(xml, 'UIUserInterfaceStyle', '<string>Dark</string>');
   xml = sleutel(xml, 'CFBundleLocalizations', '<array>\n\t\t<string>nl</string>\n\t\t<string>en</string>\n\t</array>');
   // Verklaring aan Apple (akkoord van Laurens, 24 december 2026): alleen gewone https, geen eigen versleuteling. Komt die er ooit bij, dan moet dit weg
   xml = sleutel(xml, 'ITSAppUsesNonExemptEncryption', '<false/>');

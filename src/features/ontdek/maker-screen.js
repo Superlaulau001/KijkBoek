@@ -9,7 +9,8 @@ import { t } from '../../core/i18n/index.js';
 import { svg } from '../../ui/icon.js';
 import { sectieKop } from '../../ui/balk.js';
 import { posterImg } from '../../ui/poster.js';
-import { bron } from './bron.js';
+import { bron, onderweg } from './bron.js';
+import { drawWacht } from './wacht.js';
 import { bezit, bijElkaar } from './agenda.js';
 import { fotoHtml } from './foto.js';
 import { knoppen, naarBuiten, filmBeeld, dagTekst, tijdTekst, datumBlok, stuurIn } from './delen.js';
@@ -28,7 +29,8 @@ const filmDeel = (m, f) => `<div class="mkdeel mkfilmdeel">${f.open ? `<button c
   ${f.open ? `<div class="mkknop">${filmKnop(f)}${allesKnop(m)}</div>` : knoppen(f, t('ontdek.site', { wie: bezit(m.voornaam) }), m.link || f.link)}</div></div>`;
 
 export function drawMaker(desc) {
-  if (!bron()) return closeSheet();   // intussen is er geen inhoud meer
+  desc.wacht = !bron() && onderweg(); if (desc.wacht) return drawWacht();   // je kwam binnen via een link, en de inhoud is nog onderweg (actions.js)
+  if (!bron()) return closeSheet();   // er is geen maker (meer)
   const w = bron().haal().week, m = w.maker;
   openSheet(`<div class="mkbalk"><span class="mktitel" aria-hidden="true">${esc(m.naam)}</span><button data-act="back" aria-label="${t('ui.terug')}">${svg('back', 2.2)}</button></div>
   <div class="makerpagina"><div class="foto">${fotoHtml(w, { pagina: true })}</div>

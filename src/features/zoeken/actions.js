@@ -18,6 +18,7 @@ import { verlaatVeld } from './veld.js';
 import { zetWaar, zoekGetypt, zoekNogEens, zoekWie } from './waar-actions.js';
 import { fresHtml } from './sheets.js';
 import { zodraLos } from '../../core/vinger.js';
+import { opOnline } from '../../core/levensloop.js';
 
 /** Ander zoekwoord terwijl je naar beneden gerold was: de beste resultaten staan bovenaan. */
 const naarBoven = () => { const sc = $('#scroller'); if (sc.scrollTop) stopScroll(sc, 0) };
@@ -28,10 +29,10 @@ const zet = f => { S.flt = f; brChanged() };
 let sugBusy = false;
 async function suggest() {
   if (sugBusy) return; sugBusy = true;
-  const btn = $('.raad'), tab = S.tab, scherm = topS(); if (btn) btn.setAttribute('aria-busy', 'true');
+  const waar = () => JSON.stringify([S.tab, S.q, S.flt]), btn = $('.raad'), was = waar(), scherm = topS(); if (btn) btn.setAttribute('aria-busy', 'true');
   try {
     const r = await suggestFilm();
-    if (S.tab !== tab || topS() !== scherm) return;   // je bent intussen ergens anders mee bezig
+    if (waar() !== was || topS() !== scherm) return;   // je bent intussen ergens anders mee bezig
     if (r.id) {
       const replace = !$('#sheet').hidden && stackSize() && topS().k === 'film' && topS().cur.pick === 'suggest';
       openFilm(r.id, { pick: 'suggest', replace, fresh: !replace });
@@ -94,6 +95,7 @@ document.addEventListener('input', e => {
 /** De resultaten in het venster van één filter (desc), als dat nog open is. */
 const tekenF = desc => { const fr = topS() === desc && $('#fres'); if (fr) fr.innerHTML = fresHtml(desc) };
 async function zoekInFilter(desc) { if (desc?.k !== 'fpick') return; desc.res = null; tekenF(desc); await fSearch(desc); zodraLos(() => tekenF(desc)) }
+opOnline(() => { const d = topS(); if (d?.k === 'fpick' && (d.res === 'offline' || d.res === 'fout')) zoekInFilter(d) });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'q' || e.target.id === 'fq')) e.target.blur() });
 // Rol je met je vinger door de resultaten, dan zakt het toetsenbord. Anders liggen de laatste films erachter, en daar kun je niet naartoe rollen.
 // Alleen omhoog of omlaag: veeg je een rij opzij of tik je iets aan, dan blijft het toetsenbord staan.

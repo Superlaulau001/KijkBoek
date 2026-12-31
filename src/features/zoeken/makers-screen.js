@@ -19,7 +19,7 @@ const rij = (attr, beeld, naam, onder) => `<li><button class="zrij maker" ${attr
 /** 'maakte Maanpost en Dubbel zes'. Kennen we geen films van iemand, dan alleen wat hij doet. */
 const watDeed = m => (m.films.length ? t('zoeken.maker.' + m.soort, { films: lijstTekst(m.films) }) : t(m.soort === 'regie' ? 'zoeken.regisseur' : 'film.acteur'));
 /** Een regisseur of acteur; ook onder de films (screen.js). */
-export const makerRij = m => rij(`data-person="${m.id}" data-pname="${esc(m.naam)}"`, m.foto ? `<span class="zfoto">${pimg(m.foto, 'w185')}</span>` : avatar(m.naam, m.id, { maat: 46 }), m.naam, watDeed(m));
+export const makerRij = m => rij(`data-person="${m.id}" data-pname="${esc(m.naam)}"${m.foto ? ` data-pfoto="${esc(m.foto)}"` : ''}`, m.foto ? `<span class="zfoto">${pimg(m.foto, 'w185')}</span>` : avatar(m.naam, m.id, { maat: 46 }), m.naam, watDeed(m));
 const studioKnop = (id, naam) => `data-studio="${id}|${esc(naam)}"`;
 const studioRij = s => rij(studioKnop(s.id, s.naam), `<span class="zfoto vak">${svg('klapper', 1.7)}</span>`, s.naam, [tw('studio'), landKort(s.land)].filter(Boolean).join(', '));
 

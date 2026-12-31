@@ -36,6 +36,11 @@ test('een nieuw scherm terwijl het vorige nog wegglijdt: het staat er gewoon, en
   V.closeSheet(); mock.timers.tick(340); assert.deepEqual(stand(), DICHT);
 });
 
+test('een scherm dat zichzelf sluit terwijl het opengaat (er is niets te zien): er blijft niets achter', () => {
+  registerSheet('leeg', () => V.closeSheet()); V.show({ k: 'leeg' }); assert.equal(V.topS(), undefined); assert.deepEqual(stand(), DICHT);
+  V.zetStapel([{ k: 'leeg' }]); assert.equal(V.topS(), undefined, 'ook via een link'); V.show({ k: 'a' }); assert.equal(V.stackSize(), 1); V.show({ k: 'leeg' }); assert.equal(V.topS(), undefined);
+});
+
 test('sluiten nog voor het venster in beeld kwam: dan komt het ook niet meer', () => {
   V.show({ k: 'a' }); V.closeSheet(); beeld(); beeld();
   assert.equal(stand().open, false); mock.timers.tick(340); assert.deepEqual(stand(), DICHT);

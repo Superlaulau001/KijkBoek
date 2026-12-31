@@ -26,6 +26,11 @@ test('niets op je diensten: je krijgt een andere goede film, met erbij waarom. H
 test('staat er wel iets op je diensten, dan komt het daarvandaan, zonder uitleg', async () => {
   opDienst = [9]; assert.deepEqual(await L.suggestFilm(), { id: 9 }); assert.doesNotMatch(L.aanraderKop({ f: { id: 9 } }), /vonden we niets/); assert.ok(!gevraagd.includes('alle'));
 });
+test('past er precies één film, dan zegt Andere film dat, en niet dat er niets is', async () => {
+  opDienst = [8]; assert.deepEqual(await L.suggestFilm(), { id: 8 }); assert.deepEqual(await L.suggestFilm(), { fout: 'enige' }, 'dus ook geen film van buiten je diensten');
+  opDienst = []; setServ([++dienst]); await store.films.putMany([1, 2].map(id => ({ key: 'm' + id, id, t: 'Film ' + id, custom: false, rating: 80, watch: false, logs: [{ d: '2026-12-01', r: 80, rev: '', at: 1 }] })));
+  assert.deepEqual(await L.suggestFilm(), { id: 3 }); assert.deepEqual(await L.suggestFilm(), { fout: 'enige' }); assert.match(L.aanraderKop({ f: { id: 3 } }), /vonden we niets/, 'die film staat er nog, met waarom');
+});
 test('is er helemaal niets, of doet de server het niet, dan zegt de app dat', async () => {
   await store.films.putMany([1, 2, 3].map(id => ({ key: 'm' + id, id, t: 'Film ' + id, custom: false, rating: 80, watch: false, logs: [{ d: '2026-12-01', r: 80, rev: '', at: 1 }] })));
   assert.deepEqual(await L.suggestFilm(), { fout: 'niets' }, 'je zag alles al'); stuk = true; setServ([++dienst]); assert.deepEqual(await L.suggestFilm(), { fout: 'mislukt' });

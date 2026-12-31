@@ -11,7 +11,7 @@ import { ONTHOUD, OPNIEUW_NA, PAUZE, schoon } from './titels.js';
 
 export const LETTERS = 2;   // vanaf zoveel letters: 'Bo' is een naam
 
-const cache = new Map();    // zoekwoord → {mensen, bedrijven: het antwoord van TMDB}
+const cache = new Map();    // zoekwoord → {mensen, bedrijven: het antwoord van TMDB, half: wanneer het deel met de studio's mislukte (anders 0)}
 let timer = 0, wacht = '', bezig = '', fout = null, laatste = '';
 
 const kort = q => norm(q).length < LETTERS;
@@ -20,13 +20,15 @@ function bewaar(q, z) { cache.delete(q); cache.set(q, z); while (cache.size > ON
 async function haal(q) {
   const vraag = { query: q, include_adult: 'false' };
   const [m, s] = await Promise.all([tmdb('/search/person', vraag), tmdb('/search/company', vraag).catch(() => null)]);
-  return { mensen: alleMakers(m.results), bedrijven: s?.results || [] };
+  return { mensen: alleMakers(m.results), bedrijven: s?.results || [], half: s ? 0 : Date.now() };
 }
+/** Hebben we het antwoord al? Mislukte het deel met de studio's, dan mag hij het even later nog eens vragen. */
+const heb = q => { const z = cache.get(q); return !!z && !(z.half && Date.now() - z.half >= OPNIEUW_NA) };
 
 /** Zoek q, na de typpauze (of meteen). klaar() na een antwoord of een fout. Staat het al in het geheugen: niets. */
 export function zoekMakers(qRuw, klaar, meteen = false) {
   const q = schoon(qRuw); clearTimeout(timer); wacht = '';
-  if (kort(q) || !kan() || cache.has(q) || bezig === q) return;
+  if (kort(q) || !kan() || heb(q) || bezig === q) return;
   wacht = q;
   timer = setTimeout(async () => {
     wacht = ''; bezig = q;
@@ -39,12 +41,12 @@ export function zoekMakers(qRuw, klaar, meteen = false) {
 /** Na opnieuw tekenen (terug naar de tab, terug online, net deze knop gekozen): zoeken als dat nog moet. */
 export function zorgVoorMakers(qRuw, klaar) {
   const q = schoon(qRuw);
-  if (kort(q) || wacht || bezig === q || cache.has(q) || !kan()) return;
+  if (kort(q) || wacht || bezig === q || heb(q) || !kan()) return;
   if (fout?.q === q && Date.now() - fout.at < OPNIEUW_NA) return;
   zoekMakers(q, klaar, true);
 }
 /** De knop 'Opnieuw' na een fout. */
-export function makersOpnieuw(qRuw, klaar) { fout = null; zoekMakers(qRuw, klaar, true); klaar() }
+export function makersOpnieuw(qRuw, klaar) { fout = null; if (cache.get(schoon(qRuw))?.half) cache.delete(schoon(qRuw)); zoekMakers(qRuw, klaar, true); klaar() }
 
 /** Nog geen antwoord voor q: dat van het langste eerdere zoekwoord waarmee q begint (anders het laatste), voor zover het nog past. */
 function voorlopig(q) {
@@ -59,7 +61,7 @@ function voorlopig(q) {
 export function makerStand(qRuw) {
   const q = schoon(qRuw), z = cache.get(q), eigen = { mensen: [], studios: studiosVan([], q), klaar: true };
   if (kort(q)) return { ...eigen, kort: true };
-  if (z) return { mensen: z.mensen, studios: studiosVan(z.bedrijven, q), klaar: true };
+  if (z) { const studios = studiosVan(z.bedrijven, q); return { mensen: z.mensen, studios, klaar: true, ...(z.half && !z.mensen.length && !studios.length && { fout: true }) } }   // niets gevonden, maar we konden ook niet alles vragen
   if (navigator.onLine === false) return { ...eigen, offline: true };
   if (!T.key || T.bad) return { ...eigen, uit: true };
   if (fout?.q === q && wacht !== q && bezig !== q) return { ...voorlopig(q), klaar: true, fout: true };
