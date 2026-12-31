@@ -103,8 +103,8 @@ export function listen(root = document) {
     if (tik && v && nu - v.op < (vanServer(v.naam) ? VERSCHOVEN_SERVER : VERSCHOVEN) && Math.abs(e.clientX - v.x) <= PLEK && Math.abs(e.clientY - v.y) <= PLEK
       && (k.naam !== v.naam || (PER_STUK.has(k.naam) && k.waarde !== v.waarde))) return;
     const deze = vorige = tik ? { ...k, x: e.clientX, y: e.clientY, op: nu } : null, klaar = () => { deze.op = performance.now() };
-    const uit = k.fn(b, e, k.waarde); if (!uit?.finally) return;
-    if (deze && vanServer(k.naam)) uit.finally(klaar);   // finally: gaat er iets mis, dan blijft dat een gewone foutmelding
+    let uit = k.fn(b, e, k.waarde); if (!uit?.finally) return;
+    if (deze && vanServer(k.naam)) uit = uit.finally(klaar);   // finally: gaat er iets mis, dan blijft dat een gewone foutmelding. En één, want het volgende hangt hieraan
     if (WACHT.has(k.naam)) laatWachten(k, uit);
   });
 }

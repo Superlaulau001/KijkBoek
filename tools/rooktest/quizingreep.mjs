@@ -64,7 +64,7 @@ try {
       klopt('afgezegd voor de start: hij gaat niet door', await zin(), 'Deze week gaat de quiz niet door.'); await A.ev(`click('.qsluit')`); await sleep(200);
     },
     async verzet() {
-      await binnen(1.5); await vraagEr(); await beheer('quiz_verzet', over(7200)); await ververs(); await wacht('verzet naar later: de laag zegt het', deel('stop')); await sleep(400); klopt('verzet naar later: wanneer het wel is', /^De quiz is verzet naar (vandaag|morgen) om \d{1,2}\.\d\d\.$/.test(await zin()), true);
+      await binnen(1.5); await vraagEr(); await beheer('quiz_verzet', over(7200)); await ververs(); await wacht('verzet naar later: de laag zegt het', deel('stop')); await sleep(400); const wanneer = await zin(); klopt('verzet naar later: wanneer het wel is', /^De quiz is verzet naar (vandaag|vanavond|morgen) om \d{1,2}\.\d\d\.$/.test(wanneer) || wanneer, true);
       await plaat('verzet'); await tik('.qspel [data-act="quizSluit"].btn'); await sleep(300); klopt('verzet naar later: één tik op Sluiten is genoeg', await A.ev(`return ${weg}`), true);
       // je kwam precies een kwartier ervoor binnen, en na de volgende meting is het volgens de server nog net geen kwartier ervoor
       await binnen(15 * 60 - 1); await wacht('een kwartier ervoor: je wacht op de start', deel('voor')); await zet(15 * 60 + 4); await ververs(); await sleep(400); klopt('een paar tellen te vroeg: dan is hij niet verzet', await A.ev(`return document.querySelector('.qspel').dataset.deel`), 'voor'); await A.ev(`click('.qsluit')`); await sleep(200);

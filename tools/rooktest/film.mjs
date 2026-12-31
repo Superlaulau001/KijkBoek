@@ -48,8 +48,9 @@ for (const [waar, taal] of [['telefoon', 'nl'], ['telefoon', 'en'], ['telefoon-k
   const hoog = `return Math.round($('${GEZIEN}').getBoundingClientRect().top)`, was = await A.ev(hoog);
   await tik(A, GEZIEN); await A.ev(STIL); gelijk('de sterren zijn er', await A.ev(MENU), [true, '', true, false, false, vandaag]);
   gelijk('de knop bleef onder je vinger staan', Math.abs(await A.ev(hoog) - was) <= 1, true); gelijk('de ronde knop achter het menu doet meteen mee', await A.ev(ACHTER), ['gezien', '']); gelijk('in je dagboek', await A.ev(FILM(NIEUW)), { cijfer: null, kijklijst: false, fav: false, beurten: [[DAG, null, '']] });
+  const melding = `const e=$('#toast');return e.classList.contains('show')?e.textContent:''`, mijlpaal = await A.ev(melding);   // deze film kan toevallig een mijlpaal zijn, zoals de 75e van het jaar
   await tik(A, '#panel #srow', .87); await tot(A, 'vier en een halve ster', FILM(NIEUW), { cijfer: 90, kijklijst: false, fav: false, beurten: [[DAG, 90, '']] });
-  gelijk('groot boven de sterren', (await A.ev(MENU)).slice(0, 2), [true, '4,5']); gelijk('geen melding erbij', await A.ev(`return $('#toast').classList.contains('show')`), false); await tot(A, 'en op de knop erachter', ACHTER, ['cijfer', '4,5']); await tot(A, 'en bij je kijkbeurten erachter', ACHTERBEURTEN, [[nl ? 'Vandaag' : 'Today', nl ? '4,5 sterren' : '4,5 stars']]);
+  gelijk('groot boven de sterren', (await A.ev(MENU)).slice(0, 2), [true, '4,5']); gelijk('geen melding erbij', ['', mijlpaal].includes(await A.ev(melding)), true); await tot(A, 'en op de knop erachter', ACHTER, ['cijfer', '4,5']); await tot(A, 'en bij je kijkbeurten erachter', ACHTERBEURTEN, [[nl ? 'Vandaag' : 'Today', nl ? '4,5 sterren' : '4,5 stars']]);
   await klaar(A); gelijk('op de ronde knop', await A.ev(KNOP), ['cijfer', '4,5']); gelijk('bij je kijkbeurten', await A.ev(BEURTEN), [[nl ? 'Vandaag' : 'Today', nl ? '4,5 sterren' : '4,5 stars']]);
   await menu(A); gelijk('je cijfer staat er weer', await A.ev(MENU), [true, '4,5', true, false, false, vandaag]); await klaar(A); await op(A, '/film/' + NIEUW, 'film:' + NIEUW);
 }, { taal });

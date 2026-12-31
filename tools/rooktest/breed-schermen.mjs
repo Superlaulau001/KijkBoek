@@ -111,7 +111,8 @@ export async function zetMaat({ A }, maat) {
 /** Een tabblad in een maat zetten, met de verzonnen films erin. */
 export async function klaarzetten(o, maat, taal = 'nl') {
   const { A } = o, dag = new Date().toLocaleDateString('sv-SE'); await zetMaat(o, maat);
-  await A.ev(`(await import('/src/core/settings.js')).setSetting?.('taal','${taal}');const r=await (await import('/src/features/dev/logic.js')).importBackup(${JSON.stringify(JSON.stringify(nepBibliotheek(dag)))});if(!r.ok)throw new Error(r.reden)`);
+  // eerst ophalen wat er op het account staat: zonder dat zet de app geen backup terug
+  await A.ev(`(await import('/src/core/settings.js')).setSetting?.('taal','${taal}');for(let i=0;i<200&&store.status().gebruiker!=='lokaal'&&!store.isVers();i++)await w(100);const r=await (await import('/src/features/dev/logic.js')).importBackup(${JSON.stringify(JSON.stringify(nepBibliotheek(dag)))});if(!r.ok)throw new Error(r.reden)`);
   await A.herlaad(); await new Promise(r => setTimeout(r, 1800));
 }
 /** Eén scherm openen. → false als dit alleen een tussenstap was (naam begint met -) */

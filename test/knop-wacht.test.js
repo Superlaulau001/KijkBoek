@@ -6,7 +6,7 @@ import { alleKnoppen } from './hulp/knoppen.js';
 import { listen, registerActions, registerAttrs, WACHT_NA } from '../src/core/actions.js';
 
 const streepjes = s => s.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
-let scherm = [], klik, los;   // scherm = de knoppen in beeld
+let scherm = [], klik, los, stuk;   // scherm = de knoppen in beeld
 globalThis.CSS ??= { escape: s => s.replace(/["\\]/g, '\\$&') };
 globalThis.document = { querySelectorAll: s => { const [, naam, waarde] = /^\[data-([\w-]+)="((?:[^"\\]|\\.)*)"\]$/.exec(s); return scherm.filter(b => Object.entries(b.dataset).some(([k, v]) => streepjes(k) === naam && CSS.escape(v) === waarde)) } };
 const knop = data => { const b = { tagName: 'BUTTON', dataset: data, klas: new Set(), attr: {} }; b.closest = () => b;
@@ -15,7 +15,7 @@ const bezig = b => { assert.equal(b.klas.has('wacht'), b.attr['aria-busy'] === '
 let x = 0; const tik = b => klik({ target: b, detail: 1, clientX: x += 100, clientY: 10 }), klaar = async () => { for (let i = 0; i < 5; i++) await Promise.resolve() };
 listen({ addEventListener: (soort, fn) => { klik = fn } });
 const hangt = () => new Promise(ok => { los = ok });
-registerActions({ wMaak: hangt, wStil: hangt, wNiets: () => {} }, { wacht: ['wMaak', 'wNiets'] });
+registerActions({ wMaak: hangt, wStil: hangt, wNiets: () => {}, wStuk: () => stuk }, { wacht: ['wMaak', 'wNiets', 'wStuk'] });
 registerAttrs({ wVraag: hangt }, { wacht: ['wVraag'] });
 
 test('de server antwoordt niet: de knop laat zien dat hij bezig is, tot er antwoord is', async t => {
@@ -40,6 +40,11 @@ test('tekent het scherm zich intussen opnieuw, dan is ook de nieuwe knop bezig, 
   t.mock.timers.enable({ apis: ['setInterval'] }); const maak = knop({ act: 'wMaak' }); scherm = [maak];
   tik(maak); const eerste = los; t.mock.timers.tick(WACHT_NA); const nieuw = knop({ act: 'wMaak' }); scherm = [nieuw]; t.mock.timers.tick(WACHT_NA); assert.equal(bezig(nieuw), true);
   tik(nieuw); los(); await klaar(); assert.equal(bezig(nieuw), true, 'de eerste wacht nog'); eerste(); await klaar(); assert.equal(bezig(nieuw), false);
+});
+
+test('gaat het mis, dan telt die fout één keer: alles wat er daarna nog moet hangt aan dezelfde belofte', t => {
+  t.mock.timers.enable({ apis: ['setInterval'] }); let takken = 0; stuk = { finally() { takken++; return { finally() { return this } } } }; tik(knop({ act: 'wStuk' }));
+  assert.equal(takken, 1, 'hingen er twee aan, dan zag core/fouten.js dezelfde fout twee keer');
 });
 
 test('een tikfout in de naam van een knop valt meteen op', () => {

@@ -3,7 +3,8 @@
 //   node tools/rooktest/quiz-pagina.mjs http://localhost:5173/ [--maat=telefoon,telefoon-smal,laptop]
 // - je leest onderaan en de stand verandert: wat je las blijft in elk beeldje op zijn plek, en bovenaan blijf je bovenaan
 // - welke stand er ook binnenkomt, de groepen onder de kaart blijven staan
-// - de knop onder je vinger blijft dezelfde knop, op dezelfde plek; 'Naar de chat' ook als je punten binnenkomen
+// - de knop onder je vinger blijft dezelfde knop, op dezelfde plek; 'Naar de chat' ook als je punten binnenkomen. Past de waarschuwing bij 'Afmelden' niet meer in
+//   beeld (een kleine telefoon, grote letters), dan rolt de pagina precies zo ver dat je hem leest
 // - de klok telt af zonder dat er verder iets wordt getekend
 // - de schakelaar voor de herinneringen (in de app) schuift, en wordt niet vervangen
 // - doe je mee, dan komt je hoofd één keer omhoog, en met 'Verminder beweging' niet; deed je al mee, dan zit het er gewoon
@@ -64,7 +65,8 @@ await Promise.all(maten.map(async maat => {
 
     // ---- de knop onder je vinger ----
     klopt(`'Doe mee' blijft dezelfde knop, op dezelfde plek`, await A.ev(`await __q.open('weinig');const k=$('[data-act="quizDoeMee"]'),y=__q.hoog(k),uit=[];for(const n of [4,5,6,143,144,249]){__q.zet('weinig',{bezet:n});uit.push(k.isConnected&&k===$('[data-act="quizDoeMee"]')&&Math.abs(__q.hoog(k)-y)<=1)}return uit`), Array(6).fill(true));
-    klopt(`'Afmelden' ook`, await A.ev(`await __q.open('mee');const k=$('[data-act="quizAfmelden"]'),y=__q.hoog(k),uit=[];for(const n of [145,160,250]){__q.zet('mee',{bezet:n});uit.push(k.isConnected&&Math.abs(__q.hoog(k)-y)<=1)}k.click();await w(100);uit.push(k.isConnected||$('[data-act="quizAfmelden"]').textContent.includes('Ja'),Math.abs(__q.hoog($('[data-act="quizAfmelden"]'))-y)<=1);return uit`), Array(5).fill(true));
+    klopt(`'Afmelden' ook`, await A.ev(`await __q.open('mee');const k=$('[data-act="quizAfmelden"]'),y=__q.hoog(k),uit=[];for(const n of [145,160,250]){__q.zet('mee',{bezet:n});uit.push(k.isConnected&&Math.abs(__q.hoog(k)-y)<=1)}k.click();await w(600);uit.push(k.isConnected||$('[data-act="quizAfmelden"]').textContent.includes('Ja'));
+      const over=$('#panel').getBoundingClientRect().bottom-$('#qzeker').getBoundingClientRect().bottom,weg=y-__q.hoog($('[data-act="quizAfmelden"]'));uit.push(over>=11&&(Math.abs(weg)<=1||weg>0&&over<=13)||[over,weg]);return uit`), Array(5).fill(true));
     klopt(`'Naar de chat' ook, als je punten binnenkomen`, await A.ev(`await __q.open('net-klaar');const k=$('[data-act="quizChat"]'),y=__q.hoog(k);__q.zet('punten');await w(60);return [k.isConnected,Math.abs(__q.hoog(k)-y)<=1,$('.qdoek').textContent.includes('1.486')]`), [true, true, true]);
     klopt('de schakelaar in de app schuift onder je vinger', await A.ev(`const {wekker}=await import('/src/core/wekker.js'),web={...wekker};Object.assign(wekker,{kan:()=>true,stand:async()=>'aan',vraag:async()=>'aan',plan:async()=>true,stil(){}});await __q.open('straks');
       const k=$('[data-act="quizHerinner"]'),y=__q.hoog(k),uit=[k.getAttribute('aria-checked')];for(let i=0;i<2;i++){k.click();await w(150);uit.push(k.isConnected&&Math.abs(__q.hoog(k)-y)<=1&&k.getAttribute('aria-checked'))}Object.assign(wekker,web);return uit`), ['false', 'true', 'false']);

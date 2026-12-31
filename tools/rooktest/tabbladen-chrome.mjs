@@ -124,11 +124,11 @@ export async function startChrome(url, { vlaggen = [] } = {}) {
     // gebouwd: daar is geen window.__kb; dan is hij klaar als het openingsscherm weggaat
     const KLAAR = gebouwd ? `!!window.__r&&document.readyState==='complete'&&(!$('#intro')||$('#intro').classList.contains('weg'))` : `!!window.__kb&&store.status().opslag!=='dicht'&&document.readyState==='complete'&&!!window.__r`;
     t.klaar = async () => {
-      for (let i = 0; i < 200; i++) { await sleep(50); try { if (await t.ev('return ' + KLAAR)) break } catch (e) {} }
+      for (let i = 0; i < 600; i++) { await sleep(50); try { if (await t.ev('return ' + KLAAR)) break } catch (e) {} }   // hooguit een halve minuut: op een drukke computer duurt openen lang
       await sleep(400);
     };
     t.laad = async (pad = '') => { await doe('Page.navigate', { url: new URL(pad, url).href }); await sleep(150); await t.klaar() };
-    t.herlaad = async () => { await doe('Page.reload'); await sleep(150); await t.klaar() };
+    t.herlaad = async () => { const n = t.geladen; await doe('Page.reload'); await t.opnieuw(n) };   // niet te vroeg: even staat de oude pagina er nog
     /** Wachten tot de pagina vanzelf opnieuw laadt; n = t.geladen van ervoor. Na uitloggen begint de app helemaal opnieuw (core/sessie.js). */
     t.opnieuw = async n => { for (let i = 0; i < 300 && t.geladen === n; i++) await sleep(50); if (t.geladen === n) throw new Error(naam + ' laadde niet opnieuw'); await t.klaar() };
     t.uitloggen = async () => { const n = t.geladen; await t.ev(`await sheet({k:'settings'});click('[data-act="uitloggen"]')`); await t.opnieuw(n) };
