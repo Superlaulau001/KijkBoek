@@ -65,14 +65,14 @@ export const NOG_EENS = { ms: 60_000 };
 // stand: undefined = nog niet gevraagd, true/false; op = wanneer we het hoorden; fout = wanneer het vragen misging (0 = niet)
 const leeg = (van = null) => ({ van, stand: undefined, op: 0, fout: 0, bezig: false });
 let geschorst = leeg();
+/** Van het account dat nu is ingelogd. */
+function vanNu() { const acc = onthoudenAccount()?.id ?? null; if (geschorst.van !== acc) geschorst = leeg(acc); return geschorst }
 opOnline(() => { if (geschorst.fout) geschorst.fout = -Infinity });   // bij de volgende keer tekenen opnieuw vragen
 
 /** Is je account geschorst? Vraagt het één keer per account (na een fout, of als het zo is, later nog eens); herteken() als het antwoord iets verandert. */
 export function isGeschorst(herteken) {
   if (!meldenAan()) return false;
-  const acc = onthoudenAccount()?.id ?? null, voorbij = (sinds, { ms }) => Date.now() - sinds >= ms;
-  if (geschorst.van !== acc) geschorst = leeg(acc);
-  const g = geschorst, was = g.stand === true;
+  const voorbij = (sinds, { ms }) => Date.now() - sinds >= ms, g = vanNu(), was = g.stand === true;
   if (!g.bezig && (g.fout ? voorbij(g.fout, NA_FOUT) : g.stand === undefined || (was && voorbij(g.op, NOG_EENS)))) {
     g.bezig = true;
     benIkGeschorst().then(r => {
@@ -83,6 +83,13 @@ export function isGeschorst(herteken) {
     });
   }
   return was;
+}
+
+/** De server weigert iets. Komt dat doordat je account (intussen) geschorst is? Vraagt het meteen na. */
+export async function vraagGeschorst() {
+  if (!meldenAan()) return false;
+  const g = vanNu(), r = await benIkGeschorst(); if (r.ok) Object.assign(g, { stand: r.geschorst, op: Date.now(), fout: 0 });
+  return g.stand === true;
 }
 
 /** Alleen voor tests. */

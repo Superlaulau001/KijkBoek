@@ -4,7 +4,7 @@
 // of als je iets nieuws stuurt. Tot het weg is, staat het ook op het toestel: sluit je de app, dan gaat het de volgende keer mee.
 import { stuurBericht, verwijderBericht, MAX_TEKENS } from '../../core/gedeeld/chat.js';
 import { bewaarPost, vergeetPost } from '../../core/gedeeld/bewaard.js';
-import { NETWERK, stand, gesprek, wijzig, opVolgorde, werkLijstBij, bewaarBericht } from './geheugen.js';
+import { NETWERK, stand, gesprek, wijzig, opVolgorde, werkLijstBij, bewaarBericht, isTeOud, meldDicht } from './geheugen.js';
 
 /** Een bericht dat zo vaak strandde, houdt de berichten erna niet meer tegen. */
 const WACHT_OP = 3;
@@ -42,6 +42,7 @@ function inDeRij(g, b) {
 async function verstuurNu(g, b, s) {
   if (stand() !== s) return { fout: 'onbekend' };       // intussen een ander account: nooit onder die naam versturen
   if (!g.berichten.includes(b)) return { ok: true };    // was toch al aangekomen: de versie van de server staat er
+  if (isTeOud(b)) { Object.assign(b, { status: 'mislukt', fout: 'te-oud' }); bewaarBericht(g, b); wijzig(); return { fout: 'te-oud' } }
   // bleef een eerder bericht liggen, dan wacht dit mee: anders komen ze door elkaar aan
   const eerder = wachtend(g).find(x => x.moment <= b.moment && x.keer < WACHT_OP);
   if (eerder) { Object.assign(b, { status: 'mislukt', fout: eerder.fout }); wijzig(); return { fout: eerder.fout } }
@@ -55,10 +56,13 @@ async function verstuurNu(g, b, s) {
     if (r.fout === 'kan-niet-sturen' && (g.info?.soort || 'twee') === 'twee') {
       g.info = { ...g.info, kanSturen: false };
       const x = (s.lijst || []).find(l => l.id === g.id); if (x) x.kanSturen = false;
+      meldDicht();
     }
     wijzig(); return r;
   }
   vergeetPost(b.id); Object.assign(b, { volgnr: r.volgnr, moment: r.moment, status: null, fout: null });
+  // het was de vorige keer toch aangekomen, en daarna kwam er meer dan een pagina bij: dan hoort het bij 'Oudere berichten', anders zit er een gat achter
+  if (g.meer && g.berichten.some(x => x.volgnr != null) && g.berichten.every(x => x === b || x.volgnr == null || x.volgnr > b.volgnr)) g.berichten = g.berichten.filter(x => x !== b);
   opVolgorde(g.berichten);
   werkLijstBij(g.id, b);
   wijzig();
@@ -69,8 +73,9 @@ async function verstuurNu(g, b, s) {
 export function opnieuw(id, berichtId) {
   const g = gesprek(id), b = g.berichten.find(x => x.id === berichtId);
   if (!b || b.status !== 'mislukt') return Promise.resolve({ fout: 'ongeldig' });
+  b.wil = Date.now();
   const uit = (NETWERK.has(b.fout) ? wachtend(g) : [b]).map(x => [x, inDeRij(g, x)]).find(([x]) => x === b)[1];
-  wijzig(); return uit;
+  bewaarBericht(g, b); wijzig(); return uit;
 }
 /** Alles wat in dit gesprek door het netwerk bleef liggen alsnog. */
 export function stuurWachtende(g) {

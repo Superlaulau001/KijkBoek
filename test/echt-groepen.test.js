@@ -205,6 +205,30 @@ test('je doet nog iets in een groep waar je net uit bent gezet: je hoort het, en
   }
 });
 
+test('iemand ging uit de groep terwijl de app weg was: op de kaart en boven de chat staat wie er nu in zit', async t => {
+  const was = lijst, zet = uit => { lijst = was.map(x => (x.id === G ? { ...x, ...uit } : x)) }; t.after(async () => { lijst = was; weg.clear(); await C.laadGesprekken({ opnieuw: true }); await B.laadGroep(G) });
+  await C.laadGesprekken({ opnieuw: true }); await B.laadGroep(G); await B.laadGesprek(G);
+  const kaart = () => B.groepen().lijst.find(x => x.id === G), kop = () => B.gesprek(G).info.groep, vroeg = () => vragen.filter(([n]) => n === 'groep_leden').length; assert.deepEqual([kaart().aantal, kop().aantal], [4, 4]);
+  weg.add('vera'); zet({ leden: 3, gezichten: gezicht.slice(0, 3) }); vragen.length = 0; C.werkBij(null); await wacht();   // het seintje kwam niet aan
+  assert.deepEqual([kaart().aantal, kop().aantal, ledenTekst(kop().leden, kop().aantal), vroeg()], [3, 3, 'Milan, Wout en jij', 1]);
+  await C.laadGesprekken({ opnieuw: true }); await wacht(); assert.equal(vroeg(), 1, 'klopt het, dan niet nog eens');
+
+  // evenveel mensen, maar iemand anders
+  const leden = antwoord.groep_leden; t.after(() => { antwoord.groep_leden = leden }); antwoord.groep_leden = a => [...leden(a), lid('noor', null)]; zet({ leden: 4, gezichten: [...gezicht.slice(0, 3), m('noor')] }); await C.laadGesprekken({ opnieuw: true }); await wacht();
+  assert.equal(ledenTekst(kop().leden, kop().aantal), 'Milan, Wout, Noor en jij'); const n = vroeg();
+  // blijft het verschillen, dan vraagt hij niet bij elk bericht opnieuw
+  zet({ leden: 9 }); for (let i = 0; i < 3; i++) { await C.laadGesprekken({ opnieuw: true }); await wacht() } assert.equal(vroeg(), n + 1);
+});
+
+test('net een groep gemaakt, en de lijst ophalen lukt niet: er staat niet dat hij niet bestaat, en met Opnieuw is hij er', async t => {
+  const was = lijst, NET = '22222222-0000-4000-8000-000000000003'; t.after(async () => { stuk = null; lijst = was; await C.laadGesprekken({ opnieuw: true }) });
+  await C.laadGesprekken({ opnieuw: true }); stuk = { gesprekken: 'stuk' }; lijst = [...was, { ...basis, id: NET, naam: 'Net gemaakt', leden: 2, gezichten: gezicht.slice(0, 2), laatste_moment: dag(21) }];
+  assert.deepEqual(await B.maakGroep({ id: NET, naam: 'Net gemaakt', leden: ['milan'] }), { ok: true, id: NET });
+  assert.equal(B.groep(NET).stand, 'fout'); await B.laadGesprek(NET); assert.equal(B.gesprek(NET).stand, 'fout');
+  stuk = null; const p = B.vernieuw(NET); assert.equal(B.groep(NET).stand, 'laden'); await p; assert.deepEqual([B.groep(NET).stand, B.groep(NET).groep.naam, B.gesprek(NET).stand], ['ok', 'Net gemaakt', 'ok']);
+  lijst = was; await C.laadGesprekken({ opnieuw: true }); assert.equal(B.groep(NET).stand, 'weg', 'zegt de lijst zelf dat hij er niet is, dan is dat zo');
+});
+
 test('vlag uit, of een server die groepen niet kent: geen knop en geen groepen in de lijst', async () => {
   flags.groepen = false; assert.equal(B.kan().groepen, false); assert.deepEqual(B.gesprekken().lijst, []); flags.groepen = true;
   kent = false; vergeetGroepen(); B.kan(); await wacht(); assert.deepEqual(B.kan(), { chat: true, groepen: false });

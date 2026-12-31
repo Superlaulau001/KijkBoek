@@ -20,7 +20,7 @@ import { drawFilmKies, zetFilmKies } from './filmkies-screen.js';
 const open = k => { const d = topS(); return d && d.k === k ? d : null };
 const mis = f => { feedback('fout'); toast(foutTekst(f)) };
 /** Openen, ophalen, weghalen of stemmen lukte niet (de meeste teksten van foutTekst gaan over versturen). */
-const misAnders = f => { feedback('fout'); toast(['niet-gevonden', 'geen-vriend'].includes(f) ? foutTekst(f) : laadFout(f)) };
+const misAnders = f => { feedback('fout'); toast(['niet-gevonden', 'geen-vriend', 'geschorst'].includes(f) ? foutTekst(f) : laadFout(f)) };
 
 /** Het gesprek met deze vriend openen. opt: {vervang: dit venster weg, tekst: alvast in het tekstvak}. Staat dat gesprek al onder
  *  dit venster, dan terug daarheen. */

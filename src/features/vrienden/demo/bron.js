@@ -147,7 +147,7 @@ export const vrienden = () => ({ stand: 'ok', lijst: [...nu().vrienden.keys()].m
 export function gesprek(id) {
   const s = nu(), c = s.gesprekken.find(x => x.id === id);
   if (!c) { const info = s.dicht.has(id) ? rij(s.dicht.get(id)) : null; return { stand: 'weg', info, kanSturen: false, berichten: [], dicht: info ? info.groep.naam : null, eruit: false } }   // de kop blijft staan
-  return { stand: 'ok', info: rij(c), kanSturen: true, gelezenTot: nu().start, berichten: c.b.map(bericht), meer: false, laadtMeer: false, fout: null };
+  return { stand: 'ok', info: rij(c), geschorst: false, kanSturen: true, gelezenTot: nu().start, berichten: c.b.map(bericht), meer: false, laadtMeer: false, fout: null };
 }
 export const groepen = () => ({ stand: 'ok', lijst: gesprekken().lijst.filter(c => c.soort === 'groep').map(c => c.groep) });   // zelfde volgorde als Chat
 export function groep(id) {

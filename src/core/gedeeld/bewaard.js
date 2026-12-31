@@ -28,9 +28,9 @@ function pas(fn) {
   const al = lees(a); if (fn(al) === false) return;
   if (Object.keys(al).length) cacheSet(POST + a, al); else cacheDel(POST + a);
 }
-/** b = {id, tekst, filmId, moment, fout, met}, of {id, moment, weg: true}: weggehaald, maar misschien stond het al op de server. met = {gebruikersnaam, weergavenaam} van
- *  de ander (null bij een groep). */
-export const bewaarPost = (gesprek, { id, tekst = '', filmId = null, moment, fout = null, met = null, weg = false }) => pas(al => { al[id] = weg ? { gesprek, moment, weg } : { gesprek, tekst, filmId, moment, fout, ...(met && { met }) } });
+/** b = {id, tekst, filmId, moment, fout, met, wil}, of {id, moment, weg: true}: weggehaald, maar misschien stond het al op de server. met = {gebruikersnaam, weergavenaam}
+ *  van de ander (null bij een groep). wil = toen tikte je zelf op 'Opnieuw sturen'. */
+export const bewaarPost = (gesprek, { id, tekst = '', filmId = null, moment, fout = null, met = null, wil = null, weg = false }) => pas(al => { al[id] = weg ? { gesprek, moment, weg } : { gesprek, tekst, filmId, moment, fout, ...(met && { met }), ...(wil && { wil }) } });
 /** Het staat op de server, of hoeft niet meer. */
 export const vergeetPost = id => pas(al => (id in al ? void delete al[id] : false));
 /** Alles van dit account, oudste eerst: [{id, gesprek, …}]. Wat te oud is, gaat meteen weg. */

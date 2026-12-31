@@ -15,7 +15,7 @@ import { inGebruik, metNietVerstuurd, telNiet } from './nietverstuurd.js';
 import { isDicht, isQuizgroep, geloofServer, wachtOpSlot, stopSlot } from './slot.js';
 import { DRUK, KIJK_MS, OPNIEUW_MS, isDruk, stopStraks, straks, toeval, zetInRij } from './drukte.js';
 
-export { opWijziging, naamUitGroep } from './geheugen.js';
+export { opWijziging, opDicht, naamUitGroep } from './geheugen.js';
 export { isDicht } from './slot.js';
 export { moetZelf } from './nietverstuurd.js';
 export { controleer, opnieuw, verwijder } from './versturen.js';
@@ -31,6 +31,9 @@ export const SEIN = { bundelMs: 400 };
 let bijGroep = () => {};
 /** Wat er moet gebeuren als er iets aan een groep verandert (vrienden/echt-bron.js). */
 export const opGroep = fn => { bijGroep = fn };
+let bijLijst = () => {};
+/** Wat er moet gebeuren als er een nieuwe lijst met gesprekken van de server is (vrienden/echt-bron.js). fn(lijst) */
+export const opLijst = fn => { bijLijst = fn };
 let bijQuiz = () => {};
 /** Wat er moet gebeuren als de filmquiz verzet of afgezegd is (quiz/index.js). */
 export const opQuizSein = fn => { bijQuiz = fn };
@@ -70,7 +73,7 @@ async function haalLijst(s) {
       s.op = Date.now(); s.fout = r.fout || null;
       if (!r.fout) {
         geloofServer(r.lijst); zetLijst(s, r.lijst); wachtOpSlot(s.lijst, wijzig);
-        naLijst(s);
+        naLijst(s); bijLijst(s.lijst);
       }
       s.laadt = s.nogEens; wijzig();
     } while (s.nogEens);
@@ -111,9 +114,11 @@ export async function openMet(naam, weergavenaam) {
   const r = await openGesprek(naam);
   if (r.fout) return r;
   const g = gesprek(r.id);
-  g.info = { kanSturen: true, anderGelezenTot: 0, ...g.info, gebruikersnaam: naam, weergavenaam };
+  g.info = { kanSturen: true, anderGelezenTot: 0, ...g.info, gebruikersnaam: naam, weergavenaam }; weerVrienden(naam);
   return { ok: true, id: r.id };
 }
+/** Jullie zijn (weer) vrienden. Staat een gesprek met diegene nog niet in de lijst, dan zegt de server niet dat je weer kunt schrijven: dat weten we dan hieruit. */
+export function weerVrienden(naam) { const s = stand(); for (const g of s.g.values()) if (g.info?.gebruikersnaam === naam && !s.lijst?.some(x => x.id === g.id)) g.info.kanSturen = true }
 
 /**
  * De nieuwste berichten (de eerste keer, en als de app weg was) of alleen wat er nieuw is. Komt er een seintje terwijl dit gesprek nog

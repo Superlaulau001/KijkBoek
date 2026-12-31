@@ -7,7 +7,7 @@ import { mem } from './hulp/browser.js';
 import { flags } from '../src/flags.js';
 mem.set('kb-account', JSON.stringify({ id: 'acc-anna' })); globalThis.ResizeObserver = class { observe() {} };
 Object.assign(flags, { accounts: true, vrienden: true, chat: true, groepen: true, vriendenDemo: false });
-const { back, beeld, closeSheet, druk, rust, show, tekst, tikOp, topS, typ } = await import('./hulp/groepscherm.js');
+const { back, beeld, closeSheet, druk, rust, show, tekst, tikOp, toets, topS, typ } = await import('./hulp/groepscherm.js');
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js'), { laadProfiel } = await import('../src/core/gedeeld/profiel.js');
 const { addTexts } = await import('../src/core/i18n/index.js');
 for (const f of ['chat', 'vrienden', 'melden']) addTexts('nl', (await import(`../src/features/${f}/nl.json`, { with: { type: 'json' } })).default, f);   // niet hun index.js: die gaat live, en dan stopt de test niet
@@ -115,6 +115,13 @@ test('de naam van een groep melden kan alleen als een ander hem gaf (nummer 64)'
   groepen.set('g1', { naam: 'Filmclub', door: 'milan', leden: ['anna', 'milan'] }).set('g2', { naam: 'Zondag', door: 'anna', leden: ['anna', 'milan'] }); await C.laadGesprekken({ opnieuw: true }); await rust(50);
   show({ k: 'groepMenu', id: 'g1' }); await rust(200); assert.equal(meld(), true); closeSheet(); show({ k: 'groepMenu', id: 'g2' }); await rust(200); assert.equal(meld(), false, 'je eigen naam');
   closeSheet(); show({ k: 'groepMenu', id: 'g1' }); await rust(50); await druk('groepNaam'); document.querySelector('#g-hernoem').value = 'Filmclub vrijdag'; await druk('groepHernoem'); await rust(200); assert.equal(groepen.get('g1').door, 'anna'); assert.equal(meld(), false, 'en nu is deze ook van jou');
+});
+test("'Gereed' op het toetsenbord: bij een nieuwe groep gaat het weg, en een andere naam wordt bewaard", async () => {
+  await nieuw(); await typ('g-naam', 'Zondag'); assert.equal(await toets('g-naam', 'Enter'), 'dicht'); assert.deepEqual([topS().k, op()], ['nieuweGroep', []], 'je kiest nog wie erbij komt');
+  groepen.set('g1', { naam: 'Filmclub', door: 'anna', leden: ['anna', 'milan'] }); await C.laadGesprekken({ opnieuw: true }); closeSheet(); show({ k: 'groepMenu', id: 'g1' }); await rust(200); await druk('groepNaam');
+  const { dispatch } = await import('../src/core/actions.js'); document.querySelector('#panel [data-act="groepHernoem"]').click = () => dispatch('groepHernoem'); document.querySelector('#g-hernoem').value = 'Maandagclub';
+  assert.equal(await toets('g-hernoem', 'Enter', { isComposing: true }), '', 'je kiest een voorstel van het toetsenbord'); assert.equal(op()[0][0], 'Filmclub');
+  assert.equal(await toets('g-hernoem', 'Enter'), 'dicht'); await rust(200); assert.equal(op()[0][0], 'Maandagclub'); assert.doesNotMatch(beeld(), /g-hernoem/);
 });
 /** Een rij in de lijst met vrienden, die los wordt bijgewerkt. */
 async function tikOpLid(naam) { const { handle } = await import('../src/core/actions.js'); assert.ok(wie().includes(`data-lid="${naam}"`)); handle({ dataset: { lid: naam }, getAttribute: () => null }); await rust() }

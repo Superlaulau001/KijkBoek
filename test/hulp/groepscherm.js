@@ -43,5 +43,7 @@ export async function tikOp(attr, waarde) {
 export async function internet(aan) { Object.defineProperty(navigator, 'onLine', { value: aan, configurable: true }); for (const f of vanScherm[aan ? 'online' : 'offline'] || []) f({}); await rust() }
 /** De app gaat naar de achtergrond, of komt weer voorop. */
 export async function zien(aan) { document.visibilityState = aan ? 'visible' : 'hidden'; for (const f of oren.visibilitychange || []) f({}); await rust() }
+/** Een toets op het toetsenbord terwijl je in dit veld staat. → 'dicht' als het toetsenbord dan weggaat */
+export async function toets(id, key, meer = {}) { let weg = ''; const target = { id, blur() { weg = 'dicht' } }; for (const f of oren.keydown || []) f({ target, key, preventDefault() {}, ...meer }); await rust(); return weg }
 /** Typen in een veld. → wat er daarna in dat veld staat */
 export async function typ(id, value) { const target = { id, value }; for (const f of oren.input) f({ target }); await rust(); return target.value }

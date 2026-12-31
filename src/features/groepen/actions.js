@@ -40,7 +40,7 @@ registerActions({
   groepPlus() { const d = topS(); if (d) show({ k: 'nieuweGroep', groep: d.id }) },
   groepChat() { const d = open('groep'), id = d && bron().groep(d.id).groep?.gesprek; if (id) naar({ k: 'gesprek', id }) },
   groepMeer() { const d = open('groep'); if (!d) return; d.n = (d.n || 20) + 20; bron().meerGroep?.(d.id, d.n); keepTop() },
-  groepOpnieuw: () => { const d = open('groep') || open('groepMenu') || open('groepLeden'); if (d) { bron().laadGroep?.(d.id); keepTop() } },
+  groepOpnieuw: () => { const d = open('groep') || open('groepMenu') || open('groepLeden'); if (d) { bron().vernieuw?.(d.id); keepTop() } },
   async groepMaak() {
     const d = open('nieuweGroep'); if (!d || d.bezig || !kan(d)) return;
     d.bezig = true; d.nieuwId ??= crypto.randomUUID(); let r, wat;   // nog eens proberen maakt geen tweede groep
@@ -79,4 +79,9 @@ document.addEventListener('input', e => {
   const d = topS(); if (!d) return;
   if (e.target?.id === 'g-naam' && d.k === 'nieuweGroep') { d.naam = e.target.value; zetNieuweGroep(d) }
   if (e.target?.id === 'g-hernoem') d.naam = e.target.value;
+});
+// 'Gereed' op het toetsenbord: weg ermee. Bij een nieuwe groep kies je dan wie erbij komt; een andere naam is dan klaar, en bewaren we.
+document.addEventListener('keydown', e => {
+  const id = e.target?.id; if (e.key !== 'Enter' || e.isComposing || (id !== 'g-naam' && id !== 'g-hernoem')) return;
+  e.preventDefault(); e.target.blur(); if (id === 'g-hernoem') $('#panel [data-act="groepHernoem"]')?.click();
 });

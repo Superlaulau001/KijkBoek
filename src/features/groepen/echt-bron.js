@@ -126,8 +126,9 @@ export function groepen() {
 export function groep(id) {
   C.laadGesprekken(); laadGroep(id, { opnieuw: false });
   const s = C.gesprekkenStand(), x = rijen().find(r => r.id === id), g = van(id), niets = { groep: null, zaal: [], items: [], meer: false, was: null };
-  if (g.weg || (s.stand === 'ok' && !s.oud && !x && !g.laadt)) return { stand: 'weg', ...niets, was: was(id) };
-  if (!x || !g.leden) return { stand: !g.laadt && (g.fout || s.stand === 'fout') ? 'fout' : 'laden', fout: g.fout || s.fout, ...niets };
+  // staat hij niet in de lijst, dan is hij er niet (meer). Lukte het ophalen daarvan net niet, dan weten we dat niet: misschien maakte je hem net
+  if (g.weg || (s.stand === 'ok' && !s.oud && !s.fout && !x && !g.laadt)) return { stand: 'weg', ...niets, was: was(id) };
+  if (!x || !g.leden) return { stand: !g.laadt && !(!x && s.laadt) && (g.fout || s.fout) ? 'fout' : 'laden', fout: g.fout || s.fout, ...niets };
   const films = new Map(g.zaal?.map(a => item(g, a)).map(a => [a.wie.id, a])), zaal = zaalVan(g.leden.map(lid), p => films.get(p.id));   // één keer opzoeken: er kunnen 250 mensen in zitten
   const items = itemsVan(g), waarom = g.laadt ? 'laden' : g.fout || 'onbekend';
   if (!g.zaal) for (const s of zaal) if (!s.prive) s.mis = waarom;   // nooit opgehaald: dan weten we niet of iemand iets logde
@@ -140,7 +141,7 @@ export const zender = b => (b.vanMij ? ikPersoon() : persoonVan({ ...b, zonderNa
 
 // ---------- doen ----------
 /** De lijst met gesprekken (naam, aantal) en de groep opnieuw. */
-async function vernieuw(id) { await Promise.all([C.laadGesprekken({ opnieuw: true }), laadGroep(id)]); klaar() }
+export async function vernieuw(id) { await Promise.all([C.laadGesprekken({ opnieuw: true }), laadGroep(id)]); klaar() }
 /** Je zit er niet meer in, die persoon niet, of je bent geen beheerder meer: dan is oud wat wij hebben. */
 const isOud = r => r.fout === 'niet-gevonden' || r.fout === 'geen-beheerder';
 /** Na een verandering: eerst alles opnieuw, en dan pas klaar. */
@@ -195,5 +196,15 @@ export function groepenVers() { stand().g.clear() }
 export function naFout() { for (const g of stand().g.values()) { if (g.fout && !g.laadt) g.ledenOp = 0; if (g.misLaatste) g.zaalOp = 0 } }
 /** Een seintje dat er iets aan een groep veranderde (naam, leden). */
 export const groepVeranderd = id => { const g = stand().g.get(id); if (g?.leden) laadGroep(id) };
+/** Er is een nieuwe lijst met gesprekken. Zitten er in een groep andere mensen dan wij dachten, dan kwam het seintje niet aan (de app was even weg): die groep opnieuw.
+ *  Eén keer per verandering, anders vraagt hij dat bij elk bericht. */
+export function lijstBinnen(lijst) {
+  for (const x of lijst) {
+    const g = stand().g.get(x.id); if (x.soort !== 'groep' || !g?.leden || g.laadt) continue;
+    const erin = new Set(g.leden.map(p => p.gebruikersnaam)), wie = x.gezichten.map(p => p.gebruikersnaam), nu = [x.leden, ...wie].join();
+    if (g.lijstWas === nu || (x.leden === g.leden.length && wie.every(n => erin.has(n)))) continue;
+    g.lijstWas = nu; laadGroep(x.id).then(() => { if (g.fout) g.lijstWas = null });
+  }
+}
 /** Alleen voor tests. */
 export function vergeetGroepen() { st = leeg(null) }

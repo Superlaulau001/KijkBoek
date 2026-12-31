@@ -12,6 +12,7 @@ import * as P from './profielvan-logic.js';
 import * as C from '../chat/logic.js';
 import { vriendenOnder, vergeetOnder, vergeetMislukt } from '../reviews/logic.js';
 import * as G from '../groepen/echt-bron.js';
+import { isGeschorst, vraagGeschorst } from '../melden/logic.js';
 import { quizNaam } from '../quiz/genres.js';
 import { kijkt, ververs } from './kijkt.js';
 import { JIJ, fillemPersoon } from './ik.js';
@@ -27,9 +28,11 @@ export const opWijziging = fn => { luisteraars.push(fn) };
 function meld(wat) { for (const f of luisteraars) { try { f(wat) } catch (e) { console.error('Vrienden bijwerken:', e) } } }   // gaat er één mis, dan tekenen de andere schermen gewoon door
 const seintje = wat => { const f = () => meld(wat); return () => zodraLos(f) };   // niet opnieuw tekenen onder je vinger (core/vinger.js)
 const klaar = seintje(), film = seintje('film'), zoekKlaar = seintje('zoek'), wie = seintje('persoon');
-C.opWijziging(klaar); G.opWijziging(klaar); C.opGroep(G.groepVeranderd);
+C.opWijziging(klaar); G.opWijziging(klaar); C.opGroep(G.groepVeranderd); C.opLijst(G.lijstBinnen);
 // Live: iemand vroeg je, of zei ja. gemist: de verbinding was er even niet, dus misschien is er iets; dan halen we de lijst pas op als je kijkt.
 C.opVriend(gemist => { L.lijstOud(); if (!gemist || kijkt()) L.laadAlsNodig(wie) });
+// Je mag een vriend niet meer schrijven: dan loopt de lijst met vrienden achter, of je eigen account is geschorst.
+C.opDicht(() => { L.lijstOud(); L.laadAlsNodig(wie); vraagGeschorst().then(klaar) });
 L.opAnders(anders); L.opAlsnog(wie);
 
 // ---------- vragen ----------
@@ -89,8 +92,9 @@ export function gesprek(id) {
   // een lijst van de vorige keer weet niet tot waar je intussen las
   const info = g ? { ...rij(g), ...(!weet && { ongelezen: null, las: null }) } : ander ? { id, soort: i.soort || 'twee', met: ander, groep: null, moment: 0, ongelezen: nieuw, las: nieuw, gedempt: false, laatste: null, mislukt: null, film: null, quiz: null } : null;
   // met wie dit is weten we nog niet (de lijst is er nog niet, ophalen mislukte, of deze groep ging net open): dan eerst dat. Typen kan alvast
-  if (!info && s.stand === 'ok') { const stand = alle.stand !== 'ok' ? alle.stand : alle.oud ? (alle.fout && !alle.laadt ? 'fout' : 'laden') : alle.laadt ? 'laden' : 'weg'; return { stand, fout: alle.fout, info, kanSturen: stand !== 'weg', berichten: [] } }
-  return { ...s, info, kanSturen: i?.kanSturen !== false, gelezenTot: gelezenMoment(s.berichten, i?.anderGelezenTot || 0), berichten: s.berichten.map(b => berichtVan(b, inGroep ? zender(i, b) : ander || persoonVan({}), kijkVan)) };
+  if (!info && s.stand === 'ok') { const stand = alle.stand !== 'ok' ? alle.stand : alle.laadt ? 'laden' : alle.fout ? 'fout' : alle.oud ? 'laden' : 'weg'; return { stand, fout: alle.fout, info, kanSturen: stand !== 'weg', berichten: [] } }
+  const geschorst = isGeschorst(klaar);
+  return { ...s, info, geschorst, kanSturen: i?.kanSturen !== false && !geschorst, gelezenTot: gelezenMoment(s.berichten, i?.anderGelezenTot || 0), berichten: s.berichten.map(b => berichtVan(b, inGroep ? zender(i, b) : ander || persoonVan({}), kijkVan)) };
 }
 /** Een gesprek ophalen of bijwerken (het scherm vraagt dit bij het openen). opnieuw: de lijst ook als die net mislukte. Staat dit gesprek er niet in, dan
  *  is hij te oud, ook als hij van net is: de quizgroep gaat open op het moment dat iedereen erheen wil. */
@@ -127,7 +131,7 @@ export function laatsteFilm(id) {
   return d ? { filmId: d.id, titel: d.titel || activiteitVan({ soort: 'kijkbeurt', filmId: d.id }).titel } : null;
 }
 export const overFilm = filmId => vriendenOnder('m' + filmId, film).map(r => reviewVan(r, filmId));
-export { groepen, groep, laadGroep, meerGroep, maakGroep, nogTeMaken, voegToe, hernoem, haalWeg, maakBeheerder, demp, verlaat, groepenOpnieuw } from '../groepen/echt-bron.js';
+export { groepen, groep, laadGroep, vernieuw, meerGroep, maakGroep, nogTeMaken, voegToe, hernoem, haalWeg, maakBeheerder, demp, verlaat, groepenOpnieuw } from '../groepen/echt-bron.js';
 
 // ---------- mensen zoeken ----------
 export const ZOEK_VANAF = 3;
@@ -159,7 +163,10 @@ async function relatie(id, werk) {
   if (r.ok) anders([id]); else if (KLOPT_NIET.has(r.fout)) { L.lijstOud(); L.laadAlsNodig(wie) }
   wie(); return r;
 }
-function anders(ids) { for (const id of ids) { P.vergeetProfielVan(id); A.vergeetActiviteitVan(id) } vergeetOnder(); if (C.chatAan()) C.laadGesprekken({ opnieuw: true }) }
+function anders(ids) {
+  for (const id of ids) { P.vergeetProfielVan(id); A.vergeetActiviteitVan(id); if (L.persoon(id).status === 'vrienden') C.weerVrienden(id) }
+  vergeetOnder(); if (C.chatAan()) C.laadGesprekken({ opnieuw: true });
+}
 /** Een verzoek sturen. Pas als jullie meteen vrienden zijn (hij vroeg jou al), verandert wat je mag zien. */
 export async function vraag(id) { const r = await L.vraag(id); if (r.persoon?.status === 'vrienden') anders([id]); wie(); return r }
 export const accepteer = id => relatie(id, L.accepteer(id));
@@ -173,7 +180,12 @@ async function blokkade(id, werk) { const r = await relatie(id, werk); if (r.ok 
 export const blokkeer = id => blokkade(id, L.blokkeerPersoon(id, persoon(id).naam));
 export async function deblokkeer(id) { const r = await blokkade(id, L.deblokkeerPersoon(id)); if (KLOPT_NIET.has(r.fout)) L.laadBlok(wie); return r }
 
-export const openMet = id => C.openMet(id, persoon(id).naam);
+/** Zegt de server dat jullie geen vrienden zijn, dan kan het ook aan je eigen account liggen. Zo niet, dan loopt de lijst met vrienden achter. */
+export async function openMet(id) {
+  const r = await C.openMet(id, persoon(id).naam); if (r.fout !== 'geen-vriend') return r;
+  if (await vraagGeschorst()) return { fout: 'geschorst' };
+  L.lijstOud(); L.laadAlsNodig(wie); return r;
+}
 /** Bestaat het gesprek niet meer (de quizgroep ging net dicht, of je bent eruit gezet), of mag je er niet meer sturen, dan is onze lijst oud. Die zegt ook waarom. */
 async function metLijst(werk) { const r = await werk; if (r.fout === 'niet-gevonden' || r.fout === 'kan-niet-sturen') C.laadGesprekken({ opnieuw: true }); return r }
 export const stuur = (id, { tekst = '', filmId = null }) => metLijst(C.stuur(id, { tekst: tekst.trim() || null, filmId }));

@@ -14,15 +14,17 @@ export function stand() { if (st.van !== wie()) { st = leeg(wie()); vanToestel()
 
 /** Zoveel gesprekken (nieuwste eerst) blijven er op het toestel. */
 const LIJST_HOOGUIT = 50;
-/** Zo lang gaat een bericht na een herstart nog vanzelf weg. 'Ik ben er over tien minuten' moet niet dagen later alsnog aankomen: daarna kies je zelf. */
-export const VANZELF_MS = 864e5;
+/** Zo lang gaat een bericht nog vanzelf weg. 'Ik ben er over tien minuten' moet niet dagen later alsnog aankomen: daarna kies je zelf. wil = toen tikte je op
+ *  'Opnieuw sturen': vanaf dan geldt het weer een dag. */
+const VANZELF_MS = 864e5;
+export const isTeOud = ({ moment, wil }, nu = Date.now()) => nu - (wil ?? moment) >= VANZELF_MS;
 /** De app begint: de lijst van de vorige keer (op = 0, dus nooit vers), en wat er nog weg moet. */
 function vanToestel(nu = Date.now()) {
   const lijst = bewaard('gesprekken'); if (Array.isArray(lijst)) zetLijst(st, lijst, false);
   for (const { id, gesprek: g, weg, met, ...b } of post(nu)) {
     if (weg) { gesprek(g).weg.set(id, true); continue }
     if (met) gesprek(g).info ??= { ...met, soort: 'twee', kanSturen: true, anderGelezenTot: 0 };   // staat het niet in de lijst, dan weten we zo toch met wie het was
-    gesprek(g).berichten.push({ id, volgnr: null, vanMij: true, verwijderd: false, status: 'mislukt', ...b, fout: b.fout || (nu - b.moment < VANZELF_MS ? 'offline' : 'te-oud') });
+    gesprek(g).berichten.push({ id, volgnr: null, vanMij: true, verwijderd: false, status: 'mislukt', ...b, fout: b.fout || (isTeOud(b, nu) ? 'te-oud' : 'offline') });
   }
 }
 /** Een bericht dat nog weg moet op het toestel zetten, met erbij aan wie. Een nieuw gesprek kent de server pas als er iets in staat: na een herstart weet dan alleen het
@@ -43,6 +45,10 @@ let bijWijziging = () => {};
 /** Wat er moet gebeuren na een wijziging (vrienden/echt-bron.js). */
 export const opWijziging = fn => { bijWijziging = fn };
 export const wijzig = () => bijWijziging();
+let bijDicht = () => {};
+/** Wat er moet gebeuren als de server zegt dat je een vriend niet (meer) mag schrijven (vrienden/echt-bron.js): waarom is dat? */
+export const opDicht = fn => { bijDicht = fn };
+export const meldDicht = () => bijDicht();
 
 /**
  * Het gesprek in het geheugen (maakt een leeg als het er nog niet is). info: {gebruikersnaam, weergavenaam, kanSturen}
@@ -94,6 +100,7 @@ export function naamUitGroep(gebruikersnaam) {
 export function werkLijstBij(id, b) {
   const s = stand(), l = (s.lijst || []).find(x => x.id === id);
   if (!l) { s.op = 0; return }   // nieuw gesprek: de lijst bij de volgende keer opnieuw
+  if (b?.moment < l.laatste?.moment) return;   // het was toch al aangekomen, en daarna kwam er meer
   if (b) { l.laatste = { volgnr: b.volgnr, vanMij: true, tekst: b.tekst, filmId: b.filmId, verwijderd: false, moment: b.moment }; l.gelezenTot = b.volgnr; l.moment = b.moment }
   s.lijst = [l, ...s.lijst.filter(x => x !== l)];
 }

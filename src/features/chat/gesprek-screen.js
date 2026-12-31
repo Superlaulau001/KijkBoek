@@ -29,7 +29,7 @@ import { conceptVan } from './concept.js';
 
 const tk = (k, v) => t('chat.' + k, v);
 const FOUTEN = ['niet-gevonden', 'geen-vriend', 'kan-niet-sturen', 'leeg', 'te-lang', 'te-snel', 'te-veel-vandaag', 'offline', 'niet-beschikbaar'];
-export const foutTekst = f => tk('fout.' + (FOUTEN.includes(f) ? f : 'anders'));
+export const foutTekst = f => tk(f === 'geschorst' ? f : 'fout.' + (FOUTEN.includes(f) ? f : 'anders'));
 
 /** De quizgroep: hoeveel mensen, en tot wanneer hij er is. Na een dag is hij weer weg, dus dat staat waar je het altijd ziet. Past het niet naast elkaar (grote
  *  letters), dan onder elkaar. dicht: hij is net gesloten. */
@@ -93,21 +93,20 @@ function zetStreep(d, s) {
 function berichtenHtml(d, s, knip) {
   const mis = s.stand === 'weg' ? `<p class="vstand" role="status">${s.dicht ? tk('groepDicht') : s.eruit ? t('groepen.eruit') : foutTekst('niet-gevonden')}</p>` : standHtml(s, laadFout, 'gesprekOpnieuw');
   // nog niet geladen of geen verbinding: dan staat wat jij typte er wel al onder
-  if (mis) return mis + (s.stand !== 'weg' && s.berichten.length ? regelsHtml(regels(s.berichten, null), { groep: !!s.info?.groep, open: d.open, gelezen: null, foutTekst, gesprek: d.id }) : '');
+  if (mis) return mis + (s.stand !== 'weg' && s.berichten.length ? regelsHtml(regels(s.berichten, null), { groep: !!s.info?.groep, open: d.open, gelezen: null, foutTekst, gesprek: d.id, dicht: !s.kanSturen }) : '');
   const regel = regelHtml(s.info);
   if (!s.berichten.length) return regel + leegGesprek(s.info);
   const i = begin(d, s.berichten, knip), meer = i || s.meer ? button({ label: s.laadtMeer ? tk('laden') : tk('ouder'), act: 'gesprekMeer', attrs: s.laadtMeer ? { disabled: 'disabled' } : {} }) : '';
-  return regel + meer + regelsHtml(regels(s.berichten.slice(i), d.streep), { groep: !!s.info.groep, open: d.open, gelezen: s.info.groep ? null : gelezenBij(s.berichten, s.gelezenTot), foutTekst, gesprek: d.id });
+  return regel + meer + regelsHtml(regels(s.berichten.slice(i), d.streep), { groep: !!s.info.groep, open: d.open, gelezen: s.info.groep ? null : gelezenBij(s.berichten, s.gelezenTot), foutTekst, gesprek: d.id, dicht: !s.kanSturen });
 }
 
 /** De film die klaarstaat om mee te sturen, boven het tekstvak. */
 const klaarHtml = d => (d.film ? `<div class="gklaar">${bigPoster(d.film.id, d.film.titel, 'w154')}<b>${esc(d.film.titel)}</b><button data-act="filmWeg" aria-label="${esc(tk('filmWeg', { t: d.film.titel }))}">${svg('x', 2.2)}</button></div>` : '');
 const nieuwKnop = `<button class="gomlaag" data-act="gesprekOnder" hidden>${svg('down', 2.4)}<span></span></button>`;
-/** kan: true = invoervak, false = alleen lezen, null = er is geen gesprek (meer). In een groep en bij Fillem mag iedereen schrijven, behalve als je geschorst
- *  bent; bij een vriend zijn jullie geen vrienden meer, of er is iemand geblokkeerd. */
-function voetHtml(d, kan, info) {
+/** kan: true = invoervak, null = er is geen gesprek (meer), en anders alleen lezen: 'geschorst', of 'dicht' (jullie zijn geen vrienden meer, of er is iemand geblokkeerd). */
+function voetHtml(d, kan) {
   if (kan === null) return '<div class="gvoet"></div>';
-  if (!kan) return `<div class="gvoet">${nieuwKnop}<p class="gdicht">${tk(info && info.soort !== 'twee' ? 'geschorst' : 'dicht')}</p></div>`;
+  if (kan !== true) return `<div class="gvoet">${nieuwKnop}<p class="gdicht">${tk(kan)}</p></div>`;
   return `<div class="gvoet">${nieuwKnop}<div id="g-klaar">${klaarHtml(d)}</div><div class="ginvoer">
   <button class="gplus" data-act="filmKiezen" aria-label="${tk('filmSturen')}">${svg('filmplus', 2)}</button>
   <textarea id="ch-tekst" rows="1" maxlength="${MAX_TEKENS}" enterkeyhint="send" placeholder="${tk('plaats')}" aria-label="${tk('plaats')}">${esc(conceptVan(d.id))}</textarea>
@@ -115,7 +114,8 @@ function voetHtml(d, kan, info) {
 }
 
 const isOnder = p => p.scrollHeight - p.scrollTop - p.clientHeight < 80;
-const kanVan = s => (s.stand === 'weg' ? null : s.kanSturen);
+/** Zie voetHtml. In een groep en bij Fillem mag iedereen schrijven, behalve als je geschorst bent. */
+const kanVan = s => (s.stand === 'weg' ? null : s.kanSturen || (s.geschorst || (s.info && s.info.soort !== 'twee') ? 'geschorst' : 'dicht'));
 let waakt = false;
 /** Onderaan blijven als het toetsenbord opkomt of het vak groeit, zolang je onderaan stond. */
 function blijfOnder() {
@@ -130,7 +130,7 @@ export const naarOnder = () => { const p = $('#panel'), d = topS(); p.scrollTop 
 /** VoiceOver: alleen het nieuwste bericht van een ander voorlezen. Op de hele lijst las hij bij elke wijziging alles opnieuw voor. In een grote groep hooguit
  *  eens per tien seconden, anders praat hij door alles heen wat je verder doet. */
 function leesVoor(d, b, groep) {
-  const el = $('#ch-nieuw'), nu = Date.now(); if (!el || !b || b.van.jij || (groep?.aantal > DRUK.vanaf && nu - d.voorgelezen < 10_000)) return;
+  const el = $('#ch-nieuw'), nu = Date.now(); if (!el || !b || (groep?.aantal > DRUK.vanaf && nu - d.voorgelezen < 10_000)) return;
   d.voorgelezen = nu; el.textContent = voorproef(b, true);
 }
 
@@ -146,7 +146,7 @@ export function zetVoet(d) {
 function zetRand(d, s) {
   const kop = kopHtml(s), kan = kanVan(s);
   if (kop !== d.kop) { const el = $('#panel .kopbalk'), focus = onthoudFocus($('#panel')); d.kop = kop; el.outerHTML = kop; focus?.() }
-  if (kan !== d.kan) { d.kan = kan; $('.gvoet').outerHTML = voetHtml(d, kan, s.info); zetVoet(d) }
+  if (kan !== d.kan) { d.kan = kan; $('.gvoet').outerHTML = voetHtml(d, kan); zetVoet(d) }
 }
 const volg = maakVolger();
 /** Alleen de berichten opnieuw tekenen (typen gaat door). Stond je onderaan, dan blijf je daar; anders blijft je plek staan, ook als er
@@ -156,24 +156,28 @@ export function zetBerichten(d, { onder = false } = {}) {
   const was = onder || isOnder(p), vanOnder = p.scrollHeight - p.scrollTop, eerste = d.eerste, laatste = d.laatste, typte = p.contains(document.activeElement) && !focusKnop(), weer = volg(p);
   const s = bron().gesprek(d.id); zetStreep(d, s);
   if (zetHtml(el, berichtenHtml(d, s, was))) { onthoud(d, s); if (!was && eerste !== d.eerste) p.scrollTop = p.scrollHeight - vanOnder }
-  const bij = laatste && laatste !== d.laatste;
+  const bij = isErbij(laatste, d);
   if (was) naarOnder(); else if (bij) zetNieuwKnop(true);
-  if (bij) leesVoor(d, s.berichten[s.berichten.length - 1], s.info?.groep);
+  if (bij) leesVoor(d, vanAnder(s), s.info?.groep);
   zetRand(d, s);
   weer(naarKop); if (typte && !p.contains(document.activeElement)) naarKop();
 }
 /** Wat je net gebruikte is er niet meer (de groep ging dicht terwijl je typte): VoiceOver en het toetsenbord gaan verder bij de kop, niet weer bovenaan de app. */
 function naarKop() { const h = $('#panel .kopbalk h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
-/** Het oudste en het nieuwste bericht dat er staat. */
-function onthoud(d, { berichten: b }) { d.eerste = b[begin(d, b)]?.id; d.laatste = b[b.length - 1]?.id }
+/** Het nieuwste bericht van een ander. Niet gewoon het onderste: wat van jou niet weg wil, blijft daar staan. */
+const vanAnder = s => s.berichten.findLast(b => !b.van.jij);
+/** Het oudste bericht dat er staat, en het nieuwste van een ander ('' = nog geen). */
+function onthoud(d, s) { d.eerste = s.berichten[begin(d, s.berichten)]?.id; if (s.stand === 'ok') d.laatste = vanAnder(s)?.id ?? '' }
+/** Kwam er iets binnen sinds laatste? */
+const isErbij = (laatste, d) => laatste !== undefined && !!d.laatste && laatste !== d.laatste;
 
 export function drawGesprek(d) {
   bron().laadGesprek?.(d.id);
   const s = bron().gesprek(d.id), laatste = d.laatste; zetStreep(d, s);
   d.onder = true; d.volgt ??= true; if (d.volgt) delete d.sc;   // stond je onderaan, dan daar weer: er kan intussen iets bij gekomen zijn
   const berichten = berichtenHtml(d, s, d.volgt); onthoud(d, s); d.kop = kopHtml(s); d.kan = kanVan(s);
-  openSheet(`${d.kop}<div class="gesprek" id="ch-berichten">${berichten}</div><p class="vo" id="ch-nieuw" role="status"></p>${voetHtml(d, d.kan, s.info)}`, { kaal: true, smal: true });
-  blijfOnder(); zetVoet(d); if (!d.volgt && laatste && laatste !== d.laatste) zetNieuwKnop(true);
+  openSheet(`${d.kop}<div class="gesprek" id="ch-berichten">${berichten}</div><p class="vo" id="ch-nieuw" role="status"></p>${voetHtml(d, d.kan)}`, { kaal: true, smal: true });
+  blijfOnder(); zetVoet(d); if (!d.volgt && isErbij(laatste, d)) zetNieuwKnop(true);
   if (!d.gezien && metMuis()) $('#ch-tekst')?.focus({ preventScroll: true });   // meteen kunnen typen
   d.gezien = true;
   if (s.info?.ongelezen) bron().gelezen(d.id);
