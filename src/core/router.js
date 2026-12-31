@@ -41,20 +41,25 @@ export const getTab = id => TABS.find(t => t.id === id);
  * (core/adressen.js); een korte vraag of een filter niet. adres = {pad, id, van, onder, titel, attr}:
  *   pad = het woord in het adres ('film'). Zonder pad staat dit scherm niet in het adres, maar komt het na verversen wel terug;
  *   id(desc) = wat erachter komt (alleen een id, nooit een naam of zoekwoord); van(id) = de desc bij dat id, of null als het niet kan kloppen;
- *   onder = [tab, deel] die eronder ligt als je via een link binnenkomt; titel(desc) = de titel van het tabblad;
+ *   onder = [tab, deel] die eronder ligt als je via een link binnenkomt, en op = het scherm dat er dan tussen ligt (Instellingen onder 'Taal');
+ *   titel(desc) = de titel van het tabblad;
  *   weg(desc) = bestaat het intussen niet meer (dan komt het niet terug);
  *   attr = het data-attribuut van knoppen die dit scherm openen (cmd-klik = nieuw tabblad);
- *   account = waarvoor je hier een account nodig hebt, zoals bij registerTab.
+ *   account = waarvoor je hier een account nodig hebt, zoals bij registerTab. Of een functie van desc, als dat per pagina verschilt.
+ * Hetzelfde woord mag twee keer: één keer zonder id (/instellingen) en één keer met (/instellingen/taal).
  */
 export function registerSheet(soort, draw, adres) {
   if (SHEETS.has(soort)) throw new Error('Sheet bestaat al: ' + soort);
-  if (adres?.pad && [...ADRESSEN.values()].some(a => a.pad === adres.pad)) throw new Error('Adres bestaat al: ' + adres.pad);
+  if (adres?.pad && [...ADRESSEN.values()].some(a => a.pad === adres.pad && !a.id === !adres.id)) throw new Error('Adres bestaat al: ' + adres.pad);
   SHEETS.set(soort, draw); if (adres) ADRESSEN.set(soort, adres);
 }
-export function getSheet(soort) {
+/** Waarvoor dit scherm een account nodig heeft, of niets. d = {k, id}: een open scherm, of een laag uit een adres. */
+export const accountVoor = d => { const a = ADRESSEN.get(d.k)?.account; return typeof a === 'function' ? a(d) : a };
+/** De functie die een scherm tekent. d = de desc, als het per pagina verschilt of je er een account voor nodig hebt. */
+export function getSheet(soort, d = { k: soort }) {
   const s = SHEETS.get(soort);
   if (!s) throw new Error('Onbekend sheet: ' + soort);
-  return accountUitleg(ADRESSEN.get(soort)?.account, 'venster') || s;
+  return accountUitleg(accountVoor(d), 'venster') || s;
 }
 
 /** fn(wat, soort) → wat er nu op de plek komt van een tab of venster met account: wat, als tekenfunctie; of null: gewoon het scherm zelf (features/bezoek). */

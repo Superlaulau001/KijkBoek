@@ -11,6 +11,9 @@
     "uitslag": "The results are in."
   },
   "herinner": {
+    "regel": "Notifications",
+    "aan": "Film quiz",
+    "uit": "Off",
     "kop": "Film quiz notifications",
     "opgeven": "When you can sign up",
     "meedoen": "When you take part",

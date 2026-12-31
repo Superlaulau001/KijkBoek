@@ -4,7 +4,7 @@
 // mag eigen staat bewaren (zoals desc.confirm), want het blijft op de stapel staan.
 import { $, zetHtml, vergeetHtml, stopScroll, focusKnop, maakVolger, onthoudFocus, onthoudTypen } from './dom.js';
 import { rijStanden, zetRijen } from './tabstand.js';
-import { getSheet, genavigeerd, accountUitleg, sheetAdressen } from './router.js';
+import { getSheet, genavigeerd, accountUitleg, accountVoor } from './router.js';
 import { registerActions } from './actions.js';
 import { sheetTop } from '../ui/sheet.js';
 import { feedback } from './feedback/index.js';
@@ -163,7 +163,7 @@ export function drawTop() {
   // terug bij een klein venster: de pagina eronder is intussen weg, dus die eerst weer neerzetten
   const onder = over(d) && d !== getekend && !paginas.has(d) && paginaIn(stack);
   if (onder && onder !== getekend && onder !== achter?.d) { stack = heel.slice(0, heel.indexOf(onder) + 1); try { drawTop(); $('#panel').scrollTop = onder.sc || 0 } finally { stack = heel } }
-  const klaar = werk('sheet ' + d.k); try { getSheet(d.k)(d) } finally { klaar() }
+  const klaar = werk('sheet ' + d.k); try { getSheet(d.k, d)(d) } finally { klaar() }
 }
 
 /** Tekenen, met een melding als dat misgaat: anders lijkt een knop gewoon niets te doen. */
@@ -234,7 +234,7 @@ export function refreshSheet() {
   if ($('#sheet').hidden || !stack.length) return;
   if (sleept) { verversNa = true; return }
   const d = topS(), fn = refreshers.get(d.k);
-  if (fn && !accountUitleg(sheetAdressen().get(d.k)?.account, 'venster')) fn(d);
+  if (fn && !accountUitleg(accountVoor(d), 'venster')) fn(d);
 }
 /** Je veegt het venster omlaag (core/sheet-veeg.js). Zolang niet opnieuw tekenen: dan bleef het halverwege hangen onder je vinger. */
 export function houdVast(aan) { sleept = aan; if (!aan && verversNa) { verversNa = false; refreshSheet() } }

@@ -11,6 +11,7 @@ export const DUUR = {
   teken: 240, tekenKnop: 270, getal: 340, vak: 380, streep: 400, schakelaar: 400, woord: 340, zin: 380,
   menu: 330, menuStap: 27, zegel: 300, zegelStap: 72, pen: 420, penStap: 55, gloed: 1700, gloedKort: 1300, vlucht: 640, stoel: 560, veld: 380, vond: 150, ronde: 820,
   sluit: 380, regel: 420, leesRegel: 450,   // een ring die sluit, de regel die daarna verandert, en hoe lang je die nog kunt lezen
+  terug: 420,          // zo lang nadat je terugging: dan staat de lijst stil, en wordt het oude woord achter een regel het nieuwe
   doeTeken: 280, lees: 140, kleur: 200   // een knop die vertelt hoe ver hij is: het teken, hoe lang hij blijft staan als het gelukt is, en een kleur die wegvloeit
 };
 

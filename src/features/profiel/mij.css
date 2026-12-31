@@ -21,3 +21,7 @@
 .mijrond::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--kleur-tekst); border-radius: 50%; box-shadow: 0 0 0 200vmax var(--waas-1); }
 .mijschuif { display: flex; align-items: center; gap: var(--ruimte-4); min-height: var(--knop); margin-top: var(--ruimte-3); font-weight: 600; font-size: var(--tekst-sm); }
 .mijschuif input { flex: 1; min-width: 0; height: var(--knop); margin: 0; accent-color: var(--kleur-accent); }
+
+/* bovenaan Instellingen: wie je bent, met een pen */
+.inaam { --rondfoto: 60px; display: flex; align-items: center; gap: var(--ruimte-4); width: 100%; min-height: 78px; padding-bottom: 2px; text-align: left; } .inaam > :first-child { flex: none; }
+.inaam b { display: block; font-weight: 700; font-size: var(--tekst-kop); line-height: 1.2; overflow-wrap: anywhere; } .inaam small { margin-top: 2px; } .inaam .iricoon svg { width: 24px; height: 24px; }

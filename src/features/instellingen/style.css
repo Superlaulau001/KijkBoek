@@ -1,0 +1,5 @@
+/* Instellingen: het hoofdscherm en de pagina's erachter. De regels zelf: ui/instelrij.css. */
+.ilijst { margin-top: -2px; } .ipag { margin-top: 2px; } .ipag .irij:not(.hoog) { min-height: 54px; }
+.iuitleg { margin: 0; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); text-wrap: pretty; } .iuitleg.ruim { margin-top: 10px; }
+.iklein { margin: 12px 0 0; color: var(--kleur-tekst-zacht); font-size: var(--tekst-xs); }
+.itmdb { display: block; width: 96px; height: 41px; margin: 2px 0 12px; } .itmdb ~ .irlijn { margin-top: 16px; }

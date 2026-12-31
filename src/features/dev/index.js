@@ -10,6 +10,6 @@ import { initDevActions } from './actions.js';
 addTexts('nl', nl, 'dev'); addTexts('en', en, 'dev');
 if (flags.devBackup) {
   registerSettingsPart('rijen', backupRij);
-  registerSettingsPart('acties', backupKnoppen);
+  registerSettingsPart('beheer', () => (flags.instellingenLijst ? backupRij() : '') + backupKnoppen());
   initDevActions();
 }

@@ -18,7 +18,7 @@ import './style.css';
 addTexts('nl', nl, 'beheer'); addTexts('en', en, 'beheer');
 bijUitloggen(vergeetBeheer);
 registerSheet('beheer', drawBeheer);
-registerSettingsPart('acties', beheerBlok);
+registerSettingsPart('beheer', beheerBlok);
 
 registerActions({
   beheerOpen() { show({ k: 'beheer' }); ververs(hertekenBeheer) },

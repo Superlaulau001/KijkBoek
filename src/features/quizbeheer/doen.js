@@ -7,6 +7,7 @@ import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { isVoorgrond } from '../../core/levensloop.js';
 import { zodraLos } from '../../core/vinger.js';
+import { hertekenInstellingen, inInstellingen } from '../instellingen/open.js';
 import { laad, laadWeek, nu, stand, verander, volgendMoment, weekVan } from './logic.js';
 import { foutTekst, tk } from './woorden.js';
 import { isBovenaan, laatZien, opPlek } from './plek.js';
@@ -26,8 +27,8 @@ const typt = () => { const a = document.activeElement; return !!a?.matches?.(TYP
 let straks = false;
 /** Opnieuw tekenen na iets wat vanzelf binnenkwam. Typt iemand, dan pas als die daar klaar is. Ook in Instellingen staat hoe het met de quiz gaat (quizBlok in
  *  overzicht-screen.js). */
-export function herteken() { if (typt()) { straks = true; return } straks = false; if (hier() || isTop('settings')) zodraLos(tekenNu) }
-function tekenNu() { if (hier()) nieuws(topS()); else if (isTop('settings')) keepTop() }
+export function herteken() { if (typt()) { straks = true; return } straks = false; if (hier() || inInstellingen()) zodraLos(tekenNu) }
+function tekenNu() { if (hier()) nieuws(topS()); else hertekenInstellingen() }
 $('#panel').addEventListener('focusout', () => { if (straks) setTimeout(() => { if (straks) herteken() }, 60) });
 for (const k of ['quizWeek', 'qbVragen', 'qbVraag']) registerSheetRefresh(k, herteken);   // de titel van een film is binnen
 

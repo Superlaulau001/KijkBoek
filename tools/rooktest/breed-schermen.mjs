@@ -16,6 +16,8 @@ const quizTot = (verder = '') => `{const D=await import('/src/features/quiz/demo
 const LEDEN = `${soc('groepen')};click('[data-groep="groep-club"]');await w(700);click('[data-groep-menu]');await w(500);click('[data-act="groepLeden"]');await w(700)`, SARA = `${LEDEN};click('[data-groep-lid="demo-sara"]');await w(700)`;
 const LIJST = `${deel('lijsten')};click('#v-profiel [data-list]');await w(900)`;
 const FILM = idVan(10), NIEUW = idVan(184), toon = d => `(await import('/src/core/sheets.js')).show(${d});await w(900)`;
+/** Een pagina van Instellingen, met het hoofdscherm eronder. */
+const INSTEL = id => `${tab('profiel', 300)};click('#tset');await w(700);click('#panel [data-instel="${id}"]');await w(900)`;
 /** De filmquiz in een stand van nepquiz.mjs: de kaart bij Groepen, of met naar ook de pagina. */
 const quizOp = (stand, naar = toon(`{k:'quiz'}`)) => `${soc('groepen')};${zetQuiz(stand)};await w(300);${naar}`;
 const KAARTEN = ['open', 'straks', 'eerste', 'weinig', 'vol', 'proef', 'mee', 'zaal', 'bezig', 'punten', 'uitslag', 'uitslag-eerste', 'gewonnen', 'doorgekregen', 'afgezegd', 'ongeldig', 'uitgesloten'];
@@ -67,6 +69,7 @@ export const SCHERMEN = [
   ['lijst-nieuw', `${deel('lijsten')};click('#v-profiel [data-act="lmake"]');await w(900);for(let i=0;i<3;i++){click('#panel [data-lerbij]');await w(120)}await w(500)`], ['lijst-naam', `${LIJST};click('#panel [data-act="lijstMenu"]');await w(600);click('#panel [data-act="lren"]');await w(900)`],
   ['jaaroverzicht', `${deel('profiel')};click('#v-profiel [data-wrapped]');await w(900)`],
   ['instellingen', `${tab('profiel', 300)};click('#tset');await w(900)`], ['profiel-aanpassen', `${tab('profiel', 300)};click('.pnaam [data-act="mij"]');await w(900)`],
+  ...['zichtbaar', 'meldingen', 'diensten', 'taal', 'code', 'films', 'account', 'over', 'beheer'].map(id => ['instel-' + id, INSTEL(id)]),
   // importeren: het begin zoals vanaf de quizpagina, en het eind met een gouden stoel (de zin over de stoel vooraf staat er met --vlaggen=goud)
   ['import-begin', toon(`{k:'lbStart',over:true}`)], ['import-klaar', toon(`{k:'lb',st:{res:{films:214,herkend:209,logs:231,from:'2019',to:'2026',revs:12,watch:48,own:5,goud:'gelukt'}}}`)],
   ['vrienden', `${soc('act')};await w(700)`], ['vrienden-chat', soc('chat')], ['vrienden-groepen', soc('groepen')],
@@ -96,7 +99,7 @@ export const SCHERMEN = [
   ['films-van-vriend', `${soc('act')};click('[data-vriend="demo-milan"]');await w(800);click('[data-alles]');await w(900)`],
   ['toevoegen', toon(`{k:'add'}`)], ['lijst-kiezen', toon(`{k:'lpick',id:${FILM}}`)], ['film-lijst', `__kb.navigate('film',{id:${FILM}});await w(900);(await import('/src/core/sheets.js')).show({k:'lpick',id:${FILM}});await w(700)`], ['kies-beeld', toon(`{k:'kopkeuze'}`)],
   ['poster-groot', `__kb.navigate('film',{id:${FILM}});await w(900);click('[data-act="posterGroot"]');await w(900)`],
-  ['streaming', toon(`{k:'services'}`)],
+  ['streaming', toon(`(await import('/src/features/instellingen/open.js')).dienstenScherm()`)],
   // het spelen van de filmquiz, elke stand met de klok stil (quizstanden.mjs). De laag ligt over alles heen, dus als laatste, en daarna weg. Niet 'ophalen': dat
   // is de tel waarin de vraag nog onderweg is, en geen scherm (quizscherm.mjs meet hem wel)
   ...Object.keys(STANDEN).filter(naam => naam !== 'ophalen').map(naam => ['spel-' + naam, `await (await import('/tools/rooktest/quizstanden.mjs')).toon('${naam}')`]), ['-spel-weg', `(await import('/tools/rooktest/quizstanden.mjs')).weg()`]
@@ -108,11 +111,13 @@ export async function zetMaat({ A }, maat) {
   await A.doe('Emulation.setDeviceMetricsOverride', { width: breed, height: hoog, deviceScaleFactor: maat === 'groot' ? 1 : 2, mobile: vinger, screenWidth: breed, screenHeight: hoog });
   await A.doe('Emulation.setTouchEmulationEnabled', { enabled: vinger });
 }
-/** Een tabblad in een maat zetten, met de verzonnen films erin. */
-export async function klaarzetten(o, maat, taal = 'nl') {
+/** De telefoon kan meldingen klaarzetten, zoals in de iOS-app. */
+const MELDINGEN = `Object.assign((await import('/src/core/wekker.js')).wekker,{kan:()=>true,stand:async()=>'aan',vraag:async()=>'aan',plan:async()=>true,stil(){}});await (await import('/src/features/quiz/herinner.js')).herinner.zetMeedoen(true)`;
+/** Een tabblad in een maat zetten, met de verzonnen films erin. naam = zo heet je. */
+export async function klaarzetten(o, maat, taal = 'nl', naam = '') {
   const { A } = o, dag = new Date().toLocaleDateString('sv-SE'); await zetMaat(o, maat);
-  await A.ev(`(await import('/src/core/settings.js')).setSetting?.('taal','${taal}');const r=await (await import('/src/features/dev/logic.js')).importBackup(${JSON.stringify(JSON.stringify(nepBibliotheek(dag)))});if(!r.ok)throw new Error(r.reden)`);
-  await A.herlaad(); await new Promise(r => setTimeout(r, 1800));
+  await A.ev(`(await import('/src/core/settings.js')).setSetting?.('taal','${taal}');const r=await (await import('/src/features/dev/logic.js')).importBackup(${JSON.stringify(JSON.stringify(nepBibliotheek(dag)))});if(!r.ok)throw new Error(r.reden)${naam ? `;await store.prefs.set('profielnaam',${JSON.stringify(naam)})` : ''}`);
+  await A.herlaad(); await new Promise(r => setTimeout(r, 1800)); if (naam) await A.ev(MELDINGEN);
 }
 /** Eén scherm openen. → false als dit alleen een tussenstap was (naam begint met -) */
 export async function naarScherm({ A }, [naam, code]) { await A.ev(`${naam === 'filters' || naam.startsWith('-') ? '' : dicht};${code};return 1`); return !naam.startsWith('-') }

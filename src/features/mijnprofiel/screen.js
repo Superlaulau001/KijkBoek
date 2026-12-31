@@ -7,7 +7,7 @@ import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
 import { doeKnop } from '../../ui/doeknop.js';
-import { hertekenInstellingen } from '../instellingen/screen.js';
+import { hertekenInstellingen } from '../instellingen/open.js';
 import { aan, profielStand, laadAlsNodig, mijnCode, huidigProfiel, NAAM_MAX, WEERGAVE_MAX, BIO_MAX } from './logic.js';
 
 const kv = (label, waarde) => `<div class="kv"><span>${label}</span><b>${waarde}</b></div>`;

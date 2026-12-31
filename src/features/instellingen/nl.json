@@ -49,6 +49,25 @@
     "one": "1 gekozen",
     "other": "{n} gekozen"
   },
+  "dienstenKop": "Streamingdiensten",
+  "dienstenUitleg": "Tik aan wat je hebt. Dat lichten we uit bij films, en je kunt je kijklijst erop filteren.",
+  "dienstenBron": "Gegevens en logo's van JustWatch.",
+  "aantalDiensten": {
+    "one": "1 dienst",
+    "other": "{n} diensten"
+  },
+  "geenDiensten": "Nog geen",
+  "taalVolgt": "Volgt je toestel. Dat staat op {taal}.",
+  "filmsKop": "Je films en gegevens",
+  "aantalFilms": {
+    "one": "1 film",
+    "other": "{n} films"
+  },
+  "versieKort": "Versie {v}",
+  "bronJustWatch": "Gegevens over streaming, huren en kopen komen van JustWatch.",
+  "beheerKop": "Beheer",
+  "toestelKop": "Dit toestel",
+  "tmdbNiet": "Niet beschikbaar",
   "regioKop": "Regio",
   "regioUitleg": "Bepaalt welke films er in de bioscoop draaien en welke streamingdiensten je ziet."
 }

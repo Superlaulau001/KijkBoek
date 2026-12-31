@@ -1,4 +1,4 @@
-// Instellingen terwijl er op de achtergrond iets verandert (een import die klaar is, films van een ander toestel), en de links onderaan.
+// Het oude scherm van Instellingen (de noodrem, flags.instellingenLijst uit; de lijst: instellingen-lijst.test.js), terwijl er op de achtergrond iets verandert (een import die klaar is, films van een ander toestel), en de links onderaan.
 import { mem } from './hulp/browser.js';
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 Object.assign(globalThis, { screen: { width: 390, height: 844 }, window: globalThis, innerWidth: 390, innerHeight: 844, addEventListener() {}, getComputedStyle: () => ({ getPropertyValue: () => '' }) });
 document.querySelector('#sheet').hidden = true; globalThis.fetch = () => new Promise(() => {});
 mem.set('kb-account', JSON.stringify({ id: 'acc-1', email: '' }));
-const { flags } = await import('../src/flags.js'); Object.assign(flags, { accounts: true });
+const { flags } = await import('../src/flags.js'); Object.assign(flags, { accounts: true, instellingenLijst: false });
 const { store } = await import('../src/core/store/index.js'); await import('../src/features/instellingen/index.js');
 const { show, closeSheet, refreshSheet, topS } = await import('../src/core/sheets.js');
 const { t } = await import('../src/core/i18n/index.js'), { CONTACT } = await import('../src/app.config.js');

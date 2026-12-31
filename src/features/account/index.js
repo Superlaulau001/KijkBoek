@@ -19,14 +19,16 @@ import { feedback } from '../../core/feedback/index.js';
 import { toast } from '../../core/toast.js';
 import { shareFile, teLaat } from '../../core/share.js';
 import { APP_NAME } from '../../app.config.js';
+import { registerInstelling } from '../instellingen/lijst.js';
 import { registerSettingsPart, metBezig, watLoopt } from '../instellingen/logic.js';
-import { hertekenInstellingen } from '../instellingen/screen.js';
+import { hertekenInstellingen, inInstellingen } from '../instellingen/open.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { P, SCHERMEN, kiesScherm, beginPoort, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand, bestandKlaar, legKlaar, gooiGeweigerdWeg } from './logic.js';
 import {
   tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, zetBinnen, accountBlok, uitWaarschuwing, paginaRegel, toonPagina, sluitPrivacy, syncStand
 } from './screen.js';
+import { accountRegel, uitlogRegel } from './instelling-screen.js';
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 
@@ -139,6 +141,7 @@ if (flags.accounts) {
     }
   }, { account: { mijnGegevens: 'profiel', accountVerwijderen: 'profiel', geweigerdWeg: 'profiel', uitloggen: 'profiel' } });
   document.addEventListener('keydown', escape, true);
-  store.subscribe(e => { if (['sync', 'verstuurd'].includes(e.type) && topS()?.k === 'settings' && P.syncStand !== syncStand()) zodraLos(hertekenInstellingen) });
+  store.subscribe(e => { if (['sync', 'verstuurd'].includes(e.type) && inInstellingen() && P.syncStand !== syncStand()) zodraLos(hertekenInstellingen) });
   registerSettingsPart('acties', accountBlok); registerSettingsPart('over', paginaRegel);
+  registerInstelling(accountRegel); registerInstelling(uitlogRegel);
 }

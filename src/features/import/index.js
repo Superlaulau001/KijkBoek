@@ -12,4 +12,4 @@ import './style.css';
 addTexts('nl', nl, 'import'); addTexts('en', en, 'import');
 registerSheet('lb', drawLB); registerSheet('lbStart', drawLbStart);
 registerSheetRefresh('lb', drawTop);   // zo wacht het ook tot je het venster loslaat (actions.js, laatZien)
-registerSettingsPart('acties', lbDeel);
+for (const vak of ['acties', 'films']) registerSettingsPart(vak, lbDeel);

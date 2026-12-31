@@ -20,6 +20,8 @@ export const flags = {
   appDicht: false,   // hetzelfde voor de iOS-app. Staat er een versie bij, dan alleen voor apps die ouder zijn. Doet niets op de website
   bewegingen: true,  // de overgangen die Laurens op 31 december 2026 koos (src/ui/beweeg): tekens die wisselen, het vak dat naar je keuze gaat, de gloed, en de rest.
                       // Met 'Verminder beweging' op het toestel staan ze vanzelf uit. Uit = noodrem, dan verspringt alles gewoon, zoals daarvoor
+  instellingenLijst: true, // Instellingen als lijst (ontwerp 'De lijst', keuze van Laurens op 31 december 2026): alles op één scherm, rechts wat er gekozen is, en elke
+                      // regel een eigen pagina (features/instellingen/lijst.js). Uit = noodrem, dan staat het oude scherm 'Gegevens' er weer
   penKeuze: true,     // Chat: de pen waaiert open met een nieuw gesprek, een nieuwe groep en een vriend toevoegen (features/chat/pen.js).
                       // Uit = noodrem, dan opent de pen meteen Nieuw gesprek, zoals daarvoor
   zoekInEigen: true,  // een loep op Profiel bij Films (zoek in je eigen films) en bij Chat (zoek een gesprek): ui/loep.js. Uit = noodrem, dan staan ze er niet

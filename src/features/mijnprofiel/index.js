@@ -13,19 +13,22 @@ import { toast, zeg } from '../../core/toast.js';
 import { shareText } from '../../core/share.js';
 import { kiesKnop } from '../../ui/beweeg/vak.js';
 import { onthoudDoe, zetKlaar } from '../../ui/doeknop.js';
+import { registerInstelling } from '../instellingen/lijst.js';
 import { registerSettingsPart } from '../instellingen/logic.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { laadOpnieuw, controleerNaam, maak, bewaar, zetOpenbaar, vernieuwCode, haalCode, vergeetMijnProfiel } from './logic.js';
 import { bijUitloggen } from '../../core/sessie.js';
 import { profielBlok, drawProfielMaken, drawProfielBewerken, formulierWaarden, zetNaamStatus, zetFoutWeg } from './screen.js';
-import { hertekenInstellingen } from '../instellingen/screen.js';
+import { codeRegel, zichtbaarRegel } from './instelling-screen.js';
+import { hertekenInstellingen } from '../instellingen/open.js';
 
 addTexts('nl', nl, 'mijnprofiel'); addTexts('en', en, 'mijnprofiel');
 bijUitloggen(vergeetMijnProfiel);
 registerSheet('profielMaken', drawProfielMaken);
 registerSheet('profielBewerken', drawProfielBewerken);
 registerSettingsPart('acties', profielBlok);   // toont niets zolang flags.vrienden uit staat (zie logic.aan)
+registerInstelling(zichtbaarRegel); registerInstelling(codeRegel);
 
 const foutTekst = f => t('mijnprofiel.fout.' + f);
 const knop = () => $('#panel [data-act="profielOpslaan"]');

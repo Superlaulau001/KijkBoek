@@ -1,0 +1,18 @@
+/* De regels van een pagina met instellingen (ui/instelrij.js). Alleen tokens uit tokens.css. */
+.irgroep + .irgroep { margin-top: var(--ruimte-2); padding-top: var(--ruimte-2); border-top: 1px solid var(--kleur-lijn); }
+.irlijn { height: 1px; margin: 6px 0; border: 0; background: var(--kleur-lijn); }
+.irij { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; text-align: left; } .irij.hoog { min-height: 62px; padding: var(--ruimte-2) 0; }
+.iricoon { flex: none; color: var(--kleur-accent); } .iricoon svg { display: block; width: 25px; height: 25px; }
+.irtekst { flex: 1; min-width: 0; } .irnaam { display: block; width: fit-content; max-width: 100%; } .irtekst small { display: block; margin-top: 1px; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); text-wrap: pretty; }
+.irwaarde { flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); } .irwaarde.bw-stil { overflow: visible; }
+.irpijl { flex: none; margin-left: -6px; color: var(--kleur-rand); } .irpijl svg { display: block; width: 19px; height: 19px; }
+.irij.rood :is(.iricoon, .irnaam) { color: var(--kleur-fout); } .irij[aria-disabled="true"] { opacity: .55; }
+/* Een keuze met een rondje, een vakje om aan te vinken, en een schakelaar */
+.irkeuze { display: flex; align-items: center; gap: var(--ruimte-4); width: 100%; min-height: 58px; padding: var(--ruimte-2) 0; text-align: left; } .irkeuze .irnaam { font-weight: 600; }
+.irvakken { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--ruimte-5); margin-top: 10px; }
+.irvink { display: flex; align-items: center; gap: 10px; min-height: 52px; text-align: left; } .irvink > span { flex: 1; min-width: 0; color: var(--kleur-tekst-zacht); overflow-wrap: anywhere; } .irvink[aria-checked="true"] > span { color: inherit; font-weight: 600; }
+:is(.irkeuze, .irvink) > svg { flex: none; }
+.irschakel { display: flex; align-items: center; gap: var(--ruimte-4); width: 100%; min-height: 54px; text-align: left; } .irschakel > span { flex: 1; min-width: 0; }
+.irschuif { flex: none; position: relative; width: 46px; height: 28px; border-radius: var(--radius-rond); background: var(--kleur-rand); transition: background-color var(--duur-normaal); }
+.irschuif::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--kleur-tekst); }
+[aria-checked="true"] > .irschuif { background: var(--kleur-accent); } [aria-checked="true"] > .irschuif::after { background: var(--kleur-op-accent); transform: translateX(18px); }

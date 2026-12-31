@@ -7,6 +7,7 @@ import { t } from '../../core/i18n/index.js';
 import { naarPagina, registerLijstSoort, toonErbij } from '../lijsten/menu-actions.js';
 import { registerErbij } from '../lijsten/erbij-actions.js';
 import { toggleWatchId } from '../film/logic.js';
+import { dienstenScherm } from '../instellingen/open.js';
 import { hasServices, heleKijklijst, kijkVolg, pickRandom, dienstenOnbekend } from './logic.js';
 import { opVolg, tekenTypen } from './screen.js';
 
@@ -24,6 +25,6 @@ registerActions({
   /** Weten we nog niet welke diensten je hebt, dan kies je die eerst; daarna staat de knop aan. */
   kijkDiensten() {
     S.onMine = !S.onMine; feedback('lijst-gewijzigd');
-    if (S.onMine && !hasServices()) show({ k: 'services' }, { replace: true }); else naarPagina();
+    if (S.onMine && !hasServices()) show(dienstenScherm(), { replace: true }); else naarPagina();
   }
 }, { account: 'kijklijst' });

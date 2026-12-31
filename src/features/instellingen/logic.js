@@ -10,10 +10,11 @@ import { getSetting, setSetting, regio } from '../../core/settings.js';
 import { bezigMet } from '../../core/rust.js';
 import { t, deviceLang, locale, landNaam } from '../../core/i18n/index.js';
 
-const parts = { rijen: [], acties: [], over: [] };
+const parts = { kop: [], zichtbaar: [], films: [], over: [], beheer: [], rijen: [], acties: [] };
 /**
- * Een stuk van het instellingen-scherm toevoegen.
- * slot 'rijen': extra regel(s) in het overzicht; 'acties': een blok onder het overzicht; 'over': onder 'Over …' (onderaan).
+ * Een stuk van Instellingen toevoegen. Een regel met een pagina meld je aan met registerInstelling (lijst.js); dit is voor een stuk ván zo'n pagina.
+ * slot 'kop': helemaal bovenaan (je naam); 'zichtbaar', 'films', 'over': op die pagina; 'beheer': op de pagina Beheer, alleen voor wie de app maakt.
+ * 'rijen' (extra regels in het overzicht) en 'acties' (een blok daaronder) zijn van het oude scherm (flags.instellingenLijst uit).
  * fn(desc) geeft html terug ('' = niets tonen).
  */
 export const registerSettingsPart = (slot, fn) => { parts[slot].push(fn); };
@@ -37,6 +38,7 @@ export function overzicht() {
   const docs = store.films.all();
   return {
     rated: docs.filter(d => d.rating).length,
+    gezien: docs.filter(d => d.logs.length).length,
     logs: docs.reduce((s, d) => s + d.logs.length, 0),
     watch: docs.filter(d => d.watch).length,
     lijsten: store.lists.all().length,
@@ -54,7 +56,6 @@ export function isPersisted() {
 /** 'uit' (geen app-sleutel), 'fout' (TMDB weigert) of 'ok'. */
 export const tmdbStatus = () => !T.key ? 'uit' : T.bad ? 'fout' : 'ok';
 
-/** Namen van je diensten, of null als je er nog geen hebt gekozen. */
 /**
  * Namen van je gekozen diensten die in je regio beschikbaar zijn, of null als dat er geen zijn.
  * Je keuze zelf blijft bewaard, ook voor diensten die hier niet bestaan. Lijst nog niet geladen: het aantal.
@@ -66,6 +67,9 @@ export function mijnDienstNamen() {
   const namen = lijst.filter(p => SERV.has(p[0])).map(p => p[1]);
   return namen.length ? namen.join(', ') : null;
 }
+
+/** Hoeveel diensten je hebt gekozen die in je regio beschikbaar zijn. Lijst nog niet geladen: alles wat je koos. */
+export function gekozenDiensten() { const lijst = provList(); return lijst.length ? lijst.filter(p => SERV.has(p[0])).length : SERV.size }
 
 /** Diensten om uit te kiezen, met per dienst of hij gekozen is. */
 export const dienstKeuzes = () => provList().map(p => ({ id: p[0], naam: p[1], logo: p[2], aan: SERV.has(p[0]) }));
