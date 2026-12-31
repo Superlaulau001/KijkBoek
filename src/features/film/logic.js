@@ -53,7 +53,7 @@ const invoerVan = log => ({ rt: log.r || null, date: log.d || '', rev: log.rev |
 export function openInvoer(c, log = null) {
   if (log) parkeerConcept(c); else volgConcept(c);
   Object.assign(c, log ? invoerVan(log) : { rt: c.d.rating || 70, date: today(), rev: '', openbaar: undefined },
-    { invoer: log ? 'aanpas' : 'nieuw', log, net: false, confirm: null });
+    { invoer: log ? 'aanpas' : 'nieuw', log, net: false, confirm: null, gekozen: false });
   c.begin = { rt: c.rt, date: c.date, n: c.d.logs.length };
 }
 export function sluitInvoer(c) { vergeetConcept(c); Object.assign(c, { invoer: null, log: null, rt: null, date: '', rev: '', openbaar: undefined, confirm: null }) }

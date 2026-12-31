@@ -6,9 +6,11 @@
 --    zo ('al-vrienden'). Een oudere app zegt niets: dan gaat alles weg, zoals eerst.
 -- 3. Een oude gebruikersnaam (nummer 30). Die blijft 30 dagen van jou. Anders kon een ander hem meteen nemen, en trof een scherm dat nog open stond de verkeerde
 --    persoon bij het blokkeren. Heeft iemand die je kent net een andere naam, dan werkt zijn oude naam nog wel om hem te blokkeren, te verwijderen of te accepteren.
+-- 4. Hooguit 300 keer per dag naar mensen zoeken (nummer 65). Zonder grens kon een script zo de namen van iedereen opvragen. Je telt elke zoekopdracht van twee
+--    tekens of meer; de app wacht al even tot je klaar bent met typen. Iemand toevoegen met een code kan daarna gewoon.
 
 -- ---------- 1. het seintje ----------
-alter table intern.verzoek_teller add column seintjes int not null default 0;
+alter table intern.verzoek_teller add column seintjes int not null default 0, add column gezocht int not null default 0;
 
 create function intern.sein_vriend(van uuid, naar uuid) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -18,10 +20,41 @@ begin
   insert into intern.verzoek_teller as t (user_id, dag, aantal, seintjes) values (van, (pg_catalog.now() at time zone 'UTC')::date, 0, 1)
   on conflict (user_id) do update
     set aantal = case when t.dag = excluded.dag then t.aantal else 0 end,
-        seintjes = case when t.dag = excluded.dag then t.seintjes + 1 else 1 end, dag = excluded.dag
+        seintjes = case when t.dag = excluded.dag then t.seintjes + 1 else 1 end,
+        gezocht = case when t.dag = excluded.dag then t.gezocht else 0 end, dag = excluded.dag
   returning t.seintjes into n;
   if n <= 100 then perform intern.sein_aan(naar, null, 'vriend', 0); end if;
 end $$;
+
+-- ---------- 4. zoeken: gelijk aan 20261212140000_vriendschappen.sql, met een teller erbij ----------
+create or replace function intern.zoek_profiel(tekst text)
+returns table (gebruikersnaam text, weergavenaam text)
+language plpgsql volatile security definer set search_path = '' as $$
+declare
+  wie uuid := auth.uid();
+  t text := pg_catalog.lower(pg_catalog.ltrim(pg_catalog.btrim(coalesce(tekst, '')), '@'));
+  n int;
+begin
+  if wie is null then raise exception 'Niet ingelogd' using errcode = '42501'; end if;
+  if t !~ '^[a-z0-9_]{2,20}$' then return; end if;
+  insert into intern.verzoek_teller as v (user_id, dag, aantal, gezocht) values (wie, (pg_catalog.now() at time zone 'UTC')::date, 0, 1)
+  on conflict (user_id) do update
+    set aantal = case when v.dag = excluded.dag then v.aantal else 0 end,
+        seintjes = case when v.dag = excluded.dag then v.seintjes else 0 end,
+        gezocht = case when v.dag = excluded.dag then v.gezocht + 1 else 1 end, dag = excluded.dag
+  returning v.gezocht into n;
+  if n > 300 then raise exception 'te-veel-gezocht' using errcode = 'P0001'; end if;
+  return query
+    select p.gebruikersnaam::text, p.weergavenaam
+    from public.profielen p
+    where p.gebruikersnaam like pg_catalog.replace(t, '_', '\_') || '%'
+      and p.user_id <> wie
+      and not intern.blokkade_tussen(wie, p.user_id)
+    order by p.gebruikersnaam
+    limit 20;
+end $$;
+create or replace function public.zoek_profiel(tekst text) returns table (gebruikersnaam text, weergavenaam text)
+language sql volatile security invoker set search_path = '' as $$ select * from intern.zoek_profiel(tekst) $$;
 
 -- ---------- 3. de oude naam ----------
 alter table public.profielen add column oude_naam text collate "C";
@@ -141,7 +174,8 @@ begin
       insert into intern.verzoek_teller as t (user_id, dag, aantal) values (wie, vandaag, 1)
       on conflict (user_id) do update
         set aantal = case when t.dag = excluded.dag then t.aantal + 1 else 1 end,
-            seintjes = case when t.dag = excluded.dag then t.seintjes else 0 end, dag = excluded.dag;
+            seintjes = case when t.dag = excluded.dag then t.seintjes else 0 end,
+            gezocht = case when t.dag = excluded.dag then t.gezocht else 0 end, dag = excluded.dag;
     end if;
     insert into public.vriendschappen (a, b, aangevraagd_door, via_code)
     values (least(wie, ander), greatest(wie, ander), wie, via);

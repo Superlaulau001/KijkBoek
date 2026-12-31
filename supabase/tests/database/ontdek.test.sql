@@ -3,7 +3,7 @@
 -- Draaien: npm run db:test (op het testproject). Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(68);
+select plan(70);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-0000-4000-8000-000000000001', 'a@test.invalid'),
@@ -130,6 +130,8 @@ select throws_ok($$ insert into public.filmhuizen (naam, plaats) values ('x', 'y
 select throws_ok($$ insert into public.makers_items (maker_id, titel) values ('10000000-0000-4000-8000-000000000001', 'x') $$, '23502', null, 'geen film zonder toestemming');
 select throws_ok($$ update public.makers set citaat_nl = '  ' where achternaam = 'Boumans' $$, '23514', null, 'gepubliceerd zonder citaat kan niet, spaties tellen niet');
 select throws_ok($$ update public.filmhuizen set gepubliceerd = true where naam = 'Geheim Huis' $$, '23514', null, 'een filmhuis zonder tekening publiceren kan niet');
+select lives_ok($$ insert into public.makers_items (id, maker_id, titel, minuten, beeld, toestemming_op) values ('99999999-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '', 9, 'films/x.jpg', '2027-01-01') $$, 'een film waar de titel nog van moet komen, kan bewaard worden');
+select throws_ok($$ insert into public.makers_items (maker_id, titel, minuten, beeld, toestemming_op, gepubliceerd) values ('10000000-0000-4000-8000-000000000001', '', 9, 'films/x.jpg', '2027-01-01', true) $$, '23514', null, 'een film zonder titel publiceren kan niet');
 select throws_ok($$ update public.makers_items set gepubliceerd = true where titel = 'Geheime film' $$, '23514', null, 'een film zonder beeld publiceren kan niet');
 select throws_ok($$ insert into public.maker_weken values ('2027-04-06', '10000000-0000-4000-8000-000000000001') $$, '23514', null, 'een week begint op maandag');
 select throws_ok($$ update public.makers set link = 'http://yara.example' where achternaam = 'Boumans' $$, '23514', null, 'alleen https');

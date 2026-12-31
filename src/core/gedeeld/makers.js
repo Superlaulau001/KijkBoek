@@ -44,10 +44,10 @@ export const stuurBeeld = (pad, blob, bron) => veilig(async c => {
 const kies = (o, velden) => Object.fromEntries(velden.map(k => [k, o[k] ?? null]));
 const VAN_MAKER = ['id', 'voornaam', 'achternaam', 'leeftijd', 'woonplaats', 'link', 'foto', 'foto_klein', 'citaat_nl', 'citaat_en', 'over_nl', 'over_en', 'toestemming_op'];
 const VAN_FILM = ['id', 'titel', 'minuten', 'zin_nl', 'zin_en', 'beeld', 'link'], VAN_VRAAG = ['vraag_nl', 'vraag_en', 'antwoord_nl', 'antwoord_en', 'tmdb_id'];
-/** Een maker bewaren, met zijn film (als die een titel heeft) en zijn vragen. Of hij op Ontdek staat, verandert hier niet van. → {ok} of {fout} */
+/** Een maker bewaren, met zijn film (ook als de titel nog moet komen; bestaat = hij staat al op de server) en zijn vragen. Of hij op Ontdek staat, verandert hier niet van. → {ok} of {fout} */
 export const bewaarMaker = (m, bron) => veilig(async c => {
   of(await c.from('makers').upsert(kies(m, VAN_MAKER)));
-  if (m.film?.titel) of(await c.from('makers_items').upsert({ ...kies(m.film, VAN_FILM), maker_id: m.id, toestemming_op: m.toestemming_op }));
+  if (m.film?.bestaat || VAN_FILM.some(k => k !== 'id' && m.film?.[k])) of(await c.from('makers_items').upsert({ ...kies(m.film, VAN_FILM), maker_id: m.id, toestemming_op: m.toestemming_op }));
   const vragen = (m.vragen || []).slice(0, VRAGEN).map((v, i) => ({ maker_id: m.id, nr: i + 1, ...kies(v, VAN_VRAAG) }));
   if (vragen.length) of(await c.from('maker_vragen').upsert(vragen));
   of(await c.from('maker_vragen').delete().eq('maker_id', m.id).gt('nr', vragen.length));

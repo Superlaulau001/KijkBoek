@@ -1,6 +1,7 @@
 /* Openbare reviews (fase 2, S4). Alleen tokens uit src/styles/tokens.css. */
 .rv-keuze { margin: var(--ruimte-3) 0 var(--ruimte-1); }
-.rv-naam { padding: 0; min-width: 0; text-align: left; overflow: hidden; }
+.rv-naam { position: relative; display: flex; padding: 0; min-width: 0; text-align: left; }
+.rv-naam::after { content: ""; position: absolute; inset: 50% auto auto 0; width: 100%; min-width: var(--knop); height: var(--knop); transform: translateY(-50%); }   /* raakvlak 44 */
 .rv-vraag { margin: var(--ruimte-3) 0; padding: var(--ruimte-3) var(--ruimte-4); border: 1px solid var(--kleur-rand); border-radius: var(--radius-md); background: var(--kleur-vlak); }
 .rv-vraag .small { margin: var(--ruimte-1) 0 0; }
 .rv-twee { display: flex; gap: var(--ruimte-2); margin-top: var(--ruimte-3); } .rv-twee .btn { flex: 1; font-size: var(--tekst-sm); } .rv-twee .btn + .btn { margin-top: 0; }

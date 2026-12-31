@@ -8,11 +8,12 @@ const { store } = await import('../src/core/store/index.js'), { today } = await 
 await import('../src/features/film/index.js'); const { filmState, openInvoer } = await import('../src/features/film/logic.js');
 
 const film = (id, o = {}) => store.films.put({ key: 'm' + id, id, t: 'Film ' + id, custom: false, rating: null, watch: false, logs: [], ...o });
-const nu = id => store.films.get('m' + id), logs = id => nu(id).logs.map(l => [l.d, l.r, l.rev]), wacht = () => new Promise(r => setTimeout(r, 20));
+const nu = id => store.films.get('m' + id), logs = id => nu(id).logs.map(l => [l.d, l.r, l.rev]), 
+  wacht = async klaar => { for (let i = 0; i < 200 && !klaar(); i++) await new Promise(r => setTimeout(r, 5)) };   // op een drukke computer duurt bewaren soms langer
 /** De pagina van film id met een open invoer waar dit in staat; dan de ronde knop, en in het menu op act. → de pagina en het menu */
 async function menu(id, invoer, act = 'gezien') {
   const pagina = filmState(id); show({ k: 'film', cur: pagina }); openInvoer(pagina); Object.assign(pagina, invoer); await rust();
-  denk(); dispatch('filmMenu'); await rust(); const c = topS().cur; assert.ok(c.menu, 'het menu ging niet open'); denk(); dispatch(act); await wacht(); return { pagina, c };
+  denk(); dispatch('filmMenu'); await rust(); const c = topS().cur; assert.ok(c.menu, 'het menu ging niet open'); denk(); dispatch(act); await wacht(() => c.log && !pagina.invoer); await rust(); return { pagina, c };
 }
 before(() => store.init()); beforeEach(async () => { closeSheet(); await store.wisAlles() });
 

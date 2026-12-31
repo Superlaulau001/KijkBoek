@@ -4,7 +4,7 @@
 -- Draaien: npm run db:test (op het testproject). Eén transactie met rollback: er blijft niets achter.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(48);
 
 create function pg_temp.id(n int) returns uuid language sql immutable as $$ select ('5e1f0000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.als(n int) returns void language sql as $$ select set_config('request.jwt.claims', json_build_object('sub', pg_temp.id(n), 'role', 'authenticated')::text, true) $$;
@@ -72,6 +72,21 @@ select is(public.deblokkeer('sam_b'), true, 'deblokkeren kan ook zo');
 select pg_temp.als(2); select is(public.gebruikersnaam_vrij('sam_b'), 'ok', 'voor B zelf is zijn oude naam vrij');
 reset role; update public.profielen set naam_gewijzigd_op = now() - interval '30 days 1 minute' where user_id = pg_temp.id(2); set local role authenticated;
 select pg_temp.als(3); select is(public.gebruikersnaam_vrij('sam_b'), 'ok', 'na 30 dagen is hij voor iedereen');
+
+-- ---------- hooguit 300 keer zoeken per dag (nummer 65) ----------
+reset role;
+create function pg_temp.zoek(keer int) returns void language plpgsql as $$ begin for i in 1..keer loop perform public.zoek_profiel('pim'); end loop; end $$;
+create function pg_temp.teller() returns text language sql security definer as $$ select concat_ws('|', t.dag = (now() at time zone 'UTC')::date, t.aantal, t.seintjes, t.gezocht) from intern.verzoek_teller t where t.user_id = pg_temp.id(4) $$;
+delete from intern.verzoek_teller where user_id = pg_temp.id(4); set local role authenticated; select pg_temp.als(4);
+select lives_ok($$ select pg_temp.zoek(300) $$, '300 keer zoeken mag');
+select throws_ok($$ select * from public.zoek_profiel('pim') $$, 'P0001', 'te-veel-gezocht', 'daarna is het genoeg voor vandaag');
+select is((select count(*)::int from public.zoek_profiel('p')), 0, 'te kort om te zoeken: geen fout, en het telt niet mee');
+select is((select status from public.vraag_vriend('pim_p')), 'verstuurd', 'een vriend toevoegen kan dan nog wel');
+select is(pg_temp.teller(), 't|1|1|300', 'elk telt apart');
+select pg_temp.als(3); select is((select gebruikersnaam from public.zoek_profiel('noor')), 'noor_j', 'een ander merkt er niets van');
+reset role; update intern.verzoek_teller set dag = dag - 1 where user_id = pg_temp.id(4); set local role authenticated; select pg_temp.als(4);
+select is((select gebruikersnaam from public.zoek_profiel('pim')), 'pim_p', 'morgen mag het weer');
+select is(pg_temp.teller(), 't|0|0|1', 'en begint alles op nul');
 
 select * from finish();
 rollback;

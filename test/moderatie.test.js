@@ -38,7 +38,6 @@ function nepServer({ beheerder = false, geschorst = false, offline = false, verb
     if (db.offline && naam.startsWith('ben_ik_')) throw new TypeError('Failed to fetch');
     if (naam === 'ben_ik_geschorst') return ok(geschorst);
     if (naam === 'ben_ik_beheerder') return ok(beheerder);
-    if (naam === 'verborgen_tmdb_reviews') return ok(a.ids.filter(id => verborgenTmdb.includes(id)));
     if (naam === 'open_meldingen') return beheerder ? ok(db.open) : { data: null, error: { code: 'P0001', message: 'geen-toegang' } };
     if (naam === 'handel_af') { db.open = db.open.filter(m => !(m.soort === a.soort && m.doel === a.doel)); return ok(1) }
     if (naam === 'hef_schorsing_op') { db.overzicht = db.overzicht.filter(o => o.gebruikersnaam !== a.naam || o.soort !== 'schorsing'); return ok(!db.nietGelukt) }
@@ -47,7 +46,8 @@ function nepServer({ beheerder = false, geschorst = false, offline = false, verb
     return { data: null, error: { code: 'PGRST202' } };
   };
   const functions = { invoke: async naam => { db.aanroepen.push(['functie:' + naam]); db.mails += 1; return { data: { ok: true }, error: null } } };
-  return { db, client: { rpc, functions } };
+  const from = tabel => ({ select: () => ({ in: async (kol, ids) => { db.aanroepen.push([tabel, ids]); return { data: ids.filter(id => verborgenTmdb.includes(id)).map(review => ({ review })), error: null } } }) });
+  return { db, client: { rpc, functions, from } };
 }
 const wacht = (ms = 5) => new Promise(r => setTimeout(r, ms));
 const aanroepen = (s, naam) => s.db.aanroepen.filter(x => x[0] === naam);
@@ -131,7 +131,7 @@ test('TMDB-reviews: zelf verborgen meteen weg, die van de beheerder na één vra
   assert.equal(herteken, 1);
   weg = M.tmdbVerborgen(ids, () => { herteken += 1 });
   assert.deepEqual([...weg].sort(), ['5f1a2b3c4d5e6f7a8b9c0d1e', 'bbbbbbbbbbbbbbbbbbbbbbbb']);
-  assert.equal(aanroepen(s, 'verborgen_tmdb_reviews').length, 1, 'niet nog eens gevraagd');
+  assert.equal(aanroepen(s, 'tmdb_verborgen').length, 1, 'niet nog eens gevraagd');
 });
 
 test('geschorst: één keer gevraagd, hertekenen als het zo is', async () => {
@@ -142,6 +142,27 @@ test('geschorst: één keer gevraagd, hertekenen als het zo is', async () => {
   assert.equal(herteken, 1);
   assert.equal(M.isGeschorst(() => {}), true);
   assert.equal(aanroepen(s, 'ben_ik_geschorst').length, 1);
+});
+
+test('geschorst en daarna opgeheven, terwijl de app open bleef: de melding verdwijnt, en intussen knippert er niets (keuring van 29 december 2026, 100)', async () => {
+  let is = true, keer = 0, n = 0; const h = () => { n++ };
+  opnieuw(); zetClientVoorTest({ rpc: async naam => { if (naam === 'ben_ik_geschorst') keer++; return { data: is, error: null } } });
+  M.isGeschorst(h); await wacht(); assert.deepEqual([M.isGeschorst(h), n, keer], [true, 1, 1]);
+  is = false; M.isGeschorst(h); await wacht(); assert.deepEqual([M.isGeschorst(h), keer], [true, 1], 'niet bij elke keer tekenen vragen');
+  const was = M.NOG_EENS.ms; M.NOG_EENS.ms = 0; assert.equal(M.isGeschorst(h), true, 'tot het antwoord er is, blijft de melding staan'); await wacht(); M.NOG_EENS.ms = was;
+  assert.deepEqual([M.isGeschorst(h), n, keer], [false, 2, 2], 'en dan is hij weg, met één keer opnieuw tekenen');
+});
+
+test('een TMDB-review die beheer verborg, is ook weg voor wie rondkijkt zonder account (keuring van 29 december 2026, 103)', async () => {
+  opnieuw(); mem.delete('kb-account'); const gevraagd = [];
+  zetClientVoorTest({
+    rpc: async () => ({ data: null, error: { code: '42501', message: 'permission denied' } }),
+    from: tabel => ({ select: kol => ({ in: async (k, ids) => { gevraagd.push([tabel, kol, k]); return { data: ids.filter(i => i[0] === 'b').map(review => ({ review })), error: null } } }) })
+  });
+  const ids = ['b'.repeat(24), 'c'.repeat(24)]; let n = 0;
+  assert.deepEqual([...M.tmdbVerborgen(ids, () => { n++ })], []); await wacht();
+  assert.deepEqual([n, [...M.tmdbVerborgen(ids, () => {})]], [1, ['b'.repeat(24)]]); assert.deepEqual(gevraagd, [['tmdb_verborgen', 'review', 'review']]);
+  mem.set('kb-account', JSON.stringify({ id: 'acc-a' }));
 });
 
 test('geschorst en beheerder: na een fout (offline) later opnieuw gevraagd, niet bij elke keer tekenen', async () => {

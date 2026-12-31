@@ -1,12 +1,12 @@
 // Een nagebootste server voor het makersscherm: de tabellen makers, makers_items, maker_vragen en maker_weken, en de bak 'ontdek'. Hij bewaakt dezelfde
-// regels als de echte (migratie 25 en 26), zodat een test valt over wat de database ook zou weigeren. Voor de tests (als fetch van supabase-js) en voor
+// regels als de echte (migratie 25, 26 en 56), zodat een test valt over wat de database ook zou weigeren. Voor de tests (als fetch van supabase-js) en voor
 // de browserproef tools/rooktest/makers.mjs.
 const SLEUTELS = { makers: ['id'], makers_items: ['id'], maker_vragen: ['maker_id', 'nr'], maker_weken: ['maandag'] };
 const PAD = /^[a-z0-9][a-z0-9/_-]*\.(webp|jpg|png)$/, LINK = /^https:\/\/\S+$/, mag = (x, regel) => x == null || regel.test(x), kort = (x, n) => x == null || [...x].length <= n;
 const REGELS = {
   makers: r => r.voornaam && r.achternaam && r.toestemming_op && kort(r.voornaam, 40) && kort(r.achternaam, 60) && kort(r.woonplaats, 60) && kort(r.citaat_nl, 240) && kort(r.over_nl, 400) && mag(r.foto, PAD) && mag(r.foto_klein, PAD) && mag(r.link, LINK)
     && (r.leeftijd == null || (r.leeftijd >= 16 && r.leeftijd <= 120)) && (!r.gepubliceerd || (r.foto && r.citaat_nl)),
-  makers_items: (r, t) => r.titel && r.toestemming_op && t.makers.some(m => m.id === r.maker_id) && mag(r.beeld, PAD) && mag(r.link, LINK) && kort(r.titel, 100) && kort(r.zin_nl, 200) && (r.minuten == null || (r.minuten >= 1 && r.minuten <= 600)) && (!r.gepubliceerd || (r.beeld && r.minuten)),
+  makers_items: (r, t) => r.toestemming_op && t.makers.some(m => m.id === r.maker_id) && mag(r.beeld, PAD) && mag(r.link, LINK) && kort(r.titel, 100) && kort(r.zin_nl, 200) && (r.minuten == null || (r.minuten >= 1 && r.minuten <= 600)) && (!r.gepubliceerd || (r.titel && r.beeld && r.minuten)),
   maker_vragen: (r, t) => r.nr >= 1 && r.nr <= 3 && r.vraag_nl && r.antwoord_nl && t.makers.some(m => m.id === r.maker_id),
   maker_weken: (r, t) => new Date(r.maandag + 'T12:00:00Z').getUTCDay() === 1 && t.makers.some(m => m.id === r.maker_id)
 };

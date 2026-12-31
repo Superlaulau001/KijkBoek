@@ -8,7 +8,7 @@
 -- Draaien: node tools/db-lokaal.mjs <map> groepen; na akkoord npm run db:test. Eén transactie met rollback.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(138);
+select plan(139);
 
 create function pg_temp.nr(n int) returns uuid language sql immutable as $$ select ('a0000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
 create function pg_temp.als(n int) returns void language sql as $$
@@ -207,6 +207,7 @@ set local role authenticated;
 select ok(public.haal_weg(pg_temp.film(), 'dirk_groep'), 'de beheerder haalt iemand weg');
 select is(case when (select kan from rt) then pg_temp.seintjes('groep') else '12345' end, '12345', 'iedereen krijgt een seintje, ook wie eruit is');
 select pg_temp.als(4);
+select is((select string_agg(distinct aan, ',') from public.mijn_berichten()), 'Groep', 'wie eruit is, leest in zijn download ook niet hoe de groep nu heet');
 select is((select count(*)::int from public.gesprekken()), 0, 'daarna ziet hij de groep niet meer');
 select throws_ok($$ select * from public.berichten(pg_temp.film()) $$, 'P0001', 'niet-gevonden', 'en de berichten ook niet');
 

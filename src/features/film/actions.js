@@ -111,7 +111,7 @@ opAchtergrond(() => { const c = straks?.c; if (c && automatisch(c)) nuBewaren(no
 // Openbare review of alleen voor mij (S4). Openbaar zonder profiel: eerst een gebruikersnaam kiezen (sheet profielMaken);
 // terug op het filmscherm bewaart naProfiel() de keuze. Bestaat de review al, dan meteen bewaren.
 function zetKeuze(c, open) {
-  c.openbaar = open; drawKeep();
+  c.openbaar = open; c.gekozen = true; drawKeep();
   if (c.rev.trim()) bewaarStraks(c, open ? 'openbaar' : 'prive', 0);
 }
 registerAttrs({

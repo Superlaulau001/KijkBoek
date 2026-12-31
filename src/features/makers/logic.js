@@ -84,7 +84,7 @@ export const kanLater = m => !m.opOntdek && !klopt(m) && !mist(m).some(k => ['to
 export function voorServer(m) {
   const leeg = (o, velden) => Object.fromEntries(velden.map(k => [k, schoon(o[k]) || null])), n = v => (schoon(v) ? getal(v) : null);
   return { ...leeg(m, TEKST), id: m.id, leeftijd: n(m.leeftijd), link: maakLink(m.link) || null, foto: m.foto || null, foto_klein: m.foto_klein || null, toestemming_op: m.toestemming_op,
-    film: { ...leeg(m.film, FILMTEKST), id: m.film.id, minuten: n(m.film.minuten), beeld: m.film.beeld || null, link: m.film.link || null },
+    film: { ...leeg(m.film, FILMTEKST), id: m.film.id, minuten: n(m.film.minuten), beeld: m.film.beeld || null, link: m.film.link || null, bestaat: !!m.film.created_at },
     vragen: m.vragen.filter(v => schoon(v.vraag_nl)).map(v => ({ ...leeg(v, VRAAGTEKST), tmdb_id: v.tmdb_id || null })) };
 }
 

@@ -1,7 +1,8 @@
--- Migratie 54 (keuring van 29 december 2026, nummer 25 en 27): wat je in een oud gesprek nog van de ander ziet.
+-- Migratie 54 (keuring van 29 december 2026, nummer 25, 27 en 66): wat je in een oud gesprek nog van de ander ziet.
 -- 1. Blokkeerde iemand jou, dan blijft jullie gesprek staan, maar je ziet niet meer hoe diegene heet: daar staat 'Verwijderd account', zoals het in een groep al ging. De
 --    berichten blijven: die had je al. 'Gelezen' zie je allebei niet meer. Ook in je eigen lijst met geblokkeerden en in 'Mijn gegevens downloaden' geen nieuwe naam.
 -- 2. Is iemand geschorst, dan zie je in jullie gesprek ook zijn berichten niet meer. Wat je zelf schreef, blijft. Heft beheer de schorsing op, dan is alles terug.
+-- 3. Zit je niet meer in een groep, dan staat in 'Mijn gegevens downloaden' bij jouw berichten 'Groep', en niet hoe die groep later is gaan heten (nummer 66).
 -- De app toont een ander zonder naam en een verborgen bericht al langer goed: oude versies kunnen hier dus ook mee omgaan.
 
 -- ---------- 1. van wie je de naam niet ziet ----------
@@ -151,7 +152,8 @@ begin
   select coalesce(pg_catalog.array_agg(x), '{}') into naamloos from intern.naamloos_voor(wie) x;
   return query
     select b.id, b.volgnr, b.gesprek_id,
-           case g.soort when 'groep' then g.naam when 'quiz' then 'Filmquiz' when 'fillem' then 'Fillem'
+           case g.soort when 'groep' then case when exists (select 1 from intern.gesprek_leden l where l.gesprek_id = g.id and l.user_id = wie) then g.naam else 'Groep' end
+                        when 'quiz' then 'Filmquiz' when 'fillem' then 'Fillem'
                         else (select p.gebruikersnaam::text from public.profielen p where p.user_id = intern.ander_in(g.id, wie) and not (p.user_id = any (naamloos))) end,
            b.tekst, b.film_id, b.created_at, b.verwijderd_at is not null
     from intern.berichten b

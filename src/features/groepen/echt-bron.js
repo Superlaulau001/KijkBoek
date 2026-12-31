@@ -109,7 +109,7 @@ const gezichten = x => (x.gezichten || []).map(p => (jijBent(p.gebruikersnaam) ?
 /** x = een rij uit de lijst met gesprekken. → Groep */
 export function groepVan(x) {
   const g = van(x.id), leden = g.leden ? g.leden.map(lid) : gezichten(x), film = g.laatste;
-  return { id: x.id, naam: x.naam, leden, aantal: g.leden ? leden.length : x.leden, beheerder: !!g.leden?.some(p => p.relatie === 'jezelf' && p.rol === 'beheerder'),
+  return { id: x.id, naam: x.naam, leden, aantal: g.leden ? leden.length : x.leden, beheerder: !!g.leden?.some(p => p.relatie === 'jezelf' && p.rol === 'beheerder'), mijnNaam: !!g.leden?.some(p => p.naam_zelf),
     laatste: film ? item(g, film) : null, ongelezen: x.ongelezen, gedempt: x.gedempt, gesprek: x.id };
 }
 const rijen = () => C.gesprekkenStand().lijst.filter(x => x.soort === 'groep');

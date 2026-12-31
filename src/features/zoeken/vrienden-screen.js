@@ -17,7 +17,7 @@ function gevonden(q) {
   const eigen = zoekMensen(bron().vrienden().lijst, q), z = bron().anderen(), n = eigen.length + z.lijst.length, bezig = z.stand === 'bezig';
   const jouw = mensen(t('vrienden.echt.jeVrienden'), eigen, mensRij);
   if (z.stand === 'leeg' || z.stand === 'kort') return { html: jouw + zin(tw('meer')), zeg: eigen.length ? t('zoeken.gevonden', { n }) : tw('meer') };
-  if (z.stand === 'fout') return { html: jouw + melding(laadFout(z.fout), 'zoekopnieuw'), zeg: laadFout(z.fout) };
+  if (z.stand === 'fout') { const vol = z.fout === 'te-veel-gezocht', zeg = laadFout(z.fout); return { html: jouw + melding(zeg, !vol && 'zoekopnieuw') + (vol ? code() : ''), zeg } }   // nog eens proberen helpt vandaag niet, een code wel
   const ander = mensen(t('chat.andereMensen'), z.lijst, metKnop);
   if (bezig) return { html: jouw + (ander || (jouw ? '' : zin(t('vrienden.echt.zoek.bezig')))), bezig };   // het balkje in het veld loopt ook
   if (n) return { html: jouw + ander, zeg: t('zoeken.gevonden', { n }) };

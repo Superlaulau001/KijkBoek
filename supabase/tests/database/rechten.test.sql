@@ -42,8 +42,8 @@ select is((select array_agg(distinct p.proname::text) from pg_proc p join pg_nam
 select is((select array_agg(c.oid::regclass::text) from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname in ('intern', 'public') and c.relkind in ('r', 'p') and not c.relrowsecurity
     and not exists (select 1 from pg_depend d where d.classid = 'pg_class'::regclass and d.objid = c.oid and d.deptype = 'e')), null, 'elke tabel heeft RLS aan');
-select is(pg_temp.tabellen('anon', 'intern') || pg_temp.tabellen('authenticated', 'intern') || pg_temp.tabellen('anon', 'public'), array['app_vlaggen'],
-  'zonder account is alleen app_vlaggen te lezen, en de tabellen in intern zijn voor niemand');
+select is(pg_temp.tabellen('anon', 'intern') || pg_temp.tabellen('authenticated', 'intern') || pg_temp.tabellen('anon', 'public'), array['app_vlaggen', 'tmdb_verborgen'],
+  'zonder account zijn alleen app_vlaggen en tmdb_verborgen te lezen, en de tabellen in intern zijn voor niemand');
 select ok(not has_table_privilege('anon', 'public.app_vlaggen', 'insert') and not has_table_privilege('anon', 'public.app_vlaggen', 'update')
   and not has_table_privilege('anon', 'public.app_vlaggen', 'delete') and not has_table_privilege('authenticated', 'public.app_vlaggen', 'update'), 'en die alleen lezen');
 

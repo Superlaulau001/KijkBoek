@@ -57,5 +57,5 @@ export function drawGroepMenu(d) {
     <div class="ndoen">${doeRij('sociaal', 'data-act="groepLeden"', tk('leden'), `<span class="naantal">${g.leden.length}</span>${svg('chev', 2.2)}`)}
       ${doeRij('groepplus', 'data-act="groepPlus"', tk('iemandErbij'))}${g.beheerder && !d.hernoem ? doeRij('pen', 'data-act="groepNaam"', tk('wijzig')) : ''}
       ${doeRij('quote', `data-act="groepDemp" role="switch" aria-checked="${!!g.gedempt}"`, tk('demp'), `<i class="gvink">${svg('check', 3)}</i>`)}</div>
-    ${d.zeker ? `<p class="small">${tk('verlaatUitleg')}</p><div class="acts">${button({ label: tk('verlaatJa'), act: 'groepVerlaat', variant: 'dng' })}</div>` : `<div class="acts">${button({ label: tk('verlaat'), act: 'groepVerlaat', variant: 'dng' })}${bron().voorbeeld ? '' : meldKnop({ soort: 'groep', doel: g.id, klasse: 'btn' })}</div>`}</div>`, { kaal: true, tabs: true, smal: true });
+    ${d.zeker ? `<p class="small">${tk('verlaatUitleg')}</p><div class="acts">${button({ label: tk('verlaatJa'), act: 'groepVerlaat', variant: 'dng' })}</div>` : `<div class="acts">${button({ label: tk('verlaat'), act: 'groepVerlaat', variant: 'dng' })}${bron().voorbeeld || g.mijnNaam ? '' : meldKnop({ soort: 'groep', doel: g.id, klasse: 'btn' })}</div>`}</div>`, { kaal: true, tabs: true, smal: true });
 }

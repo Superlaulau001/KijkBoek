@@ -43,10 +43,11 @@ export const toonOpenbaar = c => (profielBekend() ? heeftProfiel() && (c.openbaa
 
 /**
  * Wat er bij het bewaren in de kijkbeurt komt: {openbaar, openbaarGekozen} of {} (reviews uit of geen tekst).
- * openbaarGekozen: deze review heeft een eigen keuze, dus de eenmalige vraag laat hem met rust.
+ * openbaarGekozen: deze review heeft een eigen keuze, dus de eenmalige vraag laat hem met rust. Pas je een oude review aan zonder op openbaar of privé te
+ * tikken (c.gekozen), dan is dat geen keuze: de vraag gaat er straks nog over.
  */
 export function keuzeVelden(c) {
-  if (!reviewsAan() || !String(c.rev || '').trim()) return {};
+  if (!reviewsAan() || !String(c.rev || '').trim() || (oud(c.log) && !c.openbaar && !c.gekozen)) return {};
   if (!profielBekend() && c.openbaar === undefined) return { openbaar: false };   // je kon nog niet kiezen: voorlopig privé, en de vraag komt later nog
   return { openbaar: toonOpenbaar(c), openbaarGekozen: true };
 }

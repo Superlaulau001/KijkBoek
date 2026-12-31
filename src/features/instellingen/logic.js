@@ -8,7 +8,7 @@ import { cacheSet } from '../../core/cache.js';
 import { screenInfo } from '../../core/viewport.js';
 import { getSetting, setSetting, regio } from '../../core/settings.js';
 import { bezigMet } from '../../core/rust.js';
-import { t, deviceLang, locale, landNaam } from '../../core/i18n/index.js';
+import { t, deviceLang, landNaam } from '../../core/i18n/index.js';
 
 const parts = { rijen: [], acties: [], over: [] };
 /**
@@ -83,7 +83,7 @@ export function laadDiensten({ klaar, fout }) {
   if (!laden) {
     laden = true;
     // niet uit het korte geheugen van TMDB: 'Opnieuw' vraagt het dan echt opnieuw
-    tmdb('/watch/providers/movie', { watch_region: tmdbRegion(), language: locale() }, { geheugen: false }).then(j => {
+    tmdb('/watch/providers/movie', { watch_region: tmdbRegion() }, { geheugen: false }).then(j => {
       const l = (j.results || []).map(p => [p.provider_id, p.provider_name, p.logo_path, (p.display_priorities || {})[tmdbRegion()] ?? p.display_priority ?? 99]).sort((a, b) => a[3] - b[3]).slice(0, 32);
       // Een lege lijst (dat gaf TMDB op 25 december 2026 voor Nederland), of een lijst die niet op het toestel past, is ook mislukt. Anders is er na klaar() nog
       // steeds niets, vraagt het scherm hem bij het tekenen meteen weer, en staat de app stil.

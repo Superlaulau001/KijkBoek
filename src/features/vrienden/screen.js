@@ -28,8 +28,8 @@ const knoppenRij = (lijst, open) => `${titel(open)}<div class="vdelen hscroll" r
 const metToevoegen = () => titel(EERSTE_DEEL, `<button data-act="${toevoegActie()}" aria-label="${tk('toevoegen')}">${svg('ikplus', 2.1)}</button>`);
 
 /** Smalle meldingen onder de knoppen, in elk deel: je account is geschorst, bijwerken lukte niet, de vraag over je oude reviews. */
-const meldingen = s => (isGeschorst(() => buildTab('sociaal')) ? geschorstMelding() : '')
-  + (s.fout ? `<div class="vmeld" role="status"><span>${tk('fout.' + s.fout)}</span><button data-act="vriendenOpnieuw">${tk('opnieuw')}</button></div>` : '') + vraagKaart();
+const meldingen = s => { const dicht = isGeschorst(() => buildTab('sociaal')); return (dicht ? geschorstMelding() : '')
+  + (s.fout ? `<div class="vmeld" role="status"><span>${tk('fout.' + s.fout)}</span><button data-act="vriendenOpnieuw">${tk('opnieuw')}</button></div>` : '') + (dicht ? '' : vraagKaart()) };   // geschorst: niemand ziet je reviews, dus die vraag kan wachten
 
 /** Op een laptop staan je gesprekken en groepen links, en wat je kiest rechts (naast.js). Is er niets open, dan staat daar wat je kunt doen. */
 const KIES = { chat: () => bron().gesprekken().lijst?.length, nieuw: () => bron().gesprekken().lijst?.some(bovenaan), groepen: () => bron().groepen().lijst?.length };

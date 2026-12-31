@@ -11,10 +11,10 @@ import { meldenAan, REDENEN, MAX_TOELICHTING } from './logic.js';
 
 const tk = (k, v) => t('melden.' + k, v);
 const FOUTEN = ['kies-reden', 'te-lang', 'niet-gevonden', 'jezelf', 'te-veel-vandaag', 'geschorst', 'offline'];
-export const foutTekst = f => tk('fout.' + (FOUTEN.includes(f) ? f : 'anders'));
+export const foutTekst = (f, soort) => tk('fout.' + (f === 'jezelf' && soort === 'groep' ? 'jezelfGroep' : FOUTEN.includes(f) ? f : 'anders'));
 
 /**
- * Een kleine knop 'Melden' (leeg als melden uit staat). soort: review | bericht | profiel | tmdb_review | lijst; doel: het id
+ * Een kleine knop 'Melden' (leeg als melden uit staat). soort: review | bericht | profiel | tmdb_review | lijst | groep; doel: het id
  * (bij een profiel de gebruikersnaam); wie: gebruikersnaam van de schrijver (voor 'ook blokkeren'); naam: hoe die op het scherm heette; filmId: bij TMDB.
  */
 export function meldKnop({ soort, doel, wie = null, naam = null, filmId = null, klasse = 'linkbtn' }) {
@@ -38,7 +38,7 @@ export function drawMelden(desc) {
   const naam = desc.naam || (desc.wie && '@' + desc.wie), kop = `<h3 class="mq">${tk('titel.' + desc.soort)}</h3>${naam ? `<div class="sub">${esc(naam)}</div>` : ''}`;
   if (desc.klaar) {
     const blok = desc.wie && desc.soort !== 'tmdb_review' ? button({ label: tk('blokkeer', { naam: desc.naam ? roepnaam(desc.naam) : naam }), act: 'meldBlokkeer', variant: 'dng' }) : '';
-    openSheet(`${kop}<div class="empty" role="status"><b>${tk(desc.nieuw === false ? 'al' : 'klaar')}</b>${desc.nieuw === false ? '' : tk('klaarUitleg')}</div>
+    openSheet(`${kop}<div class="empty" role="status"><b>${tk(desc.nieuw === false ? 'al' : 'klaar')}</b>${desc.nieuw === false ? '' : tk(desc.soort === 'tmdb_review' ? 'klaarUitlegTmdb' : 'klaarUitleg')}</div>
       <div class="acts">${blok}${button({ label: tk('sluit'), act: 'meldKlaar', variant: 'pri' })}</div>`);
     return;
   }
@@ -50,7 +50,7 @@ export function drawMelden(desc) {
     <div class="md-redenen" role="group" aria-labelledby="md-kies">${redenen}</div>
     <label class="small" for="meld-toel">${tk('toelichting')}</label>
     <textarea class="field" id="meld-toel" rows="3" maxlength="${MAX_TOELICHTING}">${esc(desc.toel || '')}</textarea>
-    ${desc.fout ? `<p class="small md-fout" role="alert">${foutTekst(desc.fout)}</p>` : ''}
+    ${desc.fout ? `<p class="small md-fout" role="alert">${foutTekst(desc.fout, desc.soort)}</p>` : ''}
     <div class="acts">${button({ label: desc.bezig ? tk('bezig') : tk('verstuur'), act: 'meldVerstuur', variant: 'pri', attrs: uit })}</div>
     <p class="small">${uitleg}</p>`);
 }

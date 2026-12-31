@@ -39,6 +39,18 @@ test('een concept zonder film kan ook; een vraag weghalen haalt hem ook op de se
   await bewaarMaker({ ...m, vragen: [vraag(3)] }, bron); assert.deepEqual(s.t.maker_vragen.map(v => [v.nr, v.vraag_nl]), [[1, 'Vraag 3']]);
 });
 
+test('een film zonder titel blijft bewaard voor later, en kan zo niet op Ontdek (keuring 29 december 2026, nummer 120)', async () => {
+  const { s, bron } = opstelling(), id = crypto.randomUUID(), m = maker({ film: { id, titel: null, minuten: 14, zin_nl: 'Over een frietkraam.', beeld: 'films/c.jpg' } });
+  assert.deepEqual(await bewaarMaker(m, bron), { ok: true }); const { film } = (await haalMakers(bron)).makers[0];
+  assert.deepEqual([film.id, film.titel, film.minuten, film.zin_nl, film.beeld], [id, null, 14, 'Over een frietkraam.', 'films/c.jpg']); assert.deepEqual(await plaatsMaker(m, bron), { fout: 'ongeldig' }); assert.deepEqual(s.zichtbaar(), []);
+  assert.deepEqual(await bewaarMaker({ ...m, film: { ...m.film, titel: 'Frituur' } }, bron), { ok: true }); assert.deepEqual(await plaatsMaker(m, bron), { ok: true }); assert.deepEqual(s.zichtbaar(), ['Yara']);
+});
+
+test('haal je de titel weer weg, dan is hij weg, ook als er verder niets is ingevuld', async () => {
+  const { bron } = opstelling(), film = { id: crypto.randomUUID(), titel: 'Werktitel' }, m = maker({ film }); await bewaarMaker(m, bron); assert.equal((await haalMakers(bron)).makers[0].film.titel, 'Werktitel');
+  await bewaarMaker({ ...m, film: { ...film, titel: null, bestaat: true } }, bron); assert.equal((await haalMakers(bron)).makers[0].film.titel, null);
+});
+
 test('maker van de week: kiezen, een ander kiezen en leegmaken', async () => {
   const { s, bron } = opstelling(), a = maker(), b = maker({ voornaam: 'Bo' }); await bewaarMaker(a, bron); await bewaarMaker(b, bron);
   await zetWeek('2026-12-28', a.id, bron); await zetWeek('2026-12-28', b.id, bron); await zetWeek('2026-12-21', a.id, bron);

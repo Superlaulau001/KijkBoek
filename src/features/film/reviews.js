@@ -88,7 +88,8 @@ export function drawReviews(desc) {
   if (!eigen.length && !gebruikers.length && !tmdbItems.length && !(st && st.items.length && st.page < st.pages)) {
     if (laden) { desc.wasLoading = true; openScherm(head, '<div class="revs">' + skelet(3) + '</div>', { smal: true }); return }
     if (fout) { openScherm(head, `<div class="empty storing">${mascotte({ staat: 'verdrietig' })}<b>${t('film.revFout')}</b>${t('film.revFoutUitleg')}${button({ label: t('ui.opnieuwProberen'), act: 'revnog', variant: 'pri' })}</div>`, { smal: true }); return }
-    openScherm(head, `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('film.revGeen')}</b>${t(g ? 'film.revGeenNiemand' : 'film.revGeenUitleg')}</div>`, { smal: true }); return;
+    const [kop, uitleg] = weg.size ? ['revVerborgen', 'revVerborgenUitleg'] : ['revGeen', g ? 'revGeenNiemand' : 'revGeenUitleg'];   // er was er wel een, maar jij of beheer verborg hem
+    openScherm(head, `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${t('film.' + kop)}</b>${t('film.' + uitleg)}</div>`, { smal: true }); return;
   }
   const fade = desc.wasLoading; desc.wasLoading = false;
   const lijst = samenvoegen({ eigen, gebruikers, tmdb: tmdbItems });

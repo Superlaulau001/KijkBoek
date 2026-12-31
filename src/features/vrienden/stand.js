@@ -3,7 +3,7 @@ import { t } from '../../core/i18n/index.js';
 import { button } from '../../ui/button.js';
 import { mascotte } from '../../ui/mascotte.js';
 
-const LAADFOUTEN = ['offline', 'server', 'niet-beschikbaar', 'geen-profiel'];
+const LAADFOUTEN = ['offline', 'server', 'niet-beschikbaar', 'geen-profiel', 'te-veel-gezocht'];
 /** Waarom ophalen (of weghalen) niet lukte, in een zin. */
 export const laadFout = f => t('vrienden.echt.fout.' + (LAADFOUTEN.includes(f) ? f : 'onbekend'));
 

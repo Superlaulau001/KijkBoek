@@ -1,7 +1,7 @@
 // Samen en wat erachter zit: iemand anders kiezen, meevragen, alles bekijken, en het menu van een persoon.
 import { registerSheet } from '../../core/router.js';
 import { registerActions, registerAttrs, zeker } from '../../core/actions.js';
-import { show, back, belowTop, closeSheet, topS, keepTop, registerSheetRefresh } from '../../core/sheets.js';
+import { show, closeSheet, topS, keepTop, registerSheetRefresh, stapel, zetStapel } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
 import { feedback } from '../../core/feedback/index.js';
 import { t } from '../../core/i18n/index.js';
@@ -15,18 +15,19 @@ registerSheet('vanVriend', drawVanVriend); registerSheet('persoonMenu', drawPers
 registerSheetRefresh('vanVriend', keepTop);
 
 const open = k => { const d = topS(); return d && d.k === k ? d : null };
-/** Gaat het bovenste venster over deze persoon? */
-const over = id => { const d = topS(); return d?.naam === id && ['persoonMenu', 'vriend', 'vanVriend', 'lijstVan'].includes(d.k) };
-/** Kwam je uit een groep (via Melden)? Daar zitten nog anderen in, dus daar ga je naar terug. */
-const uitGroep = () => { const o = belowTop(); return o?.k === 'gesprek' && !!bron().gesprek(o.id).info?.groep };
-/** Eerste tik: uitleg en 'Ja, …'; tweede tik: echt doen. Daarna is deze persoon weg, dus alles dicht (tenzij je intussen ergens anders bent). */
+/** Gaat dit venster over deze persoon? Een gesprek met een groep niet: daar zitten nog anderen in. */
+const over = (d, id) => (d.k === 'gesprek' ? bron().gesprek(d.id).info?.met?.id === id : d.naam === id && ['persoonMenu', 'vriend', 'vanVriend', 'lijstVan'].includes(d.k));
+/** Eerste tik: uitleg en 'Ja, …'; tweede tik: echt doen. Daarna is deze persoon weg, dus wat over hem ging gaat dicht. Je komt terug waar je was: bij de reviews
+ *  van een film, of in jullie groep. Is er niets anders, dan alles dicht. Ben je intussen ergens anders, dan blijf je daar. */
 async function zekerEnDoe(soort, doe, klaarTekst) {
   const d = open('persoonMenu'); if (!d || d.bezig) return;
   if (!zeker(d, 'bevestig', soort)) { keepTop(); return }
   const naam = bron().persoon(d.naam)?.naam || d.naam;
+  const weg = stapel().filter(x => over(x, d.naam));   // vooraf: straks weet de app van jullie gesprek misschien niet meer met wie het was
   d.bezig = true; const r = await doe(d.naam); d.bezig = false;
   if (r.fout) { d.bevestig = null; feedback('fout'); toast(t('vrienden.echt.fout.' + r.fout)); if (topS() === d) keepTop(); return }
-  toast(t('vrienden.echt.klaar.' + klaarTekst, { naam })); if (over(d.naam)) uitGroep() ? back() : closeSheet();
+  toast(t('vrienden.echt.klaar.' + klaarTekst, { naam }));
+  if (weg.includes(topS())) { const rest = stapel().filter(x => !weg.includes(x)); if (rest.length) zetStapel(rest); else closeSheet() }
 }
 
 registerAttrs({

@@ -42,10 +42,10 @@ export const mijnModeratie = bron => veilig(async c => ({ ok: true, moderatie: o
 /** Is mijn account geschorst? → {ok, geschorst} of {fout} */
 export const benIkGeschorst = () => veilig(async c => ({ ok: true, geschorst: of(await c.rpc('ben_ik_geschorst')) === true }));
 
-/** Welke van deze TMDB-reviews heeft de beheerder verborgen? ids: hooguit 100. → {ok, ids: Set} of {fout} */
+/** Welke van deze TMDB-reviews heeft de beheerder verborgen? Uit een lijst die iedereen mag lezen, ook zonder account (migratie 56). ids: hooguit 100. → {ok, ids: Set} of {fout} */
 export const verborgenTmdbReviews = ids => veilig(async c => {
   if (!ids.length) return { ok: true, ids: new Set() };
-  return { ok: true, ids: new Set(of(await c.rpc('verborgen_tmdb_reviews', { ids: ids.slice(0, 100) })) || []) };
+  return { ok: true, ids: new Set((of(await c.from('tmdb_verborgen').select('review').in('review', ids.slice(0, 100))) || []).map(r => r.review)) };
 });
 
 // ---------- beheer (de server controleert elke keer of je beheerder bent) ----------

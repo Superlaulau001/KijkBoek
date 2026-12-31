@@ -2,14 +2,14 @@
 // opgehaalde lijsten staan in het geheugen (per account). Je vrienden blijven ook op het toestel, voor als er geen verbinding is (bewaard.js). Anderen zijn er alleen als gebruikersnaam
 // en weergavenaam; user_id's van anderen krijgt de app nooit.
 // Alle functies geven {ok:true, ...} of {fout:'<soort>'}. Soorten van de server: geen-profiel, niet-gevonden, jezelf,
-// geblokkeerd, te-veel-vandaag, te-veel-open, geen-verzoek, al-vrienden, naam-of-code, geschorst. Verder: lijst-oud (er viel niets te doen: onze lijst loopt achter),
+// geblokkeerd, te-veel-vandaag, te-veel-open, te-veel-gezocht (300 keer per dag), geen-verzoek, al-vrienden, naam-of-code, geschorst. Verder: lijst-oud (er viel niets te doen: onze lijst loopt achter),
 // niet-beschikbaar, offline, server, onbekend.
 import { onthoudenAccount } from '../auth/index.js';
 import { bewaar, bewaard } from './bewaard.js';
 import { normaliseerNaam, leesCode } from './naam.js';
 import { of, veilig as veiligMet } from './rpc.js';
 
-const VAN_SERVER = new Set(['geen-profiel', 'niet-gevonden', 'jezelf', 'geblokkeerd', 'te-veel-vandaag', 'te-veel-open', 'geen-verzoek', 'al-vrienden', 'naam-of-code', 'geschorst']);
+const VAN_SERVER = new Set(['geen-profiel', 'niet-gevonden', 'jezelf', 'geblokkeerd', 'te-veel-vandaag', 'te-veel-open', 'te-veel-gezocht', 'geen-verzoek', 'al-vrienden', 'naam-of-code', 'geschorst']);
 const veilig = (fn, bron) => veiligMet(fn, VAN_SERVER, bron);
 
 /** Een persoon in de lijst: status 'vrienden', 'binnen' (verzoek aan jou) of 'verstuurd' (verzoek van jou). */

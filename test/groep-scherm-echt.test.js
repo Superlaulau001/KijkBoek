@@ -10,7 +10,7 @@ Object.assign(flags, { accounts: true, vrienden: true, chat: true, groepen: true
 const { back, beeld, closeSheet, druk, rust, show, tekst, tikOp, topS, typ } = await import('./hulp/groepscherm.js');
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js'), { laadProfiel } = await import('../src/core/gedeeld/profiel.js');
 const { addTexts } = await import('../src/core/i18n/index.js');
-for (const f of ['chat', 'vrienden']) addTexts('nl', (await import(`../src/features/${f}/nl.json`, { with: { type: 'json' } })).default, f);   // niet hun index.js: die gaat live, en dan stopt de test niet
+for (const f of ['chat', 'vrienden', 'melden']) addTexts('nl', (await import(`../src/features/${f}/nl.json`, { with: { type: 'json' } })).default, f);   // niet hun index.js: die gaat live, en dan stopt de test niet
 await import('../src/features/groepen/index.js'); await import('../src/features/chat/gesprek-actions.js'); await import('../src/features/vrienden/echt-actions.js');
 const B = await import('../src/features/vrienden/echt-bron.js'), C = await import('../src/features/chat/logic.js'), { vergeetEcht } = await import('../src/features/vrienden/echt-logic.js');
 const V = await import('../src/core/gedeeld/vrienden.js'), vergeetVrienden = () => { V.vergeetVrienden(); vergeetEcht(); leegToestel() };
@@ -23,11 +23,11 @@ const server = {
   vrienden: () => ['milan', 'wout', 'vera'].map(n => ({ ...m(n), status: 'vrienden', sinds: DAG })), mijn_groepen: () => [], berichten: () => [], gelezen: () => true, groepen_laatste: () => [],
   gesprekken: () => [...groepen].filter(([, x]) => x.leden.includes('anna')).map(([id, x]) => ({ id, soort: 'groep', naam: x.naam, gebruikersnaam: null, weergavenaam: null, kan_sturen: true, ongelezen: 0, gelezen_tot: 0, laatste_volgnr: null,
     laatste_moment: DAG, leden: x.leden.length, gezichten: x.leden.map(m), gedempt: false })),
-  groep_leden: a => zie(a.gesprek)?.leden.map(n => ({ ...m(n), rol: n === 'anna' ? 'beheerder' : 'lid', relatie: n === 'anna' ? 'jezelf' : 'vrienden', films_zichtbaar: true, goud: false })) || nee('niet-gevonden'),
+  groep_leden: a => zie(a.gesprek)?.leden.map(n => ({ ...m(n), rol: n === 'anna' ? 'beheerder' : 'lid', relatie: n === 'anna' ? 'jezelf' : 'vrienden', films_zichtbaar: true, goud: false, naam_zelf: n === 'anna' && zie(a.gesprek).door === 'anna' })) || nee('niet-gevonden'),
   groep_zaal: () => [{ ...m('milan'), id: 'k1', moment: DAG, film_key: 'm1', film_id: 1, custom: false, t: null, r: 80, d: '2026-12-20', rev: null }],
   groep_activiteit: a => (a.voor_id ? gedaan.slice(gedaan.findIndex(x => x.id === a.voor_id) + 1) : gedaan).slice(0, a.aantal),
-  maak_groep(a) { if (!groepen.has(a.id)) groepen.set(a.id, { naam: a.naam, leden: ['anna', ...a.leden] }); return a.id },   // hetzelfde nummer nog eens: de groep zoals hij is, net als intern.maak_groep
-  voeg_toe(a) { const x = zie(a.gesprek); x.leden = [...new Set([...x.leden, ...a.namen])]; return 1 }, haal_weg(a) { const x = zie(a.gesprek); x.leden = x.leden.filter(n => n !== a.naam); return true }, hernoem_groep(a) { zie(a.gesprek).naam = a.naam; return true }
+  maak_groep(a) { if (!groepen.has(a.id)) groepen.set(a.id, { naam: a.naam, door: 'anna', leden: ['anna', ...a.leden] }); return a.id },   // hetzelfde nummer nog eens: de groep zoals hij is, net als intern.maak_groep
+  voeg_toe(a) { const x = zie(a.gesprek); x.leden = [...new Set([...x.leden, ...a.namen])]; return 1 }, haal_weg(a) { const x = zie(a.gesprek); x.leden = x.leden.filter(n => n !== a.naam); return true }, hernoem_groep(a) { Object.assign(zie(a.gesprek), { naam: a.naam, door: 'anna' }); return true }
 };
 const GEEN = { data: null, error: { message: 'TypeError: Failed to fetch' } };
 zetClientVoorTest({
@@ -109,6 +109,12 @@ test('staat op de eerste pagina niets wat je hier ziet, dan is er nog steeds Mee
   const eigen = Array.from({ length: 30 }, (_, i) => ({ ...m('anna'), soort: 'kijklijst', id: 'w' + i, moment: DAG, film_key: 'm' + (100 + i), film_id: 100 + i, custom: false, t: null, r: null, d: null, rev: null }));
   gedaan = [...eigen, { ...m('milan'), soort: 'kijkbeurt', id: 'k1', moment: DAG, film_key: 'm1', film_id: 1, custom: false, t: null, r: 80, d: '2026-12-20', rev: null }]; groepen.set('g1', { naam: 'Filmclub', leden: ['anna', 'milan'] });
   await C.laadGesprekken({ opnieuw: true }); show({ k: 'groep', id: 'g1' }); await rust(200); assert.deepEqual([B.groep('g1').items.length, B.groep('g1').meer], [0, true]); await druk('groepMeer'); await rust(200); assert.match(tekst(), /Milan [^ ]+ .*zag Paddington 2/);
+});
+test('de naam van een groep melden kan alleen als een ander hem gaf (nummer 64)', async t => {
+  flags.melden = true; t.after(() => { flags.melden = false }); const meld = () => /data-meld="groep"/.test(beeld());
+  groepen.set('g1', { naam: 'Filmclub', door: 'milan', leden: ['anna', 'milan'] }).set('g2', { naam: 'Zondag', door: 'anna', leden: ['anna', 'milan'] }); await C.laadGesprekken({ opnieuw: true }); await rust(50);
+  show({ k: 'groepMenu', id: 'g1' }); await rust(200); assert.equal(meld(), true); closeSheet(); show({ k: 'groepMenu', id: 'g2' }); await rust(200); assert.equal(meld(), false, 'je eigen naam');
+  closeSheet(); show({ k: 'groepMenu', id: 'g1' }); await rust(50); await druk('groepNaam'); document.querySelector('#g-hernoem').value = 'Filmclub vrijdag'; await druk('groepHernoem'); await rust(200); assert.equal(groepen.get('g1').door, 'anna'); assert.equal(meld(), false, 'en nu is deze ook van jou');
 });
 /** Een rij in de lijst met vrienden, die los wordt bijgewerkt. */
 async function tikOpLid(naam) { const { handle } = await import('../src/core/actions.js'); assert.ok(wie().includes(`data-lid="${naam}"`)); handle({ dataset: { lid: naam }, getAttribute: () => null }); await rust() }

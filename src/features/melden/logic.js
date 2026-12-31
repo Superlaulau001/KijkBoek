@@ -36,12 +36,12 @@ export async function verstuurMelding({ soort, doel, filmId = null, reden, toeli
 const doorBeheer = new Map();   // review-id → true/false (per sessie; de lijst is klein en verandert zelden)
 let accountVan = null;
 
-/** Welke van deze TMDB-reviews moet weg? Vraagt de server één keer per id; herteken() zodra het antwoord er is. */
+/** Welke van deze TMDB-reviews moet weg? Vraagt de server één keer per id, ook voor wie zonder account rondkijkt; herteken() zodra het antwoord er is. */
 export function tmdbVerborgen(ids, herteken) {
   const acc = onthoudenAccount()?.id ?? null;
   if (acc !== accountVan) { doorBeheer.clear(); accountVan = acc }
   const weg = new Set(ids.filter(id => isVerborgen(id) || doorBeheer.get(id) === true));
-  const vragen = meldenAan() ? ids.filter(id => !doorBeheer.has(id)) : [];
+  const vragen = flags.melden && flags.accounts ? ids.filter(id => !doorBeheer.has(id)) : [];
   if (vragen.length) {
     vragen.forEach(id => doorBeheer.set(id, false));   // niet twee keer vragen
     verborgenTmdbReviews(vragen).then(r => {
@@ -60,26 +60,30 @@ export const verbergTmdb = id => verberg(id);
 // ---------- geschorst ----------
 /** Ging het vragen mis (offline, server even weg), dan vragen we het opnieuw: zodra het internet terug is, of na zoveel ms. */
 export const NA_FOUT = { ms: 60_000 };
-// stand: undefined = nog niet gevraagd, null = bezig, true/false; fout = wanneer het vragen misging (0 = niet)
-let geschorst = { van: null, stand: undefined, fout: 0 };
+/** Ben je geschorst, dan vragen we na zoveel ms of dat nog zo is: heft beheer het op, dan hoort de melding vanzelf te verdwijnen. */
+export const NOG_EENS = { ms: 60_000 };
+// stand: undefined = nog niet gevraagd, true/false; op = wanneer we het hoorden; fout = wanneer het vragen misging (0 = niet)
+const leeg = (van = null) => ({ van, stand: undefined, op: 0, fout: 0, bezig: false });
+let geschorst = leeg();
 opOnline(() => { if (geschorst.fout) geschorst.fout = -Infinity });   // bij de volgende keer tekenen opnieuw vragen
 
-/** Is je account geschorst? Vraagt het één keer per account (na een fout later nog eens); herteken() als het antwoord ja is. */
+/** Is je account geschorst? Vraagt het één keer per account (na een fout, of als het zo is, later nog eens); herteken() als het antwoord iets verandert. */
 export function isGeschorst(herteken) {
   if (!meldenAan()) return false;
-  const acc = onthoudenAccount()?.id ?? null;
-  if (geschorst.van !== acc) geschorst = { van: acc, stand: undefined, fout: 0 };
-  if (geschorst.fout && Date.now() - geschorst.fout >= NA_FOUT.ms) { geschorst.stand = undefined; geschorst.fout = 0 }
-  if (geschorst.stand === undefined) {
-    const mijn = geschorst; mijn.stand = null;
+  const acc = onthoudenAccount()?.id ?? null, voorbij = (sinds, { ms }) => Date.now() - sinds >= ms;
+  if (geschorst.van !== acc) geschorst = leeg(acc);
+  const g = geschorst, was = g.stand === true;
+  if (!g.bezig && (g.fout ? voorbij(g.fout, NA_FOUT) : g.stand === undefined || (was && voorbij(g.op, NOG_EENS)))) {
+    g.bezig = true;
     benIkGeschorst().then(r => {
-      if (geschorst !== mijn) return;
-      if (!r.ok) { mijn.stand = false; mijn.fout = Date.now(); return }
-      mijn.stand = r.geschorst; if (mijn.stand) herteken();
+      g.bezig = false; if (geschorst !== g) return;
+      g.op = Date.now(); g.fout = r.ok ? 0 : g.op;
+      if (r.ok) g.stand = r.geschorst; else g.stand ??= false;   // lukte het vragen niet, dan blijft staan wat we al wisten
+      if (was !== (g.stand === true)) herteken();
     });
   }
-  return geschorst.stand === true;
+  return was;
 }
 
 /** Alleen voor tests. */
-export function vergeetMelden() { doorBeheer.clear(); accountVan = null; geschorst = { van: null, stand: undefined, fout: 0 } }
+export function vergeetMelden() { doorBeheer.clear(); accountVan = null; geschorst = leeg() }

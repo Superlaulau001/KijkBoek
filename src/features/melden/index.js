@@ -42,7 +42,7 @@ registerActions({
     Object.assign(d, { toel: toelichtingTekst(), fout: null, bezig: true }); keepTop();
     const r = await verstuurMelding({ soort: d.soort, doel: d.doel, filmId: d.filmId, reden: d.reden, toelichting: d.toel });
     d.bezig = false;
-    if (topS() !== d) { if (r.fout) { feedback('fout'); toast(foutTekst(r.fout)) } return }   // weggeveegd: dat het niet lukte moet je wel weten
+    if (topS() !== d) { if (r.fout) { feedback('fout'); toast(foutTekst(r.fout, d.soort)) } return }   // weggeveegd: dat het niet lukte moet je wel weten
     if (r.fout) { d.fout = r.fout; feedback('fout'); keepTop(); return }
     Object.assign(d, { klaar: true, nieuw: r.nieuw }); feedback('gemeld'); keepTop();
   },
