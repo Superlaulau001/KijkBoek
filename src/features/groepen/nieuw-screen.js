@@ -23,7 +23,8 @@ const vink = aan => `<i class="gvink">${ringHtml({ maat: 28, dik: 2, af: aan })}
 /** Net aangevinkt of uitgezet: de ring loopt vol en krijgt een vinkje, of weer leeg. */
 export function zetVink(rij, aan) { const ring = rij && $('.bw-ring', rij); if (ring) (aan ? afRing : openRing)(ring, { kort: true }) }
 const naamVeld = (id, waarde) => `<input class="gnaam" id="${id}" type="text" maxlength="${NAAM_MAX}" placeholder="${tk('naam')}" aria-label="${tk('naam')}" value="${esc(waarde || '')}" autocomplete="off" enterkeyhint="done">`;
-const kies = d => { const al = new Set(d.groep ? bron().groep(d.groep).groep?.leden.map(p => p.id) : []); return bron().vrienden().lijst.filter(p => !al.has(p.id)) };
+/** Wie je nu kunt kiezen: je vrienden, en als je iemand toevoegt alleen wie er nog niet in zit. */
+export const kies = d => { const al = new Set(d.groep ? bron().groep(d.groep).groep?.leden.map(p => p.id) : []); return bron().vrienden().lijst.filter(p => !al.has(p.id)) };
 const kan = d => (d.groep ? d.leden.length > 0 : magMaken(d.naam, d.leden));
 /** Wie er nog bij kan; al = wie er een vinkje krijgt. Zijn je vrienden er nog niet, dan staat er waarom: anders lijkt het of je er geen hebt. */
 function wieHtml(d, al = []) {

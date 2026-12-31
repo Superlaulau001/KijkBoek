@@ -150,17 +150,19 @@ async function daarna(id, werk) { const r = await werk; if (!r.fout || isOud(r))
 const MISSCHIEN = new Set(['offline', 'server', 'onbekend']);
 /**
  * Een groep maken. Kwam er op een eerdere poging geen antwoord, dan kan de groep er al zijn, of er nog aankomen. Daarom hoort het id bij de groep en niet bij één keer
- * proberen: hetzelfde id geeft op de server nooit een tweede groep. Hij geeft dan de groep zoals die al was, en die maken we gelijk aan wat je nu koos.
+ * proberen: hetzelfde id geeft op de server nooit een tweede groep. Hij geeft dan de groep zoals die al was, en die maken we gelijk aan wat je nu koos. Ging je daar
+ * intussen alweer uit, dan wordt het een nieuwe, met een nieuw id. → {ok of fout, id}: het id waarmee je verdergaat.
  */
 export async function maakGroep({ id = crypto.randomUUID(), naam: ruw, leden }) {
   const s = stand(), naam = ruw.trim(), eerder = s.gevraagd.get(id);
   s.gevraagd.set(id, { namen: new Set([...(eerder?.namen || []), naam]), leden: new Set([...(eerder?.leden || []), ...leden]) }); s.maakt = { id, naam, leden };
   let r = await G.maakGroep({ id, naam, leden }); if (stand() !== s) return r;
   if (!r.fout && eerder) r = await maakGelijk(id, naam, leden, eerder);
-  if (r.fout && (eerder || MISSCHIEN.has(r.fout))) { C.laadGesprekken({ opnieuw: true }).then(() => klaar()); return r }   // is hij er toch, dan staat hij zo in je lijst
+  if (r.fout === 'niet-gevonden' && stand() === s) return maakGroep({ naam, leden });
+  if (r.fout && (eerder || MISSCHIEN.has(r.fout))) { C.laadGesprekken({ opnieuw: true }).then(() => klaar()); return { ...r, id } }   // is hij er toch, dan staat hij zo in je lijst
   if (s.maakt?.id === id) s.maakt = null;
   if (!r.fout) await vernieuw(id);
-  return r.fout ? r : { ok: true, id };
+  return r.fout ? { ...r, id } : { ok: true, id };
 }
 async function maakGelijk(id, naam, leden, eerder) {
   const l = await G.haalLeden(id); if (l.fout) return l;
@@ -169,11 +171,9 @@ async function maakGelijk(id, naam, leden, eerder) {
   for (const stap of doen) { const r = await stap(); if (r.fout) return r }
   return { ok: true };
 }
-/** De groep waar nog geen antwoord op kwam: 'Nieuwe groep' gaat daarmee verder, als dezelfde groep. Staat hij intussen in je lijst, dan is hij er, en begin je weer leeg. */
-export function nogTeMaken() {
-  const s = stand(), m = s.maakt; if (m && rijen().some(x => x.id === m.id)) s.maakt = null;
-  return s.maakt && { nieuwId: m.id, naam: m.naam, leden: [...m.leden] };
-}
+/** De groep waar nog geen antwoord op kwam: 'Nieuwe groep' gaat daarmee verder, als dezelfde groep. Stond hij intussen in je lijst (lijstBinnen), dan is hij er, en begin
+ *  je weer leeg. */
+export function nogTeMaken() { const m = stand().maakt; return m && { nieuwId: m.id, naam: m.naam, leden: [...m.leden] } }
 export const voegToe = (id, namen) => daarna(id, G.voegToe(id, namen));
 export const hernoem = (id, naam) => daarna(id, G.hernoemGroep(id, naam.trim()));
 /** Iets met één lid. Zegt de server ja, dan klopt het hier meteen, en verversen gaat vanzelf: is het internet traag of weg, dan zie je toch wat je deed. Zegt hij
@@ -199,6 +199,7 @@ export const groepVeranderd = id => { const g = stand().g.get(id); if (g?.leden)
 /** Er is een nieuwe lijst met gesprekken. Zitten er in een groep andere mensen dan wij dachten, dan kwam het seintje niet aan (de app was even weg): die groep opnieuw.
  *  Eén keer per verandering, anders vraagt hij dat bij elk bericht. */
 export function lijstBinnen(lijst) {
+  const s = stand(); if (lijst.some(x => x.id === s.maakt?.id)) s.maakt = null;
   for (const x of lijst) {
     const g = stand().g.get(x.id); if (x.soort !== 'groep' || !g?.leden || g.laadt) continue;
     const erin = new Set(g.leden.map(p => p.gebruikersnaam)), wie = x.gezichten.map(p => p.gebruikersnaam), nu = [x.leden, ...wie].join();

@@ -7,11 +7,14 @@ import { t } from '../../core/i18n/index.js';
 import { $ } from '../../core/dom.js';
 import { bron, opWijziging } from '../vrienden/bron.js';
 import { kiesStoel } from './zaal.js';
-import { zetNieuweGroep, zetVink, zetWie } from './nieuw-screen.js';
+import { kies, zetNieuweGroep, zetVink, zetWie } from './nieuw-screen.js';
 import { onthoudZaal } from './plaatsnemen.js';
 import { magMaken, LEDEN_MAX } from './logic.js';
 
 const open = k => { const d = topS(); return d && d.k === k ? d : null };
+/** Koos je iemand die intussen geen vriend meer is, dan staat die niet meer in de lijst, en kun je het vinkje niet meer uitzetten. Dan gaat hij uit je keuze: anders zei
+ *  de server elke keer nee. */
+function alleenNog(d) { if (d.leden && bron().vrienden().stand === 'ok') { const wie = new Set(kies(d).map(p => p.id)); d.leden = d.leden.filter(id => wie.has(id)) } return d }
 /** Het lukte niet: waarom, in een zin. */
 export const mis = f => { feedback('fout'); toast(t('groepen.fout.' + f, { n: LEDEN_MAX })) };
 
@@ -19,7 +22,7 @@ export const mis = f => { feedback('fout'); toast(t('groepen.fout.' + f, { n: LE
 // en als er iets aan je vrienden veranderde (wat = 'persoon'), alleen de lijst met wie erbij kan.
 opWijziging(wat => {
   const d = topS(), id = d?.groep || d?.id; if (!d || bron().voorbeeld || (wat && wat !== 'persoon')) return;
-  const eruit = () => !bron().groep(id).groep; if (d.k === 'nieuweGroep' && !(d.groep && eruit())) return zetWie(d);
+  const eruit = () => !bron().groep(id).groep; if (d.k === 'nieuweGroep' && !(d.groep && eruit())) return zetWie(alleenNog(d));
   if (!wat && (d.k === 'groep' || d.k === 'nieuweGroep' || (d.k === 'groepMenu' && (!d.hernoem || eruit())))) keepTop();
 });
 /** Wat er in 'Nieuwe groep' staat. */
@@ -38,7 +41,7 @@ registerAttrs({
   }
 }, { account: 'vrienden' });
 registerActions({
-  nieuweGroep: () => show({ k: 'nieuweGroep', ...bron().nogTeMaken?.() }),
+  nieuweGroep: () => show(alleenNog({ k: 'nieuweGroep', ...bron().nogTeMaken?.() })),
   groepPlus() { const d = topS(); if (d) show({ k: 'nieuweGroep', groep: d.id }) },
   groepChat() { const d = open('groep'), id = d && bron().groep(d.id).groep?.gesprek; if (id) naar({ k: 'gesprek', id }) },
   groepMeer() { const d = open('groep'); if (!d) return; d.n = (d.n || 20) + 20; bron().meerGroep?.(d.id, d.n); keepTop() },
@@ -46,10 +49,10 @@ registerActions({
   async groepMaak() {
     const d = open('nieuweGroep'); if (!d || d.bezig || !kan(d)) return;
     d.bezig = true; d.nieuwId ??= crypto.randomUUID(); let r, wat;   // nog eens proberen maakt geen tweede groep
-    do { wat = inhoud(d); r = await (d.groep ? bron().voegToe(d.groep, d.leden) : bron().maakGroep({ id: d.nieuwId, naam: d.naam, leden: d.leden })) }
+    do { wat = inhoud(d); r = await (d.groep ? bron().voegToe(d.groep, d.leden) : bron().maakGroep({ id: d.nieuwId, naam: d.naam, leden: d.leden })); if (!d.groep && r.id) d.nieuwId = r.id }
     while (!r.fout && topS() === d && inhoud(d) !== wat && kan(d));   // koos je intussen nog iemand, dan hoort die er ook in
     d.bezig = false;
-    if (r.fout) return mis(r.fout);
+    if (r.fout) { mis(r.fout); if (r.fout === 'geen-vriend') bron().opnieuw?.(); return }   // dan is onze lijst met vrienden oud
     feedback('gelukt'); if (topS() !== d) return;
     if (d.groep) back(); else show({ k: 'groep', id: r.id }, { fresh: true });
   },

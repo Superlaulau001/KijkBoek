@@ -27,7 +27,8 @@ const server = {
   groep_zaal: () => [{ ...m('milan'), id: 'k1', moment: DAG, film_key: 'm1', film_id: 1, custom: false, t: null, r: 80, d: '2026-12-20', rev: null }],
   groep_activiteit: a => (a.voor_id ? gedaan.slice(gedaan.findIndex(x => x.id === a.voor_id) + 1) : gedaan).slice(0, a.aantal),
   maak_groep(a) { if (!groepen.has(a.id)) groepen.set(a.id, { naam: a.naam, door: 'anna', leden: ['anna', ...a.leden] }); return a.id },   // hetzelfde nummer nog eens: de groep zoals hij is, net als intern.maak_groep
-  voeg_toe(a) { const x = zie(a.gesprek); x.leden = [...new Set([...x.leden, ...a.namen])]; return 1 }, haal_weg(a) { const x = zie(a.gesprek); x.leden = x.leden.filter(n => n !== a.naam); return true }, hernoem_groep(a) { Object.assign(zie(a.gesprek), { naam: a.naam, door: 'anna' }); return true }
+  voeg_toe(a) { const x = zie(a.gesprek); x.leden = [...new Set([...x.leden, ...a.namen])]; return 1 }, haal_weg(a) { const x = zie(a.gesprek); x.leden = x.leden.filter(n => n !== a.naam); return true }, hernoem_groep(a) { Object.assign(zie(a.gesprek), { naam: a.naam, door: 'anna' }); return true },
+  verlaat_groep(a) { return server.haal_weg({ gesprek: a.gesprek, naam: 'anna' }) }
 };
 const GEEN = { data: null, error: { message: 'TypeError: Failed to fetch' } };
 zetClientVoorTest({
@@ -79,6 +80,30 @@ test('kwam hij toch aan, dan staat hij in je lijst, en maak je daarna gewoon een
   await nieuw(); await vul('Zondag', 'milan'); kwijt.maak_groep = true; await druk('groepMaak'); kwijt = {}; await rust(200); back(); await rust();
   assert.deepEqual(B.groepen().lijst.map(g => g.naam), ['Zondag'], 'de lijst is meteen ververst'); await nieuw(); assert.deepEqual(topS().leden, []); await vul('Zondag', 'vera'); await druk('groepMaak'); await rust(200);
   assert.deepEqual(op(), [['Zondag', 'anna milan'], ['Zondag', 'anna vera']], 'aan de eerste verandert niets');
+});
+
+test('wie je koos is intussen geen vriend meer: die gaat uit je keuze, en de groep komt er gewoon', async t => {
+  let nog = ['milan', 'wout', 'vera']; const { vrienden, maak_groep } = server; t.after(() => Object.assign(server, { vrienden, maak_groep }));
+  Object.assign(server, { vrienden: () => vrienden().filter(p => nog.includes(p.gebruikersnaam)), maak_groep: a => (a.leden.every(n => nog.includes(n)) ? maak_groep(a) : nee('geen-vriend')) });
+  await nieuw(); await vul('Filmavond', 'milan', 'wout'); stuk.maak_groep = true; await druk('groepMaak'); await rust(200); back(); await rust(); stuk = {};
+  nog = ['milan', 'vera']; B.opnieuw(); await rust(200); await nieuw(); assert.match(beeld(), /value="Filmavond"/); assert.deepEqual(topS().leden, ['milan'], 'anders stond Wout er nog in, zonder vinkje om uit te zetten');
+  await tikOp('lid', 'vera'); nog = ['milan']; await druk('groepMaak'); await rust(200); assert.match(melding(), /alleen je eigen vrienden/, 'dit toestel wist het nog niet');
+  assert.deepEqual([topS().leden, zaal()], [['milan'], ['Jij', 'Milan']], 'na die melding klopt je keuze weer'); await druk('groepMaak'); await rust(200); assert.deepEqual(op(), [['Filmavond', 'anna milan']]); assert.equal(topS().k, 'groep');
+});
+
+test('je ging al weer uit de groep waar geen antwoord op kwam: daarna maak je gewoon een nieuwe', async () => {
+  await nieuw(); await vul('Quizvrienden', 'milan'); kwijt.maak_groep = true; await druk('groepMaak'); kwijt = {}; await rust(200); back(); await rust();
+  const [{ id }] = B.groepen().lijst; B.groep(id); await rust(200); assert.equal((await B.verlaat(id)).fout, undefined); await rust(200);
+  await nieuw(); assert.deepEqual([topS().leden, topS().naam], [[], undefined], 'je begint leeg'); await vul('Iets heel nieuws', 'vera'); await druk('groepMaak'); await rust(200);
+  assert.deepEqual(op(), [['Quizvrienden', 'milan'], ['Iets heel nieuws', 'anna vera']]); assert.equal(topS().k, 'groep');
+});
+
+test('en ook als je er op een ander toestel uit ging voordat dit toestel wist dat hij er was: één nieuwe, ook als dat eerst niet lukt', async () => {
+  await nieuw(); await vul('Quizvrienden', 'milan'); kwijt.maak_groep = stuk.gesprekken = true; await druk('groepMaak'); await rust(200);
+  const [eerste] = groepen.values(); eerste.leden = ['milan']; await druk('groepMaak'); await rust(200); assert.equal(topS().k, 'nieuweGroep'); assert.equal(groepen.size, 1, 'weer geen antwoord, en de server zei nog niets over de eerste');
+  kwijt = { groep_leden: false }; let keer = 0; const { maak_groep } = server; server.maak_groep = a => { const uit = maak_groep(a); if (++keer === 2) kwijt.maak_groep = true; return uit };   // de nieuwe komt er wel, maar ook daarvan zie je het antwoord niet
+  await druk('groepMaak'); await rust(200); assert.equal(topS().k, 'nieuweGroep'); server.maak_groep = maak_groep; kwijt = {}; stuk = {}; await druk('groepMaak'); await rust(200);
+  assert.deepEqual(op(), [['Quizvrienden', 'milan'], ['Quizvrienden', 'anna milan']]); assert.equal(topS().k, 'groep');
 });
 
 test('je vrienden laden nog: dat staat er, en als ze er zijn verschijnen ze, ook als je al een naam typte', async () => {
