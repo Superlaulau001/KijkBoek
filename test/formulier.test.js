@@ -49,6 +49,14 @@ test('een naam die je al hebt en dan het venster wegtikken: de app zegt het, en 
   toast.textContent = ''; show({ k: 'lijstNaam', lid, over: true }); sluit(); assert.equal(toast.textContent, '', 'niets getypt'); show({ k: 'lijstNaam', lid, over: true }); typ('ln', 'Str'); await wacht(450); typ('ln', ''); sluit(); assert.equal(naam(), 'Strand', 'alles weggehaald: de oude naam');
 });
 
+test('hernoemde je de lijst intussen op een ander toestel, dan zie je die naam ook hier, en krijgt hij niet de naam van hier terug als je het venster wegtikt', async () => {
+  const lid = crypto.randomUUID(), naam = () => store.lists.get(lid).name, elders = async n => { await store.lists.put({ ...store.lists.get(lid), name: n, upd: Date.now() }); keepTop() }, open = () => show({ k: 'lijstNaam', lid, over: true });
+  await store.lists.put({ id: lid, name: 'Vakantie', items: [], upd: 1 }); await store.lists.put({ id: crypto.randomUUID(), name: 'Klassiekers', items: [], upd: 1 }); show({ k: 'list', lid }, { fresh: true });
+  open(); typ('ln', 'Vakantie 2027'); await wacht(450); assert.equal(naam(), 'Vakantie 2027'); await elders('Strand'); assert.equal($('#ln').value, 'Strand'); sluit(); assert.equal(naam(), 'Strand');
+  open(); typ('ln', 'Bos'); await elders('Zee'); assert.equal($('#ln').value, 'Bos'); sluit(); assert.equal(naam(), 'Bos', 'typte je net nog iets, dan telt dat');
+  open(); typ('ln', 'Klas'); await wacht(450); typ('ln', 'Klassiekers'); await elders('Duin'); sluit(); assert.equal(naam(), 'Duin', 'die naam heb je al: dan blijft de naam van je andere toestel');
+});
+
 test('een nieuwe lijst vanuit een film, maar die haalde je er weer uit: dan is hij niet toegevoegd (nummer 80)', async () => {
   const toast = $('#toast'); await store.films.put({ key: 'm5', id: 5, t: 'Proeffilm', custom: false, rating: 80, watch: false, logs: [] });
   for (const [naam, weg, melding] of [['Met', false, 'Toegevoegd aan “Met”'], ['Zonder', true, 'Lijst “Zonder” gemaakt']]) {

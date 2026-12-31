@@ -26,17 +26,19 @@ function klaar() {
 document.addEventListener('focusin', e => { if (e.target.id === 'lerbij' && desc('lmake')) setTimeout(maakPlek, 380) });   // dan staat het toetsenbord er
 
 /* ---- de naam van een lijst die er al is: wat je typt is meteen bewaard ---- */
-let straks = 0, getypt = null;   // getypt: het venster waarin je typte, tot het dicht is
-function naamKlaar() { const d = desc('lijstNaam'); if (!d) return; clearTimeout(straks); d.naam = $('#ln').value; if (bewaarNaam(d)) { getypt = null; feedback('lijst-gewijzigd'); sluit() } else bestaatAl() }
+let straks = 0, getypt = null;   // getypt: het venster met een naam die nog niet bewaard is (of niet kan)
+/** Wat je typte is nu de naam. Hierna telt het niet meer: hernoem je de lijst daarna op een ander toestel, dan blijft dat zo. → false: die naam heb je al */
+function bewaarGetypt(d) { clearTimeout(straks); const goed = bewaarNaam(d); d.getypt = !goed; getypt = goed ? null : d; return goed }
+function naamKlaar() { const d = desc('lijstNaam'); if (!d) return; d.naam = $('#ln').value; if (bewaarGetypt(d)) { feedback('lijst-gewijzigd'); sluit() } else bestaatAl() }
 /** Het venster gaat dicht zonder 'Klaar' (ernaast getikt, weggeveegd, het kruisje): dan meteen bewaren, voordat de pagina eronder weer getekend wordt. Kan die naam niet, dan zeggen we dat. */
-function naamWeg() { const d = getypt; if (!d) return; getypt = null; clearTimeout(straks); if (!bewaarNaam(d)) toast(t('lijsten.bestaatAl')) }
+function naamWeg() { const d = getypt; if (!d) return; if (!bewaarGetypt(d)) toast(t('lijsten.bestaatAl')); getypt = null }
 onShow(naamWeg); onSheetClose(naamWeg);
 
 document.addEventListener('input', e => {
   const v = e.target; if (v.id !== 'ln') return; const nieuw = desc('lmake'), d = nieuw || desc('lijstNaam'); if (!d) return;
   const naam = v.value.replace(/\s*[\r\n]+\s*/g, ' '); zetNaam(naam);   // regels kunnen meekomen als je plakt uit een andere app
   if (nieuw) { d.m.naam = naam; return }
-  d.naam = naam; getypt = d; clearTimeout(straks); straks = setTimeout(() => bewaarNaam(d), 400);
+  d.naam = naam; d.getypt = true; getypt = d; clearTimeout(straks); straks = setTimeout(() => bewaarGetypt(d), 400);
 });
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing || e.target.id !== 'ln') return; e.preventDefault(); if (desc('lijstNaam')) naamKlaar(); else $('#lerbij')?.focus({ preventScroll: true }) });
 

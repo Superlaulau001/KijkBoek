@@ -41,10 +41,11 @@ export function maak(d) {
   const eerste = Date.now() - items.length;   // elke film een eigen tijd, en de laatste vooraan in items: dan staan ze in de lijst net zo als hier (volgorde.js)
   const L = createList({ name: naam || vanzelfNaam(), items: items.map((it, i) => ({ ...it, at: eerste + i })).reverse() }); vergeetConcept(); return { L };
 }
-/** De nieuwe naam van een lijst die er al is. desc: {lid, naam, eerst}. → false als je al een andere lijst hebt die zo heet. Kan de naam niet, of staat er niets, dan
- *  heet de lijst weer zoals toen je begon (eerst): terwijl je typt bewaren we al, en anders heette 'Zomer' ineens 'Kerst' omdat je 'Kerstfilms' al had. */
+/** De nieuwe naam van een lijst die er al is. desc: {lid, naam, eerst, hier}. → false als je al een andere lijst hebt die zo heet. Kan de naam niet, of staat er niets, dan
+ *  heet de lijst weer zoals toen je begon (eerst): terwijl je typt bewaren we al, en anders heette 'Zomer' ineens 'Kerst' omdat je 'Kerstfilms' al had. Behalve als
+ *  de lijst intussen op een ander toestel een andere naam kreeg dan dit venster wist (hier): die blijft. */
 export function bewaarNaam(d) {
   const L = listOf(d.lid), naam = cleanName(d.naam); if (!L) return true;
-  const dubbel = !!naam && !!sameName(naam, L), wordt = naam && !dubbel ? naam : d.eerst ?? L.name; if (wordt !== L.name) wijzigLijst(L, { name: wordt });
-  return !dubbel;
+  const dubbel = !!naam && !!sameName(naam, L), wordt = naam && !dubbel ? naam : L.name === d.hier ? d.eerst : L.name;
+  if (wordt !== L.name) { wijzigLijst(L, { name: wordt }); d.hier = wordt } return !dubbel;
 }

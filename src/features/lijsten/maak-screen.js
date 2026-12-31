@@ -48,9 +48,10 @@ export function maakPlek() {
 /** Venster 'lmake'. desc: {id, m, q} (maak-logic.js) */
 export function drawLMake(d) { const nieuw = !d.m; begin(d); openSheet(schil(), { kaal: true, smal: true }); tekenMaken(d); if (nieuw && !d.m.naam) focusNaam() }
 
-/** Venster 'lijstNaam', over de pagina van de lijst. desc: {lid, naam, eerst: hoe hij heette toen je begon} */
+/** Venster 'lijstNaam', over de pagina van de lijst. desc: {lid, naam, eerst: hoe hij heette toen je begon, hier: hoe hij volgens dit venster heet, getypt: naam is nog niet
+ *  bewaard}. Hernoemde je hem intussen op een ander toestel, dan staat die naam er, behalve over wat je net typte heen. */
 export function drawNaam(d) {
   const L = listOf(d.lid); if (!L) { openScherm({ titel: '' }, `<div class="empty"><b>${t('lijsten.bestaatNiet')}</b></div>`); return }
-  const nieuw = d.naam == null; if (nieuw) d.naam = d.eerst = L.name;
+  const nieuw = d.naam == null; if (nieuw || (!d.getypt && L.name !== d.hier)) d.naam = d.eerst = d.hier = L.name;
   openSheet(`<div class="lnaam"><h2>${t('lijsten.naamWijzigen')}</h2>${naamVeld('done')}<button class="btn pri" data-act="lnaamKlaar">${t('lijsten.klaar')}</button></div>`); zetNaam(d.naam); if (nieuw) focusNaam();
 }
