@@ -187,7 +187,7 @@ Eén keer, en ik zeg bij elke stap waar je moet klikken:
    - ✅ **Gelukt op 29 december.** Na drie pogingen met het foute slot kwamen allebei de mails: 'er is geen backup gemaakt' en 'er staat nog 1 melding open'.
    - ✅ Het goede slot staat sinds 29 december terug; de vingerafdruk is gelijk aan die van `~/fillem-slot.txt`.
    - ✅ De proefmelding is op 29 december weggehaald. Daarna slaagden alle databasetests op het testproject.
-   - ⏳ **Nog doen:** op 30 december kijken of er weer een kopie is.
+   - ✅ Op 30 en 31 december stond er weer een goede kopie: allebei bij de eerste poging, 207 accounts, 59.400 films, 11,0 MB. De wachter zegt weer 'goed'.
 3. ✅ Op 28 december kijken of de eerste kopie bij Cloudflare weg is. Klopt: van de zes kopieën staan alleen die van 26, 27 en 28 december er nog.
 
 **Hoe het met stap 4 staat:**
