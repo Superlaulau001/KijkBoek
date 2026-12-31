@@ -4,6 +4,7 @@
 // Serveert dist/ zelf, net als Cloudflare (tools/rooktest/host.mjs). Nagebootste Supabase en TMDB; er gaat niets naar buiten. Duurt ongeveer 30 seconden.
 import { existsSync } from 'node:fs';
 import { startHost } from './host.mjs';
+import { naarStap } from './pasmaken.mjs';
 import { startChrome, sleep } from './tabbladen-chrome.mjs';
 
 const alleen = (process.argv.find(a => a.startsWith('--alleen=')) || '').split('=')[1]?.toLowerCase() || '';
@@ -93,7 +94,7 @@ proef('Er komt een andere versie online terwijl de browser deze nog aan het bewa
 
 proef('Niet ingelogd: de welkomstpagina, en bij het aanmelden staat het privacybeleid erin, ook met de service worker', { uitgelogd: true }, async ({ A }) => {
   await A.ev(`await navigator.serviceWorker.ready`); await A.herlaad(); await A.ev(`await tot(()=>navigator.serviceWorker.controller&&!$('#poort').hidden&&$('#poort .welkom')&&!$('#p-form'))`);
-  await A.ev(`click('#poort [data-poort="registreren"]');await tot(()=>$('#poort [data-act="poortPrivacy"]'));click('#poort [data-act="poortPrivacy"]');await tot(()=>$('.poort-privacy iframe'))`);
+  await A.ev(`click('#poort [data-poort="registreren"]');${naarStap('gegevens')}click('#poort [data-act="poortPrivacy"]');await tot(()=>$('.poort-privacy iframe'))`);
   gelijk('in het kader', await A.ev(`return await tot(()=>{const d=$('.poort-privacy iframe').contentDocument;return d&&d.readyState==='complete'&&d.title},4000)`), 'Privacy Policy – Fillem');
 });
 

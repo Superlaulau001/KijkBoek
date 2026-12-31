@@ -9,7 +9,7 @@ import { t } from '../../core/i18n/index.js';
 import { registerSheet } from '../../core/router.js';
 import { show, sluit, topS } from '../../core/sheets.js';
 import { toast, zeg } from '../../core/toast.js';
-import { zetCode } from '../../ui/codevak.js';
+import { leegCode, zetCode } from '../../ui/codevak.js';
 import { zetDoe, zetKlaar } from '../../ui/doeknop.js';
 import { zetGoed, zetInvulFout } from '../../ui/invulveld.js';
 import { tekenWoorden } from '../../ui/beweeg/woord.js';
@@ -41,7 +41,7 @@ async function versturen(d) {
   }
   if (r.fout) {
     feedback('fout'); zetBezig(d, false); zegFout(d, r.fout); const veld = { oud: 'nu', zelfde: 'nieuw', bezet: 'email', code: 'code' }[r.fout], el = veld && $('#wz-' + veld);
-    if (el) { zetGoed(el, false); if (metMuis()) { el.focus(); el.select() } } return;
+    if (veld === 'code') { leegCode(el); el.focus() } else if (el) { zetGoed(el, false); if (metMuis()) { el.focus(); el.select() } } return;
   }
   if (r.vraagt) { Object.assign(d, { bezig: false, fout: null, vraagt: r.vraagt }); return drawAdresCode(d) }
   const gezien = await zetKlaar(formulier().querySelector('.doe'), w(KNOP[d.k][2])); d.bezig = false; if (topS() !== d) return;

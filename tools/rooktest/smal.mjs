@@ -4,6 +4,7 @@
 // Nagebootste Supabase en TMDB met verzonnen films: er gaat niets naar buiten. Duurt ongeveer een halve minuut. Exit 1 als een proef mislukt.
 import { startChrome, sleep, NAAR_INLOGGEN } from './tabbladen-chrome.mjs';
 import { SCHERMEN, klaarzetten, naarScherm } from './breed-schermen.mjs';
+import { naarStap } from './pasmaken.mjs';
 import { gelijk } from './plek.mjs';
 
 const args = process.argv.slice(2), [url] = args.filter(a => !a.startsWith('--')), optie = (n, anders) => (args.find(a => a.startsWith(`--${n}=`)) || '').split('=')[1] || anders;
@@ -121,8 +122,21 @@ proef('De knoppen van de inlogpoort zijn goed te raken', async ({ A }) => {
     await maat(A, m);
     for (const s of ['inloggen', 'registreren', 'code', 'vergeten', 'nieuw']) {
       await A.ev(`Object.assign((await import('/src/features/account/logic.js')).P,{scherm:'${s}',email:'x@y.nl'});(await import('/src/features/account/screen.js')).tekenPoort()`);
-      await goedTeRaken(A, `${s} op ${m[0]} breed`, '#poort :is(.linkbtn, .poort-vink):not(.small .linkbtn)'); if (s === 'registreren') await goedTeRaken(A, `privacybeleid in de zin op ${m[0]} breed`, '#poort .small .linkbtn', 36);
+      if (s !== 'registreren') await goedTeRaken(A, `${s} op ${m[0]} breed`, '#poort .linkbtn');   // die heeft je filmpas: hieronder
     }
+  }
+}, { account: false, uitgelogd: true });
+
+proef('Een account maken met je filmpas: alles past, ook met grote letters, en is goed te raken', async ({ A }) => {
+  await A.ev(NAAR_INLOGGEN + `click('#poort [data-poort="registreren"]')`); const lang = { naam: 'Wilhelmina van den Heuvel', email: 'wilhelmina.vandenheuvel@studentenmail.example' }, stappen = ['registreren', 'geboren', 'gegevens', 'code'];
+  for (const [i, s] of stappen.entries()) {
+    if (i) await A.ev(naarStap(s, lang, stappen[i - 1]));
+    for (const [m, letters] of [[TELEFOONS[0], 100], [TELEFOONS[2], 100], [TELEFOONS[2], 130]]) {
+      await maat(A, m, letters); const waar = `${s} op ${m[0]} breed, letters ${letters}%`;
+      gelijk(waar, await A.ev(`const r=$('.pmrol'),mis=[];if(r.scrollWidth>r.clientWidth+1)mis.push('schuift opzij');for(const e of document.querySelectorAll('#poort :is(h1,p,label,button,.ivak,.cvak):not([hidden])')){const q=e.getBoundingClientRect();if(e.checkVisibility()&&(q.left<-.5||q.right>innerWidth+.5))mis.push('buiten beeld: '+(e.id||e.className||e.textContent))}return mis`), []);
+      await goedTeRaken(A, waar, '#poort :is(.pmterug, .pmwissel .pmlink, .ivlinks button)'); await hoogGenoeg(A, waar, '#poort :is(#p-knop, .pmpil button, [data-paskleur], [data-act="pasOog"])'); if (s === 'gegevens' || s === 'code') await goedTeRaken(A, `in de kleine zin, ${waar}`, '#poort .pmklein .pmlink', 36);
+    }
+    await maat(A, TELEFOONS[0]);
   }
 }, { account: false, uitgelogd: true });
 

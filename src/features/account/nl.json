@@ -52,7 +52,8 @@
     "offline": "Geen internet. Probeer het zo nog eens.",
     "server": "Er ging iets mis bij de server. Probeer het later nog eens.",
     "mail": "De mail kon nu niet worden verstuurd. Probeer het over een kwartier nog eens.",
-    "onbekend": "Er ging iets mis. Probeer het nog eens."
+    "onbekend": "Er ging iets mis. Probeer het nog eens.",
+    "datum": "Deze datum klopt niet.", "datumMist": "Vul je geboortedatum in."
   },
   "blokKop": "Account",
   "ingelogdAls": "Ingelogd als",
@@ -115,6 +116,25 @@
   "bewaard": "Bewaard",
   "weg": { "onder": "Je account en alles wat erin staat", "vraag": "Account verwijderen?", "films": "Al je films, sterren en lijsten", "uitleg": "Dit kan niet terug. Je kunt daarna wel een nieuw account maken. Haal de app ook van je andere toestellen: tot dan blijft daar een kopie staan." },
   "adresLeeg": "naam@voorbeeld.nl",
+  "pas": {
+    "terug": "Terug", "ver": "Hoe ver je bent", "stap": "Stap {n} van 3",
+    "vraag": { "registreren": "Van wie is deze pas?", "geboren": "Wanneer ben je geboren?", "gegevens": "Hoe log je in?", "code": "Check je mail", "gebruikersnaam": "Kies een andere gebruikersnaam", "naam": "Kies een andere naam" },
+    "uitleg": { "geboren": "Voor je leeftijd. Dit komt niet op je pas.", "gegevens": "Dit komt niet op je pas.", "naam": "Je account is er al. Alleen je naam nog." },
+    "veld": { "naam": "Naam", "gebruikersnaam": "Gebruikersnaam", "dag": "Dag", "maand": "Maand", "jaar": "Jaar", "email": "E-mailadres", "wachtwoord": "Wachtwoord", "code": "Code uit je mail" },
+    "leeg": { "naam": "Je naam", "gebruikersnaam": "gebruikersnaam", "dag": "dd", "maand": "mm", "jaar": "jjjj", "wachtwoord": "Minstens {n} tekens" },
+    "mist": {
+      "naam": "Vul je naam in", "gebruikersnaam": "Kies een gebruikersnaam", "email": "Vul je e-mailadres in", "emailVorm": "Dit adres klopt niet", "wachtwoord": "Kies een wachtwoord",
+      "nog": { "one": "Nog 1 teken", "other": "Nog {n} tekens" }, "cijfer": "Zet er ook een cijfer in", "letter": "Zet er ook een letter in", "lang": "Hooguit {n} tekens",
+      "bezig": "Even kijken…", "bezet": "@{naam} is al bezet", "magNiet": "@{naam} mag niet", "naamNiet": "Deze naam mag niet"
+    },
+    "wie": "Wie ziet je films?", "ziet": { "iedereen": "Iedereen", "vrienden": "Alleen vrienden" },
+    "zietUitleg": { "iedereen": "Iedereen met de app ziet je films, cijfers en lijsten.", "vrienden": "Alleen je vrienden zien je films, cijfers en lijsten." },
+    "jong": "{app} is er vanaf {n} jaar. Op {d} ben je welkom.", "totDan": "Tot dan", "nietsBewaard": "We hebben niets van je bewaard.",
+    "toon": "Toon je wachtwoord", "verberg": "Verberg je wachtwoord",
+    "akkoord": "Met Account maken ga je akkoord met de {voorwaarden}. In het {privacy} staat wat we met je gegevens doen.", "voorwaarden": "voorwaarden",
+    "geenMail": "Niets gekregen? Kijk ook bij je spam. Is er al een account met dit adres, dan sturen we niets: {inloggen}.", "logIn": "log dan in",
+    "volgende": "Volgende", "later": "Later"
+  },
   "codeNaar": "We stuurden een code naar {email}.",
   "wijzig": {
     "wachtwoord": "Wachtwoord veranderen", "toestellen": "Op je andere toestellen log je daarna opnieuw in.", "nu": "Je wachtwoord van nu", "nieuw": "Nieuw wachtwoord", "jouw": "Je wachtwoord",

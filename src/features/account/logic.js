@@ -1,5 +1,6 @@
 // Account: de stand van de inlogpoort en wat de knoppen doen. Praat met core/auth (Supabase) en core/sessie.
 // Geen schermen hier: screen.js tekent, index.js koppelt.
+import { flags } from '../../flags.js';
 import { supabase } from '../../core/auth/index.js';
 import { onthoudPoort, vergeetPoort, leesPoort } from '../../core/auth/poortstand.js';
 import { naInloggen, uitloggen, ingelogd, verwijderAccount, mijnGegevens } from '../../core/sessie.js';
@@ -7,6 +8,8 @@ import { nietVerstuurd, waaromWacht } from '../../core/wachten.js';
 import { store } from '../../core/store/index.js';
 import { APP_NAME } from '../../app.config.js';
 import { today } from '../../core/format.js';
+import { bewaarPas, maakAf } from '../filmpas/maken.js';
+import { C, hoortBij, leegPas, neemPas, omTeOnthouden, opDePas, vergeetDatum } from './maken-stand.js';
 
 /** De poort: welk scherm, welk e-mailadres (blijft staan bij wisselen), bezig of niet. basis = waar je begint, en waar de terugknop naartoe gaat;
  *  null = je keek rond zonder account, dus dan is terug: verder in de app. kwijt = je was ingelogd, maar de sessie is weg.
@@ -14,22 +17,29 @@ import { today } from '../../core/format.js';
  *  loopt = op het scherm 'bezig': wat er nog loopt voordat je weer kunt inloggen ('uitloggen' of 'verwijderen'). */
 export const P = { scherm: 'inloggen', basis: 'inloggen', kwijt: false, email: '', wachtwoord: '', codeGoed: false, bezig: false, open: false, loopt: '' };
 
-export const SCHERMEN = ['welkom', 'inloggen', 'registreren', 'code', 'vergeten', 'nieuw'];
+export const SCHERMEN = ['welkom', 'inloggen', 'registreren', 'geboren', 'gegevens', 'code', 'naam', 'vergeten', 'nieuw'];
 export const MIN_WACHTWOORD = 8, MAX_WACHTWOORD = 72;   // de bovengrens is van Supabase, in bytes
 const METCODE = ['code', 'nieuw'];
 
+const MAKEN = ['registreren', 'geboren', 'gegevens', 'naam'];
+/** Is dit een scherm met je filmpas (maken-screen.js)? Het codescherm alleen als er een pas in de maak is. Log je in met een adres dat nog niet bevestigd is, of is
+ *  er te veel tijd voorbij, dan is die er niet: dan krijg je het gewone codescherm, en je pas later. */
+export const inMaken = (s = P.scherm) => flags.filmpas && (MAKEN.includes(s) || (s === 'code' && hoortBij(P.email)));
+
 /** Naar een ander scherm van de poort. Bij een codescherm onthouden waar je was: iOS kan de app sluiten terwijl je in je mail kijkt. */
 export function kiesScherm(s) {
-  P.scherm = s; if (METCODE.includes(s)) return onthoudPoort(s, P.email);
-  vergeetPoort(); P.wachtwoord = '';
+  P.scherm = s;
+  if (METCODE.includes(s)) { P.email = P.email.toLowerCase(); return onthoudPoort(s, P.email, omTeOnthouden(P.email)) }   // naar dat adres ging de code, ook als je het met een hoofdletter typte
+  vergeetPoort(); if (!inMaken(s)) { P.wachtwoord = ''; vergeetDatum(); C.oud = false }   // een stap terug: wat je al invulde, staat er nog
+  if (s === 'vergeten') C.voor = '';   // dat gaat over een account dat er al is
   if (P.codeGoed) { P.codeGoed = false; supabase().then(sb => sb.vergeetCode()).catch(() => {}) }
 }
 /** De poort gaat open (bij het opstarten, na uitloggen, of omdat je rondkeek en wilt inloggen): op het codescherm als je daar net nog was, anders op scherm.
  *  basis: Inloggen of de welkomstpagina (null: zie P). loopt: er is nog iets bezig, dan eerst alleen dat. */
 export function beginPoort(basis = 'inloggen', loopt = '', scherm = basis) {
-  const w = leesPoort(); Object.assign(P, { codeGoed: false, wachtwoord: '', bezig: false, basis, loopt });
+  const w = leesPoort(); Object.assign(P, { codeGoed: false, wachtwoord: '', bezig: false, basis, loopt }); leegPas();
   if (loopt) P.scherm = 'bezig';
-  else if (w && METCODE.includes(w.scherm)) { P.scherm = w.scherm; P.email = w.email } else P.scherm = scherm;
+  else if (w && METCODE.includes(w.scherm)) { P.scherm = w.scherm; P.email = w.email; neemPas(w.pas, w.email) } else P.scherm = scherm;
 }
 
 /** Ziet dit eruit als een e-mailadres, en als een code uit de mail? */
@@ -54,13 +64,15 @@ const schoon = v => ({ ...v, email: (v.email || '').trim().toLowerCase(), code: 
 
 /**
  * Formulier van het huidige scherm versturen. → {klaar: true} (ingelogd), of {fout?, naar?, zet?}: naar = het scherm dat je dan ziet, zet = wat P daar moet
- * weten. Dat zet index.js, want ging je intussen naar een ander scherm, dan telt het antwoord niet meer.
+ * weten. Dat zet index.js, want ging je intussen naar een ander scherm, dan telt het antwoord niet meer. Klaar met een fout: je bent ingelogd, maar je pas kon nog
+ * niet op je account.
  * Bij 'niet-bevestigd' (inloggen vóór het bevestigen) gaat het verder met het code-scherm.
  */
 export async function verstuur(scherm, ruw) {
   const fout = controleer(scherm, { ...ruw, codeGoed: P.codeGoed }); if (fout) return { fout };
   const v = schoon(ruw); P.email = v.email || P.email;
   const sb = await supabase(), naarCode = { naar: 'code', zet: { wachtwoord: v.wachtwoord } }, codeGoed = P.codeGoed;
+  const pas = flags.filmpas && (scherm === 'registreren' ? opDePas() : METCODE.includes(scherm) && omTeOnthouden(P.email));
   let r;
   if (scherm === 'inloggen') {
     r = await sb.logIn(v.email, v.wachtwoord);
@@ -73,8 +85,14 @@ export async function verstuur(scherm, ruw) {
   else if (scherm === 'nieuw') r = await sb.nieuwWachtwoord(P.email, v.code, v.wachtwoord, { codeAlGoed: codeGoed });
   // de code klopte en werkt niet nog eens, maar je wachtwoord staat nog niet: verder zonder codeveld (of juist weer met, als het te lang duurde)
   if (r.fout) return !!r.codeGoed === codeGoed ? { fout: r.fout } : { fout: r.fout, naar: 'nieuw', zet: { codeGoed: !codeGoed } };
-  if (r.account) { P.codeGoed = false; vergeetPoort(); await naInloggen(r.account); return { klaar: true } }
+  if (r.account) { P.codeGoed = false; vergeetPoort(); return binnen(r.account, pas) }
   return { fout: 'onbekend' };
+}
+/** De code klopte, of je wachtwoord. Is er een pas in de maak, dan staat die meteen op het toestel: sluit je nu de app, dan komt hij later vanzelf op je account. */
+async function binnen(account, pas) {
+  const zet = () => ingelogd()?.id === account.id && (bewaarPas(pas), true), klaar = naInloggen(account), al = pas && zet();
+  await klaar; if (!pas) return { klaar: true };
+  if (!al) zet(); const { fout } = await maakAf(pas); return { klaar: true, fout };
 }
 /** Is er een code onderweg? Ook als er binnen de laatste minuut al een gestuurd was: die werkt gewoon. */
 const codeOnderweg = r => r.ok || r.fout === 'net-gestuurd';

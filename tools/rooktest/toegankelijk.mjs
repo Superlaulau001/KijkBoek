@@ -7,6 +7,7 @@
 import { LAURA, MENSEN, sessieVan, sleep, startChrome } from './tabbladen-chrome.mjs';
 import { SCHERMEN, klaarzetten, naarScherm, stil, zetMaat } from './breed-schermen.mjs';
 import { nepLeden } from './nepleden.mjs';
+import { naarStap } from './pasmaken.mjs';
 import { idVan } from './nepfilms.mjs';
 
 const args = process.argv.slice(2), url = args.find(a => !a.startsWith('--')), optie = (n, anders = '') => (args.find(a => a.startsWith(`--${n}=`)) || `--${n}=${anders}`).slice(n.length + 3);
@@ -14,7 +15,8 @@ if (!url) { console.log('Gebruik: node tools/rooktest/toegankelijk.mjs http://lo
 const maten = optie('maat', 'laptop,telefoon').split(','), alleen = optie('alleen').split(',').filter(Boolean), taal = optie('taal', 'nl'), metLetters = args.includes('--letters');
 const kies = lijst => lijst.filter(([n]) => !alleen.length || alleen.includes(n.replace(/^-/, ''))), schermen = kies(SCHERMEN);
 /** Wat je ziet als je niet bent ingelogd. */
-const uitgelogd = kies([['welkom', `await w(1700)`], ['inloggen', `click('#poort [data-poort="inloggen"]');await w(300)`], ['registreren', `click('#poort [data-poort="registreren"]');await w(300)`]]);
+const uitgelogd = kies([['welkom', `await w(1700)`], ['inloggen', `click('#poort [data-poort="inloggen"]');await w(300)`], ['registreren', `click('#poort [data-poort="registreren"]');await tot(()=>$('#p-naam'));await w(600)`],
+  ['geboren', naarStap('geboren') + 'await w(600)'], ['gegevens', naarStap('gegevens', {}, 'geboren') + 'await w(600)'], ['code', naarStap('code', {}, 'gegevens') + 'await w(600)']]);
 const naarPoort = ({ A }, [, code]) => A.ev(`await tot(()=>$('#poort .welkom,#p-form')&&!$('#intro'));${code};return 1`);
 /** Wat je ziet als je rondkijkt zonder account (core/bezoek.js). Elk scherm begint in de app, met alles dicht. */
 const BINNEN = `await tot(()=>!$('#intro'));const knop=$('#poort [data-act="rondkijken"]');if(!$('#poort').hidden){if(!knop)throw new Error('rondkijken staat uit');click('#poort [data-act="rondkijken"]')}
@@ -75,7 +77,7 @@ return {mis,beeld}`;
 /** Met Tab langs alles: kom je overal, en zie je waar je bent? (In een datumveld kleurt de browser zelf de dag, de maand of het jaar.) */
 const TE_BEREIKEN = `${WIE}const inert=e=>!!e.closest('[inert]');window.__tab=[...document.querySelectorAll('button,a[href],input,select,textarea,[tabindex]')].filter(e=>!inert(e)&&!e.disabled&&e.tabIndex>=0&&ziet(e));window.__tab[0]?.focus();return window.__tab.length`;
 const STAP = `const e=document.activeElement;if(!e||e===document.body)return null;const s=getComputedStyle(e),v=e.type==='range'||e.type==='checkbox'||e.type==='radio'?getComputedStyle(e.nextElementSibling||e):s,r=e.getBoundingClientRect(),i=window.__tab.indexOf(e);
-const ring=x=>x.outlineStyle!=='none'&&parseFloat(x.outlineWidth)>0;return {i,ring:ring(s)||ring(v)||(e.matches('label input')&&ring(getComputedStyle(e.closest('label'))))||[...e.children].some(k=>[k,...k.children].some(x=>ring(getComputedStyle(x))))||e.matches('iframe,#panel,#scroller,[type=date]'),beeld:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}`;
+const ring=x=>(x.outlineStyle!=='none'&&parseFloat(x.outlineWidth)>0&&!/, 0\\)$/.test(x.outlineColor))||/0px 0px 0px 2px$/.test(x.boxShadow),vakje=e.closest('.cvak')&&[...e.closest('.cvak').querySelectorAll('i')].map(x=>getComputedStyle(x).borderTopColor);return {i,ring:ring(s)||ring(v)||(vakje&&new Set(vakje).size===2)||(e.matches('label input')&&ring(getComputedStyle(e.closest('label'))))||[...e.children].some(k=>[k,...k.children].some(x=>ring(getComputedStyle(x))))||e.matches('iframe,#panel,#scroller,[type=date]'),beeld:r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}`;
 async function toetsen({ A }, nog = 2) {
   const n = await A.ev(TE_BEREIKEN), mis = [], geweest = new Set([0]), zonder = new Set(), buiten = new Set();
   const tab = async () => { for (const type of ['rawKeyDown', 'keyUp']) await A.doe('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }) };

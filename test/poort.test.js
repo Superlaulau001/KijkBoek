@@ -9,7 +9,7 @@ const { SUPABASE } = await import('../src/core/auth/project.js');
 const sb = await import('../src/core/auth/supabase.js');
 const L = await import('../src/features/account/logic.js');
 const { onthoud } = await import('../src/core/auth/index.js');
-flags.welkom = false;
+flags.welkom = false; flags.filmpas = false;   // het gewone formulier; de drie stappen met je filmpas staan in test/pas-maken.test.js
 Object.assign(globalThis, { window: globalThis, BroadcastChannel: undefined, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener() {}, removeEventListener() {} });
 // de knoppen en het formulier van de poort (features/account/index.js), op het nep-document
 const vind = s => document.querySelector(s); let velden = {}, opVersturen = null;

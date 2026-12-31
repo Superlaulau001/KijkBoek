@@ -1,0 +1,122 @@
+// De knoppen en het typen bij een account maken met je filmpas. De velden worden tijdens het typen nooit opnieuw getekend: dan zou het toetsenbord dichtklappen.
+import { flags } from '../../flags.js';
+import { registerActions, registerAttrs } from '../../core/actions.js';
+import { $ } from '../../core/dom.js';
+import { feedback } from '../../core/feedback/index.js';
+import { t } from '../../core/i18n/index.js';
+import { registerLaag } from '../../core/router.js';
+import { toast, zeg } from '../../core/toast.js';
+import { leegCode, zetCode } from '../../ui/codevak.js';
+import { zetGoed } from '../../ui/invulveld.js';
+import { kiesKleur } from '../../ui/pas.js';
+import { kiesKnop } from '../../ui/beweeg/vak.js';
+import { controleerNaam } from '../mijnprofiel/logic.js';
+import { inMaken, P } from './logic.js';
+import { alsGebruikersnaam, andereNaam, eersteMist, leeftijd, stuur, VELD, zetGebruikersnaam, zetNaam } from './maken-logic.js';
+import { metVinger, toonLeeftijd, wisselOog, zetMist, zetOpnieuw, zetOpPas, zetWie } from './maken-screen.js';
+import { C, leegPas } from './maken-stand.js';
+import { gaBinnen, naarApp, naarScherm, vraag } from './poort.js';
+import { formulier, zetFout, zetMelding } from './screen.js';
+
+const VORIGE = { geboren: 'registreren', gegevens: 'geboren', code: 'gegevens' }, DATUM = ['dag', 'maand', 'jaar'];
+/** Een stap terug, of van de eerste stap naar waar je begon. Kon alleen je naam nog niet op je pas, dan ben je al ingelogd: dan is terug de app in. */
+export function terug() {
+  if (P.scherm === 'naam') return gaBinnen();
+  if (VORIGE[P.scherm]) return naarScherm(VORIGE[P.scherm]); if (P.basis) naarScherm(P.basis); else naarApp();
+}
+/** Nog geen 16: er is niets bewaard, en ook in het geheugen blijft er niets staan. Naar Inloggen: op de welkomstpagina is geen plek voor de melding. */
+function totDan() {
+  leegPas(); P.email = ''; const tekst = t('account.pas.nietsBewaard');
+  if (P.basis) { naarScherm('inloggen'); zetMelding(tekst) } else { naarApp(); toast(tekst) }
+}
+/** Er mist nog iets: het veld zegt zelf wat, en je kunt het meteen invullen. */
+function toonMist([naam, mist]) {
+  feedback('fout'); $('#p-' + naam).focus(); if (naam === 'code') return zetFout('codevorm');
+  zetMist(naam, mist, true); zeg($('#p-' + naam).getAttribute('aria-label'));
+}
+function toonDatumMist(soort) {
+  const veld = DATUM.find(k => (soort === 'fout' ? k === 'dag' : k === 'jaar' ? C.jaar.length < 4 : !C[k]));
+  feedback('fout'); $('#p-' + veld).focus(); if (soort === 'fout') $('#p-dag').select(); zetFout(soort === 'fout' ? 'datum' : 'datumMist');
+}
+
+/** De hoofdknop, of 'Ga' op het toetsenbord. */
+export async function verder() {
+  if (P.bezig) return; const scherm = P.scherm, v = formulier();
+  if (scherm === 'geboren') {
+    const l = leeftijd(); if (l === 'jong') return totDan(); if (l !== 'goed') return toonDatumMist(l);
+    C.oud = true; return naarScherm('gegevens');
+  }
+  const mist = eersteMist(v); if (mist) return toonMist(mist);
+  if (scherm === 'registreren') return naarScherm('geboren');
+  const r = await vraag(() => stuur(scherm, v), true); if (!r) return;
+  Object.assign(P, r.zet); if (r.klaar && !andereNaam(r.fout)) return gaBinnen();   // geen internet meer? Dan maakt de app je pas later af (features/filmpas)
+  if (r.klaar) { feedback('fout'); C.fout = r.fout; return naarScherm('naam') }
+  if (r.naar) naarScherm(r.naar); if (!r.fout) return;
+  feedback('fout'); if (andereNaam(r.fout)) { C.fout = r.fout; return naarScherm('naam') }
+  zetFout(r.fout); if (r.fout === 'code') { leegCode($('#p-code')); $('#p-code').focus() }
+}
+
+// ---------- typen ----------
+const rondje = (naam, waarde) => { zetGoed($('#p-' + naam), VELD[naam].goed(waarde)); zetMist(naam) };
+/** Is deze gebruikersnaam nog vrij? Dat weet alleen de server, en die zegt het als je bent ingelogd: dus pas na de code. */
+function kijkOfVrij() {
+  controleerNaam(C.gebruikersnaam, status => {
+    const el = $('#p-gebruikersnaam'); if (!el || P.scherm !== 'naam') return;
+    const mist = { bezig: 'bezig', 'naam-bezet': 'bezet', 'naam-niet-toegestaan': 'magNiet' }[status]; zetGoed(el, status === 'ok'); zetMist('gebruikersnaam', mist && { k: mist }, !!mist && mist !== 'bezig');
+  });
+}
+function typDatum(k, veld, wis) {
+  const vol = veld.maxLength, w = veld.value.replace(/\D/g, '').slice(0, vol); if (veld.value !== w) veld.value = w;
+  C[k] = w; C.oud = false; toonLeeftijd();
+  if (k === 'jaar') { if (w.length === vol && metVinger() && ['goed', 'jong'].includes(leeftijd())) veld.blur(); return }   // het toetsenbord weg: eronder staat nog een keuze
+  if (!wis && (w.length === vol || +w > (k === 'dag' ? 3 : 1))) { const n = $('#p-' + DATUM[DATUM.indexOf(k) + 1]); n.focus(); n.select() }   // een dag begint nooit met een 4
+}
+const TYP = {
+  naam(w) {
+    zetNaam(w); rondje('naam', w); const g = $('#p-gebruikersnaam'); if (g && !C.zelf) { g.value = C.gebruikersnaam; rondje('gebruikersnaam', g.value) }
+    zetOpPas({ naam: C.naam, gebruikersnaam: C.gebruikersnaam });
+  },
+  gebruikersnaam(w, veld) {
+    const na = alsGebruikersnaam(w.slice(0, veld.selectionStart ?? w.length)).length; zetGebruikersnaam(w);
+    if (w !== C.gebruikersnaam) { veld.value = C.gebruikersnaam; veld.setSelectionRange(na, na) }   // de cursor blijft waar je typt
+    zetOpPas({ gebruikersnaam: C.gebruikersnaam }); if (P.scherm === 'naam') kijkOfVrij(); else rondje('gebruikersnaam', C.gebruikersnaam);
+  },
+  email(w) { rondje('email', w) },
+  wachtwoord(w) {
+    if (P.scherm === 'gegevens') P.wachtwoord = w; rondje('wachtwoord', w);
+    if (w && !VELD.wachtwoord.goed(w)) zetMist('wachtwoord', VELD.wachtwoord.mist(w));   // hoe ver je bent, terwijl je typt
+  },
+  code(w, veld) {   // het laatste cijfer verstuurt hem vanzelf
+    if (!zetCode(veld).vol) return; const ww = $('#p-wachtwoord'); if (!ww || VELD.wachtwoord.goed(ww.value)) verder(); else ww.focus();
+  },
+  ...Object.fromEntries(DATUM.map(k => [k, (w, veld, wis) => typDatum(k, veld, wis)]))
+};
+
+if (flags.accounts) {
+  $('#poort').addEventListener('input', e => {
+    const veld = e.target, k = veld.name; if (!inMaken() || !TYP[k]) return;
+    if (!DATUM.includes(k)) zetFout(null);   // die ging over wat er eerst stond
+    TYP[k](veld.value, veld, /^delete/.test(e.inputType || ''));
+  });
+  // een leeg vakje nog verder wissen: terug naar het vorige
+  $('#poort').addEventListener('keydown', e => {
+    const i = DATUM.indexOf(e.target.name); if (e.key !== 'Backspace' || i < 1 || e.target.value || !inMaken()) return;
+    e.preventDefault(); $('#p-' + DATUM[i - 1]).focus();
+  });
+  registerAttrs({
+    paskleur: b => { C.kleur = kiesKleur(b); zetOpPas({ kleur: C.kleur }) },
+    wieziet: (b, e, v) => { C.openbaar = v === 'iedereen'; kiesKnop(b); zetWie() }
+  });
+  registerActions({ pasTerug: terug, pasLater: gaBinnen, pasOog: wisselOog });
+}
+/** De terugknop van de browser gaat ook stap voor stap terug: elke stap is een laag op de vorige. Aanmelden na de laag 'poort' (index.js): die ligt eronder. */
+export function registerStappen() {
+  const erop = { registreren: ['geboren', 'gegevens', 'code'], geboren: ['gegevens', 'code'], gegevens: ['code'] };
+  for (const [naar, open] of Object.entries(erop)) registerLaag('poort-' + naar, { poort: true, open: () => P.open && inMaken() && open.includes(P.scherm), sluit: () => naarScherm(naar) });
+}
+
+let weer = 0;
+/** Er is een nieuwe code onderweg: dat zegt de link zelf even. */
+export function nieuweCode() {
+  zetOpnieuw(true); zeg(t('account.wijzig.opnieuwGestuurd')); leegCode($('#p-code')); clearTimeout(weer); weer = setTimeout(() => zetOpnieuw(false), 2600);
+}

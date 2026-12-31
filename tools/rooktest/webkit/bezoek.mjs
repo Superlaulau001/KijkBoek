@@ -20,7 +20,7 @@ A('', 'herlaad'); A('na verversen kijk je nog steeds rond', `await tot(()=>!$('#
 A('', `await open(603);` + VRAAG); A('de film gezien: eerst de vraag om een account', WAAR, ['/film/603', 'film:603 filmMenu:603 accountNodig:cijfer', false]);
 A('', 'terug'); A('terug: de vraag is weg en het menu staat er nog', WAAR, MENU); A('', 'terug'); A('nog een keer terug: de film', WAAR, FILM);
 A('', VRAAG + `await w(400);click('#panel [data-act="close"]')`); A('Niet nu: de film staat er nog', WAAR, FILM);
-A('', VRAAG + `await w(400);click('#panel [data-naar-poort="registreren"]')`); A('Account maken', `await tot(()=>$('[name=leeftijd16]'));return !$('#poort').hidden`, true);
+A('', VRAAG + `await w(400);click('#panel [data-naar-poort="registreren"]')`); A('Account maken', `await tot(()=>$('#p-gebruikersnaam'));return !$('#poort').hidden`, true);
 A('', 'terug'); A('terug: weer in het menu van de film', WAAR, MENU);
 A('er is niets op het toestel bewaard', `return [store.films.all().length,!!localStorage.getItem('kb-account')]`, [0, false]);
 B('', 'laad /profiel'); B('een ander tabblad op Profiel: de uitleg staat op de plek zelf', `await tot(()=>$('#v-profiel .bznodig'));return [location.pathname,$('#poort').hidden,$('#v-profiel h2').textContent.length>10,!!$('#v-profiel [data-naar-poort="registreren"]')]`, ['/profiel', true, true, true]);

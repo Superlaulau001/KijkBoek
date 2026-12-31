@@ -95,7 +95,7 @@ proef('Een film en een maker die TMDB niet kent (ingelogd)', { account: true, ee
   await A.laad('persoon/6384'); await op(A, '/persoon/6384', 'person:6384', 'Maker 6384 – Fillem');
 });
 
-const inloggen = (t, wie) => t.ev(`$('#p-email').value='${wie.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden)`), poort = `await tot(()=>!$('#poort').hidden&&$('#p-form'),12000)`, poortOpen = `await tot(()=>!$('#poort').hidden&&$('#p-wachtwoord')&&!$('[name=leeftijd16]'),12000)`;
+const inloggen = (t, wie) => t.ev(`$('#p-email').value='${wie.email}';$('#p-wachtwoord').value='proef1234';$('#p-knop').click();await tot(()=>$('#poort').hidden)`), poort = `await tot(()=>!$('#poort').hidden&&$('#p-form'),12000)`, poortOpen = `await tot(()=>!$('#poort').hidden&&$('#p-wachtwoord')&&!$('#poort .pas'),12000)`;
 
 proef('Een link terwijl je bent uitgelogd, met de welkomstpagina uit: eerst inloggen, daarna het juiste scherm', { uitgelogd: true, pad: 'film/603', vlaggen: [{ naam: 'welkom', aan: false, waarde: null }] }, async ({ A }) => {
   await A.ev(poort); await op(A, '/film/603', '', 'Fillem'); const n = await regels(A);
@@ -108,7 +108,7 @@ const opWelkom = `await tot(()=>!$('#poort').hidden&&$('#poort .welkom')&&!$('#p
 proef('De welkomstpagina: terug vanaf inloggen of account maken, en daarna het scherm van de link', { uitgelogd: true, een: true, pad: 'film/603' }, async ({ A }) => {
   await A.ev(opWelkom); await op(A, '/film/603', '', 'Fillem'); const n = await regels(A);
   gelijk('erachter kom je niet', await A.ev(`return [$('#scroller').inert,$('#tabs').inert]`), [true, true]);
-  await klik(A, '#poort [data-poort="registreren"]'); await A.ev(`await tot(()=>$('[name=leeftijd16]'))`); await terug(A); await A.ev(opWelkom);
+  await klik(A, '#poort [data-poort="registreren"]'); await A.ev(`await tot(()=>$('#p-gebruikersnaam'))`); await terug(A); await A.ev(opWelkom);
   await klik(A, '#poort [data-poort="inloggen"]'); await A.ev(poortOpen); await klik(A, '#poort h1 [data-poort="welkom"]'); await A.ev(opWelkom); await A.ev(`await w(200)`); gelijk('geschiedenis', [await regels(A), await A.ev(`return history.state.n`)], [n + 1, 0]);
   for (const [knop, titel] of [['poortPrivacy', 'Privacy Policy'], ['poortVoorwaarden', 'Terms of Use']]) {
     await klik(A, `#poort [data-act="${knop}"]`); gelijk(knop, await A.ev(`return await tot(()=>{const d=$('.poort-privacy iframe')?.contentDocument;return d&&d.readyState==='complete'&&d.title},4000)`), titel + ' – Fillem'); await terug(A); await A.ev(`await tot(()=>!$('.poort-privacy iframe'))`); await A.ev(opWelkom);

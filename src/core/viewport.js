@@ -29,10 +29,12 @@ if(!app){
 }
 /* ============ schermhoogte: iOS rekent die in beginscherm-apps soms te kort ============ */
 /* ============ toetsenbord: iOS schuift de app niet mee, dus meten we zelf hoe hoog het toetsenbord is ============ */
-/** Hoe het nu is, als je in een venster typt: {kbd: zoveel ligt er achter het toetsenbord, top: zo ver schoof iOS het scherm omhoog}. Anders null. */
+/** Wat zelf rolt als je erin typt: een venster, of een account maken met je filmpas (features/account/maken.css). */
+const ROLT='#panel,.pmrol';
+/** Hoe het nu is, als je daarin typt: {kbd: zoveel ligt er achter het toetsenbord, top: zo ver schoof iOS het scherm omhoog}. Anders null. */
 function kbNu(){
   const vv=window.visualViewport,veld=document.activeElement;
-  if(!vv||DEV||!veld||!/^(INPUT|TEXTAREA)$/.test(veld.tagName)||!veld.closest('#panel'))return null;
+  if(!vv||DEV||!veld||!/^(INPUT|TEXTAREA)$/.test(veld.tagName)||!veld.closest(ROLT))return null;
   const bord=document.body.getBoundingClientRect().height-vv.height*(vv.scale||1);   // zo hoog is het toetsenbord (ingezoomd telt niet mee)
   return bord>=40?{kbd:Math.max(0,Math.round(bord-vv.offsetTop)),top:Math.max(0,Math.round(vv.offsetTop))}:null;
 }
@@ -53,7 +55,7 @@ let kbFitT=0;
 /** Het vak waarin je typt boven het toetsenbord. We rollen alleen het venster zelf: scrollIntoView kent het toetsenbord niet, en schoof daarom de hele app
  *  omhoog. Dat zetten wij terug, en zo sprong het venster op en neer zolang het toetsenbord open was (27 dec 2026 gezien in de simulator). */
 function toonVak(){
-  const a=document.activeElement,p=a?.closest?.('#panel'),vv=window.visualViewport;if(!p)return;
+  const a=document.activeElement,p=a?.closest?.(ROLT),vv=window.visualViewport;if(!p)return;
   const r=a.getBoundingClientRect(),v=p.getBoundingClientRect(),nog=v.top-p.parentElement.getBoundingClientRect().top-p.offsetTop;   // nog: het venster schuift misschien nog open
   p.scrollTop+=rolNodig({top:r.top-nog,bottom:r.bottom-nog},v.top-nog,Math.min(v.bottom-nog,vv.offsetTop+vv.height));
 }

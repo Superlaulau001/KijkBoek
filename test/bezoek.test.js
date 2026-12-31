@@ -109,6 +109,7 @@ const VRIJ = `tab close back naarStart open filmWeer filmMenu share verhaal revi
   zegel zegelFilm zegelTerug vorigeVellen makerWeek geenSite tipHuis straat straatStap agendaHuis gezicht baan talent ontdekWeer
   fcat kp qg qt fset fgen frm fpick fpre more zoekopnieuw fcats fclear fhome bretry clearq zoekIn zoekStop loepOp loepDicht studio suggest settings instel taal regio
   poort poortOpnieuw poortPrivacy poortVoorwaarden poortPrivacyDicht rondkijken naarPoort meting metingDelen
+  pasTerug pasLater pasOog paskleur wieziet
   rsound rtap rfull rfullx maatje maatjeTik maatjeKlaar
   bioStart bioOpnieuw bioNogEens bioPauze bioGeluid bioVol bioTv bioBeeld zaalNeem zaalSta zaalOpnieuw proef`.split(/\s+/);
 

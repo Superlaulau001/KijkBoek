@@ -38,7 +38,8 @@ test('na één keer rollen is het klaar: het venster kan niet heen en weer blijv
 });
 
 // ---------- meten hoe hoog het toetsenbord is (core/viewport.js) ----------
-const schrijfvak = { tagName: 'TEXTAREA', closest: s => (s === '#panel' ? paneel : null), getBoundingClientRect: () => ({ top: 430, bottom: 474 }) };
+let rol = '#panel';   // waar je in typt: een venster, of (.pmrol) een account maken met je filmpas
+const schrijfvak = { tagName: 'TEXTAREA', closest: s => (s.split(',').includes(rol) ? paneel : null), getBoundingClientRect: () => ({ top: 430, bottom: 474 }) };
 const TOETSEN = 328, BALK = 58;   // het toetsenbord zelf, en de balk met de pijltjes en het vinkje erboven
 
 test('komt de balk boven het toetsenbord er later bij zonder dat iOS dat meldt, dan ligt het schrijfvak er toch niet achter', async t => {
@@ -51,6 +52,7 @@ test('komt de balk boven het toetsenbord er later bij zonder dat iOS dat meldt, 
   // klopt het al, dan gebeurt er niets: wie in het venster rolt terwijl het toetsenbord open is, springt niet terug naar het schrijfvak
   t.mock.timers.tick(5000); paneel.scrollTop = 900; schrijfvak.getBoundingClientRect = () => ({ top: -300, bottom: -256 }); oren.input.forEach(f => f({ target: schrijfvak })); t.mock.timers.tick(5000); assert.equal(paneel.scrollTop, 900);
   focus(null); vv.height = 874; t.mock.timers.tick(5000); assert.equal(maten['--kbd'], '0px', 'dicht');
+  rol = '.pmrol'; focus(schrijfvak); vv.height = 874 - TOETSEN; sein(); assert.equal(maten['--kbd'], TOETSEN + 'px', 'een account maken met je filmpas kent het toetsenbord ook'); focus(null); vv.height = 874; t.mock.timers.tick(5000);
   document.activeElement = { tagName: 'INPUT', closest: () => null }; vv.height = 874 - TOETSEN; oren.input.forEach(f => f({ target: document.activeElement })); assert.equal(maten['--kbd'], '0px', 'een veld buiten een venster schuift niets op');
   document.activeElement = null;
 });

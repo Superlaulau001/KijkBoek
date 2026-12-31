@@ -12,7 +12,8 @@ import { button } from '../../ui/button.js';
 import { doeTekst, zetDoe, zetKlaar } from '../../ui/doeknop.js';
 import { watLoopt, bezigAttrs } from '../instellingen/logic.js';
 import { welkomHtml } from '../welkom/screen.js';
-import { P, MIN_WACHTWOORD, MAX_WACHTWOORD, ingelogd, nietVerstuurd, waaromWacht, geweigerd, nogOphalen, opTestproject, bestandKlaar } from './logic.js';
+import { tekenMaken, vraagVan, zetMakenBezig } from './maken-screen.js';
+import { P, inMaken, MIN_WACHTWOORD, MAX_WACHTWOORD, ingelogd, nietVerstuurd, waaromWacht, geweigerd, nogOphalen, opTestproject, bestandKlaar } from './logic.js';
 
 const veld = (naam, type, auto, extra = '') =>
   `<label class="lab" for="p-${naam}">${t('account.veld.' + naam)}</label><input class="field" id="p-${naam}" name="${naam}" type="${type}" autocomplete="${auto}" ${extra}>`;
@@ -54,10 +55,11 @@ const SCHERM = {
 
 /** De poort tekenen (of opnieuw, bij een ander scherm). */
 export function tekenPoort() {
-  const el = $('#poort'), welkom = P.scherm === 'welkom'; el.hidden = false; P.open = true;
+  const el = $('#poort'), welkom = P.scherm === 'welkom', maken = inMaken(); el.hidden = false; P.open = true; el.classList.toggle('metpas', maken);
   bovenlaag(true, 'poort');   // de app erachter is er even niet, ook niet voor VoiceOver en het toetsenbord
   // voor VoiceOver heet het venster net als het scherm dat erin staat
-  el.setAttribute('aria-label', t(welkom ? 'welkom.label' : P.scherm === 'bezig' ? 'account.loopt.' + P.loopt : 'account.kop.' + P.scherm)); el.scrollTop = 0;
+  el.setAttribute('aria-label', maken ? vraagVan() : t(welkom ? 'welkom.label' : P.scherm === 'bezig' ? 'account.loopt.' + P.loopt : 'account.kop.' + P.scherm)); el.scrollTop = 0;
+  if (maken) return tekenMaken(el);
   if (welkom) { el.innerHTML = welkomHtml(); return }
   if (P.scherm === 'bezig') { el.innerHTML = `<div class="poort-kaart"><h1 class="mq">${esc(APP_NAME)}</h1><p class="poort-uitleg" role="status">${t('account.loopt.' + P.loopt)}</p></div>`; return }
   el.innerHTML = `<form class="poort-kaart" id="p-form" novalidate>
@@ -117,7 +119,7 @@ function zet(sel, tekst) {
 export function zetBezig(aan, vertel) {
   P.bezig = aan; const k = $('#p-knop'); if (!k) return;
   k.disabled = aan; k.setAttribute('aria-busy', aan); k.classList.toggle('bezig', aan && !vertel);
-  if (vertel) zetDoe(k, t(aan ? 'account.doet.' + P.scherm : 'account.' + KNOP[P.scherm]), aan ? 'bezig' : 'rust');
+  if (vertel && inMaken()) zetMakenBezig(aan); else if (vertel) zetDoe(k, t(aan ? 'account.doet.' + P.scherm : 'account.' + KNOP[P.scherm]), aan ? 'bezig' : 'rust');
 }
 /** Je bent binnen: de knop zegt het nog net, en dan gaat de poort weg. */
 export const zetBinnen = () => zetKlaar($('#p-knop'), t('account.binnen'));

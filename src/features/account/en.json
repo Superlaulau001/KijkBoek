@@ -52,7 +52,8 @@
     "offline": "No internet. Try again in a moment.",
     "server": "Something went wrong on the server. Please try again later.",
     "mail": "We couldn't send the email right now. Please try again in 15 minutes.",
-    "onbekend": "Something went wrong. Please try again."
+    "onbekend": "Something went wrong. Please try again.",
+    "datum": "This date isn't right.", "datumMist": "Enter your date of birth."
   },
   "blokKop": "Account",
   "ingelogdAls": "Logged in as",
@@ -115,6 +116,25 @@
   "bewaard": "Saved",
   "weg": { "onder": "Your account and everything in it", "vraag": "Delete your account?", "films": "All your films, stars and lists", "uitleg": "This can't be undone. You can make a new account afterwards. Also remove the app from your other devices: until then a copy stays there." },
   "adresLeeg": "name@example.com",
+  "pas": {
+    "terug": "Back", "ver": "How far you are", "stap": "Step {n} of 3",
+    "vraag": { "registreren": "Whose pass is this?", "geboren": "When were you born?", "gegevens": "How will you log in?", "code": "Check your email", "gebruikersnaam": "Choose a different username", "naam": "Choose a different name" },
+    "uitleg": { "geboren": "For your age. This won't be on your pass.", "gegevens": "This won't be on your pass.", "naam": "Your account is ready. Just your name left." },
+    "veld": { "naam": "Name", "gebruikersnaam": "Username", "dag": "Day", "maand": "Month", "jaar": "Year", "email": "Email address", "wachtwoord": "Password", "code": "Code from your email" },
+    "leeg": { "naam": "Your name", "gebruikersnaam": "username", "dag": "dd", "maand": "mm", "jaar": "yyyy", "wachtwoord": "At least {n} characters" },
+    "mist": {
+      "naam": "Enter your name", "gebruikersnaam": "Choose a username", "email": "Enter your email address", "emailVorm": "This address isn't right", "wachtwoord": "Choose a password",
+      "nog": { "one": "1 more character", "other": "{n} more characters" }, "cijfer": "Add a number too", "letter": "Add a letter too", "lang": "{n} characters at most",
+      "bezig": "Checking…", "bezet": "@{naam} is already taken", "magNiet": "@{naam} isn't allowed", "naamNiet": "This name isn't allowed"
+    },
+    "wie": "Who can see your films?", "ziet": { "iedereen": "Everyone", "vrienden": "Friends only" },
+    "zietUitleg": { "iedereen": "Everyone with the app can see your films, ratings and lists.", "vrienden": "Only your friends can see your films, ratings and lists." },
+    "jong": "{app} is for ages {n} and up. You're welcome from {d}.", "totDan": "See you then", "nietsBewaard": "We didn't save anything about you.",
+    "toon": "Show your password", "verberg": "Hide your password",
+    "akkoord": "By creating an account you agree to the {voorwaarden}. The {privacy} says what we do with your data.", "voorwaarden": "terms",
+    "geenMail": "Nothing yet? Check your spam folder too. If this address already has an account, we don't send anything: {inloggen}.", "logIn": "just log in",
+    "volgende": "Next", "later": "Later"
+  },
   "codeNaar": "We sent a code to {email}.",
   "wijzig": {
     "wachtwoord": "Change password", "toestellen": "You'll have to log in again on your other devices.", "nu": "Your current password", "nieuw": "New password", "jouw": "Your password",

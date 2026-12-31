@@ -3,6 +3,7 @@
 // De url is die van een dev-server: alleen daar kan het, want online geeft de server zonder account nog geen filmgegevens. Nagebootste Supabase en
 // TMDB: er gaat niets naar buiten. Welke knoppen om een account vragen staat in test/bezoek.test.js; hier: doen ze dat ook, en kom je goed terug?
 import { startChrome, sleep, LAURA, NAAR_INLOGGEN } from './tabbladen-chrome.mjs';
+import { naarStap } from './pasmaken.mjs';
 import { gelijk, op, klik, toets } from './plek.mjs';
 import { alleKnoppen } from '../../test/hulp/knoppen.js';
 
@@ -101,7 +102,7 @@ proef('Profiel en Vrienden: de uitleg staat op de plek zelf, en na het inloggen 
   await klik(A, '#v-profiel [data-act="settings"]'); await op(A, '/instellingen', 'settings'); gelijk('Instellingen zonder iets van een account', await A.ev(`return [...document.querySelectorAll('#panel :is([data-act],[data-instel])')].map(k=>k.dataset.instel||k.dataset.act).filter(k=>k!=='back'&&k!=='close')`), ['taal', 'over']);
   await klik(A, '#panel [data-instel="taal"]'); await op(A, '/instellingen/taal', 'settings instelling:taal'); await sleep(400); const n = A.geladen; await klik(A, '#panel [data-taal="nl"]'); await A.opnieuw(n); await A.ev(`await tot(()=>document.documentElement.lang==='nl')`); await op(A, '/instellingen/taal', 'settings instelling:taal'); await dicht(A); await op(A, '/instellingen', 'settings'); await dicht(A); await op(A, '/profiel'); gelijk('meteen in het Nederlands', await A.ev(`return $('#v-profiel .bznodig h2').textContent`), 'Voor je profiel heb je een account nodig');
   await A.herlaad(); await A.ev(BINNEN); gelijk('na verversen', [await op(A, '/profiel'), await A.ev(`return !!$('#v-profiel .bznodig')`)], ['v-profiel', true]);
-  await klik(A, '#v-profiel [data-naar-poort="registreren"]'); await A.ev(`await tot(()=>$('[name=leeftijd16]'))`); await klik(A, '#poort [data-poort="inloggen"]'); await A.ev(POORT); await inloggen(A, LAURA); await op(A, '/profiel'); await A.ev(`await tot(()=>!$('.bznodig')&&$('#v-profiel').children.length)`);
+  await klik(A, '#v-profiel [data-naar-poort="registreren"]'); await A.ev(`await tot(()=>$('#p-gebruikersnaam'))`); await klik(A, '#poort [data-poort="inloggen"]'); await A.ev(POORT); await inloggen(A, LAURA); await op(A, '/profiel'); await A.ev(`await tot(()=>!$('.bznodig')&&$('#v-profiel').children.length)`);
 });
 
 proef('Een link naar je profiel of een lijst zonder dat je al rondkeek: eerst de poort. Verder zonder account brengt je naar Start', { bezoeker: true, pad: 'profiel/lijsten' }, async o => {
@@ -132,10 +133,11 @@ proef('Inloggen in een ander tabblad: dit tabblad doet mee', { bezoeker: true },
 });
 
 proef('Op het inlogscherm toch maar niet: met Escape of met de knop ben je weer waar je was', { bezoeker: true, pad: 'film/603' }, async ({ A }) => {
-  const naarMaken = async () => { if (await A.ev(`return !$('#panel .fmenu')`)) await menu(A); await klik(A, '#panel [data-act="gezien"]'); await klik(A, '#panel [data-naar-poort="registreren"]'); await A.ev(`await tot(()=>$('[name=leeftijd16]'))`) };
-  await naarMaken(); await klik(A, RONDKIJKEN); await A.ev(BINNEN); await naarMaken(); await toets(A, 'Escape'); await A.ev(BINNEN); await naarMaken();
+  const naarMaken = async () => { if (await A.ev(`return !$('#panel .fmenu')`)) await menu(A); await klik(A, '#panel [data-act="gezien"]'); await klik(A, '#panel [data-naar-poort="registreren"]'); await A.ev(`await tot(()=>$('#p-gebruikersnaam'))`) }, stap = async id => { await toets(A, 'Escape'); await A.ev(`await tot(()=>$('${id}'))`) };
+  await naarMaken(); await klik(A, '.pmterug'); await A.ev(BINNEN); await naarMaken(); await toets(A, 'Escape'); await A.ev(BINNEN); await naarMaken(); await A.ev(naarStap('gegevens'));
   await klik(A, '#poort [data-act="poortPrivacy"]'); await A.ev(`await tot(()=>$('.poort-privacy iframe'))`); await A.ev(`$('.poort-privacy button').focus()`); await toets(A, 'Escape'); await A.ev(`await tot(()=>!$('.poort-privacy iframe'))`);
-  await A.ev(`const e=$('#p-email');e.focus();e.value='half@'`); await toets(A, 'Escape'); gelijk('wat je typte blijft staan', await A.ev(`return [$('#poort').hidden,$('#p-email').value,document.activeElement.id]`), [false, 'half@', '']); await toets(A, 'Escape'); await A.ev(BINNEN); await op(A, '/film/603', MENU);
+  await A.ev(`const e=$('#p-email');e.focus();e.value='half@'`); await toets(A, 'Escape'); gelijk('wat je typte blijft staan', await A.ev(`return [$('#poort').hidden,$('#p-email').value,document.activeElement.id]`), [false, 'half@', '']);
+  await stap('#p-dag'); await stap('#p-naam'); await toets(A, 'Escape'); await A.ev(BINNEN); await op(A, '/film/603', MENU);
 });
 
 proef('Met de vlag uit, zoals online: geen rondkijken, en een link wacht op het inloggen', { uitgelogd: true, pad: 'film/603' }, async o => {

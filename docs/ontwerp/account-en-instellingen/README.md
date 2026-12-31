@@ -108,6 +108,6 @@ Instellingen eerst: daar verandert niets aan de server, en de pas heeft er daarn
 - [x] **3. Je films en gegevens, en Account**: opnieuw beginnen en verwijderen met het venster dat vertelt wat weggaat.
 - [x] **4. Wachtwoord en e-mailadres veranderen.** Het e-mailadres blijft uit tot het mailsjabloon op de server staat: [docs/adres-live.md](../../adres-live.md).
 - [x] **5. De pas als onderdeel**, los van het account maken: leeg, ingevuld, open, met de zeven kleuren.
-- [ ] **6. Account maken in drie stappen**, met de code, onthouden waar je was, te jong, en een bezette naam na de code.
+- [x] **6. Account maken in drie stappen**, met de code, onthouden waar je was, te jong, en een bezette naam na de code.
 - [ ] **7. De pas is klaar**: vier films, delen, Letterboxd, en de vaste plek in Instellingen.
 - [ ] **8. Afronden**: laptop en tablet, Engels, VoiceOver, 'Verminder beweging', privacybeleid, proeven in `tools/rooktest`, `stijl.md`, `stand-van-de-code.md`, `later.md` en `VERSION`. Foto's uit de app naast de foto's hierboven leggen.
