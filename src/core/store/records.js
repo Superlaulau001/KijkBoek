@@ -6,11 +6,11 @@
 //   kijkbeurt: {id (uuid), user_id, film_key, d, r, rev, at, + metavelden}
 //   lijst:     {id (uuid), user_id, name, items, at, upd, + metavelden}
 //   voorkeur:  {id (uuid), user_id, name, value, + metavelden}
-// Metavelden: created_at, updated_at, deleted_at (null of ISO-tijd), dirty (0/1). Bij een kijkbeurt ook keuzeOud (metKeuze).
+// Metavelden: created_at, updated_at, deleted_at (null of ISO-tijd), dirty (0/1). Bij een kijkbeurt ook keuze (metKeuze).
 
 import { naarServer } from './servervorm.js';
 
-const META = ['user_id', 'created_at', 'updated_at', 'deleted_at', 'dirty', 'keuzeOud'];
+const META = ['user_id', 'created_at', 'updated_at', 'deleted_at', 'dirty', 'keuze'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const isUuid = v => typeof v === 'string' && UUID.test(v);
@@ -44,8 +44,8 @@ function zonder(o, velden) {
   return out;
 }
 
-const NIET_INHOUD = new Set(['updated_at', 'dirty', 'keuzeOud']);
-/** Vergelijkt de inhoud van twee records (zonder updated_at, dirty en keuzeOud), ongeacht de volgorde van velden. */
+const NIET_INHOUD = new Set(['updated_at', 'dirty', 'keuze']);
+/** Vergelijkt de inhoud van twee records (zonder updated_at, dirty en keuze), ongeacht de volgorde van velden. */
 export function zelfdeInhoud(a, b) {
   const norm = o => JSON.stringify(Object.keys(o).filter(k => !NIET_INHOUD.has(k) && o[k] !== undefined).sort().map(k => [k, o[k]]));
   return norm(a) === norm(b);
@@ -63,9 +63,13 @@ export const meta = (user_id, created_at, ts) => ({ user_id, created_at, updated
 export const filmRecord = (doc, id, m) => ({ ...zonder(doc, ['logs', 'id']), film_id: doc.id, id, ...m });
 export const logRecord = (l, film_key, m) => ({ ...zonder(l, ['id']), id: l.id, film_key, ...m });
 
-/** Koos je hier zelf openbaar of privé? Zo niet, dan komt die keuze nog van de server: keuzeOud = 1, en dan sturen we hem niet mee (servervorm.js). Zette je
- *  een review op je telefoon privé, dan maakte een nieuw cijfer op je tablet, die dat nog niet wist, hem anders weer openbaar. p = hoe hij hier stond. */
-const metKeuze = (p, rec) => (p && p.openbaar === rec.openbaar && (!p.dirty || p.keuzeOud) ? { ...rec, keuzeOud: 1 } : rec);
+/** Openbaar of privé, koos je dat hier zelf? keuze 1 = ja, dan gaat hij mee (servervorm.js). Ook als je hier iets schreef terwijl er 'Privé' stond: misschien staat er
+ *  op je telefoon al een openbare review, en dan werd dit openbaar. 0 = nee, dan weet de server het beter. Zette je een review op je telefoon privé, dan maakte een
+ *  nieuw cijfer op je tablet, die dat nog niet wist, hem anders weer openbaar. Geen keuze = een wijziging die nog wachtte van vóór versie 13.57. p = hoe hij hier stond. */
+function metKeuze(p, rec) {
+  const zelf = !p || p.openbaar !== rec.openbaar || (!rec.openbaar && !!rec.rev && rec.rev !== p.rev), keuze = zelf ? 1 : p.dirty ? p.keuze : 0;
+  return keuze === undefined ? rec : { ...rec, keuze };
+}
 
 /** Kijkbeurt-record → kijkbeurt zoals de schermen hem kennen ({id, d, r, rev, at}). */
 export const logVan = rec => zonder(rec, [...META, 'film_key']);

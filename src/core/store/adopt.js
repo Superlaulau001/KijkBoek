@@ -64,7 +64,9 @@ export async function adopteer({ lokaal, server, kopie }, account, nu = Date.now
   const srv = {}; for (const s of VOLGORDE) srv[s] = (await alleRijen(server, TABELLEN[s])).map(r => vanServer(s, r));
   return lokaal.rij(async () => {
     const mijn = await lees(), weg = Object.fromEntries(VOLGORDE.map(s => [s, mijn[s].map(r => r.id)]));
-    const daar = {}; for (const s of VOLGORDE) { const m = metHier(s, srv[s], lokaal.mijn ? await lokaal.mijn(s) : []); daar[s] = m.rijen; weg[s].push(...m.weg) }
+    const hier = {}; for (const s of VOLGORDE) hier[s] = lokaal.mijn ? await lokaal.mijn(s) : [];
+    const gelogd = new Set(hier.logs.filter(l => !l.deleted_at).map(l => l.film_key)), daar = {};
+    for (const s of VOLGORDE) { const m = metHier(s, srv[s], hier[s], gelogd); daar[s] = m.rijen; weg[s].push(...m.weg) }
     await lokaal.wissel({ schrijf: samenVoorAccount(mijn, daar, account), weg });
     return { overgezet: VOLGORDE.reduce((a, s) => a + mijn[s].length, 0), samengevoegd: VOLGORDE.some(s => srv[s].length) };
   });

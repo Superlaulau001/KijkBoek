@@ -89,6 +89,16 @@ test('een trage server houdt bewaren niet tegen, en wat je intussen bewaart gaat
   los(); assert.equal((await over).overgezet, 2); assert.deepEqual(waarden(a.st.films_v3).map(r => [r.key, r.rating, r.user_id]), [['m1', 90, 'acc-1'], ['m2', 70, 'acc-1']]);
 });
 
+test('overzetten lukte eerst niet: een film die je intussen in je account logde, komt niet terug op je kijklijst', async () => {
+  const s = nepServer({ user_id: 'acc-1' });   // op je andere toestel stond hij op de kijklijst
+  s.zet('films', { id: uuid(), user_id: 'acc-1', key: 'm550', film_id: 550, custom: false, rating: null, watch: true, watch_at: 3, upd: 1, extra: {}, created_at: T0, updated_at: T0, deleted_at: null });
+  const a = nepToestel({ films_v3: [film('m1', { watch: true, rating: null }), film('m550', { user_id: 'acc-1', rating: 90, upd: 9 })], logs: [log('m550', { user_id: 'acc-1', d: '2026-12-09', r: 90, at: 8 })] });
+  const van = u => async st => (await a.lokaal.alle(st)).filter(r => r.user_id === u);
+  await adopteer({ lokaal: { ...a.lokaal, alle: van('lokaal'), mijn: van('acc-1') }, server: s, kopie: kopieer() }, 'acc-1', NU);
+  await syncEenKeer({ lokaal: a.lokaal, server: s, cursors: a.cursors }, NU);
+  const daar = waarden(s.tabellen.films).find(r => r.key === 'm550'); assert.deepEqual([daar.watch, daar.rating, s.tabellen.kijkbeurten.size], [false, 90, 1]);
+});
+
 test('niets lokaal: niets te doen', async () => {
   assert.deepEqual(await adopteer({ lokaal: nepToestel().lokaal, server: nepServer(), kopie: kopieer() }, 'acc-1', NU), { overgezet: 0, samengevoegd: false });
 });

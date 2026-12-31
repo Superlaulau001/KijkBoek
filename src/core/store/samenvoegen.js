@@ -60,19 +60,19 @@ export function bijOphalen(store, lokaal, binnen, gelogd = false) {
  *  metKeuze). Zo zie je ook hier dat je hem op een ander toestel privé zette. intussen = je veranderde hier alweer iets, dus hij moet nog een keer mee. */
 export function naVersturen(store, cur, s, intussen) {
   const uit = { ...cur, id: s.id, created_at: s.created_at || cur.created_at };
-  if (!intussen) { Object.assign(uit, { updated_at: s.updated_at, dirty: 0 }); delete uit.keuzeOud }
-  if (store === 'logs' && !!s.openbaar !== !!cur.openbaar && (cur.keuzeOud || !intussen)) uit.openbaar = !!s.openbaar;
+  if (!intussen) { Object.assign(uit, { updated_at: s.updated_at, dirty: 0 }); delete uit.keuze }
+  if (store === 'logs' && !!s.openbaar !== !!cur.openbaar && (!cur.keuze || !intussen)) uit.openbaar = !!s.openbaar;
   return uit;
 }
 
 /** Overzetten terwijl er van dit account hier al iets staat (het lukte eerder niet): de rijen van de server, met wat hier nieuwer is of nog niet verstuurd.
- *  → {rijen, weg}   (weg: id's die hier verdwijnen, zie bijOphalen) */
-export function metHier(store, server, hier) {
+ *  gelogd: de films waar hier een kijkbeurt bij staat. → {rijen, weg}   (weg: id's die hier verdwijnen, zie bijOphalen) */
+export function metHier(store, server, hier, gelogd) {
   const sl = SLEUTEL[store], opId = kaart(server, r => r.id), opSleutel = sl ? kaart(server, r => r[sl]) : null, uit = new Map(opId), weg = [];
   for (const h of hier) {
     const s = zoekLokaal(store, h, opId, opSleutel);
     if (!s || (s.id === h.id && !h.dirty && h.updated_at > s.updated_at)) { uit.set(h.id, h); continue }
-    const { record, weg: w } = bijOphalen(store, h, s); uit.set(s.id, record || h); if (w) weg.push(w);
+    const { record, weg: w } = bijOphalen(store, h, s, gelogd.has(h.key)); uit.set(s.id, record || h); if (w) weg.push(w);
   }
   return { rijen: [...uit.values()], weg };
 }

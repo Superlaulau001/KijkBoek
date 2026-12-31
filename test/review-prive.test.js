@@ -3,8 +3,9 @@
 import './hulp/browser.js';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { nepServer } from './hulp/nepserver.js';
+import { nepServer, nepToestel } from './hulp/nepserver.js';
 import { naarServer } from '../src/core/store/servervorm.js';
+import { syncEenKeer } from '../src/core/store/sync.js';
 
 const { store } = await import('../src/core/store/index.js');
 const server = nepServer({ user_id: 'acc-1' });
@@ -49,10 +50,37 @@ test('en veranderde je toen alleen nog een cijfer, dan zie je hier wat je op je 
   await ronde(); assert.deepEqual([hier('m5').r, hier('m5').openbaar], [82, false]); await ronde(); assert.deepEqual([beurt('m5').r, beurt('m5').openbaar], [82, false]);
 });
 
+test('schreef je op je telefoon intussen een openbare review, dan blijft wat je hier privé schrijft gewoon privé', async () => {
+  await store.films.put({ key: 'm7', id: 7, t: 'Film 7', custom: false, rating: 70, watch: false, logs: [{ d: '2026-12-01', r: 70, rev: '', at: 7 }] });
+  await ronde(); await opTelefoon('m7', { r: 72 }); await ronde(); assert.equal(hier('m7').openbaar, false, 'zoals hij van de server komt');
+  await opTelefoon('m7', { rev: 'van de telefoon', openbaar: true }); await pasAan('m7', { rev: 'alleen voor mij', openbaar: false, openbaarGekozen: true }); await ronde();
+  assert.deepEqual([beurt('m7').rev, beurt('m7').openbaar, hier('m7').openbaar], ['alleen voor mij', false, false]);
+  await opTelefoon('m7', { openbaar: true }); await pasAan('m7', { rev: 'alleen voor mij, en nog wat' }); await ronde();
+  assert.deepEqual([beurt('m7').rev, beurt('m7').openbaar], ['alleen voor mij, en nog wat', false], 'ook als je er later iets bij schrijft');
+});
+
+test('haal je hier een kijkbeurt weg en zet je hem terug, dan blijft privé wat je op je telefoon privé zette', async () => {
+  await nieuw(8, true); await ronde(); await opTelefoon('m8', { openbaar: false });
+  const d = store.films.kopie(store.films.get('m8')), l = d.logs[0]; d.logs = []; d.watch = true; await store.films.put(d); await new Promise(r => setTimeout(r, 2));
+  const e = store.films.kopie(store.films.get('m8')); e.logs = [l]; e.watch = false; await store.films.put(e); await ronde(); assert.deepEqual([beurt('m8').deleted_at, beurt('m8').openbaar], [null, false]);
+});
+
+test('een wijziging die nog wachtte toen de app werd bijgewerkt, maakt je review niet weer openbaar; privé maken kan wel', async () => {
+  for (const [toen, daar, na] of [[true, false, false], [false, true, false], [true, true, true]]) {
+    const s = nepServer({ user_id: 'acc-1' }), id = crypto.randomUUID(), t = '2026-12-05T10:00:00.000Z';
+    const rij = { id, film_key: 'm9', d: '2026-12-01', r: 70, rev: 'mijn tekst', at: 9, created_at: t, updated_at: t, deleted_at: null };
+    s.zet('kijkbeurten', { ...rij, user_id: 'acc-1', extra: {}, openbaar: daar });
+    const a = nepToestel({ logs: [{ ...rij, user_id: 'acc-1', r: 80, openbaar: toen, dirty: 1 }] });   // zo bewaarde een oudere app hem: zonder te zeggen of jij dat koos
+    await syncEenKeer({ lokaal: a.lokaal, server: s, cursors: a.cursors }, Date.parse('2026-12-10T12:30:00Z'));
+    assert.deepEqual([s.tabellen.kijkbeurten.get(id).r, s.tabellen.kijkbeurten.get(id).openbaar, (await a.lokaal.alle('logs'))[0].openbaar], [80, na, na], `hier ${toen}, op de server ${daar}`);
+  }
+});
+
 test('het hulpveld blijft op het toestel: niet naar de server en niet naar de schermen', async () => {
   await nieuw(6, true); await ronde(); await pasAan('m6', { r: 40 });
   assert.deepEqual(Object.keys(hier('m6')).sort(), ['at', 'd', 'id', 'openbaar', 'openbaarGekozen', 'r', 'rev']);
-  const rij = naarServer('logs', { id: 'x', film_key: 'm6', openbaar: true, keuzeOud: 1 }); assert.deepEqual([('openbaar' in rij), ('openbaar_zelf' in rij), rij.extra], [false, false, {}]);
-  assert.deepEqual([naarServer('logs', { id: 'x', openbaar: true }).openbaar_zelf, 'openbaar_zelf' in naarServer('logs', { id: 'x' })], [true, false]);
+  const stuurt = r => { const { openbaar, openbaar_zelf: zelf, extra } = naarServer('logs', { id: 'x', film_key: 'm6', ...r }); return [openbaar, zelf, extra] }, niet = undefined;
+  assert.deepEqual(stuurt({ openbaar: true, keuze: 0 }), [niet, niet, {}], 'hier niet gekozen'); assert.deepEqual(stuurt({ openbaar: true, keuze: 1 }), [true, true, {}], 'hier gekozen');
+  assert.deepEqual(stuurt({ openbaar: true }), [true, niet, {}], 'nog van een oudere app'); assert.deepEqual(stuurt({ keuze: 1 }), [niet, niet, {}], 'geen review');
   await ronde();
 });
