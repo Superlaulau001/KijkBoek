@@ -18,6 +18,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 
 ## Nieuw ontwerp (22 december 2026)
 
+- **Ontwerp gekozen, nog te bouwen (31 december 2026):** een nieuw account en Instellingen, zie [ontwerp/account-en-instellingen](ontwerp/account-en-instellingen/README.md).
 - **Nog geen eigen ontwerp:** Instellingen, inloggen en snel raten. Ze hebben de nieuwe kleuren, letters en koppen, maar dezelfde indeling als eerst. Bij Instellingen speelt ook de wens van 10 december ('Ontwerpfase'): 'Alles wissen' en 'Account verwijderen' duidelijk scheiden.
 - **Persoon:** het werk van een maker als affiches in plaats van rijen. **Logboek:** per maand, zoals het Dagboek op Profiel.
 - ~~**Iemand uit een groep halen en een tweede beheerder maken**: de server kan het al, maar er is nog geen knop.~~ Gedaan (26 december, 13.36): zie [ontwerp/groep-beheren/README.md](ontwerp/groep-beheren/README.md). Wat nog niet kan:
