@@ -9,7 +9,8 @@ import { ams, nepQuizBeheer, vijftien } from './nepquizbeheer.js';
 mock.timers.enable({ apis: ['Date', 'setTimeout', 'setInterval'], now: ams('2027-01-18', '10:00') });
 let tik = 0; performance.now = () => tik;   // de bedenktijd van 'Tik nogmaals' (core/actions.js)
 const venster = {}, luister = (soort, fn) => { (venster[soort] ||= []).push(fn) };
-Object.assign(globalThis, { screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, window: globalThis, addEventListener: luister, scrollTo() {} });
+Object.assign(globalThis, { screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, window: globalThis, addEventListener: luister, scrollTo() {}, getComputedStyle: () => ({}) });
+document.body.getBoundingClientRect = () => ({ top: 0, bottom: 844 });   // er is geen toetsenbord
 /** Het internet valt weg, of is er weer. */
 export function internet(er) {
   Object.defineProperty(navigator, 'onLine', { value: er, configurable: true, writable: true });

@@ -1,5 +1,5 @@
 /* De pagina van een lijst en van je kijklijst (screen.js): alleen de naam en de posters, en onderin een veld om een film te typen. */
-.panel.kaal:has(> .lvoet) { display: flex; flex-direction: column; padding-bottom: 0; } html.kbd .panel.kaal:has(> .lvoet) { padding-bottom: 0; }
+.panel.kaal:has(> .lvoet) { display: flex; flex-direction: column; padding-bottom: 0; } html.kbd .panel.kaal:not(.achter):has(> .lvoet) { padding-bottom: var(--kbd); }
 .kopbalk:has(+ :is(.lblad, .lmaak)) { flex: none; border-bottom: 0; } .kopbalk:has(+ .lblad) .kn:last-child svg { width: 24px; height: 24px; }
 .lblad { flex: 1 0 auto; padding: 2px 0 20px; }
 #lnaam h1 { margin: 0; font: var(--gewicht-3xl) min(var(--tekst-3xl), 11vw)/1.1 var(--font-kop); letter-spacing: var(--spatie-3xl); text-wrap: balance; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; -webkit-hyphenate-limit-before: 8; -webkit-hyphenate-limit-after: 8; hyphenate-limit-chars: 16 8 8; }
@@ -16,7 +16,7 @@
 .lvoet { position: sticky; bottom: 0; z-index: 4; flex: none; margin: 0 calc(-1 * var(--zij)); padding: 8px var(--zij); border-top: 1px solid var(--kleur-lijn); background: var(--kleur-vlak); }
 .lveld { display: flex; align-items: center; gap: 10px; min-height: var(--knop); padding: 0 14px; border-radius: var(--radius-lg); background: var(--kleur-vlak-2); color: var(--kleur-tekst-zacht); } .lveld svg { flex: none; width: 20px; height: 20px; }
 .lveld input { flex: 1; min-width: 0; height: var(--knop); padding: 0; border: 0; background: none; color: var(--kleur-tekst); font-size: var(--tekst-base); text-overflow: ellipsis; } .lveld input:focus { outline: none; } .lveld:focus-within { outline: 2px solid var(--kleur-accent); outline-offset: -1px; }
-#lvond { position: absolute; inset: auto 0 100%; max-height: min(256px, 100dvh - var(--veilig-boven) - var(--kbd, 0px) - 130px); overflow-y: auto; overscroll-behavior: contain; padding: 6px var(--zij); border-top: 1px solid var(--kleur-lijn); background: var(--kleur-vlak); } #lvond:empty { display: none; }
+#lvond { position: absolute; inset: auto 0 100%; max-height: min(256px, 100dvh - var(--veilig-boven) - var(--toets, 0px) - 130px); overflow-y: auto; overscroll-behavior: contain; padding: 6px var(--zij); border-top: 1px solid var(--kleur-lijn); background: var(--kleur-vlak); } #lvond:empty { display: none; }
 
 /* een film om te kiezen: wat je typte is helder, de rest van de titel zacht (erbij-screen.js) */
 .lvond { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 4px 0; text-align: left; } .lvond .po { flex: none; width: 40px; height: 60px; border-radius: 4px; }

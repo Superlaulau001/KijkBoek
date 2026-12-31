@@ -24,7 +24,7 @@
   html.groot .tabs .tinlog { display: block; flex: none; height: var(--knop); margin: auto 5px 0; padding: 0; border: 0; border-radius: var(--radius-md); background: var(--kleur-vlak-2); color: var(--kleur-tekst); font-weight: 600; font-size: var(--tekst-xs); text-align: center; }
 
   /* een scherm (film, lijst, instellingen): vult alles naast het menu, en komt rustig tevoorschijn in plaats van omhoog te schuiven */
-  html.groot .sheet { left: var(--menu); }
+  html.groot .sheet, html.groot .vloer { left: var(--menu); }
   html.groot .sheet.met-tabs { bottom: 0; }
   html.groot .panel { max-width: none; }
   html.groot .sheet .panel.kaal { opacity: 0; transform: translateY(14px); transition: transform .22s cubic-bezier(.2, .85, .25, 1), opacity .18s; }
@@ -41,6 +41,8 @@
     border-radius: var(--radius-xl); opacity: 0; transform: translateY(14px) scale(.985); transition: transform .2s cubic-bezier(.2, .85, .25, 1), opacity .16s;
   }
   html.groot .sheet.open .panel:not(.kaal) { opacity: 1; transform: none; }
+  /* typ je erin, dan staat het midden in wat er boven het toetsenbord overblijft */
+  html.groot.kbd .panel:not(.kaal, .achter) { bottom: var(--kbd); max-height: min(760px, 100% - var(--kbd) - 32px); scroll-padding-bottom: 12px; }
   html.groot .panel.opkomst { animation: venster-op .2s cubic-bezier(.2, .85, .25, 1); }
   /* de pagina waar het overheen ligt (core/sheets.js) blijft gedimd te zien */
   html.groot .panel.achter { left: var(--menu); overflow: hidden; } html.groot .sheet:has(> .achter) .scrim { animation: waas-op .2s; }
@@ -56,10 +58,10 @@
 
   /* meldingen: linksonder naast het menu */
   /* hij komt van net onder zijn plek: verstopt hij zich onder het scherm, dan is de pagina hoger dan het scherm, en kan de browser hem wegrollen */
-  html.groot .toast { left: calc(var(--menu) + var(--rand)); bottom: 24px; max-width: 460px; transform: translateY(24px); opacity: 0; }
-  html.groot .toast.attop { top: auto; bottom: 24px; }
+  html.groot .toast { left: calc(var(--menu) + var(--rand)); bottom: calc(var(--toets, 0px) + 24px); max-width: 460px; transform: translateY(24px); opacity: 0; }
+  html.groot .toast.attop { top: auto; bottom: calc(var(--toets, 0px) + 24px); }
   html.groot .toast.show { transform: none; opacity: 1; transition: transform .22s cubic-bezier(.2, .8, .2, 1), opacity .15s; }
-  html.groot .savebar { left: calc(var(--menu) + var(--rand)); right: auto; bottom: 24px; }
+  html.groot .savebar { left: calc(var(--menu) + var(--rand)); right: auto; bottom: calc(var(--toets, 0px) + 24px); }
   html.groot .update { left: calc(var(--menu) + var(--rand)); right: auto; top: 16px; max-width: 520px; }
 
   /* roosters en rijen */

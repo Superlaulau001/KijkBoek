@@ -1,8 +1,7 @@
 /* De filmpagina (gekozen op 24 december 2026): foto, ronde knop, titel in het midden, verhaal en filmstrook. Daaronder jouw kijkbeurten, je vrienden en
    de rest. Uitleg en foto's: docs/ontwerp/film/README.md. Het menu staat in menu.css, een groot scherm in groot.css. */
 .panel.kaal { height: 100%; max-height: none; border-radius: 0; padding-top: 0; }
-html.kbd .panel.kaal { height: calc(100% - var(--kbd)); max-height: none; }
-.panel.kaal:has(> .fdok) { padding-bottom: 0; }
+html:not(.kbd) .panel.kaal:has(> .fdok), .panel.achter:has(> .fdok) { padding-bottom: 0; }
 
 /* terug: blijft staan als je verder leest. Is de foto voorbij (.fdok.aan), dan loopt de tekst bovenaan weg achter de klok en de knop */
 .panel.kaal:has(> .fdok) { --knop-top: max(var(--veilig-boven) + 1px, 12px); }
@@ -35,7 +34,7 @@ html.kbd .panel.kaal { height: calc(100% - var(--kbd)); max-height: none; }
 .fdok.aan .frond { opacity: 1; visibility: visible; transform: none; transition: opacity var(--duur-normaal), transform var(--duur-traag) cubic-bezier(.2, .85, .25, 1); pointer-events: auto; }
 .fdok.aan .frond:active { transform: scale(.95); }
 .fdok svg { width: 28px; height: 28px; } .fdok .frond-kijklijst svg { width: 26px; height: 26px; } .fdok .si { width: 14px; height: 14px; } .fdok b { font: 600 min(var(--tekst-base), 24px)/1 var(--font-cijfer); letter-spacing: 0; }
-html.kbd .fdok, .panel:has(.finvoer) .fdok { visibility: hidden; } html.kbd .fdok .frond, .panel:has(.finvoer) .fdok .frond { visibility: hidden; }   /* je vult iets in: dan niet eroverheen */
+html.kbd .panel:not(.achter) > .fdok, .panel:has(.finvoer) .fdok { visibility: hidden; } html.kbd .panel:not(.achter) > .fdok .frond, .panel:has(.finvoer) .fdok .frond { visibility: hidden; }   /* je vult iets in: dan niet eroverheen */
 
 /* titel */
 #ftekst { padding-top: 20px; text-align: center; }

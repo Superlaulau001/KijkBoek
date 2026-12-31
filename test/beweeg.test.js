@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { boogStappen, DUUR, metWacht, pilStappen, rekStappen, VAART, VEER, veerStappen } from '../src/ui/beweeg/stappen.js';
+import { boogStappen, DUUR, metWacht, pilStappen, rekStappen, toetsRest, toetsStappen, VAART, VEER, veerStappen } from '../src/ui/beweeg/stappen.js';
 import { getalIn, rolCijfers, waarde, zelfdeLetters } from '../src/ui/beweeg/verschil.js';
 import { mag } from '../src/ui/beweeg/basis.js';
 import { flags } from '../src/flags.js';
@@ -33,6 +33,13 @@ test('een veer schiet iets door en komt precies uit', () => {
     assert.ok(Math.abs(s[0].x) < 1e-9); assert.equal(s[s.length - 1].x, 1); assert.ok(top > 1 && top < 1.15, `top ${top}`);
     assert.ok(Math.abs(vorm(1) - 1) < .01, 'aan het eind geen sprong');
   }
+});
+
+test('gelijk met het toetsenbord: zo gaat dat van iOS ook, het schiet nooit door, en het komt precies uit', () => {
+  assert.deepEqual([toetsRest(-20), toetsRest(0), toetsRest(DUUR.toets), toetsRest(9999)], [1, 1, 0, 0]);
+  for (const [ms, rest] of [[50, .671], [100, .318], [150, .132], [200, .051]]) assert.ok(Math.abs(toetsRest(ms) - rest) < .002, `na ${ms} ms nog ${toetsRest(ms)}`);   // uitgelezen op iOS 27
+  const y = toetsStappen(396).map(s => getallen(s.transform)[0]); assert.deepEqual([y[0], y.at(-1)], [396, 0]); y.forEach((v, i) => assert.ok(!i || v < y[i - 1], y.join(' ')));
+  assert.deepEqual([0, -1].map(i => toetsStappen(-40, -396).at(i).transform), ['translateY(-40px)', 'translateY(-396px)']);
 });
 
 test('het vak begint waar het stond, wordt onderweg langer en platter, en eindigt precies op zijn plek', () => {

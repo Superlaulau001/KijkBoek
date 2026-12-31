@@ -3,6 +3,7 @@
 import './hulp/browser.js';
 import { test, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener() {} });
 const { flags } = await import('../src/flags.js'), { zetClientVoorTest } = await import('../src/core/auth/supabase.js');
 const { store } = await import('../src/core/store/index.js');
 const { META } = await import('../src/core/tmdb/meta.js');

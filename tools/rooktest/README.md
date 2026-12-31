@@ -298,6 +298,14 @@ python3 tools/rooktest/vergelijk.py backups/rooktest-ref-v2.json backups/rooktes
 
 ## Wat de rooktest niet ziet: het toetsenbord
 
-Een browser zonder venster heeft geen schermtoetsenbord. Heb je iets veranderd aan vensters met een tekstveld of aan `core/viewport.js`,
-kijk dan in de iOS-simulator (`npm run ios:sim`, schermtoetsenbord aan met Cmd+K): in een gesprek blijft de kop staan en zie je het laatste
-bericht, en bij Nieuwe lijst blijft het venster in beeld. iOS schuift het scherm zelf omhoog zodra het veld onder het toetsenbord zou vallen.
+Een browser zonder venster heeft geen schermtoetsenbord. `webkit/app.mjs`, `test/toetsenbord.test.js` en `test/toetsenbord-website.test.js` bootsen het na: staat je veld
+erboven, blijft de rest staan, en zakt alles daarna terug? Of het echt gelijk met het toetsenbord beweegt, zie je alleen in de iOS-simulator of op je iPhone. Heb je iets
+veranderd aan `core/toetsenbord.js`, aan `CapacitorView.swift`, of aan de opmaak van een venster met een tekstveld:
+
+1. `npm run ios:sim`, en zet het schermtoetsenbord aan met Cmd+K.
+2. Tik echt op een veld. Geef je het de focus met code, dan slaat iOS zijn eigen geschuif over, en zie je de fout niet.
+3. Neem het op en kijk beeldje voor beeldje: `xcrun simctl io booted recordVideo proef.mp4`, stoppen met Ctrl+C. Kijk naar een gesprek (het vak onderin), een review (een veld
+   halverwege), een lijst (het vak boven de tabbalk) en een inlogscherm (daar hoeft niets te bewegen).
+
+De simulator zelf reageert bij het sluiten zo'n 45 milliseconden te laat (de app staat daar dan even stil), en veel later als de computer het druk heeft. Op de iPhone van
+Laurens was dat hooguit één beeldje (filmpje van 31 december 2026). Meet dus als er verder niets draait.

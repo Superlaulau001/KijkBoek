@@ -1,7 +1,8 @@
 /* Gesprek, Nieuw gesprek en een film uitzoeken. Alleen variabelen uit src/styles/tokens.css. */
 .panel.kaal:has(> .gvoet) { display: flex; flex-direction: column; padding: 0; }
-html.kbd .panel.kaal:has(> .gvoet) { padding: 0; }
+html.kbd .panel.kaal:not(.achter):has(> .gvoet) { padding-bottom: var(--kbd); }
 .panel.kaal > .gesprek { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; padding: 6px 16px 18px; }
+.panel > .gesprek { will-change: transform; }   /* gaat met het toetsenbord mee. Met een eigen laag vertrekt het tegelijk met het typvak, en niet een beeldje later */
 .kopbalk:has(~ .gvoet) { margin: 0; }
 .gheel { white-space: normal; } .gheel > span { display: inline-block; }   /* de kop van de quizgroep: tot wanneer hij er is moet je altijd kunnen lezen */
 .gesprek ol { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
@@ -59,7 +60,7 @@ button.gbub { position: relative; } button.gbub::after { content: ""; position: 
 .gvoet { position: sticky; bottom: 0; z-index: 4; padding: 8px 12px max(20px, calc(var(--bot) - 6px)); background: var(--kleur-achtergrond); border-top: 1px solid var(--kleur-lijn); }
 .gomlaag { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; display: flex; align-items: center; gap: 7px; min-height: var(--knop); padding: 0 16px; border-radius: 22px; background: var(--kleur-accent); color: var(--kleur-achtergrond); font-weight: 600; white-space: nowrap; }
 .gomlaag[hidden] { display: none; } .gomlaag svg { width: 18px; height: 18px; }
-html.kbd .gvoet { padding-bottom: 8px; } .gvoet:empty { display: none; }
+html.kbd .panel:not(.achter) > .gvoet { padding-bottom: 8px; } .gvoet:empty { display: none; }
 .ginvoer { --regel: max(46px, 1.4875rem + 22px); display: flex; align-items: flex-end; gap: 6px; }   /* regel: zo hoog is het vak met één regel tekst; de knoppen groeien mee met grote letters */
 .gplus { flex: none; display: grid; place-items: center; width: 44px; height: var(--regel); color: var(--kleur-accent); } .gplus svg { width: 27px; height: 27px; }
 .ginvoer textarea { flex: 1; min-width: 0; min-height: var(--regel); max-height: calc(7em + 22px); padding: 11px 15px; border: 0; border-radius: 10px; background: var(--kleur-vlak-2); color: var(--kleur-tekst); font: inherit; font-size: var(--tekst-base); line-height: 1.4; resize: none; overflow-y: auto; }

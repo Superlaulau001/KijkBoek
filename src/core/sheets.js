@@ -19,7 +19,7 @@ let sluitT = 0, keer = 0;           // sluitT: het venster glijdt nu weg; keer: 
 let sleept = false, verversNa = false;   // sleept: je veegt het venster nu omlaag; verversNa: er kwamen intussen nieuwe gegevens
 let terugFocus = null;                   // VoiceOver/toetsenbord: terug naar de knop waar je het venster mee opende
 const volg = maakVolger();               // en binnen het venster: op de knop waar je op stond
-const refreshers = new Map(), openHooks = [], closeHooks = [], showHooks = [];
+const refreshers = new Map(), openHooks = [], closeHooks = [], showHooks = [], wisselHooks = [];
 
 /** Het bovenste sheet (desc), of undefined. */
 export const topS = () => stack[stack.length - 1];
@@ -32,6 +32,8 @@ export const onSheetOpen = fn => { openHooks.push(fn); };
 export const onSheetClose = fn => { closeHooks.push(fn); };
 /** Seintje vlak voordat er een scherm komt, ook als er al een open is. Voor een eigen laag erboven die dan weg moet (de losse zegel). */
 export const onShow = fn => { showHooks.push(fn); };
+/** Er staat een ander scherm in het venster dan net. */
+export const onWissel = fn => { wisselHooks.push(fn); };
 
 /**
  * Wat er moet gebeuren met een open sheet als er nieuwe gegevens binnenkomen.
@@ -102,7 +104,7 @@ export function openSheet(html, opt = {}) {
   const ander = d !== getekend, a = focusKnop(), weer = volg(p);   // a: alleen als je VoiceOver of een toetsenbord gebruikt
   // Niet als hetzelfde scherm opnieuw getekend wordt onder een eigen laag (Snel raten, het spel): de knop in die laag is straks weg, en je kwam ergens anders vandaan.
   if (a && !p.contains(a) && (ander || !lagen.size)) terugFocus = onthoudFocus(a.closest('#scroller,#tabs') || document.body);
-  if (ander) { wissel(p, d, klein); a?.blur() }   // blur: de focus hoort bij het oude scherm
+  if (ander) { wissel(p, d, klein); a?.blur(); wisselHooks.forEach(f => f()) }   // blur: de focus hoort bij het oude scherm
   if (achter && (!klein || !stack.includes(achter.d))) ruimAchter();
   if (!s.classList.contains('open')) feedback('sheet-open');
   p.className = 'panel' + (opt.tall ? ' tall' : '') + (opt.full ? ' full' : '') + (opt.kaal ? ' kaal' : '') + (opt.smal ? ' smal' : '');
@@ -214,7 +216,8 @@ export function sluit() {
 /** Op een telefoon glijdt het omlaag weg. Dat is alleen nog een plaatje: de pagina eronder doet het al weer. */
 function glijWeg(p) {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const el = p.cloneNode(true); el.removeAttribute('id'); el.classList.remove(...NAV); el.inert = true; p.after(el);
+  const el = p.cloneNode(true); el.removeAttribute('id'); el.classList.remove(...NAV); el.inert = true;
+  Object.assign(el.style, { height: p.offsetHeight + 'px', maxHeight: 'none', paddingBottom: getComputedStyle(p).paddingBottom }); p.after(el);   // net zo hoog, ook als het toetsenbord intussen weggaat
   void el.offsetHeight; el.style.transform = 'translate3d(0,100%,0)'; setTimeout(() => el.remove(), 340);
 }
 

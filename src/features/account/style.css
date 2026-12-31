@@ -5,6 +5,7 @@
   padding: calc(var(--veilig-boven) + 32px) var(--zij) calc(var(--veilig-onder) + var(--ruimte-5));
 }
 .poort[hidden] { display: none; }
+html.kbd .poort { padding-bottom: calc(var(--toets) + var(--ruimte-5)); }   /* zo kun je ook met het toetsenbord erbij tot het eind rollen */
 .poort-kaart { max-width: 26rem; margin: 0 auto; }
 .poort-kaart h1 { font-size: var(--tekst-2xl); letter-spacing: var(--spatie-2xl); font-family: var(--font-kop); margin: 0 0 var(--ruimte-5); } .poort-kaart h1 button { min-height: var(--knop); }
 .poort-kaart h2 { font: var(--gewicht-xl) var(--tekst-xl) var(--font-kop); letter-spacing: var(--spatie-xl); margin: 0 0 var(--ruimte-2); }

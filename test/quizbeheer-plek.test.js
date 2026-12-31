@@ -3,6 +3,8 @@
 import './hulp/browser.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener() {} });
+document.body.getBoundingClientRect = () => ({ top: 0, bottom: 844 });   // er is geen toetsenbord: dan telt het hele venster (core/toetsenbord.js, zichtTot)
 
 const paneel = document.querySelector('#panel'), luister = {}; let y = 0, gezet = 0, duw = 0, erbij = 0, gerold = [], beeldjes = [];
 /** Iets in het venster. duw = zoveel is er boven bij gekomen. */

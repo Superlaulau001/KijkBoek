@@ -6,6 +6,7 @@ import { $ } from '../../core/dom.js';
 import { esc, fmtDate, today } from '../../core/format.js';
 import { WEERGAVE_MAX } from '../../core/gedeeld/naam.js';
 import { t } from '../../core/i18n/index.js';
+import { beginWeer } from '../../core/toetsenbord.js';
 import { codeVak } from '../../ui/codevak.js';
 import { doeTekst, onthoudDoe, zetDoe } from '../../ui/doeknop.js';
 import { svg } from '../../ui/icon.js';
@@ -72,7 +73,7 @@ const jong = () => P.scherm === 'geboren' && leeftijd() === 'jong';
 export const knopTekst = bezig => t('account.' + (jong() ? 'pas.totDan' : KNOP[P.scherm][bezig ? 1 : 0]));
 const stapHtml = () => {
   const { uitleg, velden, onder } = STAP[P.scherm];
-  return `<div class="pmin"><h1 id="p-vraag" tabindex="-1">${esc(vraagVan())}</h1>${uitleg ? `<p class="pmuitleg">${uitleg()}</p>` : ''}
+  return `<div class="pmin" data-los><h1 id="p-vraag" tabindex="-1">${esc(vraagVan())}</h1>${uitleg ? `<p class="pmuitleg">${uitleg()}</p>` : ''}
     <div class="pmvelden" role="group" aria-labelledby="p-vraag">${velden()}</div><div class="pmruimte"></div>${onder ? onder() : ''}<button type="submit" class="btn pri doe${jong() ? ' grijs' : ''}" id="p-knop">${doeTekst(knopTekst())}</button></div>`;
 };
 const kopHtml = () => `<header class="pmkop"><button type="button" class="pmterug" data-act="pasTerug" aria-label="${w('terug')}">${svg('back', 2.2)}</button>
@@ -97,7 +98,7 @@ const komt = stap => naElkaar([...stap.querySelectorAll(':scope > .pmuitleg, .pm
 
 /** Dit scherm tekenen. Stond er al een stap van de pas, dan blijven de pas en de streep staan. typte = je was aan het typen: dan blijft het toetsenbord open. */
 export function tekenMaken(el) {
-  const typte = !!document.activeElement?.matches?.('#poort input'), form = el.querySelector('.pmaak'), oud = form?.querySelector('.pmin'); let vraag, knop;
+  const typte = !!document.activeElement?.matches?.('#poort input'), form = el.querySelector('.pmaak'), oud = form?.querySelector('.pmin'), y = form?.querySelector('.pmrol').scrollTop ?? 0; let vraag, knop;
   if (oud) {
     vraag = onthoudWoord(oud.querySelector('h1')); knop = onthoudKnop(oud.querySelector('#p-knop')); oud.insertAdjacentHTML('afterend', stapHtml()); oud.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
   } else el.innerHTML = `<form class="pmaak" id="p-form" novalidate>${kopHtml()}<div class="pmrol"><div class="pmpas">${pas({ naam: C.naam, gebruikersnaam: C.gebruikersnaam, kleur: C.kleur, open: C.openbaar, sinds: today(), alleenBeeld: true })}</div>${stapHtml()}</div></form>`;
@@ -105,7 +106,7 @@ export function tekenMaken(el) {
   // eerst de focus naar het nieuwe veld en dan pas het oude weg: anders klapt het toetsenbord even dicht
   const open = [...stap.querySelectorAll('input')], veld = open.find(i => !i.value) || open[0], daar = veld && (typte || !metVinger()) ? veld : stap.querySelector('h1');
   daar.focus({ preventScroll: true }); if (P.scherm === 'naam' && daar === veld) veld.setSelectionRange(veld.value.length, veld.value.length);
-  oud?.remove(); f.querySelector('.pmrol').scrollTop = 0; vraag?.(stap.querySelector('h1')); knop?.(stap.querySelector('#p-knop')); komt(stap);
+  oud?.remove(); beginWeer(f.querySelector('.pmrol'), y); vraag?.(stap.querySelector('h1')); knop?.(stap.querySelector('#p-knop')); komt(stap);
 }
 
 // ---------- bijwerken terwijl je typt of kiest ----------

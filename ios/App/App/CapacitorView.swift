@@ -19,6 +19,7 @@ final class OpeningViewController: CAPBridgeViewController, WKScriptMessageHandl
     private var opstartscherm: UIView?
     private var laden: NSKeyValueObservation?
     private var vangnet: DispatchWorkItem?
+    private let startklok = Startklok()
 
     override func viewDidLoad() {
         webView?.configuration.userContentController.add(self, name: "opening")
@@ -28,6 +29,29 @@ final class OpeningViewController: CAPBridgeViewController, WKScriptMessageHandl
         laden = webView?.observe(\.isLoading, options: [.new]) { [weak self] _, stand in
             if stand.newValue == true { self?.houdVast(zacht: true) }
         }
+        webView?.scrollView.delegate = self
+        for naam in [UIResponder.keyboardWillShowNotification, UIResponder.keyboardWillChangeFrameNotification, UIResponder.keyboardWillHideNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(toetsenbord), name: naam, object: nil)
+        }
+    }
+
+    /// Het toetsenbord gaat bewegen. Dat vertellen we de pagina, dan schuift ze er precies gelijk mee op (src/core/toetsenbord.js). In twee keer:
+    /// - meteen als iOS het aankondigt: hoe hoog het wordt. Dan zet de pagina alles alvast klaar, want iOS zelf is daarna even druk met het toetsenbord.
+    /// - zodra het vertrekt: hoe laat dat was. Hoelang dat na de aankondiging is verschilt, en zelf ziet de pagina het niet. Daarom laten we een onzichtbaar
+    ///   laagje tegelijk vertrekken, en van dat laagje horen we de starttijd.
+    @objc private func toetsenbord(_ melding: Notification) {
+        guard let webView, let eind = melding.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+        let weg = melding.name == UIResponder.keyboardWillHideNotification || eind.isEmpty
+        let hoog = weg ? 0 : max(0, webView.bounds.maxY - webView.convert(eind, from: nil).minY)
+        let duur = melding.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0
+        vertel(hoog: hoog, duur: duur, begin: 0)
+        startklok.meet(in: view.layer) { [weak self] vertrok in
+            self?.vertel(hoog: hoog, duur: duur, begin: (Date().timeIntervalSince1970 - (CACurrentMediaTime() - vertrok)) * 1000)
+        }
+    }
+
+    private func vertel(hoog: CGFloat, duur: Double, begin: Double) {
+        webView?.evaluateJavaScript("dispatchEvent(new CustomEvent('toetsenbord',{detail:{hoog:\(hoog),duur:\(duur),begin:\(begin)}}))")
     }
 
     private func houdVast(zacht: Bool) {
@@ -67,5 +91,40 @@ final class OpeningViewController: CAPBridgeViewController, WKScriptMessageHandl
         opstartscherm = nil
         vangnet?.cancel()
         UIView.animate(withDuration: 0.15, animations: { scherm.alpha = 0 }, completion: { _ in scherm.removeFromSuperview() })
+    }
+}
+
+/// De pagina blijft staan. Tik je in een tekstvak, dan schuift iOS zelf de hele pagina omhoog, met de kop erbij. Fillem maakt zelf ruimte voor het
+/// toetsenbord, dus dat zetten we meteen terug: dan zie je er niets van. (De pagina als geheel rolt nooit, alleen de vakken erin.)
+extension OpeningViewController: UIScrollViewDelegate {
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        if scrollView.contentOffset != .zero { scrollView.contentOffset = .zero }
+    }
+
+    /// Niet inzoomen met twee vingers. Dit deed Capacitor; dat luistert niet meer nu wij dat doen.
+    func scrollViewWillBeginZooming(_ scrollView: UIScrollView, with view: UIView?) {
+        scrollView.pinchGestureRecognizer?.isEnabled = false
+    }
+}
+
+/// Vertelt wanneer een beweging die nu begint echt vertrekt.
+private final class Startklok: NSObject, CAAnimationDelegate {
+    private let laag = CALayer()
+    private var wachten: [(CFTimeInterval) -> Void] = []
+
+    func meet(in vak: CALayer, _ klaar: @escaping (CFTimeInterval) -> Void) {
+        if laag.superlayer == nil { vak.addSublayer(laag) }
+        wachten.append(klaar)
+        let beweging = CABasicAnimation(keyPath: "opacity")
+        beweging.fromValue = 0
+        beweging.toValue = 0
+        beweging.delegate = self
+        laag.add(beweging, forKey: "start")
+    }
+
+    func animationDidStart(_ beweging: CAAnimation) {
+        let vertrok = beweging.beginTime > 0 ? beweging.beginTime : CACurrentMediaTime(), klaar = wachten
+        wachten = []
+        klaar.forEach { $0(vertrok) }
     }
 }

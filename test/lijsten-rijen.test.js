@@ -2,6 +2,7 @@
 import './hulp/browser.js';
 import { test, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener() {} });
 const { store } = await import('../src/core/store/index.js');
 const { META } = await import('../src/core/tmdb/meta.js');
 const L = await import('../src/features/lijsten/logic.js'), R = await import('../src/features/lijsten/rijen-logic.js');

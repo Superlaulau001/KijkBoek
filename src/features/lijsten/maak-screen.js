@@ -4,6 +4,7 @@ import { $, zetHtml, zetRijen, kern } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet, refreshSheet, topS } from '../../core/sheets.js';
+import { toonVeld } from '../../core/toetsenbord.js';
 import { kopBalk } from '../../ui/balk.js';
 import { openScherm } from '../../ui/scherm.js';
 import { svg } from '../../ui/icon.js';
@@ -40,11 +41,8 @@ export function tekenMaken(d = topS()) {
   if (veld.value !== q) veld.value = q; if (q.trim()) zorgVoor(q, refreshSheet);
   const html = q.trim() ? vondstHtml(q, erinVan(items), TREFFERS) : voorstel(d); zetHtml($('#lmuit'), html, kern(html)); maakPlek();
 }
-/** Typ je een film, dan horen er ook een paar treffers onder het veld in beeld te staan, boven het toetsenbord. */
-export function maakPlek() {
-  const veld = $('#lerbij'), p = $('#panel'); if (document.activeElement !== veld || !$('#panel .lmaak')) return;
-  const r = veld.getBoundingClientRect(), nodig = r.bottom + 232 - p.getBoundingClientRect().bottom, kan = r.top - $('#panel .kopbalk').getBoundingClientRect().bottom - 8; if (nodig > 0 && kan > 0) p.scrollTop += Math.min(nodig, kan);
-}
+/** Typ je een film, dan horen er ook een paar treffers onder het veld in beeld te staan, boven het toetsenbord: daarvoor heeft het scroll-margin-bottom (maak.css). */
+export function maakPlek() { if (document.activeElement?.id === 'lerbij' && $('#panel .lmaak')) toonVeld() }
 /** Venster 'lmake'. desc: {id, m, q} (maak-logic.js) */
 export function drawLMake(d) { const nieuw = !d.m; begin(d); openSheet(schil(), { kaal: true, smal: true }); tekenMaken(d); if (nieuw && !d.m.naam) focusNaam() }
 

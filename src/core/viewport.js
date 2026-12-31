@@ -1,9 +1,8 @@
-// iOS-schermfixes: niet inzoomen, schermhoogte, toetsenbord, alleen staand, en herstel na het toetsenbord.
+// iOS-schermfixes: niet inzoomen, schermhoogte, alleen staand, en herstel na het toetsenbord. Ruimte maken voor het toetsenbord zelf: core/toetsenbord.js.
 // Op de website mag je wel inzoomen en draait de pagina gewoon mee met je telefoon of tablet.
-import { $, rolNodig } from './dom.js';
+import { $ } from './dom.js';
 import { opVoorgrond } from './levensloop.js';
 import { werk } from './meting/index.js';
-import { topS } from './sheets.js';
 import { isNative } from './platform.js';
 
 const app = isNative(), telefoon = Math.min(screen.width, screen.height) < 600;
@@ -28,46 +27,6 @@ if(!app){
   document.querySelector('meta[name=viewport]')?.setAttribute('content','width=device-width, initial-scale=1, viewport-fit=cover');
 }
 /* ============ schermhoogte: iOS rekent die in beginscherm-apps soms te kort ============ */
-/* ============ toetsenbord: iOS schuift de app niet mee, dus meten we zelf hoe hoog het toetsenbord is ============ */
-/** Wat zelf rolt als je erin typt: een venster, of een account maken met je filmpas (features/account/maken.css). */
-const ROLT='#panel,.pmrol';
-/** Hoe het nu is, als je daarin typt: {kbd: zoveel ligt er achter het toetsenbord, top: zo ver schoof iOS het scherm omhoog}. Anders null. */
-function kbNu(){
-  const vv=window.visualViewport,veld=document.activeElement;
-  if(!vv||DEV||!veld||!/^(INPUT|TEXTAREA)$/.test(veld.tagName)||!veld.closest(ROLT))return null;
-  const bord=document.body.getBoundingClientRect().height-vv.height*(vv.scale||1);   // zo hoog is het toetsenbord (ingezoomd telt niet mee)
-  return bord>=40?{kbd:Math.max(0,Math.round(bord-vv.offsetTop)),top:Math.max(0,Math.round(vv.offsetTop))}:null;
-}
-let kbWas=null;
-const kbFit=gemeten('toetsenbord',function(){
-  const vv=window.visualViewport;if(!vv)return;
-  const html=document.documentElement,open=kbWas=kbNu();
-  // een gesprek (desc.onder) dat onderaan stond, blijft onderaan: anders verdwijnen de laatste berichten achter het toetsenbord
-  const p=document.querySelector('#panel'),volg=!!topS()?.onder&&p.scrollHeight-p.scrollTop-p.clientHeight<40;
-  html.style.setProperty('--kbd',(open?open.kbd:0)+'px');html.classList.toggle('kbd',!!open);
-  // iOS schuift bij het openen het hele scherm omhoog. Terugzetten; lukt dat niet, dan begint het venster lager (.sheet), zodat de kop in beeld blijft.
-  html.style.setProperty('--kbtop',(open?open.top:0)+'px');
-  if(volg)p.scrollTop=p.scrollHeight;
-  if(open){if(window.scrollY||vv.offsetTop>0)window.scrollTo(0,0);
-    clearTimeout(kbFitT);kbFitT=setTimeout(toonVak,60)}
-});
-let kbFitT=0;
-/** Het vak waarin je typt boven het toetsenbord. We rollen alleen het venster zelf: scrollIntoView kent het toetsenbord niet, en schoof daarom de hele app
- *  omhoog. Dat zetten wij terug, en zo sprong het venster op en neer zolang het toetsenbord open was (27 dec 2026 gezien in de simulator). */
-function toonVak(){
-  const a=document.activeElement,p=a?.closest?.(ROLT),vv=window.visualViewport;if(!p)return;
-  const r=a.getBoundingClientRect(),v=p.getBoundingClientRect(),nog=v.top-p.parentElement.getBoundingClientRect().top-p.offsetTop;   // nog: het venster schuift misschien nog open
-  p.scrollTop+=rolNodig({top:r.top-nog,bottom:r.bottom-nog},v.top-nog,Math.min(v.bottom-nog,vv.offsetTop+vv.height));
-}
-if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visualViewport.addEventListener('scroll',kbFit)}
-/** iOS meldt niet altijd dat er iets veranderde. Kwam de balk met de pijltjes en het vinkje er later bij, dan lag het schrijfvak daarachter tot je het toetsenbord dichtdeed
- *  (29 dec 2026, één keer gezien in de simulator). Daarom kijken we na het openen nog een paar keer, en bij elke letter. Klopt het al, dan verandert er niets: anders
- *  sprong het venster terug naar je schrijfvak terwijl je erdoor rolt. */
-const NOG_EENS=[300,700,1500];
-const kbNog=()=>{const nu=kbNu();if(nu?.kbd!==kbWas?.kbd||nu?.top!==kbWas?.top)kbFit()};
-document.addEventListener('focusin',()=>{setTimeout(kbFit,50);NOG_EENS.forEach(ms=>setTimeout(kbNog,ms))});
-document.addEventListener('input',kbNog);
-document.addEventListener('focusout',()=>setTimeout(kbFit,80));
 function fitApp(){
   if(!vastScherm())return;
   const land=matchMedia('(orientation: landscape)').matches;

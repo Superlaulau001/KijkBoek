@@ -2,10 +2,11 @@
 // VoiceOver op stond. En iets in beeld schuiven. Alles binnen het venster zelf: scrollIntoView schuift op een laptop de hele pagina mee.
 import { $, focusKnop } from '../../core/dom.js';
 import { keepTop } from '../../core/sheets.js';
+import { zichtTot } from '../../core/toetsenbord.js';
 
 const paneel = $('#panel'), vak = e => e.getBoundingClientRect(), RUIMTE = 12;
-/** Het stuk van het venster waar iets te zien is: onder de kop die blijft staan, en boven de tabbalk. */
-function zicht() { const p = vak(paneel), kop = paneel.querySelector('.kopbalk'); return { boven: p.top + (kop ? vak(kop).height : 0), onder: p.bottom } }
+/** Het stuk van het venster waar iets te zien is: onder de kop die blijft staan, en boven de tabbalk of het toetsenbord. */
+function zicht() { const p = vak(paneel), kop = paneel.querySelector('.kopbalk'); return { boven: p.top + (kop ? vak(kop).height : 0), onder: zichtTot(paneel) } }
 /** Hier rolt het venster nu naartoe: [wat, tot wanneer]. Raak je intussen zelf iets aan, dan niet meer. */
 let heen = null;
 for (const n of ['wheel', 'pointerdown', 'keydown']) paneel.addEventListener(n, () => { heen = null }, { passive: true });
@@ -20,8 +21,6 @@ export function laatZien(wat) {
 export function buitenBeeld(zoek) {
   const e = paneel.querySelector(zoek); if (!e) return true; const r = vak(e), { boven, onder } = zicht(); return r.top < boven || r.bottom > onder;
 }
-/** Iets meteen onder de kop zetten, zonder beweging: op dat moment schuift er al een toetsenbord in beeld. */
-export const zetBovenaan = e => { paneel.scrollTop += vak(e).top - RUIMTE - zicht().boven };
 
 // Een tekstvak met data-groei is altijd zo hoog als wat erin staat, ook terwijl je typt.
 /** Even kleiner om te meten: daardoor mag de pagina niet verspringen. */

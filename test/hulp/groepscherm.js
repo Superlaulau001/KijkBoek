@@ -4,7 +4,7 @@ import './browser.js';
 import assert from 'node:assert/strict';
 
 const oren = {}, vanScherm = {}, paneel = document.querySelector('#panel'); document.addEventListener = (soort, fn) => { (oren[soort] ||= []).push(fn) };
-Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, addEventListener: (soort, fn) => { (vanScherm[soort] ||= []).push(fn) } });
+Object.assign(globalThis, { window: globalThis, screen: { width: 390, height: 844 }, innerWidth: 390, innerHeight: 844, getComputedStyle: () => ({}), addEventListener: (soort, fn) => { (vanScherm[soort] ||= []).push(fn) } });
 /** Een vak waar core/sheets.js de pagina in zet zolang er een klein venster overheen ligt. */
 const vak = () => ({ childNodes: [], style: {}, classList: { remove() {} }, setAttribute() {}, removeAttribute() {}, remove() {}, append() { this.childNodes = [{ html: paneel.innerHTML }] } });
 document.createElement = vak; document.querySelector('#sheet').prepend = () => {};

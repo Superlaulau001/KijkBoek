@@ -94,6 +94,7 @@ Gekozen door Laurens op 31 december 2026, uit dertig voorbeelden die je kon afsp
 | Iets vliegt in een boog | een affiche naar Profiel als je hem op je kijklijst zet (`features/film/vlucht.js`), een vriend naar zijn stoel (`features/groepen/plaatsnemen.js`) | `vlieg` in `boog.js` |
 | Een gloed langs de rand van het scherm | je films laden na het inloggen (`core/onderweg.js`), 'Raad een film aan' | `gloed` in `gloed.js` |
 | Een loep wordt een zoekveld | je films op Profiel, je gesprekken op Vrienden | `zoekveld.js`, via `ui/loep.js` |
+| Je veld gaat mee met het toetsenbord | elk venster met een tekstveld en de inlogschermen. De pagina zelf blijft staan: alleen wat achter het toetsenbord zou verdwijnen gaat mee omhoog, en later weer omlaag (gevraagd door Laurens op 31 december 2026) | `toetsStappen` in `stappen.js`; dit gaat overal vanzelf (`core/toetsenbord.js`) |
 
 Komt er een toetsenbord bij, vraag daar dan pas om als de pagina op zijn plek staat: op een iPhone breekt `focus()` een pagina die nog soepel naar boven rolt halverwege af, en dan verspringt hij (`typ` in `ui/loep.js`).
 

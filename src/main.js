@@ -27,6 +27,7 @@ import { bewaakTikken } from './core/tik.js';
 import { S, goTab } from './core/shell.js';
 import { initSheetSwipe } from './core/sheet-veeg.js';
 import { orient } from './core/viewport.js';
+import './core/toetsenbord.js';
 import { T } from './core/tmdb/client.js';
 import { META, loadMetaCache, startBewaarRegel, refreshWatchlist, tmdbRustig } from './core/tmdb/meta.js';
 import { search } from './core/eigenzoeken.js';

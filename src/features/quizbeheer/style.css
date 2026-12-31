@@ -156,3 +156,6 @@ label.btn:has(input:focus-visible) { outline: 2px solid var(--kleur-accent); out
 .qbgesprek .gbub { margin: 0; }
 .qbgesprek .gdag:first-child { margin-top: 0; } .qbgesprek .qbeerdere { align-self: center; margin: 0 0 var(--ruimte-4); }
 .qbklok { margin: 3px 4px 0; color: var(--kleur-tekst-zacht); font-size: var(--tekst-xs); }
+
+/* Op een telefoon komt het toetsenbord precies over wat je vindt: dan gaat het zoekveld mee omhoog tot onder de kop (core/toetsenbord.js) */
+@media (pointer: coarse) { #qb-zoek { scroll-margin-bottom: 100vh; } }

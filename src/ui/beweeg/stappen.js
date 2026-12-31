@@ -11,6 +11,7 @@ export const DUUR = {
   teken: 240, tekenKnop: 270, getal: 340, vak: 380, streep: 400, schakelaar: 400, woord: 340, zin: 380,
   menu: 330, menuStap: 27, zegel: 300, zegelStap: 72, pen: 420, penStap: 55, gloed: 1700, gloedKort: 1300, vlucht: 640, stoel: 560, veld: 380, vond: 150, ronde: 820,
   sluit: 380, regel: 420, leesRegel: 450,   // een ring die sluit, de regel die daarna verandert, en hoe lang je die nog kunt lezen
+  toets: 383,   // even lang als het toetsenbord van iOS
   terug: 420,          // zo lang nadat je terugging: dan staat de lijst stil, en wordt het oude woord achter een regel het nieuwe
   pas: 460, pasStap: 45, film: 330,   // de filmpas die openklapt, en de vier films die daarna een voor een komen
   doeTeken: 280, lees: 140, kleur: 200   // een knop die vertelt hoe ver hij is: het teken, hoe lang hij blijft staan als het gelukt is, en een kleur die wegvloeit
@@ -30,6 +31,13 @@ const veer = (demping, vlot) => { const w = vlot * Math.sqrt(1 - demping * dempi
 export const VEER = { los: veer(.58, 11), zacht: veer(.78, 9) };
 /** Een veer als losse stappen. wat(p) → de stap als hij op p is (0 = begin, 1 = klaar, even iets meer als hij doorschiet). */
 export const veerStappen = (vorm, wat, n = 24) => Array.from({ length: n + 1 }, (_, i) => ({ ...wat(i === n ? 1 : vorm(i / n)), easing: 'linear' }));
+
+// Zo beweegt het toetsenbord van iOS: een veer die net niet doorschiet (stijfheid 555, demping 47,1), en na 0,38 seconde staat hij stil. Uitgelezen op iOS 27.
+const TOETS = 23.56;
+/** Hoe ver het toetsenbord nog moet als het `ms` onderweg is: 1 = alles, 0 = het staat er. */
+export const toetsRest = ms => { const t = TOETS * Math.max(0, ms) / 1000; return ms >= DUUR.toets ? 0 : (1 + t) * Math.exp(-t) };
+/** Iets dat gelijk met het toetsenbord van hoogte `van` naar `naar` gaat (px). Duurt DUUR.toets. */
+export const toetsStappen = (van, naar = 0, n = 24) => Array.from({ length: n + 1 }, (_, i) => ({ transform: `translateY(${+(naar + (van - naar) * toetsRest(DUUR.toets * i / n)).toFixed(2)}px)`, easing: 'linear' }));
 
 /**
  * Iets dat naar een andere plek gaat: uitgerekt onderweg, plat tegen de rand, en terug in vorm. Gerekend vanuit de plek waar het uitkomt.

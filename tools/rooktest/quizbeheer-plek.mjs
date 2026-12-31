@@ -15,7 +15,7 @@ const inBeeld = (zoek, wat = `$('${zoek}')`) => `(()=>{const e=${wat},p=$('#pane
   return r.top>=boven-1&&r.bottom<=onder+1?'te zien':JSON.stringify([r.top,r.bottom,boven,onder].map(Math.round))})()`;
 const ONDERAAN = `$('#panel').scrollTop=99999;${even(200)}`, SCHUIF = `$('#panel').scrollTop`;
 const VERVERS = `await (await import('/src/features/quizbeheer/doen.js')).ververs();${even(500)}`;
-/** Een nagebootst toetsenbord van een iPhone, met de woorden erboven, zoals de app het meet (core/viewport.js). Op de foto is het het grijze vlak. */
+/** Een nagebootst toetsenbord van een iPhone, met de woorden erboven, zoals de website het meet (core/toetsenbord.js). Op de foto is het het grijze vlak. */
 const metToetsenbord = (o, zoek) => o.A.ev(`const hoog=${o.maat === 'telefoon-klein' ? 260 : 336},d=document.createElement('div');$('${zoek}').focus();document.body.append(d);
   d.style.cssText='position:fixed;inset:auto 0 0;height:'+hoog+'px;background:#8a8f99;z-index:99999;pointer-events:none';
   Object.defineProperty(visualViewport,'height',{configurable:true,get:()=>innerHeight-hoog});visualViewport.dispatchEvent(new Event('resize'));${even(900)}`);

@@ -7,7 +7,7 @@ const klassen = () => { const s = new Set(); return { add: k => s.add(k), remove
 const element = () => ({ innerHTML: '', childNodes: [], firstChild: null, hidden: false, inert: false, scrollTop: 0, style: {}, classList: klassen(), addEventListener() {}, setAttribute() {}, removeAttribute() {}, querySelector: () => null, querySelectorAll: () => [], contains: () => false, prepend() {} });
 const elementen = new Map(), oren = [], el = s => elementen.get(s) || elementen.set(s, element()).get(s);
 globalThis.document = { querySelector: el, createElement: () => ({ ...element(), append() {}, remove() {} }), querySelectorAll: () => [], addEventListener: (soort, fn) => { if (soort === 'focusin') oren.push(fn) }, body: element(), activeElement: null };
-globalThis.matchMedia = () => ({ matches: false });
+globalThis.matchMedia = () => ({ matches: false }); globalThis.getComputedStyle = () => ({});
 let beelden = []; globalThis.requestAnimationFrame = f => beelden.push(f);
 const beeld = () => { const b = beelden; beelden = []; b.forEach(f => f()) };
 mock.timers.enable({ apis: ['setTimeout'] });

@@ -24,7 +24,7 @@ import { filmMis, zetFilms } from './films-screen.js';
 import { zetMeldingen } from './vraag-screen.js';
 import { proef, zetGelezen } from './vragen-screen.js';
 import { herteken, hier, isTop, kopieer, teken, vergeetVraag, ververs } from './doen.js';
-import { buitenBeeld, zetBovenaan } from './plek.js';
+import { buitenBeeld } from './plek.js';
 import { hertekenBlok } from './overzicht-screen.js';
 import { openWeek } from './week-actions.js';
 import { hierTekst, tk, uitTekst } from './woorden.js';
@@ -179,8 +179,6 @@ paneel.addEventListener('change', e => {
   const d = topS(), el = e.target;
   if (d?.k === 'qbVraag' && el.id === 'qb-film' && el.value !== 'anders' && zet(d, 'filmId', +el.value || null)) zetMeldingen(d);
 });
-// Op een telefoon komt het toetsenbord over de onderste helft, precies over wat je vindt: dan schuift het zoekveld tot onder de kop.
-paneel.addEventListener('focusin', e => { if (e.target.id === 'qb-zoek' && matchMedia('(pointer: coarse)').matches) zetBovenaan(e.target.closest('.search')) });
 // Enter gaat van de vraag naar de antwoorden en van het ene antwoord naar het andere: een vraag en een antwoord zijn altijd één regel. Op een iPhone doet het
 // pijltje boven het toetsenbord dat ook, maar 'Volgende' op het toetsenbord zelf niet. Na het laatste veld, en na het zoeken, gaat het toetsenbord dicht.
 const NA = { 'qb-vraag': 'qb-a0', 'qb-a0': 'qb-a1', 'qb-a1': 'qb-a2', 'qb-a2': 'qb-a3', 'qb-a3': null, 'qb-bron': null, 'qb-zoek': null };

@@ -114,29 +114,27 @@ h2.sec{font-family:var(--font-kop);font-weight:var(--gewicht-xl);font-size:var(-
 .seg button.on{background:var(--kleur-balk);color:var(--kleur-op-balk)}
 
 /* sheet */
-.sheet{position:absolute;inset:0;z-index:20}
+.sheet{position:absolute;inset:0;z-index:20;--kbd:var(--toets,0px)}
 .sheet[hidden]{display:none}
 /* glijdt nog weg: een tik op wat er net nog stond doet niets meer (de waas eronder vangt hem) */
 .sheet:not(.open) .panel{pointer-events:none}
 /* venster waar de tabbalk bij blijft staan (core/sheets.js, {tabs: true}) */
-.sheet.met-tabs{bottom:var(--tabbalk-hoog);overflow:hidden}
+.sheet.met-tabs{bottom:var(--tabbalk-hoog);overflow:hidden;--kbd:max(0px,var(--toets,0px) - var(--tabbalk-hoog))}
 html.kbd .sheet{top:var(--kbtop,0px)}
-html.kbd .sheet.met-tabs{bottom:0}
-/* het toetsenbord van iOS is een beetje doorzichtig: daarachter hoort niet het scherm onder het venster te staan */
-html.kbd .sheet::after{content:'';position:absolute;left:0;right:0;bottom:0;height:var(--kbd);background:var(--kleur-achtergrond);pointer-events:none}
+html.web.kbd .sheet.met-tabs{bottom:0;--kbd:var(--toets,0px)}
+/* het toetsenbord van iOS is een beetje doorzichtig: daarachter hoor je niet te zien wat er doorloopt, of de tabbalk. Dit vlak ligt onder de rand van het scherm, en gaat met het toetsenbord mee omhoog. 60: net boven het inlogscherm, dat eerder in de pagina staat */
+.vloer{position:absolute;z-index:60;left:0;right:0;top:100%;height:100%;background:var(--kleur-achtergrond);pointer-events:none}
 .scrim{position:absolute;inset:0;background:var(--kleur-waas);opacity:0;transition:opacity .25s}
 .panel{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:680px;max-height:calc(100% - var(--top) - 24px);overflow-y:auto;overscroll-behavior:none;
   background:var(--nacht);border-radius:22px 22px 0 0;will-change:transform;padding:8px var(--zij) calc(var(--bot) + 22px);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.85,.25,1)}
 .sheet.open .scrim{opacity:1}.sheet.open .panel{transform:none}
-/* toetsenbord open: het venster schuift mee omhoog, net boven het toetsenbord */
 .panel.tall{height:calc(100% - var(--top) - 24px)}
 /* filmscherm: meteen op volle hoogte, zodat het niet eerst half en dan pas helemaal omhoog komt als de details binnen zijn */
 .panel.full{height:calc(100% - var(--top) - 24px)}
-/* een hoog venster (zoeken en kiezen) blijft staan; de lijst kan verder rollen, tot boven het toetsenbord */
-html.kbd .panel.tall{padding-bottom:calc(var(--kbd) + 18px);scroll-padding-bottom:calc(var(--kbd) + 12px)}   /* rolt de browser zelf, dan ook tot boven het toetsenbord */
-html.kbd .panel.full{height:calc(100% - var(--kbd) - var(--top) - 24px)}
-html.kbd .panel:not(.tall){bottom:var(--kbd);max-height:calc(100% - var(--kbd) - var(--top) - 12px);padding-bottom:18px}
-html.kbd .savebar.insheet{bottom:calc(var(--kbd) + var(--ruimte-2))}
+/* toetsenbord open: het venster zelf loopt door tot achter het toetsenbord, maar houdt daar zijn onderkant vrij. Zo komt alles erboven, en kun je tot het eind rollen.
+   Het glijden ernaartoe doet core/toetsenbord.js */
+html.kbd .panel:not(.achter){padding-bottom:calc(var(--kbd) + 18px);scroll-padding-bottom:calc(var(--kbd) + 12px)}   /* scroll-padding: rolt de browser zelf, dan ook tot boven het toetsenbord */
+html.kbd .panel:not(.kaal,.tall,.achter){max-height:calc(100% - var(--top) - 12px)}
 .grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--mist);margin:2px auto 14px}
 .panel h3{margin:0;font-size:var(--tekst-3xl);letter-spacing:var(--spatie-3xl);font-family:var(--font-kop);line-height:1}
 .panel .sub{color:var(--mist);font-size:var(--tekst-sm);margin-top:4px}
@@ -165,7 +163,7 @@ div.kv{flex-wrap:wrap;row-gap:0}div.kv b{flex:1 1 auto;width:min-content;min-wid
 
 /* melding */
 /* korte melding: een wit vlak dat van links binnenschuift */
-.toast{position:absolute;left:var(--zij);bottom:calc(var(--tabbalk-hoog) + 14px);z-index:30;transform:translateX(calc(-100% - var(--zij)));visibility:hidden;pointer-events:none;background:var(--kleur-papier);color:var(--kleur-op-papier);border-radius:var(--radius-lg);font-weight:600;font-size:var(--tekst-sm);line-height:1.25;padding:13px 16px;max-width:calc(100% - 2*var(--zij));transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s .22s}
+.toast{position:absolute;left:var(--zij);bottom:calc(max(var(--tabbalk-hoog),var(--toets,0px)) + 14px);z-index:30;transform:translateX(calc(-100% - var(--zij)));visibility:hidden;pointer-events:none;background:var(--kleur-papier);color:var(--kleur-op-papier);border-radius:var(--radius-lg);font-weight:600;font-size:var(--tekst-sm);line-height:1.25;padding:13px 16px;max-width:calc(100% - 2*var(--zij));transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility 0s .22s}
 .toast.show{transform:none;visibility:visible;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
 .toast.attop{top:calc(var(--top) + 10px);bottom:auto}
 /* 'er is een nieuwe versie' (core/nieuweversie.js): onder de melding, en in de iOS-app ook over het inlogscherm */
@@ -176,9 +174,9 @@ div.kv{flex-wrap:wrap;row-gap:0}div.kv b{flex:1 1 auto;width:min-content;min-wid
 .update .usluit{flex:none;display:grid;place-items:center;width:44px;height:44px;color:inherit}
 .update .usluit svg{width:18px;height:18px}
 /* balk na opslaan op de kijklijst, met 'Aan lijst toevoegen' (zoals bij TikTok) */
-.savebar{position:absolute;left:var(--zij);right:var(--zij);border-radius:var(--radius-lg);bottom:calc(var(--tabbalk-hoog) + 14px);z-index:31;max-width:520px;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;background:var(--kleur-papier);color:var(--kleur-op-papier);padding:3px 16px;font-size:var(--tekst-sm);font-weight:600;transform:translateX(calc(-100% - var(--zij)));visibility:hidden;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+.savebar{position:absolute;left:var(--zij);right:var(--zij);border-radius:var(--radius-lg);bottom:calc(max(var(--tabbalk-hoog),var(--toets,0px)) + 14px);z-index:31;max-width:520px;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;background:var(--kleur-papier);color:var(--kleur-op-papier);padding:3px 16px;font-size:var(--tekst-sm);font-weight:600;transform:translateX(calc(-100% - var(--zij)));visibility:hidden;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
 .savebar.show{transform:none;visibility:visible;pointer-events:auto;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-.savebar.insheet{bottom:calc(var(--bot) + var(--ruimte-2))}
+.savebar.insheet{bottom:calc(max(var(--bot),var(--toets,0px)) + var(--ruimte-2))}
 .savebar .ok{flex:none;display:grid;place-items:center}
 .savebar .ok svg{width:20px;height:20px}
 .savebar>span:not(.ok){flex:1 1 5em;min-width:0;padding:8px 0;line-height:1.25}   /* past de tekst niet naast de knop (grote letters), dan zakt de knop eronder */

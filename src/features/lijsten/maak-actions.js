@@ -4,6 +4,7 @@ import { registerActions, registerAttrs } from '../../core/actions.js';
 import { show, back, sluit, topS, belowTop, onShow, onSheetClose } from '../../core/sheets.js';
 import { toast } from '../../core/toast.js';
 import { t } from '../../core/i18n/index.js';
+import { isNative } from '../../core/platform.js';
 import { feedback } from '../../core/feedback/index.js';
 import { registerErbij } from './erbij-actions.js';
 import { focusNaam, maakPlek, tekenMaken, zetNaam } from './maak-screen.js';
@@ -23,7 +24,7 @@ function klaar() {
   if (d.id == null) { back(); return }
   if (belowTop()?.k === 'lpick') back(); else show({ k: 'lpick', id: d.id, over: d.over }, { replace: true });
 }
-document.addEventListener('focusin', e => { if (e.target.id === 'lerbij' && desc('lmake')) setTimeout(maakPlek, 380) });   // dan staat het toetsenbord er
+if (!isNative()) document.addEventListener('focusin', e => { if (e.target.id === 'lerbij' && desc('lmake')) setTimeout(maakPlek, 380) });   // dan staat het toetsenbord er. In de app doet core/toetsenbord.js het meteen
 
 /* ---- de naam van een lijst die er al is: wat je typt is meteen bewaard ---- */
 let straks = 0, getypt = null;   // getypt: het venster met een naam die nog niet bewaard is (of niet kan)

@@ -1,5 +1,5 @@
 /* Een nieuwe lijst (maak-screen.js): de naam groot, je films genummerd, en op de volgende plek typ je een film. De nummers en het kruisje zijn die van rijen.css. */
-.lmaak { flex: 1 0 auto; padding: 2px 0 30px; }
+.lmaak { flex: 1 0 auto; padding: 2px 0 30px; } .lmaak #lerbij { scroll-margin-bottom: 220px; }   /* zoveel hoort eronder in beeld te staan: een paar treffers */
 /* Een tekstvak dat meegroeit: ::after bevat dezelfde tekst en bepaalt de hoogte */
 .lnaamveld { display: grid; font: var(--gewicht-3xl) min(var(--tekst-3xl), 11vw)/1.15 var(--font-kop); letter-spacing: var(--spatie-3xl); }
 .lnaamveld textarea, .lnaamveld::after { grid-area: 1 / 1; box-sizing: border-box; min-width: 0; min-height: 48px; margin: 0; padding: 4px 0; font: inherit; letter-spacing: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
