@@ -20,6 +20,10 @@ Het gekozen uiterlijk van de app, als bestanden om na te bouwen. Het plan staat 
 | `icoon/` | Het app-icoon: dertig opties en de keuze, nummer 16 (in de app sinds 13.10): eigen [README](icoon/README.md). |
 | `stappen/` | Eén bestand per bouwstap, en `vrienden-vormen.md`: de gegevens die stap 7 tot en met 11 delen. |
 
+## Een nieuw ontwerp maken
+
+Een schets staat stil, maar de app beweegt. Zet daarom in de README van elk nieuw ontwerp per scherm welke bewegingen erbij horen, en waar bewust niets beweegt. Kies uit de tabel in [stijl.md](../stijl.md#bewegingen); hoe je kiest staat daar onder 'Bij iets nieuws'.
+
 ## Zo lees je een scherm
 
 1. Bekijk eerst de foto. Lees daarna de HTML; een scherm is 3 tot 44 KB. Is het bestand lang en herhaalt het zich (rijen, stoelen), lees dan het eerste deel en zoek de rest met `grep`.

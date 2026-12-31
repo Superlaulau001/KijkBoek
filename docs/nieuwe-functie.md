@@ -80,6 +80,16 @@ import './weetjes/index.js';
 - Datums en getallen via `src/core/format.js`; een moment in woorden via `fmtMoment` (in een zin) of `fmtKort` (in een lijst) uit `core/i18n` (volgen de app-taal).
 - Land in een zin: `inLand()` ('in Nederland').
 
+## Bewegingen
+
+Verandert er iets op je scherm (een knop, een keuze, een getal, een lijst die opengaat)? Neem dan de bewegingen van de app mee: [stijl.md](stijl.md#bewegingen), 'Bij iets nieuws'. Ze staan klaar in `src/ui/beweeg/`. De meeste werken zo:
+
+```js
+const erna = onthoudTeken(knop);   // vóór het tekenen: onthoud wat er staat
+zetHtml(vak, nieuweHtml);          // teken gewoon het nieuwe
+erna(nieuweKnop);                  // laat het oude in het nieuwe overgaan
+```
+
 ## 5. Gegevens
 
 | Soort | Waar | Regels |

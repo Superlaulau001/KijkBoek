@@ -97,6 +97,16 @@ Gekozen door Laurens op 31 december 2026, uit dertig voorbeelden die je kon afsp
 
 Komt er een toetsenbord bij, vraag daar dan pas om als de pagina op zijn plek staat: op een iPhone breekt `focus()` een pagina die nog soepel naar boven rolt halverwege af, en dan verspringt hij (`typ` in `ui/loep.js`).
 
+### Bij iets nieuws
+
+Maak je een nieuwe pagina, een venster, een onderdeel of een ontwerp, dan horen de bewegingen er vanaf het begin bij (afgesproken op 31 december 2026).
+
+1. Loop alles na wat op het scherm verandert na een tik of als er iets binnenkomt, en zoek het op in de tabel hierboven. Staat het erin, gebruik dan die beweging. Zo voelt hetzelfde overal hetzelfde.
+2. Niet alles hoeft te bewegen. Beweeg alleen iets als je er beter door ziet wat er veranderde, en houd het bij één ding dat opvalt per tik. De gloed en de boog zijn voor bijzondere momenten: vraag het eerst als je ze ergens nieuw wilt.
+3. Zet in het ontwerp of plan per scherm welke beweging waar komt, en ook waar bewust niets beweegt. In een schets die je kunt aanklikken, speel je ze af.
+4. Past er niets uit de tabel? Verzin er dan geen bij, maar leg Laurens een voorstel voor.
+5. Bekijk het ook met 'Verminder beweging' aan, en zet de nieuwe plek in de tabel.
+
 Laurens koos bewust niet voor: een venster dat in een knop wordt gezogen (het genie-effect), en een cijfer dat meerolt met je vinger bij de sterren.
 
 ## Onderdelen
