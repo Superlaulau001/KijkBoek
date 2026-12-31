@@ -340,3 +340,4 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 ## Bewegingen (31 december 2026)
 
 - ~~**Een lijst op een laptop, met een toetsenbord:** in het naamveld van een lijst (`textarea#ln`) en in 'Typ een film om hem erbij te zetten' (`input#lerbij`) zie je niet dat je erin staat, behalve aan de knipperende streep. Geef ze dezelfde rand als de andere velden. Gevonden met `tools/rooktest/toegankelijk.mjs` (`lijst-nieuw` en `lijst-naam`); was al zo in 13.55.~~ Gedaan (`features/lijsten/groot.css`).
+- **Zoeken op een laptop, met een toetsenbord:** `tools/rooktest/toegankelijk.mjs` meldt 'niet te zien waar je bent' bij het zoekveld (`input#q`, 7 schermen `zoeken…`) en bij de bioscoop op het kaartje van de winnaar (`textarea#qp-bioscoop`, 4 schermen `kaartje-…`). Bij het kaartje wordt de streep eronder dik, dus daar herkent de proef het waarschijnlijk niet. Het zoekveld is nog niet bekeken. Was al zo vóór 13.58.
