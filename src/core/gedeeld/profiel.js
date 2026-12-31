@@ -25,7 +25,7 @@ export const opProfiel = fn => { luisteraars.push(fn) };
 function onthoud(van, p) {
   if (van !== wie()) return p;   // intussen is er een ander ingelogd
   const was = bekendProfiel(); geheugen = { van, profiel: p, op: Date.now() };
-  for (const [deel, naam] of [['naam', p?.gebruikersnaam], ['heet', p?.weergavenaam]]) if (bewaard(deel) !== naam) bewaar(deel, naam);
+  for (const [deel, naam] of [['naam', p?.gebruikersnaam], ['heet', p?.weergavenaam]]) if (naam || bewaard(deel)) bewaar(deel, naam);   // ook dezelfde naam: de 30 dagen (bewaard.js) tellen vanaf nu
   if (JSON.stringify(was) !== JSON.stringify(p)) for (const fn of luisteraars) { try { fn() } catch (e) { console.error('Profiel bijwerken:', e) } }
   return p;
 }

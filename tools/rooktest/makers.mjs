@@ -35,7 +35,7 @@ async function maakFoto(t, naam, { b, h, gx, gy, r, gedraaid }) {
 /** Wat er in het werkstuk zit: maat, soort en de kleur in het midden. */
 const BEELDEN = `const m=(await import('/src/core/sheets.js')).topS().m,uit={};for(const [k,b] of Object.entries(m.beelden)){const i=new Image();i.src=b.url;await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);
   const [r,,bl]=x.getImageData(c.width/2,c.height/2,1,1).data;const ruw=new TextDecoder('latin1').decode(await b.blob.arrayBuffer());uit[k]=[c.width,c.height,b.blob.type,b.blob.size<2097152,r>bl?'gezicht':'achtergrond',/Geheime plek/.test(ruw)]}return uit`;
-const open = async t => { await t.ev(`await sheet({k:'settings'});await tot(()=>$('[data-act="mkrOpen"]'));click('[data-act="mkrOpen"]')`); await tot(t, 'de lijst', `return !!$('[data-act="mkrNieuw"]')`, true) };
+const open = async t => { await t.ev(`await sheet({k:'instelling',id:'beheer'});await tot(()=>$('[data-act="mkrOpen"]'));click('[data-act="mkrOpen"]')`); await tot(t, 'de lijst', `return !!$('[data-act="mkrNieuw"]')`, true) };
 const GOED = { voornaam: 'Yara', achternaam: 'Boumans', citaat_nl: 'Ik mocht de snackbar lenen tot vijf uur.', 'film.minuten': '14', 'film.titel': 'Frituur' };
 /** Een hele maker invullen, tot en met het scherm 'Bekijken'. */
 async function invullen(t, velden = GOED) {
@@ -58,7 +58,7 @@ const proeven = [], proef = (naam, fn, { op = 'telefoon', makers = nepMakers(), 
 const vlag = (naam, aan = true) => ({ naam, aan, waarde: null });
 
 proef('Wie geen beheerder is, ziet het blok niet; en met de vlag uit vraagt de app er niet eens naar', async ({ A, wereld }) => {
-  await A.ev(`await sheet({k:'settings'});await w(700)`); gelijk('geen beheerder', await A.ev(`return !!$('[data-act="mkrOpen"]')`), false); wereld.makers.beheerder = true;
+  await A.ev(`await sheet({k:'instelling',id:'beheer'});await w(700)`); gelijk('geen beheerder', await A.ev(`return !!$('[data-act="mkrOpen"]')`), false); wereld.makers.beheerder = true;
   await A.ev(`(await import('/src/flags.js')).flags.makersBeheer=false;(await import('/src/features/beheer/logic.js')).vergeetBeheer();(await import('/src/core/sheets.js')).keepTop();await w(500)`);
   gelijk('vlag uit', await A.ev(`return [!!$('[data-act="mkrOpen"]'),!!$('[data-act="beheerOpen"]')]`), [false, false]); gelijk('één keer gevraagd', wereld.gevraagd.filter(x => x.includes('ben_ik_beheerder')).length, 1);
 }, { makers: nepMakers({ beheerder: false }) });
@@ -84,7 +84,7 @@ proef('De hele weg: vinkje, foto, gezicht, film, bekijken en op Ontdek zetten', 
   await vul(A, GOED); gelijk('bij het typen gaat de melding weg', await A.ev(FOUT), ''); await A.ev(`click('[data-act="mkrMeer"]');await w(100)`); await vul(A, { leeftijd: '15', link: 'yaraboumans.nl', 'vragen.0.vraag_nl': 'Waarom een snackbar?' });
   for (const [veld, goed, melding] of [['leeftijd', '23', 'De leeftijd moet 16'], ['vragen.0.antwoord_nl', 'Daar brandt altijd licht.', 'Bij elke vraag hoort']]) { await A.ev(`click('[data-act="mkrBekijk"]')`); if (!(await A.ev(FOUT)).startsWith(melding)) throw new Error('melding: ' + await A.ev(FOUT)); await vul(A, { [veld]: goed }) }
   await plaat(A, 'formulier-vol'); await A.ev(`click('[data-act="mkrBekijk"]')`); await tot(A, 'bekijken', `return $('#panel .fotonaam')?.textContent`, 'Yara Boumans'); await sleep(500); await plaat(A, 'bekijken');
-  gelijk('de eerste vrije week staat klaar', await A.ev(`return $('#mkr-week').selectedOptions[0].textContent`), 'deze week'); await A.ev(`click('[data-act="mkrPlaats"]')`); await tot(A, 'terug in de lijst', VENSTER, 'settings,makers'); gelijk('melding', await A.ev(TOAST), 'Yara Boumans staat op Ontdek');
+  gelijk('de eerste vrije week staat klaar', await A.ev(`return $('#mkr-week').selectedOptions[0].textContent`), 'deze week'); await A.ev(`click('[data-act="mkrPlaats"]')`); await tot(A, 'terug in de lijst', VENSTER, 'instelling,makers'); gelijk('melding', await A.ev(TOAST), 'Yara Boumans staat op Ontdek');
   gelijk('iedereen ziet hem', s.zichtbaar(), ['Yara']); const m = s.t.makers[0]; gelijk('wat er bewaard is', [m.leeftijd, m.link, m.woonplaats, s.t.maker_vragen.length, s.t.maker_weken.length, Object.keys(s.bak).length], [23, 'https://yaraboumans.nl', null, 1, 1, 3]);
   await tot(A, 'in de lijst', `return [$('.mkrweek b')?.textContent,$('[data-mkr-maker] .zacht')?.textContent]`, ['Yara Boumans', 'Frituur, op Ontdek']); await plaat(A, 'lijst-een');
 });
@@ -93,13 +93,13 @@ proef('Valt het internet halverwege weg, dan blijft alles staan, en nog eens pro
   const s = wereld.makers; await open(A); await invullen(A); s.stuk = r => (r.startsWith('PATCH makers ') ? 'na' : r.startsWith('POST makers_items') ? 'voor' : null);
   await A.ev(`click('[data-act="mkrPlaats"]')`); await tot(A, 'de melding', FOUT, 'De server reageert niet. Wat je invulde staat er nog. Probeer het zo opnieuw.'); gelijk('niemand ziet iets', s.zichtbaar(), []);
   s.stuk = r => (r.startsWith('PATCH makers') ? 'na' : null); await A.ev(`click('[data-act="mkrPlaats"]')`); await sleep(500); await tot(A, 'weer een melding', `return !!$('#panel .poort-fout:not([hidden])')`, true);
-  s.stuk = null; await A.ev(`click('[data-act="mkrPlaats"]')`); await tot(A, 'gelukt', VENSTER, 'settings,makers'); gelijk('één maker', [s.zichtbaar(), s.t.makers.length, s.t.makers_items.length, Object.keys(s.bak).length], [['Yara'], 1, 1, 3]);
+  s.stuk = null; await A.ev(`click('[data-act="mkrPlaats"]')`); await tot(A, 'gelukt', VENSTER, 'instelling,makers'); gelijk('één maker', [s.zichtbaar(), s.t.makers.length, s.t.makers_items.length, Object.keys(s.bak).length], [['Yara'], 1, 1, 3]);
 });
 
 proef('Weggeveegd of nog niet af: je gaat verder waar je was, en je kunt hem bewaren voor later', async ({ A, wereld }) => {
   await open(A); await A.ev(`click('[data-act="mkrNieuw"]');await w(300)`); await vink(A); await vul(A, { voornaam: 'Bo', achternaam: 'Tan' }); await A.ev(`(await import('/src/core/sheets.js')).closeSheet();await w(500)`);
   await open(A); gelijk('de knop', await A.ev(`return $('[data-act="mkrNieuw"]').textContent`), 'Verder met Bo Tan'); await A.ev(`click('[data-act="mkrNieuw"]');await w(300)`); gelijk('alles staat er nog', await A.ev(`return [$('#mkr-voornaam').value,$('#mkr-toestemming').checked]`), ['Bo', true]);
-  await A.ev(`click('[data-act="mkrBekijk"]');await w(100)`); await plaat(A, 'formulier-mist'); await A.ev(`click('[data-act="mkrLater"]')`); await tot(A, 'bewaard', VENSTER, 'settings,makers'); gelijk('op de server', [wereld.makers.t.makers.length, wereld.makers.t.makers_items.length, wereld.makers.zichtbaar()], [1, 0, []]);
+  await A.ev(`click('[data-act="mkrBekijk"]');await w(100)`); await plaat(A, 'formulier-mist'); await A.ev(`click('[data-act="mkrLater"]')`); await tot(A, 'bewaard', VENSTER, 'instelling,makers'); gelijk('op de server', [wereld.makers.t.makers.length, wereld.makers.t.makers_items.length, wereld.makers.zichtbaar()], [1, 0, []]);
   await tot(A, 'in de lijst', `return [$('[data-act="mkrNieuw"]')?.textContent,$('[data-mkr-maker] .zacht')?.textContent]`, ['Maker toevoegen', 'Nog niet geplaatst']);
   await A.ev(`click('[data-act="mkrNieuw"]');await w(300)`); await vul(A, { voornaam: 'Foutje' }); await A.ev(`$('[data-act="mkrMeer"]').click();await w(100);click('[data-act="mkrGooi"]');await w(700);click('[data-act="mkrGooi"]');await w(400)`); gelijk('weggegooid', await A.ev(`return $('[data-act="mkrNieuw"]').textContent`), 'Maker toevoegen');
 });
@@ -108,17 +108,17 @@ proef('Wijzigen, van Ontdek halen, maker van de week kiezen en verwijderen', asy
   const s = wereld.makers; await open(A); await sleep(400); await plaat(A, 'lijst'); gelijk('de uitleg', await A.ev(`return $('#panel .small').textContent`), 'Er staan 3 makers klaar voor Ontdek. Vanaf 4 zien anderen de pagina.');
   await A.ev(`document.querySelectorAll('.mkrweek')[1].click();await w(500)`); await plaat(A, 'kies-week'); await A.ev(`click('[data-mkr-kies$="101"]')`); await tot(A, 'Selma volgende week', `return document.querySelectorAll('.mkrweek b')[1]?.textContent`, 'Selma Karaca'); gelijk('op de server', s.t.maker_weken.length, 2);
   await A.ev(`click('[data-mkr-maker$="101"]');await w(400)`); await plaat(A, 'wijzigen'); await vul(A, { voornaam: 'Selmaa' }); await A.ev(`click('[data-act="mkrBekijk"]');await w(400)`); gelijk('houdt haar week', await A.ev(`return [!!$('#mkr-week'),$('[data-act="mkrPlaats"]').textContent]`), [false, 'Opslaan']);
-  await A.ev(`click('[data-act="mkrPlaats"]')`); await tot(A, 'opgeslagen', VENSTER, 'settings,makers'); gelijk('de nieuwe naam, dezelfde foto', [s.t.makers[1].voornaam, s.t.makers[1].foto, s.zichtbaar().length], ['Selmaa', 'makers/1.webp', 3]);
-  await A.ev(`click('[data-mkr-maker$="100"]');await w(300);click('[data-act="mkrEraf"]')`); await tot(A, 'eraf', VENSTER, 'settings,makers'); gelijk('Bo is eraf', s.zichtbaar(), ['Selmaa', 'Ravi']); await tot(A, 'dat zie je bij deze week', `return $('.mkrweek small')?.textContent`, 'Nog niet geplaatst');
-  await A.ev(`click('[data-mkr-maker$="102"]');await w(300);click('[data-act="mkrWeg"]')`); gelijk('eerst vragen', [await A.ev(`return $('[data-act="mkrWeg"]').textContent`), s.t.makers.length], ['Tik nogmaals om te verwijderen', 3]); await A.ev(`await w(700);click('[data-act="mkrWeg"]')`); await tot(A, 'weg', VENSTER, 'settings,makers'); gelijk('Ravi is weg', [s.t.makers.length, s.t.makers_items.length], [2, 2]);
+  await A.ev(`click('[data-act="mkrPlaats"]')`); await tot(A, 'opgeslagen', VENSTER, 'instelling,makers'); gelijk('de nieuwe naam, dezelfde foto', [s.t.makers[1].voornaam, s.t.makers[1].foto, s.zichtbaar().length], ['Selmaa', 'makers/1.webp', 3]);
+  await A.ev(`click('[data-mkr-maker$="100"]');await w(300);click('[data-act="mkrEraf"]')`); await tot(A, 'eraf', VENSTER, 'instelling,makers'); gelijk('Bo is eraf', s.zichtbaar(), ['Selmaa', 'Ravi']); await tot(A, 'dat zie je bij deze week', `return $('.mkrweek small')?.textContent`, 'Nog niet geplaatst');
+  await A.ev(`click('[data-mkr-maker$="102"]');await w(300);click('[data-act="mkrWeg"]')`); gelijk('eerst vragen', [await A.ev(`return $('[data-act="mkrWeg"]').textContent`), s.t.makers.length], ['Tik nogmaals om te verwijderen', 3]); await A.ev(`await w(700);click('[data-act="mkrWeg"]')`); await tot(A, 'weg', VENSTER, 'instelling,makers'); gelijk('Ravi is weg', [s.t.makers.length, s.t.makers_items.length], [2, 2]);
 }, { makers: metMakers(3) });
 
 proef('Met de echte pagina aan: de vierde maker zet je zo op Ontdek, en eraf halen zie je ook meteen', async ({ A }) => {
   const banen = `return [...document.querySelectorAll('#v-ontdek .fotonaam,#v-ontdek .baan h3')].map(e=>e.textContent.replace(/\\s+/g,' ').trim()).sort()`;
-  await A.ev(`await tot(()=>!$('#intro'));__kb.navigate('tab',{id:'ontdek'});await w(600)`); await open(A); await invullen(A, { ...GOED, voornaam: 'Fleur', achternaam: 'Adema' }); await A.ev(`click('[data-act="mkrPlaats"]')`); await tot(A, 'geplaatst', VENSTER, 'settings,makers');
+  await A.ev(`await tot(()=>!$('#intro'));__kb.navigate('tab',{id:'ontdek'});await w(600)`); await open(A); await invullen(A, { ...GOED, voornaam: 'Fleur', achternaam: 'Adema' }); await A.ev(`click('[data-act="mkrPlaats"]')`); await tot(A, 'geplaatst', VENSTER, 'instelling,makers');
   gelijk('de uitleg', await A.ev(`return $('#panel .small').textContent`), 'Er staan 4 makers op Ontdek.'); await tot(A, 'op Ontdek', banen, ['Bo Tan', 'Fleur Adema', 'Ravi Kanhai', 'Selma Karaca']);
   await A.ev(`(await import('/src/core/sheets.js')).closeSheet();await w(600)`); await plaat(A, 'ontdek');
-  await open(A); await A.ev(`[...document.querySelectorAll('[data-mkr-maker]')].find(e=>e.textContent.includes('Fleur')).click();await w(300);click('[data-act="mkrEraf"]')`); await tot(A, 'eraf', VENSTER, 'settings,makers'); await tot(A, 'niet meer op Ontdek', `return $('#v-ontdek').textContent.includes('Fleur Adema')`, false);
+  await open(A); await A.ev(`[...document.querySelectorAll('[data-mkr-maker]')].find(e=>e.textContent.includes('Fleur')).click();await w(300);click('[data-act="mkrEraf"]')`); await tot(A, 'eraf', VENSTER, 'instelling,makers'); await tot(A, 'niet meer op Ontdek', `return $('#v-ontdek').textContent.includes('Fleur Adema')`, false);
 }, { makers: metMakers(3), vlaggen: [vlag('ontdekNieuw')] });
 
 proef('Een bestand dat geen foto is', async ({ A }) => {

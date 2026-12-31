@@ -1,0 +1,9 @@
+/* Een half venster voor iets dat niet terug kan (ui/bevestig.js). Alleen tokens uit tokens.css. */
+.bevestig > h3.mq { margin: 6px 0 10px; font-weight: var(--gewicht-2xl); font-size: var(--tekst-2xl); line-height: 1.15; letter-spacing: var(--spatie-2xl); }
+.bvkop { margin: 0; color: var(--kleur-tekst-zacht); font-weight: 400; font-size: var(--tekst-sm); }
+.bvlijst { margin: 3px 0 14px; padding: 0; list-style: none; } .bvlijst li { display: flex; align-items: center; gap: var(--ruimte-3); padding: 5px 0; text-wrap: pretty; }
+.bvlijst svg { flex: none; width: 20px; height: 20px; color: var(--kleur-accent); } .bvlijst.weg svg { color: var(--kleur-fout); }
+.bvuitleg { margin: 0 0 18px; color: var(--kleur-tekst-zacht); font-size: var(--tekst-sm); text-wrap: pretty; }
+.bevestig .irlink { margin-top: var(--ruimte-1); } .bevestig .btn { background: var(--kleur-vlak-2); isolation: isolate; }
+/* De vraag staat er: nog een tik en het gebeurt */
+.bevestig .btn.vol { background: var(--kleur-fout); color: var(--kleur-op-accent); } .bevestig .btn[aria-busy="true"] { opacity: 1; }

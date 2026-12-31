@@ -1,11 +1,12 @@
-// Twee kleine vensters voor echte vrienden: iemands code invullen ('vriendCode') en wie je blokkeerde ('geblokkeerden', vanuit
-// Instellingen). Alleen tekenen; de knoppen staan in echt-actions.js.
+// Voor echte vrienden: het kleine venster om iemands code in te vullen ('vriendCode'), en wie je blokkeerde: op de pagina 'Wie ziet je films' van Instellingen
+// (blokRegel), en zonder flags.instellingenLijst in een eigen scherm ('geblokkeerden'). Alleen tekenen; de knoppen staan in echt-actions.js.
 import { openScherm } from '../../ui/scherm.js';
 import { esc } from '../../core/format.js';
 import { $ } from '../../core/dom.js';
 import { t } from '../../core/i18n/index.js';
 import { openSheet } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
+import { instelLijn, instelRij } from '../../ui/instelrij.js';
 import { avatar } from '../../ui/avatar.js';
 import { leesCode, toonCode } from '../../core/gedeeld/naam.js';
 import { blokStand, laadBlok } from './echt-logic.js';
@@ -38,3 +39,15 @@ export function drawGeblokkeerden(desc, herteken) {
 }
 /** Knop in Instellingen (onder 'Profiel'). */
 export const blokInstellingen = () => `<div class="acts">${button({ label: tk('blok.knop'), act: 'geblokkeerden' })}</div>`;
+
+/** Wie je blokkeerde, op de pagina 'Wie ziet je films'. Een tik klapt ze uit (desc.blokOpen). desc.blokNog = de lijst van zonet: wie je net deblokkeerde staat er
+ *  nog even in, met 'Mag weer'. */
+export function blokRegel(desc, herteken) {
+  if (!desc.blokGeladen) { desc.blokGeladen = true; laadBlok(herteken) }
+  const s = blokStand(), nu = s.lijst || [], lijst = desc.blokNog || nu, geblokkeerd = p => nu.some(x => x.gebruikersnaam === p.gebruikersnaam), valtTeZien = s.stand === 'fout' || lijst.length;
+  const rij = p => `<li>${avatar(p.weergavenaam, p.gebruikersnaam, { maat: 38 })}<span>${esc(p.weergavenaam)}<span class="vo"> @${esc(p.gebruikersnaam)}</span></span>${geblokkeerd(p)
+    ? `<button data-vr-deblok="${esc(p.gebruikersnaam)}" aria-label="${tk('blok.deblokkeer', { naam: esc(p.weergavenaam) })}"><span>${tk('deblokkeren')}</span></button>` : `<b data-vr-weer="${esc(p.gebruikersnaam)}"><span>${tk('blok.magWeer')}</span></b>`}</li>`;
+  const inhoud = s.stand === 'fout' ? standHtml(s, laadFout, 'blokOpnieuw') : `<ul>${lijst.map(rij).join('')}</ul>`;
+  return instelLijn + instelRij({ icoon: 'blok', tekst: tk('blok.knop'), waarde: s.stand !== 'ok' ? '' : lijst.length ? String(lijst.length) : tk('blok.niemand'), pijl: false, soort: valtTeZien ? 'button' : 'div',
+    attr: valtTeZien ? `data-act="blokOpen" aria-expanded="${!!desc.blokOpen}"` : '' }) + (valtTeZien ? `<div class="irblok">${inhoud}</div>` : '');
+}

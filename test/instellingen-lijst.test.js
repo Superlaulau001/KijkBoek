@@ -43,6 +43,14 @@ test('komen er films bij, of koos je iets, dan staat dat er meteen. Veranderde e
   show({ k: 'instelling', id: 'diensten' }); assert.equal(titel(), 'Streamingdiensten'); SERV.add(8); back(); assert.equal(waarde('Streamingdiensten'), '1 dienst'); SERV.clear();
 });
 
+test('op een ander toestel veranderd: je ziet het zodra je Instellingen opent, en ook op de pagina erachter', async t => {
+  const echt = Date.now; let extra = 0; t.mock.method(Date, 'now', () => echt() + extra); const later = anders => { profiel = { ...profiel, ...anders }; extra += 60e3; closeSheet() };
+  const keuze = () => html().split('role="radio" ').slice(1).find(s => /aria-checked="true"/.test(s.split('>')[0])).match(/irnaam">([^<]*)/)[1];
+  profiel = { id: 'acc-1', gebruikersnaam: 'laura', weergavenaam: 'Laura', openbaar: false, code: 'KX4P7TQM' }; await laadProfiel();
+  later({ openbaar: true, code: 'ZZZZ2222' }); show({ k: 'settings' }); await wacht(); assert.deepEqual([waarde('Wie ziet je films'), waarde('Jouw code')], ['Iedereen', 'ZZZZ-2222']);
+  later({ openbaar: false }); show({ k: 'instelling', id: 'zichtbaar' }); assert.equal(keuze(), 'Iedereen'); await wacht(); assert.equal(keuze(), 'Alleen vrienden');
+});
+
 test('nog geen profiel: dan valt er niets te kiezen over wie je films ziet, en is er geen code', async () => {
   profiel = null; vergeetProfiel(); vergeetMijnProfiel(); await laadProfiel(); show({ k: 'settings' });
   assert.ok(!html().includes('Wie ziet je films') && !html().includes('Jouw code'));

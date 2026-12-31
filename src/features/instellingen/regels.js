@@ -11,7 +11,8 @@ import { sectieKop } from '../../ui/balk.js';
 import { instelLijn, keuzeLijst, vinkRij } from '../../ui/instelrij.js';
 import { registerInstelling } from './lijst.js';
 import { dienstKeuzes, gekozenDiensten, isPersisted, laadDiensten, overzicht, regioKeuzes, settingsParts, taalKeuzes, tmdbStatus, toestelTaal } from './logic.js';
-import { gegevens, kv, youtube } from './screen.js';
+import { kv, youtube } from './screen.js';
+import { filmsRegel } from './films-screen.js';
 
 const tk = (k, v) => t('instellingen.' + k, v), taalNaam = k => tk('taalNaam.' + k);
 
@@ -37,7 +38,7 @@ registerInstelling({
 });
 
 /* --- je films en gegevens --- */
-registerInstelling({ id: 'films', plek: 22, icoon: 'affiche', account: 'profiel', naam: () => tk('filmsKop'), waarde: () => tk('aantalFilms', { n: overzicht().gezien }), pagina: gegevens });
+registerInstelling(filmsRegel);
 
 /* --- over Fillem --- */
 registerInstelling({

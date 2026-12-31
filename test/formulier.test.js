@@ -15,7 +15,7 @@ const { flags } = await import('../src/flags.js'); Object.assign(flags, { accoun
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js'); zetClientVoorTest({ auth: { getSession: async () => ({ data: { session: null } }) }, from: () => ({ select: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }), rpc: async wat => (['maak_profiel', 'wijzig_gebruikersnaam'].includes(wat) ? maakProfiel() : { data: [], error: null }) }); let maakProfiel = async () => ({ data: null, error: null });
 const { store } = await import('../src/core/store/index.js'), { syncNow } = await import('../src/core/store/sync.js');
 const { back, openSheet, registerSheetRefresh, show, topS, keepTop, closeSheet, sluit } = await import('../src/core/sheets.js'), { registerSheet } = await import('../src/core/router.js'), { dispatch, listen } = await import('../src/core/actions.js'), { onthoudTypen } = await import('../src/core/dom.js');
-const { S, built } = await import('../src/core/shell.js'), { laadProfiel } = await import('../src/core/gedeeld/profiel.js'), { bewaakVinger } = await import('../src/core/vinger.js');
+const { S, built } = await import('../src/core/shell.js'), { laadProfiel, vergeetProfiel } = await import('../src/core/gedeeld/profiel.js'), { bewaakVinger } = await import('../src/core/vinger.js');
 await import('../src/features/lijsten/index.js'); const { eraf, vergeetConcept } = await import('../src/features/lijsten/maak-logic.js'); await import('../src/features/instellingen/index.js'); await import('../src/features/account/index.js'); await import('../src/features/mijnprofiel/index.js');
 const html = () => $('#panel').innerHTML, wacht = (ms = 20) => new Promise(r => setTimeout(r, ms));
 const typ = (id, value) => { const e = { type: 'input', target: { id, value, matches: () => false, closest: () => null } }; [...(paneel.input || []), ...(luister.input || [])].forEach(fn => fn(e)) };
@@ -126,6 +126,18 @@ test('lukte alleen je gebruikersnaam niet, dan blijft wat je intussen op je lapt
   // je profiel komt net binnen terwijl je vinger al op 'Opslaan' ligt: het formulier is dan nog niet bijgewerkt
   show({ k: 'profielBewerken' }); getekend(); vak('weergavenaam').value = 'Laura Vis'; typ('pf-weergavenaam', 'Laura Vis'); server.bio = 'Nog nieuwer'; bewaakVinger(); luister.pointerdown.at(-1)(); await laadProfiel();
   assert.equal(vak('bio').value, 'Van de laptop'); dispatch('profielOpslaan'); luister.click.at(-1)(); await wacht(); assert.deepEqual(stuurt(), [{ weergavenaam: 'Laura Vis' }]); assert.equal(server.bio, 'Nog nieuwer');
+});
+
+test('Profiel bewerken zonder internet: de app zegt dat, en laat geen leeg formulier zien. Daarna staat alles er', async () => {
+  const { vergeetMijnProfiel } = await import('../src/features/mijnprofiel/logic.js'), LAURA = { gebruikersnaam: 'laura', weergavenaam: 'Laura', bio: 'Oud', openbaar: true, code: 'abcdefgh' }; let antwoord;
+  zetClientVoorTest({ from: () => ({ select: () => ({ maybeSingle: () => antwoord() }) }) }); const formulier = () => /id="pf-gebruikersnaam"[^>]*? value="([^"]*)"/.exec(html())?.[1], warn = console.warn; console.warn = () => {};
+  try {
+    vergeetProfiel(); vergeetMijnProfiel(); antwoord = async () => { throw new TypeError('Load failed') }; show({ k: 'profielBewerken' }); assert.match(html(), /Profiel laden/); assert.equal(formulier(), undefined); assert.doesNotMatch(html(), /profielOpslaan/);
+    await wacht(); assert.match(html(), /data-act="profielOpnieuw"/); assert.equal(formulier(), undefined, 'mislukt: geen lege vakken');
+    let los; antwoord = () => new Promise(r => { los = () => r({ data: LAURA, error: null }) }); dispatch('profielOpnieuw'); await wacht(); assert.match(html(), /Profiel laden/); los(); await wacht(); assert.equal(formulier(), 'laura'); assert.match(html(), /data-act="profielOpslaan"/);
+    // een ander scherm haalde je profiel intussen op
+    closeSheet(); vergeetProfiel(); vergeetMijnProfiel(); antwoord = async () => { throw new TypeError('Load failed') }; show({ k: 'profielBewerken' }); await wacht(); antwoord = async () => ({ data: LAURA, error: null }); await laadProfiel(); assert.equal(formulier(), 'laura');
+  } finally { console.warn = warn }
 });
 
 test('Instellingen: is wat wachtte verstuurd, dan staat dat er ook, en is de waarschuwing bij Uitloggen weg', async () => {

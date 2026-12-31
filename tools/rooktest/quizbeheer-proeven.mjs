@@ -24,7 +24,7 @@ export const KLEMBORD = "Object.defineProperty(navigator,'clipboard',{configurab
 
 /** Hoe je ergens komt: {open, week, openWeek, kijkWeer, straks}. */
 export function wegen({ kijk }) {
-  const open = o => o.A.ev(`await sheet({k:'settings'});${zieAct('qbOpen')}${act('qbOpen')}${zie('.qbkop')}${even(400)}`);
+  const open = o => o.A.ev(`await sheet({k:'instelling',id:'beheer'});${zieAct('qbOpen')}${act('qbOpen')}${zie('.qbkop')}${even(400)}`);
   /** Een week openen vanuit het overzicht. */
   async function week(o, naam, opties) {
     await open(o); await o.A.ev(`${tik(`[data-qb-week="${o.wereld.makers.deze.id}"]`)}await tot(()=>$('#qb-genre')||$('.kopbalk .konder'));${even(500)}`);
@@ -66,7 +66,7 @@ export function maakProeven({ kijk, gelijk, tot }) {
   // ---------- het overzicht ----------
   proef('Overzicht: in Instellingen, en op elk moment van de week', () => quizWereld('2027-01-16', '10:00', { films: 3, vragen: 0 }), async o => {
     const { A } = o, s = o.wereld.makers;
-    await A.ev(`await sheet({k:'settings'});${zieAct('qbOpen')}${even(500)}${midden('[data-act="qbOpen"]')}`); await kijk(o, 'blok', { past: false });
+    await A.ev(`await sheet({k:'instelling',id:'beheer'});${zieAct('qbOpen')}${even(500)}${midden('[data-act="qbOpen"]')}`); await kijk(o, 'blok', { past: false });
     await open(o); await kijk(o, 'overzicht-zaterdag', { heel: true });
     await A.ev(act('qbOverslaan') + act('qbOud') + even(200)); await kijk(o, 'overzicht-open', { heel: true });
     const dan = async (naam, dag, tijd, heel = false) => { await straks(o, dag, tijd); await open(o); await kijk(o, 'overzicht-' + naam, { heel }) };
@@ -76,7 +76,7 @@ export function maakProeven({ kijk, gelijk, tot }) {
   });
   const schreef = () => { const s = quizWereld('2027-01-20', '18:20', { vragen: 13 }); s.schrijf(s.vorige, 'Dank je wel, tot vrijdag!'); return s };
   proef('Overzicht: een bericht, terwijl de vragen er over veertig minuten moeten staan', schreef, async o => {
-    await o.A.ev(`await sheet({k:'settings'});${zieAct('qbOpen')}${even(500)}${midden('[data-act="qbOpen"]')}`);
+    await o.A.ev(`await sheet({k:'instelling',id:'beheer'});${zieAct('qbOpen')}${even(500)}${midden('[data-act="qbOpen"]')}`);
     await kijk(o, 'blok-deadline', { past: false });
     await open(o); await kijk(o, 'overzicht-deadline');
   });
@@ -140,7 +140,7 @@ export function maakProeven({ kijk, gelijk, tot }) {
   });
 
   proef('Afgezegd om 19.00, en toch nog op tijd', () => quizWereld('2027-01-20', '19:10', { vragen: 9 }), async o => {
-    const { A } = o, s = o.wereld.makers; await A.ev(`await sheet({k:'settings'});${zieAct('qbOpen')}${even(500)}${midden('[data-act="qbOpen"]')}`);
+    const { A } = o, s = o.wereld.makers; await A.ev(`await sheet({k:'instelling',id:'beheer'});${zieAct('qbOpen')}${even(500)}${midden('[data-act="qbOpen"]')}`);
     await kijk(o, 'redden-blok', { past: false }); await open(o); await kijk(o, 'redden-overzicht'); await vragen(o); await kijk(o, 'redden-vragen');
     await A.ev(plakken(TEKST) + zeker('qbNeemOver') + zie('.qblijst') + even(700)); await kijk(o, 'redden-klaar');
     gelijk('nog steeds afgezegd', s.deze.afgezegd_om, 'geen-vragen');
@@ -263,7 +263,7 @@ export function maakProeven({ kijk, gelijk, tot }) {
     await A.ev(plakken(TEKST) + act('qbNeemOver') + zieAct('qbBewaar') + even(700)); await kijk(o, 'los-vragen');
     await A.ev(TERUG); await kijk(o, 'los-week', { heel: true }); await A.ev(TERUG); await kijk(o, 'los-overzicht');
     await A.ev(TERUG + midden('[data-act="qbOpen"]')); await kijk(o, 'los-blok', { past: false });
-    await A.ev(tik(NEE) + zie(NEE + '.dng') + midden(NEE)); await kijk(o, 'los-uitloggen', { past: false }); gelijk('nog niets op de server', daar(), [6, 0]);
+    await A.ev(`await sheet({k:'settings'});${even(400)}` + tik(NEE) + zie(NEE + '.rood') + midden(NEE)); await kijk(o, 'los-uitloggen', { past: false }); gelijk('nog niets op de server', daar(), [6, 0]);
     s.stuk = null; await A.herlaad(); for (let i = 0; i < 80 && s.deze.vragen.length < 15; i++) await A.ev(even(100));
     await A.ev(even(700)); gelijk('zonder iets te openen', [...daar(), await A.ev(`return localStorage.getItem('kb-quizvragen')`)], [7, 15, null]);
   });

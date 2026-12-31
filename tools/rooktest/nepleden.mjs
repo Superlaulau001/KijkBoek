@@ -3,6 +3,7 @@
 // browserproeven (tabbladen-chrome.mjs, opstelling({leden})). Er gaat niets naar buiten, dus ook geen mail: de code is altijd CODE.
 export const CODE = '123456';
 const VORM = /^[a-z0-9_]{3,20}$/, ABC = 'abcdefghjkmnpqrstuvwxyz23456789', RESERVE = ['admin', 'fillem', 'kijkboek', 'help'];
+const LEEG = [204, { type: 'application/json', body: Buffer.from('') }];   // gelukt, en er valt niets te vertellen
 const fout = (bericht, code = 'P0001') => [400, { code, message: bericht }], authFout = (code, bericht = code, status = 400) => [status, { code: status, error_code: code, msg: bericht }];
 
 /**
@@ -34,7 +35,7 @@ export function nepLeden({ profielen = {}, bezet = [], geblokkeerd = [], mensen 
       'POST rpc/wijzig_gebruikersnaam': ({ wie, p, body }) => { const v = s.vrij(body.nieuw, wie); return !p ? fout('geen-profiel') : v !== 'ok' ? fout(v) : [200, Object.assign(p, { gebruikersnaam: body.nieuw })] },
       'POST rpc/nieuwe_code': ({ p }) => (p ? [200, p.code = s.code()] : fout('geen-profiel')),
       'POST rpc/geblokkeerden': () => [200, s.geblokkeerd],
-      'POST rpc/deblokkeer': ({ body }) => { s.geblokkeerd = s.geblokkeerd.filter(b => b.gebruikersnaam !== body.naam); return [200, null] },
+      'POST rpc/deblokkeer': ({ body }) => { s.geblokkeerd = s.geblokkeerd.filter(b => b.gebruikersnaam !== body.naam); return LEEG },
       // --- Supabase Auth ---
       'POST auth/signup': ({ body }) => {
         const al = s.mensen.find(m => m.email === body.email); if (!al) s.mensen.push({ ...nieuwMens(body.email), wachtwoord: body.password, bevestigd: false, data: body.data });
@@ -56,7 +57,7 @@ export function nepLeden({ profielen = {}, bezet = [], geblokkeerd = [], mensen 
         if (body.email) { if (s.mensen.some(x => x.email === body.email)) return authFout('email_exists', 'A user with this email address has already been registered', 422); m.nieuweEmail = body.email; s.mail('email_change', body.email) }
         return [200, sessieVan(m).user];
       },
-      'POST auth/logout': () => [204, {}]
+      'POST auth/logout': () => LEEG
     }
   };
   return s;

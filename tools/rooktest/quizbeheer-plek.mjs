@@ -32,7 +32,7 @@ export function maakPlek({ kijk, gelijk, tot, taal }) {
   const proeven = [], proef = (naam, server, fn) => proeven.push({ naam: 'Plek: ' + naam, fn, server });
   /** Zoals Laurens er komt: Profiel, Instellingen, het beheer, de week. */
   async function week(o, q, wacht = '.kopbalk .konder') {
-    await o.A.ev(`__kb.navigate('tab',{id:'profiel'});${even(400)}await sheet({k:'settings'});${zieAct('qbOpen')}${act('qbOpen')}${zie('.qbkop')}`);
+    await o.A.ev(`__kb.navigate('tab',{id:'profiel'});${even(400)}await sheet({k:'instelling',id:'beheer'});${zieAct('qbOpen')}${act('qbOpen')}${zie('.qbkop')}`);
     await o.A.ev(`(await import('/src/features/quizbeheer/week-actions.js')).openWeek('quizWeek','${q.id}');${zie(wacht)}${even(700)}`);
   }
   /** Zie je dit, en is het niet toevallig dat je het ziet: ook na een tik onderaan het scherm. */
@@ -44,7 +44,7 @@ export function maakPlek({ kijk, gelijk, tot, taal }) {
       await A.ev(midden(zoek)); const y = await A.ev('return ' + SCHUIF);
       await A.ev(tik(zoek) + even(700)); gelijk('het venster is open', (await A.ev('return ' + STAPEL)).split(' ').length, 4);
       await A.ev(`$('.scrim').click();${even(700)}`);
-      gelijk('na wegvegen: ' + zoek, await A.ev(`return [${STAPEL},${SCHUIF}]`), ['settings quizBeheer quizWeek', y]);
+      gelijk('na wegvegen: ' + zoek, await A.ev(`return [${STAPEL},${SCHUIF}]`), ['instelling quizBeheer quizWeek', y]);
     }
     await kijk(o, 'plek-weggeveegd');
   });

@@ -93,6 +93,7 @@
 .verouderd { opacity: .45; pointer-events: none; transition: opacity var(--duur-normaal); }
 
 /* Een knop die zelf vertelt hoe ver hij is (doeknop.js): vóór het woord een teken, zolang het loopt en als het gelukt is */
+.btn.metteken { display: flex; align-items: center; justify-content: center; gap: 9px; } .btn.metteken > svg { flex: none; width: 21px; height: 21px; }
 .btn.doe { display: flex; align-items: center; justify-content: center; } .dteken { flex: none; } .dteken svg { display: block; width: 21px; height: 21px; } .dteken > :is(svg, .draaier):not(.bw-oud) { margin-right: 9px; }
 .draaier { display: block; width: 21px; height: 21px; animation: draaier var(--duur-draai) linear infinite; } @keyframes draaier { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .draaier { animation: none; } }

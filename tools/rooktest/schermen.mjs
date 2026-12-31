@@ -61,9 +61,9 @@ const alle = [
   ['lijst-kiezen', `${dicht}__kb.navigate('film',{id:680});await w(3000);click('#panel #fknop button');await w(800);click('#panel [data-lpick]');await w(900);return txt($('#panel')).slice(0,200)`],
   ['jaaroverzicht', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="profiel"]');await w(600);click('#v-profiel [data-wrapped]');await w(2000);return txt($('#panel')).slice(0,200)`],
   ['jaar-logboek', `click('#panel [data-ylog]');await w(1500);return txt($('#panel')).slice(0,200)`],
-  ['beeld-kiezen', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="profiel"]');await w(400);click('#tset');await w(900);click('[data-act="kopkeuze"]');await w(1500);return txt($('#panel')).slice(0,100)`],
-  ['diensten', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('#tset, #v-profiel [data-act=settings]');await w(900);click('[data-act="services"]');await w(2500);return txt($('#panel')).slice(0,200)`],
-  ['meting', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('#tset, #v-profiel [data-act=settings]');await w(900);click('[data-act="meting"]');await w(1200);return txt($('#panel')).slice(0,200)`],
+  ['beeld-kiezen', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('.ptabs [data-cv="profiel"]');await w(400);click('.pnaam [data-act="mij"]');await w(900);click('[data-act="kopkeuze"]');await w(1500);return txt($('#panel')).slice(0,100)`],
+  ['diensten', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('#tset, #v-profiel [data-act=settings]');await w(900);click('[data-instel="diensten"]');await w(2500);return txt($('#panel')).slice(0,200)`],
+  ['meting', `${dicht}__kb.navigate('tab',{id:'profiel'});await w(400);click('#tset, #v-profiel [data-act=settings]');await w(900);click('[data-instel="beheer"]');await w(700);click('[data-act="meting"]');await w(1200);return txt($('#panel')).slice(0,200)`],
   ['inloggen', `return txt(document.body).slice(0,80)`],
 ];
 /** Alleen als je ernaar vraagt met ALLEEN: de schermen zonder tekening. */

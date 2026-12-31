@@ -13,7 +13,7 @@ const maten = optie('maat', 'laptop').split(','), alleen = optie('alleen').split
 const vlaggen = optie('vlaggen').split(',').filter(Boolean).map(naam => ({ naam: naam.replace(/^!/, ''), aan: !naam.startsWith('!') }));
 mkdirSync(uit, { recursive: true });
 
-const naam = optie('naam'), leden = naam && nepLeden({ profielen: { [LAURA.id]: { gebruikersnaam: naam.toLowerCase().replace(/[^a-z0-9]/g, ''), weergavenaam: naam, bio: null, openbaar: true, code: 'kx4p7tqm', reviews_gevraagd: false, created_at: '2026-12-31T10:00:00Z' } }, geblokkeerd: [{ gebruikersnaam: 'daan_kijkt', weergavenaam: 'Daan de Wit' }] });
+const naam = optie('naam'), leden = !naam ? null : nepLeden({ profielen: { [LAURA.id]: { gebruikersnaam: naam.toLowerCase().replace(/[^a-z0-9]/g, ''), weergavenaam: naam, bio: null, openbaar: true, code: 'kx4p7tqm', reviews_gevraagd: false, created_at: '2026-12-31T10:00:00Z' } }, geblokkeerd: [{ gebruikersnaam: 'daan_kijkt', weergavenaam: 'Daan de Wit' }] });
 const schermen = SCHERMEN.filter(([n]) => !alleen.length || alleen.includes(n.replace(/^-/, '')));
 
 const { opstelling, sluit } = await startChrome(url, {}), mis = [];

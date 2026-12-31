@@ -33,10 +33,10 @@ function laatZien(melding = '') {
   zodraLos(() => { if (mijn !== beurt) return; const was = staatVoor(); refreshSheet(); komUitslag(was); if (!melding) return; if (!lbBoven()) toast(melding); else if (!st.fout) zeg(melding) });
 }
 
-/** Vanaf de quizpagina: eerst de uitleg, als klein venster over die pagina. Loopt er al een import of staat er een op pauze, dan meteen die. */
+/** Vanaf de quizpagina of Instellingen: eerst de uitleg, als klein venster over die pagina. Loopt er al een import of staat er een op pauze, dan meteen die. */
 function lbStart() {
   if (lbBoven() || startBoven()) return;   // twee keer getikt
-  show({ ...(st.busy || st.imp ? { k: 'lb', st } : { k: 'lbStart' }), over: true });
+  show({ ...(st.busy || st.imp ? { k: 'lb', st } : { k: 'lbStart', stoelGezien: topS()?.k === 'quizpagina' }), over: true });
 }
 /** De knop om je bestand te kiezen. Loopt er al een import, dan zie je die: anders koos je een bestand voor niets. */
 function lbimport() { if (st.busy) return lbStart(); $('#lbfile').value = ''; $('#lbfile').click() }

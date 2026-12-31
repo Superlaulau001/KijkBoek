@@ -12,7 +12,7 @@ import { button } from '../../ui/button.js';
 import { doeTekst, zetDoe, zetKlaar } from '../../ui/doeknop.js';
 import { watLoopt, bezigAttrs } from '../instellingen/logic.js';
 import { welkomHtml } from '../welkom/screen.js';
-import { P, MIN_WACHTWOORD, MAX_WACHTWOORD, ingelogd, nietVerstuurd, waaromWacht, geweigerd, opTestproject, bestandKlaar } from './logic.js';
+import { P, MIN_WACHTWOORD, MAX_WACHTWOORD, ingelogd, nietVerstuurd, waaromWacht, geweigerd, nogOphalen, opTestproject, bestandKlaar } from './logic.js';
 
 const veld = (naam, type, auto, extra = '') =>
   `<label class="lab" for="p-${naam}">${t('account.veld.' + naam)}</label><input class="field" id="p-${naam}" name="${naam}" type="${type}" autocomplete="${auto}" ${extra}>`;
@@ -138,7 +138,7 @@ export function uitWaarschuwing(n) {
   const waarom = waaromWacht(); return t(waarom ? 'account.uitWaarschuwingOm' : 'account.uitWaarschuwing', { n, waarom });
 }
 /** Wat Instellingen over de sync laat zien. Verandert dat terwijl het open staat, dan tekent index.js opnieuw. */
-export const syncStand = () => nietVerstuurd() + '|' + geweigerd();
+export const syncStand = () => nietVerstuurd() + '|' + geweigerd() + '|' + nogOphalen();
 /** Instellingen, slot 'acties': wie is ingelogd, hoe staat de sync (en wat de server weigert), uitloggen (met een tweede tik als er iets niet verstuurd is). */
 export function accountBlok(desc) {
   const a = ingelogd(); if (!a) return '';

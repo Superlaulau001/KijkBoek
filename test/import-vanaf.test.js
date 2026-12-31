@@ -5,18 +5,12 @@ import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { nepServer } from './hulp/nepserver.js';
 import { mem } from './hulp/browser.js';
+import './hulp/verhuizen.js';
 
 Object.assign(globalThis, { screen: { width: 390, height: 844 }, window: globalThis, addEventListener() {}, innerWidth: 390, innerHeight: 844 });
 const el = s => document.querySelector(s); let kies = null, kiezers = 0; el('#lbfile').addEventListener = (soort, fn) => { kies = fn }; el('#lbfile').click = () => { kiezers++ }; el('#sheet').hidden = true;
 const luister = []; document.addEventListener = (soort, fn) => { luister.push([soort, fn]) }; const gebeurt = soort => luister.forEach(([s, fn]) => { if (s === soort) fn({ target: {} }) });
 globalThis.matchMedia = vraag => ({ matches: /reduced-motion/.test(vraag) });   // een venster is dan meteen weg
-// een klein venster legt de pagina eronder opzij in een tweede vak en haalt haar daarna terug (core/sheets.js, wissel): wat verhuist, is weg waar het stond
-const bak = e => {
-  let kinderen = []; const zet = (...n) => { for (const k of n) { k.uit?.(); kinderen.push(k); k.uit = () => { kinderen = kinderen.filter(x => x !== k) } } }, leeg = () => { for (const k of [...kinderen]) k.uit() };
-  Object.defineProperties(e, { innerHTML: { get: () => kinderen.map(k => k.html).join(''), set: html => { leeg(); if (html) zet({ html }) } }, childNodes: { get: () => [...kinderen] }, firstChild: { get: () => kinderen[0] || null } });
-  return Object.assign(e, { append: zet, replaceChildren: (...n) => { leeg(); zet(...n) }, remove() {}, prepend() {} });
-};
-bak(el('#panel')); el('#sheet').prepend = () => {}; document.createElement = () => bak({});
 const { flags } = await import('../src/flags.js'); Object.assign(flags, { accounts: true, tmdbServer: true, goud: true });
 mem.set('kb-account', JSON.stringify({ id: 'acc-1', email: '' }));
 const { zetClientVoorTest } = await import('../src/core/auth/supabase.js');

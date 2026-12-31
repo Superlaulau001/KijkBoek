@@ -6,6 +6,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './ui/ui.css';
 import './ui/instelrij.css';
+import './ui/bevestig.css';
 import './ui/beweeg/beweeg.css';
 import './styles/oud.css';   // opmaak van de schermen (één groot bestand, zie docs/later.md)
 import './styles/opening.css';

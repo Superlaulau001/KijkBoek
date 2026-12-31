@@ -10,10 +10,11 @@ import { getSetting, setSetting, regio } from '../../core/settings.js';
 import { bezigMet } from '../../core/rust.js';
 import { t, deviceLang, landNaam } from '../../core/i18n/index.js';
 
-const parts = { kop: [], zichtbaar: [], films: [], over: [], beheer: [], rijen: [], acties: [] };
+const parts = { kop: [], zichtbaar: [], stand: [], films: [], bewaren: [], over: [], beheer: [], rijen: [], acties: [] };
 /**
  * Een stuk van Instellingen toevoegen. Een regel met een pagina meld je aan met registerInstelling (lijst.js); dit is voor een stuk ván zo'n pagina.
- * slot 'kop': helemaal bovenaan (je naam); 'zichtbaar', 'films', 'over': op die pagina; 'beheer': op de pagina Beheer, alleen voor wie de app maakt.
+ * slot 'kop': helemaal bovenaan (je naam); 'zichtbaar', 'films', 'over': op die pagina; 'stand': bovenaan 'Je films en gegevens', of alles op je account staat;
+ * 'bewaren': je gegevens downloaden, als regel op die pagina en als knop in een venster dat iets wist (desc.over); 'beheer': alleen voor wie de app maakt.
  * 'rijen' (extra regels in het overzicht) en 'acties' (een blok daaronder) zijn van het oude scherm (flags.instellingenLijst uit).
  * fn(desc) geeft html terug ('' = niets tonen).
  */

@@ -207,6 +207,13 @@ test('op een ander toestel veranderd: je ziet het zodra je Instellingen opent, e
   c.from = () => { throw new TypeError('Load failed') }; extra *= 3; L.ververs(); await rust(); assert.equal(P.bekendProfiel().openbaar, false, 'lukt het niet, dan blijft staan wat we wisten'); assert.equal(L.profielStand().stand, 'ok');
 });
 
+test('zonder internet weet de app nog hoe je heet: 30 dagen vanaf de laatste keer dat je profiel binnenkwam, ook als je naam al die tijd hetzelfde bleef', async t => {
+  const c = await metProfiel(), echt = Date.now; let dag = 0; t.mock.method(Date, 'now', () => echt() + dag * 864e5);
+  for (dag = 0; dag < 30; dag += 5) await P.laadProfiel(); dag = 31; P.vergeetProfiel(); assert.deepEqual([P.mijnWeergavenaam(), P.isMijnNaam('anna_k')], ['Anna', true]);
+  dag = 56; assert.deepEqual([P.mijnWeergavenaam(), P.isMijnNaam('anna_k')], ['', false], 'langer dan 30 dagen niet geweest');
+  dag = 57; c.db.profiel = null; await P.laadProfiel(); P.vergeetProfiel(); assert.equal(P.mijnWeergavenaam(), '');
+});
+
 test('je code delen: eerst kijken of hij nog klopt, maar niet eindeloos', async t => {
   const c = await metProfiel(), echt = Date.now; let extra = 0; t.mock.method(Date, 'now', () => echt() + extra);
   c.db.profiel.code = 'stuvwxyz'; extra = L.VERS_MS + 1; assert.deepEqual(await L.haalCode(), { code: 'STUV-WXYZ' }, 'op je andere toestel maakte je een nieuwe');

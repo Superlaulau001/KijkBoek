@@ -1,10 +1,10 @@
-// Feature account (fase 1, flags.accounts): de inlogpoort (#poort) en het stuk 'Account' in Instellingen.
+// Feature account (fase 1, flags.accounts): de inlogpoort (#poort). Het account in Instellingen staat in instelling-actions.js.
 // De sessie zelf (inloggen, sync, uitloggen) staat in core/sessie.js; deze feature is alleen het gezicht ervan.
 import './style.css';
 import './groot.css';
 import { flags } from '../../flags.js';
 import { $ } from '../../core/dom.js';
-import { registerActions, registerAttrs, zeker, vraagZeker } from '../../core/actions.js';
+import { registerActions, registerAttrs } from '../../core/actions.js';
 import { addTexts, t } from '../../core/i18n/index.js';
 import { opPoort, poortDicht, bijUitloggen } from '../../core/sessie.js';
 import { beginBezoek, isBezoeker } from '../../core/bezoek.js';
@@ -12,23 +12,13 @@ import { isNative } from '../../core/platform.js';
 import { registerLaag, genavigeerd, getTab } from '../../core/router.js';
 import { EERSTE_TAB } from '../../core/adressen.js';
 import { S, render } from '../../core/shell.js';
-import { store } from '../../core/store/index.js';
-import { zodraLos } from '../../core/vinger.js';
-import { topS, keepTop, closeSheet, sluitLagen } from '../../core/sheets.js';
+import { closeSheet, sluitLagen } from '../../core/sheets.js';
 import { feedback } from '../../core/feedback/index.js';
-import { toast } from '../../core/toast.js';
-import { shareFile, teLaat } from '../../core/share.js';
-import { APP_NAME } from '../../app.config.js';
-import { registerInstelling } from '../instellingen/lijst.js';
-import { registerSettingsPart, metBezig, watLoopt } from '../instellingen/logic.js';
-import { hertekenInstellingen, inInstellingen } from '../instellingen/open.js';
 import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
-import { P, SCHERMEN, kiesScherm, beginPoort, verstuur, stuurOpnieuw, uitloggen, verwijderAccount, gegevensBestand, bestandKlaar, legKlaar, gooiGeweigerdWeg } from './logic.js';
-import {
-  tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, zetBinnen, accountBlok, uitWaarschuwing, paginaRegel, toonPagina, sluitPrivacy, syncStand
-} from './screen.js';
-import { accountRegel, uitlogRegel } from './instelling-screen.js';
+import { P, SCHERMEN, kiesScherm, beginPoort, verstuur, stuurOpnieuw, legKlaar } from './logic.js';
+import { tekenPoort, sluitPoort, formulier, zetFout, zetMelding, zetBezig, zetBinnen, toonPagina, sluitPrivacy } from './screen.js';
+import './instelling-actions.js';   // het account in Instellingen
 
 addTexts('nl', nl, 'account'); addTexts('en', en, 'account');
 
@@ -99,49 +89,9 @@ if (flags.accounts) {
       const r = await vraag(() => stuurOpnieuw(P.scherm)); if (!r) return;
       if (r.fout) zetFout(r.fout); else zetMelding(t('account.opnieuwGestuurd'));
     },
-    async mijnGegevens() {
-      if (watLoopt()) return;
-      let b = bestandKlaar();
-      try {
-        if (!b) b = await metBezig('downloaden', hertekenInstellingen, gegevensBestand);
-        await shareFile(b.blob, b.naam, 'application/json', APP_NAME);
-        legKlaar(null); toast(t(b.volledig ? 'account.gedownload' : 'account.gedownloadOnvolledig'));
-      } catch (e) {
-        const nogEens = b && teLaat(e); legKlaar(nogEens ? b : null);   // het ophalen duurde te lang voor het deelmenu: de volgende tik deelt meteen
-        toast(t(nogEens ? 'account.downloadNogEens' : e && e.name === 'AbortError' ? 'account.nietBewaard' : 'account.downloadMislukt'));
-      }
-      hertekenInstellingen();
-    },
-    async accountVerwijderen() {
-      const desc = topS(); if (!desc || watLoopt()) return;
-      if (!zeker(desc, 'verwijderBevestig')) { keepTop(); return }
-      desc.verwijderBevestig = false; P.email = '';
-      const r = await metBezig('verwijderen', hertekenInstellingen, verwijderAccount);
-      if (r.fout) { feedback('fout'); if (!P.open) toast(t('account.verwijderFout.' + r.fout)) }   // staat de poort er, dan staat het daar al bij (core/sessie toonPoort)
-    },
-    async geweigerdWeg() {
-      const desc = topS(); if (!desc) return;
-      if (!zeker(desc, 'geweigerdBevestig')) { keepTop(); return }
-      desc.geweigerdBevestig = false;
-      let tekst = 'geweigerdWeggegooid'; try { await gooiGeweigerdWeg() } catch (e) { console.error('Weggooien mislukt:', e); feedback('fout'); tekst = 'fout.onbekend' }
-      hertekenInstellingen(); toast(t('account.' + tekst));
-    },
     poortPrivacy() { toonPagina('privacy', t('account.privacyLink')); genavigeerd() },
     poortVoorwaarden() { toonPagina('voorwaarden', t('welkom.voorwaarden')); genavigeerd() },
-    poortPrivacyDicht: dicht,
-    async uitloggen() {
-      if (watLoopt()) return;   // twee keer tikken: één keer uitloggen
-      const desc = topS(), toch = !!(desc && desc.uitWaarschuwing);
-      if (toch && !zeker(desc, 'uitWaarschuwing', desc.uitWaarschuwing)) return;   // de waarschuwing staat er nog maar net
-      P.email = '';   // gedeelde telefoon: het adres niet laten staan in de poort
-      const r = await metBezig('uitloggen', hertekenInstellingen, () => uitloggen({ toch }));
-      if (r.fout) { feedback('fout'); return toast(t('account.fout.' + r.fout)) }
-      if (!r.nietVerstuurd) return;
-      if (desc && topS() === desc) { vraagZeker(desc, 'uitWaarschuwing', r.nietVerstuurd); keepTop() } else toast(uitWaarschuwing(r.nietVerstuurd));
-    }
-  }, { account: { mijnGegevens: 'profiel', accountVerwijderen: 'profiel', geweigerdWeg: 'profiel', uitloggen: 'profiel' }, wacht: ['poortOpnieuw'] });
+    poortPrivacyDicht: dicht
+  }, { wacht: ['poortOpnieuw'] });
   document.addEventListener('keydown', escape, true);
-  store.subscribe(e => { if (['sync', 'verstuurd'].includes(e.type) && inInstellingen() && P.syncStand !== syncStand()) zodraLos(hertekenInstellingen) });
-  registerSettingsPart('acties', accountBlok); registerSettingsPart('over', paginaRegel);
-  registerInstelling(accountRegel); registerInstelling(uitlogRegel);
 }

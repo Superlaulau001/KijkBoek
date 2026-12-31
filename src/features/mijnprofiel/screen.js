@@ -6,6 +6,7 @@ import { sectieKop } from '../../ui/balk.js';
 import { $ } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { t } from '../../core/i18n/index.js';
+import { keepTop, topS } from '../../core/sheets.js';
 import { button } from '../../ui/button.js';
 import { doeKnop } from '../../ui/doeknop.js';
 import { hertekenInstellingen } from '../instellingen/open.js';
@@ -13,14 +14,21 @@ import { aan, profielStand, laadAlsNodig, ververs, mijnCode, huidigProfiel, begi
 
 const kv = (label, waarde) => `<div class="kv"><span>${label}</span><b>${waarde}</b></div>`;
 
+/** Waarom het niet lukte. deels: de rest is wel bewaard. */
+export const foutTekst = ({ fout, deels }) => t('mijnprofiel.fout.' + fout, { mail: CONTACT }) + (deels ? ' ' + t('mijnprofiel.restBewaard') : '');
+
+/** Wat er staat zolang je profiel er niet is (s = profielStand()): het laadt, het lukte niet, of je hebt er geen. herteken() als het antwoord er is. klasse = van de tekst */
+export function zonderProfiel(s, herteken, klasse = 'small') {
+  if (s.stand === 'laden') { laadAlsNodig(herteken); return `<p class="${klasse}" role="status">${t('mijnprofiel.laden')}</p>` }
+  const [tekst, label, act, variant] = s.stand === 'fout' ? [foutTekst(s), 'opnieuw', 'profielOpnieuw', ''] : [t('mijnprofiel.geenUitleg'), 'maken', 'profielMaken', 'pri'];
+  return `<p class="${klasse}">${tekst}</p><div class="acts">${button({ label: t('mijnprofiel.' + label), act, variant })}</div>`;
+}
+
 /** Het blok 'Profiel' in Instellingen (slot 'acties'). */
 export function profielBlok(desc) {
   if (!aan()) return '';
   const s = profielStand(); ververs();
-  const kop = sectieKop(t('mijnprofiel.kop'));
-  if (s.stand === 'laden') { laadAlsNodig(hertekenInstellingen); return `${kop}<p class="small" role="status">${t('mijnprofiel.laden')}</p>` }
-  if (s.stand === 'fout') return `${kop}<p class="small">${t('mijnprofiel.fout.' + s.fout)}</p><div class="acts">${button({ label: t('mijnprofiel.opnieuw'), act: 'profielOpnieuw' })}</div>`;
-  if (s.stand === 'geen') return `${kop}<p class="small">${t('mijnprofiel.geenUitleg')}</p><div class="acts">${button({ label: t('mijnprofiel.maken'), act: 'profielMaken', variant: 'pri' })}</div>`;
+  const kop = sectieKop(t('mijnprofiel.kop')); if (s.stand !== 'ok') return kop + zonderProfiel(s, hertekenInstellingen);
   const p = s.profiel, open = !!p.openbaar;
   return `${kop}
   ${kv(t('mijnprofiel.gebruikersnaam'), '@' + esc(p.gebruikersnaam))}
@@ -37,9 +45,6 @@ export function profielBlok(desc) {
   <div class="acts">${button({ label: t('mijnprofiel.codeDelen'), act: 'profielDeel' })}${button({ label: t(desc && desc.codeBevestig ? 'mijnprofiel.nieuweCodeBevestig' : 'mijnprofiel.nieuweCode'), act: 'profielCode' })}</div>
   <div class="acts">${button({ label: t('mijnprofiel.bewerken'), act: 'profielBewerken' })}</div>`;
 }
-
-/** Waarom het niet lukte. deels: de rest is wel bewaard. */
-export const foutTekst = ({ fout, deels }) => t('mijnprofiel.fout.' + fout, { mail: CONTACT }) + (deels ? ' ' + t('mijnprofiel.restBewaard') : '');
 
 const veld = (naam, waarde, extra) =>
   `<label class="lab" for="pf-${naam}">${t('mijnprofiel.' + naam)}</label><input class="field" id="pf-${naam}" name="${naam}" value="${esc(waarde ?? '')}" ${extra}>`;
@@ -59,9 +64,12 @@ function formulier(desc, { titel, sub, p, bewerken }) {
 }
 
 export const drawProfielMaken = desc => formulier(desc, { titel: 'mijnprofiel.makenTitel', sub: 'mijnprofiel.makenSub' });
+/** desc.begin is er zodra het formulier er staat. Is je profiel nog niet opgehaald (zonder internet), dan staat er waarom, en geen lege vakken. */
 export function drawProfielBewerken(desc) {
+  const titel = 'mijnprofiel.bewerkenTitel', s = profielStand();
+  if (!desc.begin && s.stand !== 'ok') return openScherm({ titel: t(titel) }, zonderProfiel(s, () => { if (topS() === desc && !desc.begin) keepTop() }), { smal: true });
   ververs(); desc.begin = beginVan(huidigProfiel(), desc);
-  formulier(desc, { titel: 'mijnprofiel.bewerkenTitel', p: desc.begin, bewerken: true });
+  formulier(desc, { titel, p: desc.begin, bewerken: true });
 }
 /** Je profiel is anders dan toen dit venster openging: de velden waar je nog niet aan kwam veranderen mee. Niet opnieuw tekenen, want dan springt je cursor. */
 export function volgProfiel(desc) {

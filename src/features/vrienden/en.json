@@ -108,6 +108,9 @@
     "blok": {
       "kop": "Blocked",
       "knop": "Blocked people",
+      "niemand": "Nobody",
+      "magWeer": "Unblocked",
+      "deblokkeer": "Unblock {naam}",
       "uitleg": "People you block can't find you or send you a request. They won't be notified.",
       "leeg": "You haven't blocked anyone.",
       "laden": "Loading…"
@@ -116,7 +119,7 @@
       "geen-profiel": "Create a profile first.",
       "niet-gevonden": "Nobody found with this name or code.",
       "jezelf": "That's you.",
-      "geblokkeerd": "You blocked this person. Unblock them first (Settings → Blocked people).",
+      "geblokkeerd": "You blocked this person. Unblock them first (Settings → Who sees your films).",
       "te-veel-vandaag": "You've sent a lot of requests today. Try again tomorrow.",
       "te-veel-open": "You already have a lot of open requests. Wait until a few have been answered.",
       "te-veel-gezocht": "You've searched a lot today. You can still add someone with a code.",

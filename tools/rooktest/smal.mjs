@@ -46,10 +46,11 @@ proef('Een lang woord in een titel, een naam of een review breekt af', async ({ 
 proef('Een lang e-mailadres past in Instellingen en in de inlogpoort, en staat als het kan in één stuk', async ({ A }) => {
   const adres = 'voornaam.achternaam@bedrijfsnaam.nl';
   for (const m of TELEFOONS) {
-    await maat(A, m); await naar(A, 'instellingen'); await A.ev(`[...document.querySelectorAll('#panel .kv b')].find(b=>b.textContent.includes('@')).id='proef'`);
-    gelijk(`een adres dat nergens past, op ${m[0]} breed`, await buiten(A, '#proef', 'een.' + 'heel.'.repeat(12) + 'lang.' + adres), 0);
-    gelijk(`${adres} op ${m[0]} breed`, await buiten(A, '#proef', adres), 0);
-    if (m[0] > 320) gelijk('regels voor de naam, en voor het adres eronder', await A.ev(`const n=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getClientRects().length},b=$('#proef');return [n(b.previousElementSibling),n(b)]`), [1, 1]);
+    await maat(A, m); await naar(A, 'instel-account'); const RIJ = '#panel .ivol div.irij :is(small, .irwaarde)';
+    // zo'n account heeft Laura nu: de regel kiest zelf of het adres ernaast past of eronder komt
+    const zet = email => A.ev(`const a=JSON.parse(localStorage.getItem('kb-account'));a.email=${JSON.stringify(email)};localStorage.setItem('kb-account',JSON.stringify(a));(await import('/src/core/sheets.js')).keepTop();await w(80);return document.querySelector('${RIJ}').textContent`);
+    for (const email of ['een.' + 'heel.'.repeat(12) + 'lang.' + adres, adres, 'kort@adres.nl']) { gelijk('het adres staat er', await zet(email), email); gelijk(`${email.slice(0, 40)} op ${m[0]} breed`, await buiten(A, '#panel .ivol div.irij :is(small, .irwaarde)', email), 0) }
+    await zet(adres); if (m[0] > 320) gelijk('regels voor de naam, en voor het adres eronder', await A.ev(`const n=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getClientRects().length},b=document.querySelector('#panel .ivol div.irij small');return [n(b.parentElement.firstChild),n(b)]`), [1, 1]);
   }
 });
 
@@ -105,7 +106,7 @@ proef('De knoppen bovenaan je profiel zijn goed te raken', async ({ A }) => {
 
 proef('Kleine knoppen in Instellingen, op de Kijklijst en in een venster zijn goed te raken', async ({ A }) => {
   for (const m of [TELEFOONS[0], TELEFOONS[2]]) {
-    await maat(A, m); await naar(A, 'instellingen'); await goedTeRaken(A, `taal op ${m[0]} breed`, '#panel .seg button'); await goedTeRaken(A, `een rij op ${m[0]} breed`, '#panel button.kv'); await goedTeRaken(A, `privacybeleid op ${m[0]} breed`, '#panel .bzlinks [data-act="poortPrivacy"]');
+    await maat(A, m); await naar(A, 'instellingen'); await goedTeRaken(A, `een rij op ${m[0]} breed`, '#panel button.irij'); await naar(A, 'instel-taal'); await goedTeRaken(A, `taal op ${m[0]} breed`, '#panel [data-taal]'); await naar(A, 'instel-over'); await goedTeRaken(A, `privacybeleid op ${m[0]} breed`, '#panel [data-act="poortPrivacy"]');
     await naar(A, 'profiel-kijk'); await A.ev(`click('#panel [data-act="kijkMenu"]');await tot(()=>$('#panel .lmenu'))`); await goedTeRaken(A, `het menu op ${m[0]} breed`, '#panel .fmvak'); await goedTeRaken(A, `Volgorde op ${m[0]} breed`, '#panel .fmrij');
     await A.ev(`click('#panel [data-act="lijstVolg"]');await tot(()=>$('#panel .lvolg'))`); await hoogGenoeg(A, `de keuzes bij Volgorde op ${m[0]} breed`, '#panel .lvolg button');
     await A.ev(`click('#panel [data-act="lijstKies"]');await tot(()=>$('#panel .lpillen'));await w(300)`); await hoogGenoeg(A, `Een andere en Toon alles op ${m[0]} breed`, '#panel .lpillen button');

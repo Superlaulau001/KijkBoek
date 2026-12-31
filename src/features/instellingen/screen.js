@@ -34,8 +34,6 @@ export const verversInstellingen = () => { if (watErStaat() !== getoond) keepTop
 export const youtube = klasse => (flags.clips ? `<p class="${klasse}">${t('instellingen.youtube', { voorwaarden: link('https://www.youtube.com/t/terms', t('instellingen.ytVoorwaarden')), privacy: link('https://policies.google.com/privacy', t('instellingen.ytPrivacy')) })}</p>` : '');
 
 const aantallen = o => kv(t('instellingen.filmsMetCijfer'), o.rated) + kv(t('instellingen.kijkbeurten'), o.logs) + kv(t('instellingen.opKijklijst'), o.watch) + kv(t('instellingen.lijsten'), o.lijsten);
-/** De pagina 'Je films en gegevens'. */
-export const gegevens = desc => `<div>${aantallen(overzicht())}</div>${settingsParts('films', desc)}${wissen(desc)}`;
 /** Je gegevens, en wat andere features toevoegen (je account, je profiel…). */
 function mijnGegevens(desc) {
   const o = overzicht(); getoond = watErStaat();

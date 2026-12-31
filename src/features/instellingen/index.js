@@ -9,6 +9,7 @@ import nl from './nl.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import { drawSettings, drawServices, verversInstellingen } from './screen.js';
 import { drawLijst, drawInstelling } from './lijst-screen.js';
+import { drawOpnieuw } from './films-screen.js';
 import { heeftPagina, instelling } from './lijst.js';
 import './regels.js';
 import './actions.js';
@@ -20,5 +21,6 @@ registerSheet('instelling', drawInstelling, {
   pad: 'instellingen', id: d => d.id, op: 'settings', attr: 'instel', account: d => instelling(d.id)?.account,
   van: id => (lijst() && heeftPagina(id) ? { k: 'instelling', id } : null), weg: d => !lijst() || !heeftPagina(d.id), titel: d => instelling(d.id).naam(d)
 });
+registerSheet('opnieuwBeginnen', drawOpnieuw);   // een korte vraag over de pagina heen: geen eigen adres
 registerSheet('services', drawServices, { account: 'diensten', onder: ['profiel'], titel: () => t('instellingen.dienstenTitel') });
 registerSheetRefresh('services', keepTop); registerSheetRefresh('settings', () => (lijst() ? keepTop : verversInstellingen)()); registerSheetRefresh('instelling', keepTop);

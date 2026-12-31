@@ -34,6 +34,6 @@ test('ingelogd staan het privacybeleid, de voorwaarden en het e-mailadres ondera
 
 test('bij Alles wissen staat wat er van je account weggaat, en wat blijft', () => {
   const zin = () => { show({ k: 'settings' }); const m = beeld().match(/data-act="wipe"[\s\S]*?<p class="small">([^<]*)<\/p>/)?.[1]; closeSheet(); return m };
-  assert.match(zin(), /je films, cijfers, reviews en lijsten .*Je account zelf blijft bestaan\.$/); flags.vrienden = true;
-  assert.match(zin(), /je films, cijfers, reviews en lijsten .*Je account blijft bestaan, met je profiel, je vrienden en je berichten\.$/); flags.vrienden = false;
+  assert.match(zin(), /je films, cijfers, reviews, lijsten en profielfoto .*Je account zelf blijft bestaan\.$/); flags.vrienden = true;
+  assert.match(zin(), /je films, cijfers, reviews, lijsten en profielfoto .*Je account blijft bestaan, met je gebruikersnaam, je vrienden en je berichten\.$/); flags.vrienden = false;
 });

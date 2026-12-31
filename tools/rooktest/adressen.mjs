@@ -130,7 +130,7 @@ proef('Uitgelogd terwijl je bezig was: na het inloggen terug waar je was. Zelf u
 });
 
 proef('Account verwijderd: dat staat er ook, op het inlogscherm, en terug is de welkomstpagina', { account: true, een: true, begin: films(1) }, async ({ A }) => {
-  await naarTab(A, 'profiel'); await A.ev(`await store.syncNu();await sheet({k:'settings'});click('[data-act="accountVerwijderen"]');await w(800)`);
+  await naarTab(A, 'profiel'); await A.ev(`await store.syncNu();await sheet({k:'instelling',id:'account'});click('[data-act="accountWeg"]');await tot(()=>$('#panel [data-act="accountVerwijderen"]'));click('[data-act="accountVerwijderen"]');await w(800)`);
   const n = A.geladen; await A.ev(`click('[data-act="accountVerwijderen"]')`); await A.opnieuw(n); await A.ev(poort);
   gelijk('het bericht', await A.ev(`const e=$('#p-melding');return [e.hidden,e.textContent.length>20,store.films.all().length,localStorage.getItem('kb-account')]`), [false, true, 0, null]);
   await op(A, '/', ''); await terug(A); await A.ev(opWelkom);
@@ -153,12 +153,12 @@ proef('Een korte vraag en de losse zegel: terug sluit alleen die, vooruit opent 
 });
 
 proef('Het privacybeleid in Instellingen: terug (of Escape) sluit alleen dat', { account: true }, async ({ A }) => {
-  await naarTab(A, 'profiel'); await A.ev(`await sheet({k:'settings'});await tot(()=>$('[data-act="poortPrivacy"]'))`); await op(A, '/instellingen', 'settings'); const n = await regels(A);
+  await naarTab(A, 'profiel'); await A.ev(`await sheet({k:'settings'});click('#panel [data-instel="over"]');await tot(()=>$('[data-act="poortPrivacy"]'))`); await op(A, '/instellingen/over', 'settings instelling:over'); const n = await regels(A);
   const open = `return [!!$('.poort-privacy'),$('#sheet').inert,history.state.plek.lagen.at(-1)]`;
   for (const hoe of ['terug', 'knop', 'Escape']) {
     await A.ev(`click('[data-act="poortPrivacy"]')`); await sleep(300); gelijk('open', await A.ev(open), [true, true, 'privacy']);
     if (hoe === 'terug') await terug(A); else await A.ev(hoe === 'knop' ? `click('[data-act="poortPrivacyDicht"]')` : `document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
-    await sleep(400); gelijk(hoe, (await A.ev(open)).slice(0, 2), [false, false]); await op(A, '/instellingen', 'settings'); gelijk('geschiedenis groeit niet', await regels(A), n + 1);
+    await sleep(400); gelijk(hoe, (await A.ev(open)).slice(0, 2), [false, false]); await op(A, '/instellingen/over', 'settings instelling:over'); gelijk('geschiedenis groeit niet', await regels(A), n + 1);
   }
 });
 

@@ -15,9 +15,10 @@
     "aan": "Filmquiz",
     "uit": "Uit",
     "kop": "Meldingen van de filmquiz",
+    "filmquiz": "Filmquiz",
     "opgeven": "Als je je kunt opgeven",
     "meedoen": "Als je meedoet",
-    "uitleg": "Je krijgt twee meldingen: een dag en een kwartier van tevoren. Doe je mee, dan ook als de uitslag er is.",
+    "uitleg": "Je krijgt een dag en een kwartier van tevoren een melding. Doe je mee, dan ook als de uitslag er is.",
     "magNiet": "Meldingen staan uit. Zet ze aan bij {app} in de Instellingen van je iPhone.",
     "voorbeeld": "Over een halve minuut krijg je een voorbeeld."
   },
