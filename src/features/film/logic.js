@@ -9,6 +9,7 @@ import { store, REVIEW_MAX } from '../../core/store/index.js';
 import { filmOf, docOf, docFor, werkkopie, recompute, saveDoc, verwijderFilm, favs, MAX_FAVS, milestones } from '../../core/films.js';
 import { eigenReviews } from './reviewbronnen.js';
 import { volgConcept, parkeerConcept, vergeetConcept, conceptVan, alOpgeslagen } from './concept.js';
+import { verderop } from './tijdlijn.js';
 import { keuzeVan, keuzeVelden } from '../reviews/logic.js';
 
 /** Het reviewvak houdt REV_TYP tekens aan. Was de review al langer (uit een import), dan mag hij dat blijven: anders deed typen niets, en haalde
@@ -33,8 +34,8 @@ export function filmState(id, pick = false) {
 /** Vulde je voor deze film al een nieuwe kijkbeurt half in (concept.js), dan staat die invoer weer open. → true als dat zo is */
 export function halfTerug(c) {
   const h = !c.invoer && conceptVan(c); if (!h) return false;
-  const { rt, date, rev, openbaar, begin } = h; if (h.invoer) sluitInvoer(h);   // hij stond nog open op een scherm eronder
-  Object.assign(c, { invoer: 'nieuw', log: null, rt, date, rev, openbaar, begin }); volgConcept(c);
+  const { rt, date, rev, openbaar, begin } = h; Object.assign(c, { invoer: 'nieuw', log: null, rt, date, rev, openbaar, begin });
+  volgConcept(c); if (h.invoer) sluitInvoer(h);   // hij stond nog open op een scherm eronder. Pas daarna dicht: anders ging hij even van het toestel
   if (alOpgeslagen(c)) { sluitInvoer(c); return false }
   return true;
 }
@@ -56,7 +57,10 @@ export function openInvoer(c, log = null) {
     { invoer: log ? 'aanpas' : 'nieuw', log, net: false, confirm: null, gekozen: false });
   c.begin = { rt: c.rt, date: c.date, n: c.d.logs.length };
 }
-export function sluitInvoer(c) { vergeetConcept(c); Object.assign(c, { invoer: null, log: null, rt: null, date: '', rev: '', openbaar: undefined, confirm: null }) }
+export function sluitInvoer(c) {
+  if (verderop(c.d.logs, c.log)) c.alle = true;   // zette je hem net ver terug, dan zie je ook na Klaar waar hij gebleven is
+  vergeetConcept(c); Object.assign(c, { invoer: null, log: null, rt: null, date: '', rev: '', openbaar: undefined, confirm: null });
+}
 
 /** Is deze film intussen ergens anders veranderd: in een ander tabblad, of op een ander toestel? */
 export const eldersVeranderd = c => store.films.anders(c.d);

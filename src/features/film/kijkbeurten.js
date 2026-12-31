@@ -8,7 +8,7 @@ import { sterrenVulling, sterrenStijl, leesSterren } from '../../ui/stars.js';
 import { sterrenTekst } from '../../ui/affiche.js';
 import { sterrenMaatje } from '../mascotte/screen.js';
 import { keuzeHtml, openbaarLabel } from '../reviews/screen.js';
-import { opVolgorde, zinVan, EERST } from './tijdlijn.js';
+import { opVolgorde, verderop, zinVan, EERST } from './tijdlijn.js';
 import { revMax } from './logic.js';
 
 /** Vijf sterren om op te tikken of over te vegen (stars.js). Er staat er altijd maar één op het scherm: in de invoer, of in het menu. */
@@ -52,7 +52,7 @@ function zinHtml(c) {
 
 /** Het hele blok; leeg zolang je de film niet zag en ook niets aan het invullen bent. herteken = na het laden van je profiel. */
 export function kijkbeurtenHtml(c, herteken) {
-  const lijst = opVolgorde(c.d.logs), zicht = c.alle ? lijst : lijst.slice(0, EERST); if (!lijst.length && !c.invoer) return '';
+  const lijst = opVolgorde(c.d.logs), zicht = c.alle || verderop(c.d.logs, c.log) ? lijst : lijst.slice(0, EERST); if (!lijst.length && !c.invoer) return '';
   return `${sectieKop(t('film.jouwKijkbeurten'))}${c.invoer === 'nieuw' ? invoerHtml(c, herteken) : ''}
   ${lijst.length ? `<ol class="ftijd">${zicht.map((x, k) => beurtHtml(c, x, k, herteken)).join('')}</ol>` : ''}${zicht.length < lijst.length ? `<button class="linkbtn" data-act="kbAlle">${t('film.toonAlle', { n: lijst.length })}</button>` : ''}
   ${c.invoer ? '' : zinHtml(c)}`;

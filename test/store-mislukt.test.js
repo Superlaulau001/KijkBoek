@@ -77,5 +77,8 @@ test('reserve-opslag vol: alles of niets, en eerst de filmgegevens van TMDB weg'
     const voor = JSON.stringify([...mem]);
     assert.throws(() => bewaarSamen([['a', 'x'.repeat(5)], ['c', 'nieuw'], ['b', 'y'.repeat(90)]]), { name: 'QuotaExceededError' });
     assert.equal(JSON.stringify([...mem].sort()), JSON.stringify(JSON.parse(voor).sort()), 'alles weer zoals het was');
+    // keuring 29 december 2026, nummer 92: de lijsten van TMDB (kb-t-…) bleven staan, en dan paste je film er niet bij
+    mem.clear(); mem.set('a', 'x'.repeat(10)); mem.set('kb-meta', 'z'.repeat(5)); for (const l of ['top', 'vel']) mem.set('kb-t-' + l, 'z'.repeat(30)); mem.set('kb-instellingen', 'i'.repeat(5)); max = 80;
+    bewaarSamen([['a', 'x'.repeat(60)]]); assert.deepEqual([...mem.keys()].sort(), ['a', 'kb-instellingen'], 'je instellingen blijven'); assert.equal(mem.get('a').length, 60);
   } finally { localStorage.setItem = echteSet }
 });

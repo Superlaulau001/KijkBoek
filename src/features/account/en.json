@@ -86,6 +86,7 @@
   "downloadNogEens": "Your data is ready. Tap again to save it.",
   "downloadKlaar": "Ready: tap to save",
   "loopt": {
+    "vraag": "One moment…",
     "uitloggen": "Logging out…",
     "downloaden": "Getting your data…",
     "verwijderen": "Deleting…"

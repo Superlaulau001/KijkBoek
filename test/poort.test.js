@@ -35,6 +35,15 @@ test('een code aangevraagd en de app ging dicht: hij opent weer op het codescher
   assert.deepEqual([P.scherm, P.email, mem.has('kb-poort')], ['inloggen', '', false], 'de code is verlopen');
 });
 
+// Keuring 29 december 2026, nummer 98: een minuut lang was de knop alleen iets doffer
+test('de server antwoordt niet meteen: de knop zegt dat hij bezig is, en daarna staat zijn eigen tekst er weer', async () => {
+  const k = vind('#p-knop'), { p, los } = later(), klas = new Set(); k.textContent = 'Inloggen'; k.classList = { add: c => klas.add(c), remove: c => klas.delete(c), toggle: (c, aan) => (aan ? klas.add(c) : klas.delete(c)), contains: c => klas.has(c) };
+  L.kiesScherm('inloggen'); met({ signInWithPassword: () => p }); const klaar = druk({ email: 'anna@x.nl', wachtwoord: 'geheim1234' });
+  await rust(); assert.equal(k.textContent, 'Inloggen', 'een gewoon antwoord is er eerder: dan verspringt er niets'); assert.equal(k.disabled, true);
+  await new Promise(r => setTimeout(r, 450)); assert.equal(k.textContent, 'Even geduld…'); assert.ok(klas.has('wacht'));
+  los({ data: null, error: { code: 'invalid_credentials', status: 400, message: 'x' } }); await klaar; assert.equal(k.textContent, 'Inloggen'); assert.deepEqual([k.disabled, klas.has('wacht')], [false, false]); assert.notEqual(fout(), '');
+});
+
 test('een ander scherm gekozen of kapotte opslag: gewoon Inloggen', () => {
   P.email = 'anna@x.nl'; L.kiesScherm('code'); L.kiesScherm('inloggen'); L.beginPoort();
   assert.deepEqual([P.scherm, mem.has('kb-poort')], ['inloggen', false]);

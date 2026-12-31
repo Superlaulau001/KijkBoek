@@ -68,11 +68,17 @@ export const favs = () => store.films.all().filter(d => d.fav).sort((a, b) => a.
 export const allLogs = () => { const a = []; store.films.all().forEach(d => d.logs.forEach(l => a.push(l))); return a.sort(byDate) };
 
 const MT = [1, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000, 2500, 3000, 4000, 5000], MY = [10, 25, 50, 75, 100, 150, 200];
-/** Mijlpalen (1e film, 10 films, 25 in een jaar...), nieuwste eerst. */
+/** Mijlpalen (1e film, 10 films, 25 in een jaar...), nieuwste eerst. Van elke film telt alleen de eerste kijkbeurt, en per jaar de eerste van dat jaar: opnieuw
+ *  kijken geeft geen nieuwe film. */
 export function milestones() {
-  const a = allLogs(), out = [];
-  MT.forEach(n => { if (a.length >= n) out.push({ n, lbl: n === 1 ? t('ui.mijlpaalEerste') : t('ui.mijlpaalTotaal', { n }), d: a[n - 1].d }) });
-  const per = {}; a.forEach(l => { const y = (l.d || '').slice(0, 4); if (!y) return; (per[y] = per[y] || []).push(l) });
-  for (const y in per) MY.forEach(n => { if (per[y].length >= n) out.push({ n, lbl: t('ui.mijlpaalJaar', { n, y }), d: per[y][n - 1].d, y }) });
+  const out = [], per = new Map([['', []]]);   // '' = alles bij elkaar, en dan per jaar
+  for (const d of store.films.all()) {
+    const had = new Set();
+    for (const l of [...d.logs].sort(byDate)) for (const y of ['', (l.d || '').slice(0, 4)]) if (!had.has(y)) { had.add(y); if (!per.has(y)) per.set(y, []); per.get(y).push(l) }
+  }
+  for (const [y, a] of per) {
+    a.sort(byDate);
+    (y ? MY : MT).forEach(n => { if (a.length >= n) out.push({ n, lbl: y ? t('ui.mijlpaalJaar', { n, y }) : n === 1 ? t('ui.mijlpaalEerste') : t('ui.mijlpaalTotaal', { n }), d: a[n - 1].d, y: y || undefined }) });
+  }
   return out.sort((x, y) => vgl(y.d || '', x.d || '') || y.n - x.n);
 }

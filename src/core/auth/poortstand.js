@@ -19,7 +19,9 @@ export function onthoudBericht(b) { try { if (b) sessionStorage.setItem(BERICHT,
 export function neemBericht() { try { const b = sessionStorage.getItem(BERICHT); sessionStorage.removeItem(BERICHT); return b || '' } catch (e) { return '' } }
 
 // 'Account verwijderen' is verstuurd, maar er is nog geen duidelijk antwoord: van welk account. Sluit je de app of valt het internet weg, dan kijken we het later na.
-const SPOOR = 'kb-verwijderen';
-export function zetSpoor(id) { try { localStorage.setItem(SPOOR, id) } catch (e) {} }
+// zeker = het is weg, alleen moet hier nog alles opgeruimd worden. Zo weet een ander tabblad dat ook, en gaat het verder als de app er midden in dicht ging.
+const SPOOR = 'kb-verwijderen', ZEKER = ' weg', leesSpoor = () => { try { return localStorage.getItem(SPOOR) } catch (e) { return null } };
+export function zetSpoor(id, zeker = false) { try { localStorage.setItem(SPOOR, id + (zeker ? ZEKER : '')) } catch (e) {} }
 export function wisSpoor() { try { localStorage.removeItem(SPOOR) } catch (e) {} }
-export function verwijderSpoor() { try { return localStorage.getItem(SPOOR) } catch (e) { return null } }
+export const verwijderSpoor = () => leesSpoor()?.replace(ZEKER, '') ?? null;
+export const zekerWeg = id => !!id && leesSpoor() === id + ZEKER;

@@ -28,7 +28,7 @@ async function open() {
     sessieVan: async () => (sessieNu ? { id: sessieNu.id } : false),
     logUit: async () => { sessieNu = null; await seintje(x => x.uitgelogd()); return { ok: true } }
   };
-  await sessie.startSessie({ laad: async () => sb, server });
+  t.sb = sb; await sessie.startSessie({ laad: async () => sb, server });
   globalThis.addEventListener = oudL; globalThis.document = oudD; tabs.push(t); await t.store.syncNu(); return t;
 }
 /** Iets aan alle tabbladen melden (behalve aan `van`). Een slapend tabblad hoort het pas als het wakker wordt. */
@@ -89,6 +89,24 @@ test('B miste elk seintje: zodra het weer voor komt, doet het mee', async () => 
 });
 /** Het tabblad gaat naar de achtergrond en komt weer voor. */
 async function wakker(t) { t.doc.visibilityState = 'hidden'; t.zicht(); t.doc.visibilityState = 'visible'; t.zicht(); await rust(5) }
+
+// Keuring 29 december 2026, nummer 97: B zei dat het misschien mislukt was, terwijl A het zeker wist
+test('account verwijderen in A: B zegt ook dat het gelukt is, en ruimt op', async () => {
+  const a = await open(); await logIn(a, LAURA); await a.store.films.put(film(1)); await a.store.syncNu(); const b = await open(), zegt = { a: [], b: [] };
+  a.sessie.opPoort(({ bericht, bezig }) => { if (!bezig) zegt.a.push(bericht) }); b.sessie.opPoort(({ bericht, bezig }) => { if (!bezig) zegt.b.push(bericht) });
+  globalThis.sessionStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+  a.sb.verwijderAccount = async () => ({ ok: true }); b.sb.bestaatNog = async () => false;
+  assert.deepEqual(await alsTab(a, () => a.sessie.verwijderAccount()), { ok: true }); await opslagSeintje(a); await tot(() => zegt.b.length, 'B toont de poort');
+  assert.deepEqual([zegt.a.at(-1), zegt.b.at(-1)], ['verwijderd', 'verwijderd']); await tot(() => b.store.films.all().length === 0, 'B is leeg');
+  assert.equal([...Array(localStorage.length).keys()].map(i => localStorage.key(i)).find(k => (localStorage.getItem(k) || '').includes(LAURA.id)), undefined, 'er blijft niets van dat account staan');
+});
+
+test('verwijderen lukte, maar de app ging dicht voordat alles hier weg was: bij het openen gaat dat verder, ook zonder internet', async () => {
+  const a = await open(); await logIn(a, LAURA); await a.store.films.put(film(1)); await a.store.syncNu(); const zegt = [];
+  const { zetSpoor, zekerWeg } = await a.module('core/auth/poortstand.js'); zetSpoor(LAURA.id, true); assert.equal(zekerWeg(LAURA.id), true); assert.equal(zekerWeg(SAM.id), false);
+  a.sessie.opPoort(({ bericht, bezig }) => { if (!bezig) zegt.push(bericht) }); a.sb.bestaatNog = async () => null;
+  await alsTab(a, () => a.sessie.startSessie({ laad: async () => a.sb, server })); await tot(() => zegt.length, 'de poort'); assert.equal(zegt.at(-1), 'verwijderd'); assert.equal(account(), null);
+});
 
 test('alles wissen in A terwijl B net iets verstuurt: het komt niet terug', { skip: !globalThis.navigator?.locks && 'deze Node kent geen Web Locks' }, async () => {
   const a = await open(); await logIn(a, LAURA); await a.store.films.put(film(1)); await a.store.syncNu();

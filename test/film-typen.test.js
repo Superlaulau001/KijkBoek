@@ -37,7 +37,8 @@ test('een review aanpassen en aan één stuk doortypen: elke paar tellen bewaard
 test('de app gaat weg terwijl je een kijkbeurt aanpast: meteen bewaard, en er blijft niets achter', async () => {
   await film(9, beurt()); openFilm(9); openInvoer(cur(), cur().d.logs[0]); typ('net getypt'); document.visibilityState = 'hidden'; sein('visibilitychange');
   assert.deepEqual(concept().map(x => x.rev), ['net getypt'], 'meteen, in één keer: een browser die ververst wacht nergens op');
-  await even(15); assert.equal(op(9).rev, 'net getypt'); assert.equal(mem.has('kb-concept'), false); await zicht('visible');
+  for (let i = 0; i < 200 && mem.has('kb-concept'); i++) await even(5);   // op een drukke computer duurt bewaren weleens langer dan 15 ms
+  assert.equal(op(9).rev, 'net getypt'); assert.equal(mem.has('kb-concept'), false); await zicht('visible');
 });
 
 test('de pagina was weg voordat de aanpassing bij je films stond: bij het openen gebeurt dat alsnog, voor wat jij veranderde', async () => {

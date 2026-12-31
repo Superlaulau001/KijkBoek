@@ -16,7 +16,7 @@ import { binnenTijd, zekerOffline } from './netwerk.js';
 import { nietVerstuurd, stuurWachtend } from './wachten.js';
 import { meerTabbladen } from './store/tabbladen.js';
 import { onthoudenAccount, onthoud, vergeet, bijAnderAccount, supabase } from './auth/index.js';
-import { onthoudBericht, neemBericht, zetSpoor, wisSpoor, verwijderSpoor } from './auth/poortstand.js';
+import { onthoudBericht, neemBericht, zetSpoor, wisSpoor, verwijderSpoor, zekerWeg } from './auth/poortstand.js';
 import { isBezoeker, stopBezoek } from './bezoek.js';
 import { opOnline, opVoorgrond, opAchtergrond, alsWakker } from './levensloop.js';
 import { laterNogEens } from './inlogcode.js';
@@ -108,9 +108,11 @@ async function koppel(account) {
 /** Supabase is de sessie echt kwijt (verlopen of op een ander toestel weggehaald): opnieuw inloggen.
  *  Niets wissen: wat nog niet verstuurd is, gaat mee na het inloggen met hetzelfde account.
  *  Was je je account aan het verwijderen en weten we niet of dat lukte, dan gaat hier wel alles weg. Behalve als er iets bij staat dat nog niet verstuurd is:
- *  bestaat het account toch nog, dan is dit de enige kopie. Kom je niet meer terug, dan gaat het na 30 dagen weg (store/onderhoud.js). */
+ *  bestaat het account toch nog, dan is dit de enige kopie. Kom je niet meer terug, dan gaat het na 30 dagen weg (store/onderhoud.js). Lukte het in een ander
+ *  tabblad, dan weten we het zeker. */
 function afgemeld({ bericht } = {}) {
   if (zelfUit || !dit) return;
+  if (zekerWeg(dit)) return void verwijderd();
   const onzeker = verwijderSpoor() === dit;
   if (onzeker && !store.status().nietVerstuurd) return void verwijderd('misschienVerwijderd');
   stopSync(); stopSync = () => {}; vergeetDit(!onzeker); vergeetSociaal(); toonPoort({ kwijt: true, bericht: onzeker ? 'onzekerVerwijderd' : bericht });
@@ -263,7 +265,8 @@ export async function verwijderAccount() {
 }
 /** Het account is weg op de server: ook alles op dit toestel, en de poort met een bericht. */
 async function verwijderd(bericht = 'verwijderd') {
-  zelfUit = true; toonPoort({ bewust: true, bezig: 'verwijderen' });
+  zelfUit = true; if (bericht === 'verwijderd') zetSpoor(dit, true);
+  toonPoort({ bewust: true, bezig: 'verwijderen' });
   await stopSync(0); stopSync = () => {};
   await sb.logUit();   // de sessie hoort bij een account dat niet meer bestaat: alleen lokaal weghalen
   await ruimToestel({ ookKopie: true }, bericht);
@@ -271,7 +274,7 @@ async function verwijderd(bericht = 'verwijderd') {
 /** Viel de verbinding weg tijdens 'Account verwijderen', of ging de app dicht? Dan kijken of het account er nog is. Nooit zelf nog eens verwijderen. → true als het weg is */
 async function kijkVerwijderd() {
   if (!dit || zelfUit || verwijderSpoor() !== dit) return false;
-  const nog = await binnenTijd(sb.bestaatNog(), SESSIE_WACHT.ms);
+  const nog = zekerWeg(dit) ? false : await binnenTijd(sb.bestaatNog(), SESSIE_WACHT.ms);
   if (nog === true) wisSpoor();
   if (nog !== false || zelfUit || !dit) return false;
   await verwijderd(); return true;

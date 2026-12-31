@@ -46,7 +46,9 @@ test('ook het lezen van het antwoord valt onder de limiet', async () => {
 test('bij Supabase: iets ophalen en uitloggen mogen korter duren dan versturen', () => {
   const u = 'https://x.supabase.co';
   assert.equal(limietVoor(u + '/rest/v1/films?select=*'), LIMIET.supabaseHaal); assert.equal(limietVoor(u + '/rest/v1/films', 'GET'), LIMIET.supabaseHaal);
-  assert.equal(limietVoor(u + '/rest/v1/rpc/sync_films', 'POST'), LIMIET.supabase); assert.equal(limietVoor(u + '/auth/v1/token?grant_type=password', 'POST'), LIMIET.supabase);
+  assert.equal(limietVoor(u + '/rest/v1/rpc/sync_films', 'POST'), LIMIET.supabase); 
+  // inloggen: iemand kijkt naar de knop (keuring 29 december 2026, nummer 98). Wat een mail stuurt mag langer duren, en een code die de server al aannam werkt geen tweede keer
+  assert.equal(limietVoor(u + '/auth/v1/token?grant_type=password', 'POST'), LIMIET.supabaseHaal); for (const f of ['signup', 'recover', 'resend', 'otp', 'verify']) assert.equal(limietVoor(u + '/auth/v1/' + f, 'POST'), LIMIET.supabase, f);
   assert.equal(limietVoor(u + '/auth/v1/logout?scope=local', 'POST'), LIMIET.supabaseUit);
   assert.equal(limietVoor(u + '/auth/v1/token?grant_type=refresh_token', 'POST'), LIMIET.supabaseVers); assert.ok(LIMIET.supabaseVers <= 10e3, 'zolang wacht al het andere');
   for (const f of ['vrienden', 'gesprekken', 'berichten', 'stuur', 'activiteit', 'films_van']) assert.equal(limietVoor(u + '/rest/v1/rpc/' + f, 'POST'), LIMIET.supabaseHaal, f);

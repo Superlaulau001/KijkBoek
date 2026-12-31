@@ -5,11 +5,12 @@
 .swtop b{font-family:var(--font-kop);font-weight:var(--gewicht-kop);font-size:var(--tekst-kop);letter-spacing:var(--spatie-kop);line-height:1}
 .swtop .iconbtn{color:var(--doek)}.swtop .iconbtn[aria-disabled="true"]{opacity:.3}
 .swdeck{position:relative;flex:1;min-height:0;margin:14px 0 12px;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;container-type:size}
-.swc{grid-area:1/1;position:relative;width:100%;max-height:100%;width:min(100cqw,66.667cqh);aspect-ratio:2/3;display:flex;flex-direction:column;background:var(--nacht);touch-action:none;will-change:transform}
+/* De poster staat er helemaal op: de titel krijgt zijn eigen ruimte (--titel). Wordt die twee regels, dan wordt alleen deze poster iets kleiner. */
+.swc{--titel:calc(26px + var(--tekst-kop) + 1.5*var(--tekst-xs));--breed:min(100cqw,(100cqh - var(--titel))*.66667);grid-area:1/1;position:relative;width:var(--breed);max-height:100%;display:flex;flex-direction:column;background:var(--nacht);touch-action:none;will-change:transform}
 .swc.nx{transform:scale(.94) translateY(12px);opacity:.55}
-.swc img{flex:1;min-height:0;width:100%;border-radius:var(--radius-lg);background:var(--zaal2);object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.swc img{flex:0 1 calc(var(--breed)*1.5);min-height:0;aspect-ratio:2/3;align-self:center;border-radius:var(--radius-lg);background:var(--zaal2);object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .swi{flex:none;padding:12px 0 14px}
-.swi b{display:block;font-family:var(--font-kop);font-weight:var(--gewicht-kop);font-size:var(--tekst-kop);letter-spacing:var(--spatie-kop);line-height:1}
+.swi b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-family:var(--font-kop);font-weight:var(--gewicht-kop);font-size:var(--tekst-kop);letter-spacing:var(--spatie-kop);line-height:1}
 .swi small{color:var(--mist);font-size:var(--tekst-xs)}
 .swtag{position:absolute;top:20px;padding:8px 16px;font-family:var(--font-kop);font-size:var(--tekst-kop);letter-spacing:var(--spatie-kop);line-height:1.1;background:var(--kleur-papier);color:var(--kleur-op-papier);opacity:0;pointer-events:none}
 .swtag.yes{left:0;transform:rotate(-6deg);background:var(--kleur-balk);color:var(--kleur-op-balk)}

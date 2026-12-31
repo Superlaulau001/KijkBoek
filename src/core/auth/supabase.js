@@ -14,7 +14,7 @@ const DOET = 'stuur|vraag_vriend|accepteer_vriend|verwijder_vriend|blokkeer|debl
 const LEEST = 'vrienden|geblokkeerden|zoek_profiel|gebruikersnaam_vrij|profiel_van|films_van|lijsten_van|reviews_van_film|activiteit|gesprekken|berichten|groep_leden|groep_zaal|groepen_laatste|groep_activiteit|mijn_groepen|ben_ik_geschorst|verborgen_tmdb_reviews|ontdek|quiz_prijs';
 const KORT = new RegExp(`/rpc/(${LEEST}|${DOET})$`);
 /** De afbeelding van een bioscoopkaartje ophalen (core/gedeeld/quiz.js). */
-const KAARTJE = /\/storage\/v1\/object\/(authenticated\/)?kaartjes\//;
+const INLOGGEN = /grant_type=password/, KAARTJE = /\/storage\/v1\/object\/(authenticated\/)?kaartjes\//;
 const VERVERST = /grant_type=refresh_token/;
 /** De filmquiz: korte verzoeken die haast hebben. Nog eens sturen kan altijd: je doet maar één keer mee, en bij een antwoord telt het eerste. */
 const QUIZ = /\/rpc\/quiz_(stand|meedoen)$/, SPEL = /\/rpc\/quiz_(vraag|antwoord|uitkomst)$/;
@@ -23,7 +23,7 @@ const QUIZ = /\/rpc\/quiz_(stand|meedoen)$/, SPEL = /\/rpc\/quiz_(vraag|antwoord
 const BIJ_WEGGAAN = /\/rpc\/(gelezen|quiz_antwoord)$/;
 /** Hoe lang een verzoek mag duren. Ophalen kort: één verzoek dat bleef hangen hield de sync minuten vast, ook als het internet allang terug was. */
 export const limietVoor = (url, methode = 'GET') => (url.includes('/auth/v1/logout') ? LIMIET.supabaseUit : VERVERST.test(url) ? LIMIET.supabaseVers
-  : SPEL.test(url) ? LIMIET.quizSpel : QUIZ.test(url) ? LIMIET.quiz : methode === 'GET' && KAARTJE.test(url) ? LIMIET.kaartje : methode === 'GET' || KORT.test(url) ? LIMIET.supabaseHaal : LIMIET.supabase);
+  : SPEL.test(url) ? LIMIET.quizSpel : QUIZ.test(url) ? LIMIET.quiz : methode === 'GET' && KAARTJE.test(url) ? LIMIET.kaartje : methode === 'GET' || KORT.test(url) || INLOGGEN.test(url) ? LIMIET.supabaseHaal : LIMIET.supabase);
 
 /** Waar supabase-js de sessie bewaart (zijn eigen standaardnaam; anders was iedereen uitgelogd). */
 const SESSIE = `sb-${new URL(SUPABASE.url).hostname.split('.')[0]}-auth-token`;

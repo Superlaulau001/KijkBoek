@@ -2,7 +2,7 @@
 // Alleen tekenen; wat de knoppen doen staat in logic.js.
 import { sectieKop } from '../../ui/balk.js';
 import { APP_NAME, CONTACT } from '../../app.config.js';
-import { dispatch } from '../../core/actions.js';
+import { dispatch, WACHT_NA } from '../../core/actions.js';
 import { $, focusKnop } from '../../core/dom.js';
 import { esc } from '../../core/format.js';
 import { magRondkijken } from '../../core/bezoek.js';
@@ -111,9 +111,13 @@ function zet(sel, tekst) {
   e.scrollIntoView({ block: 'nearest' });
 }
 
+let straks = null, eigen = null;   // eigen = wat er op de knop hoort te staan, zolang er 'Even geduld…' op staat
+/** Er loopt een verzoek. Komt het antwoord niet meteen, dan zegt de knop dat: anders leek er niets te gebeuren als de verbinding bleef hangen. */
 export function zetBezig(aan) {
-  P.bezig = aan; const k = $('#p-knop'); if (!k) return;
+  P.bezig = aan; clearTimeout(straks); const k = $('#p-knop'); if (!k) return;
   k.disabled = aan; k.classList.toggle('bezig', aan); k.setAttribute('aria-busy', aan);
+  if (aan) straks = setTimeout(() => { eigen = { k, tekst: k.textContent }; k.textContent = t('account.loopt.vraag'); k.classList.add('wacht') }, WACHT_NA);
+  else if (eigen?.k === k) { k.textContent = eigen.tekst; k.classList.remove('wacht'); eigen = null }
 }
 
 /** Wijzigingen die de server blijvend weigert: uitleg en weggooien (tweede tik = zeker). */

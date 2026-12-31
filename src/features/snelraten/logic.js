@@ -6,7 +6,7 @@ import { T, tmdb } from '../../core/tmdb/client.js';
 import { META, want, keyBad } from '../../core/tmdb/meta.js';
 import { metaOf } from '../../core/tmdb/map.js';
 import { cacheRaw, cacheSetRaw } from '../../core/cache.js';
-import { keyOf, docFor, saveDoc, recompute } from '../../core/films.js';
+import { keyOf, docFor, saveDoc, recompute, latest } from '../../core/films.js';
 import { t } from '../../core/i18n/index.js';
 import { neeSamen, MAX_NEE } from './nee.js';
 
@@ -51,21 +51,26 @@ export async function act(kind, r) {
   if (kind === 'no') { SW.nee.add(x.id); saveNee() }
   else {
     if (kind === 'want') { d.watch = true; d.watchAt = Date.now() }
-    else { if (!d.logs.length) d.logs.push({ d: '', r: r || null, rev: '', at: Date.now() }); d.watch = false; d.watchAt = undefined; recompute(d) }
+    else {
+      const al = latest(d);   // zette je hem intussen op een ander toestel op Gezien, dan komt er geen kijkbeurt bij; het cijfer is wat je nu kiest
+      if (!al) d.logs.push({ d: '', r: r || null, rev: '', at: Date.now() }); else if (r) al.r = r;
+      d.watch = false; d.watchAt = undefined; recompute(d);
+    }
     if (!await saveDoc(d)) return false;
     want(d.id, true); if (kind === 'seen') SW.n++;
   }
   SW.undo.push({ x, kind, snap, na: kind === 'no' ? null : store.films.kopie(d) }); if (SW.undo.length > 40) SW.undo.shift();
   SW.items.shift(); SW.star = 0; return true;
 }
-/** Laatste keuze terugdraaien. */
+/** Laatste keuze terugdraaien. Lukt het bewaren niet, dan verandert er niets, en kan het nog eens. */
 export async function undo() {
   const u = SW.undo.pop(); if (!u) return false;
   if (u.kind === 'no') { SW.nee.delete(u.x.id); saveNee() }
   else {
     // alleen deze keuze: wat er daarna nog aan de film veranderde (ander tabblad, ander toestel) blijft staan
-    const { logs, watch, watchAt } = u.snap || { logs: [], watch: false };
-    Object.assign(u.na, { logs, watch, watchAt }); recompute(u.na); await saveDoc(u.na);
+    const { logs, watch, watchAt } = u.snap || { logs: [], watch: false }, { logs: l, watch: w, watchAt: a } = u.na;
+    Object.assign(u.na, { logs, watch, watchAt }); recompute(u.na);
+    if (!await saveDoc(u.na)) { Object.assign(u.na, { logs: l, watch: w, watchAt: a }); recompute(u.na); SW.undo.push(u); return false }
     if (u.kind === 'seen') SW.n = Math.max(0, SW.n - 1);
   }
   SW.items.unshift(u.x); return true;

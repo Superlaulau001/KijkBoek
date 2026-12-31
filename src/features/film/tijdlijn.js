@@ -6,6 +6,9 @@ export const EERST = 4;   // zoveel kijkbeurten zie je; de rest na 'Toon alle'
 /** De kijkbeurten van nieuw naar oud: [{l, i}], i = plek in d.logs. */
 export const opVolgorde = logs => logs.map((l, i) => ({ l, i })).sort((a, b) => byDate(b.l, a.l));
 
+/** Staat kijkbeurt l verder naar achteren dan wat je eerst ziet? */
+export const verderop = (logs, l) => opVolgorde(logs).findIndex(x => x.l === l) >= EERST;
+
 /**
  * Wat het maatje zegt: {soort, n, verschil} of null. De eerste die past: hoger dan de vorige keer, lager, net bewaard, 5,0.
  * n = de hoeveelste keer, verschil = op de schaal 10–100, net = je hebt net een nieuwe kijkbeurt bewaard.

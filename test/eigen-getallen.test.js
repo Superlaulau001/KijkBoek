@@ -65,3 +65,15 @@ test('De mijlpaal die je net haalt: ook als die film een datum van jaren terug k
   assert.equal(await zie(200, '2026-07-01'), '25 films gelogd'); assert.equal(await zie(201, '2026-07-01'), '25 films in 2026'); assert.equal(await zie(202, '2026-07-01'), undefined);
   assert.equal(milestones().length, 5);   // 1, 10 en 25 in totaal, 10 en 25 in 2026
 });
+
+// Keuring 29 december 2026, nummer 83: twee films samen tien keer zien gaf '10 films gelogd'
+test('Mijlpalen tellen films, geen kijkbeurten: opnieuw kijken geeft er geen, en per jaar telt een film ook één keer', async () => {
+  await store.wisAlles(); const lbl = () => milestones().map(m => m.lbl).sort(), film = (id, dagen) => ({ key: 'm' + id, id, t: 'F' + id, custom: false, rating: 70, watch: false, logs: dagen.map((d, i) => ({ d, r: 70, rev: '', at: id * 100 + i })) });
+  await store.films.putMany([film(1, ['2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01', '2025-05-01']), film(2, ['2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01', '2026-05-01', ''])]);
+  assert.deepEqual(lbl(), ['Je eerste film gelogd']);
+  await store.films.putMany(Array.from({ length: 8 }, (_, i) => film(10 + i, ['2025-06-0' + (i + 1), '2026-06-0' + (i + 1)])));
+  assert.deepEqual(lbl(), ['10 films gelogd', 'Je eerste film gelogd'], 'negen in 2025 en negen in 2026');
+  const nu = F.filmState(1); F.openInvoer(nu); nu.date = '2025-12-31'; assert.equal((await F.bewaar(nu)).mijlpaal, undefined, 'een film die je al zag'); F.sluitInvoer(nu);
+  const weer = F.filmState(1); F.openInvoer(weer); weer.date = '2026-12-31'; assert.equal((await F.bewaar(weer)).mijlpaal?.lbl, '10 films in 2026', 'dit jaar zag je hem nog niet'); F.sluitInvoer(weer);
+  assert.equal(milestones().find(m => m.lbl === '10 films gelogd').d, '2025-06-08', 'op de dag dat je de tiende film voor het eerst zag');
+});

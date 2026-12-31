@@ -107,6 +107,31 @@ test('een toets ingedrukt houden telt één keer', async () => {
   for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowUp', '4', 'Enter']) houd(key); await wacht(20); assert.equal(tegen, 5); assert.equal(SW.anim, false); assert.equal(SW.items[0], was);
   houd('Tab'); assert.equal(tegen, 5, 'door de knoppen lopen mag wel'); toets('ArrowRight'); await tot(() => gezien() === 1);
 });
+// Keuring 29 december 2026, nummers 107 tot en met 110
+test('een sneltoets van je browser (Cmd+1, Alt+pijl) is geen cijfer', async () => {
+  let tegen = 0; const was = SW.items[0];
+  for (const e of [{ key: '1', metaKey: true }, { key: '3', ctrlKey: true }, { key: 'ArrowLeft', altKey: true }, { key: 'ArrowRight', metaKey: true, repeat: true }]) stuur('keydown', { ...e, preventDefault() { tegen++ } });
+  await wacht(300); assert.deepEqual([gezien(), SW.items[0], SW.nee.size, tegen], [0, was, 0, 0]); toets('4'); await tot(() => gezien() === 1);
+});
+test('breekt de telefoon je veeg af (je wordt gebeld), dan telt hij niet', async () => {
+  const was = SW.items[0]; vinger('down', 200); vinger('move', 330); vinger('cancel', 330); await wacht(300); assert.deepEqual([gezien(), SW.items[0], SW.nee.size, SW.anim], [0, was, 0, false]);
+  assert.equal(kaart.style.transform, '', 'de kaart ligt weer recht'); vinger('down', 200); vinger('move', 330); vinger('up', 330); await tot(() => gezien() === 1);
+});
+test('Ongedaan maken lukt niet omdat bewaren mislukt: er verandert niets, en nog eens tikken doet het alsnog', async () => {
+  const eerste = SW.items[0]; dispatch('swwant'); await tot(() => !SW.anim); dispatch('swseen'); await tot(() => gezien() === 1 && !SW.anim); const boven = SW.items[0], gezienFilm = store.films.all().find(d => d.logs.length).key;
+  const echt = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (s, m) { if (m === 'readwrite') throw new DOMException('dicht', 'InvalidStateError'); return echt.call(this, s, m) };
+  try { dispatch('swundo'); await wacht(150) } finally { IDBDatabase.prototype.transaction = echt }
+  assert.deepEqual([SW.items[0], SW.n, gezien()], [boven, 1, 1]);
+  dispatch('swundo'); await tot(() => SW.items[0] !== boven); assert.equal(store.films.get(gezienFilm)?.logs.length || 0, 0); assert.equal('m' + SW.items[0].id, gezienFilm); assert.equal(SW.n, 0);
+  dispatch('swundo'); await tot(() => SW.items[0] === eerste);
+});
+test('gaf je de film intussen op een ander toestel een cijfer, dan geldt wat je nu kiest; Ongedaan maken geeft het vorige terug', async () => {
+  const { act, undo } = await import('../src/features/snelraten/logic.js'), x = SW.items[0], log = { id: 'daar', d: '2026-12-01', r: 40, rev: 'van je telefoon', at: 5 }, nu = () => store.films.get('m' + x.id);
+  await store.films.put({ key: 'm' + x.id, id: x.id, t: x.t, custom: false, rating: 40, watch: false, logs: [log] });
+  assert.equal(await act('seen', 80), true); assert.deepEqual([nu().rating, nu().logs.map(l => [l.d, l.r, l.rev])], [80, [['2026-12-01', 80, 'van je telefoon']]]);
+  await undo(); assert.deepEqual([nu().rating, nu().logs.map(l => [l.d, l.r, l.rev])], [40, [['2026-12-01', 40, 'van je telefoon']]]);
+  assert.equal(await act('seen', null), true); assert.equal(nu().rating, 40, "'Gezien' zonder sterren haalt je cijfer niet weg");
+});
 test('wat VoiceOver tegenkomt: alleen de bovenste film, geen stempels, geen sterren waar pijltjestoetsen de film wegvegen, en de knop voor terug blijft bestaan', async () => {
   for (const vak of ['swc nx', 'swtag yes', 'swtag no', 'swtag want', 'swrate']) assert.ok(html.includes(`class="${vak}" aria-hidden="true"`), vak); assert.ok(html.includes('class="swc swf">'), 'de film die aan de beurt is wel');
   assert.match(html, /data-act="swundo"[^>]*aria-disabled="true"/); assert.doesNotMatch(html, / disabled/); dispatch('swno'); await tot(() => !SW.anim); assert.doesNotMatch(html, /aria-disabled/);

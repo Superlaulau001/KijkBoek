@@ -29,7 +29,8 @@ const nogNiets = () => `<div class="empty">${mascotte({ staat: 'slapen' })}<b>${
 const affiches = films => films.map(d => `<button class="affk" data-open="${d.id}">${d.custom ? phHtml(d.t, false) : bigPoster(d.id, titelVan(d))}<span class="vo">${esc(titelVan(d))}</span></button>`).join('');
 function favorieten() {
   const f = favFilms(), uitleg = `<p class="puitleg">${t('profiel.favUitleg')}</p>`;
-  const vak = `<button class="pleeg" data-cv="films" aria-label="${t('profiel.favKies')}">${svg('plus', 2)}</button>`;
+  const naar = profileStats().seen ? `data-cv="films" aria-label="${t('profiel.favKies')}"` : `data-tab="browse" aria-label="${t('profiel.favUitleg')}"`;   // nog niets gezien: dan valt er bij Films niets te kiezen
+  const vak = `<button class="pleeg" ${naar}>${svg('plus', 2)}</button>`;
   return sectieKop(t('profiel.favorieten')) + (f.length ? `<div class="pfav">${affiches(f)}${vak.repeat(Math.max(0, 4 - f.length))}</div>` : '') + (f.length < 4 ? uitleg : '');
 }
 /** De vier films die je het laatst zag, even groot als je favorieten. */
@@ -51,7 +52,7 @@ function lijstenBlok() {
 }
 /** Elk stuk in een eigen vak: op een telefoon staan ze onder elkaar, op een laptop naast elkaar (groot.css). */
 const blok = (naam, html) => (html ? `<section class="pblok ${naam}">${html}</section>` : '');
-const profielDeel = () => blok('pmij', mijBlok()) + (profileStats().seen ? blok('pvier', favorieten()) + blok('plaatst', recent()) + blok('pcijfers', cijfersBlok()) + blok('pjaren', jarenBlok()) + blok('pmijl', mijlpalenBlok()) : nogNiets())
+const profielDeel = () => blok('pmij', mijBlok()) + (profileStats().seen ? blok('pvier', favorieten()) + blok('plaatst', recent()) + blok('pcijfers', cijfersBlok()) + blok('pjaren', jarenBlok()) + blok('pmijl', mijlpalenBlok()) : (favFilms().length ? blok('pvier', favorieten()) : '') + nogNiets())
   + blok('pkijk', kijkStrook()) + blok('plijst', lijstenBlok());
 
 /* --- onderdelen Films en Lijsten --- */

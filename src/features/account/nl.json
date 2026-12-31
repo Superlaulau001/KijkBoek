@@ -86,6 +86,7 @@
   "downloadNogEens": "Je gegevens staan klaar. Tik nog eens om ze te bewaren.",
   "downloadKlaar": "Klaar: tik om te bewaren",
   "loopt": {
+    "vraag": "Even geduld…",
     "uitloggen": "Bezig met uitloggen…",
     "downloaden": "Gegevens ophalen…",
     "verwijderen": "Bezig met verwijderen…"

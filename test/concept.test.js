@@ -42,6 +42,13 @@ test('dezelfde film twee keer op de stapel: er is maar één invoer', () => {
   assert.equal(halfTerug(onder), true, 'terug naar het scherm eronder: daar gaat hij verder'); assert.equal(onder.rev, 'half'); assert.equal(boven.invoer, null);
 });
 
+// Keuring 29 december 2026, nummer 78: na het heropenen stond je tekst alleen nog in het geheugen, tot je verder typte
+test('film dicht en weer open: wat je typte blijft al die tijd ook op je toestel staan', () => {
+  const a = filmState(7); openInvoer(a); a.rev = 'half verhaal'; bewaarConcepten(); assert.match(mem.get('kb-concept'), /half verhaal/);
+  const b = filmState(7); assert.equal(b.rev, 'half verhaal'); assert.match(mem.get('kb-concept') || '', /half verhaal/, 'de app kan nu elk moment stoppen');
+  assert.equal(a.invoer, null, 'het scherm eronder vult hem niet ook nog in'); sluitInvoer(b); assert.equal(mem.has('kb-concept'), false);
+});
+
 test('een oudere kijkbeurt aanpassen terwijl je een nieuwe invult: die staat er daarna nog', () => {
   const c = filmState(8); openInvoer(c); c.rev = 'tweede keer, nog beter'; c.rt = 90;
   openInvoer(c, c.d.logs[0]); assert.equal(c.rev, 'eerste'); assert.equal(c.invoer, 'aanpas');

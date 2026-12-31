@@ -77,14 +77,14 @@ document.addEventListener('pointermove', e => {
 const up = e => {
   if (!SW.open) return;
   if (SW.sdrag) { SW.sdrag = false; const v = SW.star; if (v && e.type === 'pointerup') { feedback('film-beoordeeld'); setTimeout(() => swGo('seen', v), 170) } else swPaint(0); return }
-  if (!drag) return; const { c, dx, dy } = drag; drag = null;
-  if (dx > 100) swGo('seen', null, c); else if (dx < -100) swGo('no', null, c); else if (dy < -110 && Math.abs(dx) < 90) { feedback('toegevoegd-aan-kijklijst'); swGo('want', null, c) }
+  if (!drag) return; const { c, dx, dy } = drag, los = e.type === 'pointerup'; drag = null;   // niet los: de telefoon brak je veeg af (je wordt gebeld), dan telt hij niet
+  if (los && dx > 100) swGo('seen', null, c); else if (los && dx < -100) swGo('no', null, c); else if (los && dy < -110 && Math.abs(dx) < 90) { feedback('toegevoegd-aan-kijklijst'); swGo('want', null, c) }
   else { c.style.transition = 'transform .28s cubic-bezier(.2,.8,.3,1.15)'; c.style.transform = ''; swTags(c, 0, 0) }
 };
 document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 document.addEventListener('keydown', e => {
-  if (!SW.open) return;
-  if (e.repeat && e.key !== 'Tab') { if (!e.metaKey && !e.ctrlKey) e.preventDefault(); return }   // ingedrukt houden telt één keer: anders staan er zo vier films op 'Gezien'
+  if (!SW.open || e.metaKey || e.ctrlKey || e.altKey) return;   // een sneltoets van je browser: naar een ander tabblad, een pagina terug
+  if (e.repeat && e.key !== 'Tab') { e.preventDefault(); return }   // ingedrukt houden telt één keer: anders staan er zo vier films op 'Gezien'
   if (e.key === 'Escape') { swClose(); return }   // de pagina eronder blijft open: core/sheets.js doet niets zolang er een laag ligt (bovenlaag)
   if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   if (e.key === 'ArrowRight') swGo('seen'); else if (e.key === 'ArrowLeft') swGo('no'); else if (e.key === 'ArrowUp') swGo('want');

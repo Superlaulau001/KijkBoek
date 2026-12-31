@@ -1,4 +1,6 @@
 // De opslag van het toestel is vol. Dan eerst weg wat zo weer op te halen is: je eigen films gaan altijd voor.
+import { cacheKeys, cacheDel } from '../cache.js';
+
 /** IndexedDB vol: de bewaarde posters weg. → true als er iets is weggehaald (dan is opnieuw proberen zinvol) */
 export async function maakRuimte() {
   let n = 0;
@@ -7,14 +9,15 @@ export async function maakRuimte() {
 }
 
 /**
- * Reserve-opslag (localStorage): alles of niets. rijen: [[sleutel, tekst]]. Is hij vol, dan eerst de bewaarde filmgegevens van TMDB weg, en nog een
- * keer. Lukt het dan nog niet, dan staat alles weer zoals het was: anders bleef er een film zonder zijn kijkbeurt achter, die zo ook naar de server ging.
+ * Reserve-opslag (localStorage): alles of niets. rijen: [[sleutel, tekst]]. Is hij vol, dan eerst de bewaarde filmgegevens van TMDB weg (kb-meta), dan ook de
+ * lijsten van TMDB (kb-t-…), en steeds nog een keer. Lukt het dan nog niet, dan staat alles weer zoals het was: anders bleef er een film zonder zijn kijkbeurt
+ * achter, die zo ook naar de server ging.
  */
 export function bewaarSamen(rijen) {
   const gedaan = [];
   const zet = (k, v) => {
-    try { localStorage.setItem(k, v) }
-    catch (e) { if (localStorage.getItem('kb-meta') === null) throw e; localStorage.removeItem('kb-meta'); localStorage.setItem(k, v) }
+    const weg = [cacheKeys('kb-meta'), cacheKeys('kb-t-')].filter(l => l.length);
+    for (;;) try { return localStorage.setItem(k, v) } catch (e) { if (!weg.length) throw e; weg.shift().forEach(cacheDel) }
   };
   try { for (const [k, v] of rijen) { const was = localStorage.getItem(k); zet(k, v); gedaan.push([k, was, v]) } }
   catch (e) {

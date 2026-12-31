@@ -41,6 +41,17 @@ test('een eigen film die je nog niet zag: op je kijklijst staat er nog niets; an
   sluitInvoer(d); assert.equal(html(d), '');
 });
 
+// Keuring 29 december 2026, nummer 79: hij schoof onder 'Toon alle', met het vak waarin je bezig was
+test('zes keer gezien, en je zet de laatste ver terug: het vak waarin je bezig bent blijft staan, en die kijkbeurt daarna ook', async () => {
+  const dag = i => ({ d: `2026-0${i}-01`, r: 60, rev: 'keer ' + i, at: i });
+  await store.films.put({ key: 'm70', id: 70, t: 'Vaak gezien', custom: true, rating: 60, watch: false, logs: [1, 2, 3, 4, 5, 6].map(dag) });
+  const c = filmState(70), html = () => kijkbeurtenHtml(c, () => {}), hoeveel = () => html().split('<li>').length - 1;
+  assert.equal(hoeveel(), 4); assert.match(html(), /data-act="kbAlle"/);
+  openInvoer(c, c.d.logs.find(l => l.rev === 'keer 6')); assert.equal(hoeveel(), 4); c.date = '2020-05-05'; assert.ok(await bewaar(c));
+  assert.match(html(), /class="finvoer"/, 'het invulvak staat er nog'); assert.equal(hoeveel(), 6);
+  sluitInvoer(c); assert.match(html(), /keer 6/, 'en na Klaar zie je waar hij gebleven is');
+});
+
 test('een lange review uit een import kun je gewoon aanpassen; een nieuwe houdt 1.000 tekens aan', () => {
   assert.equal(revMax({ rev: '' }), REV_TYP); assert.equal(revMax({ rev: 'a'.repeat(REV_TYP) }), REV_TYP);
   const c = { rev: 'a'.repeat(1400) }; assert.equal(revMax(c), REVIEW_MAX, 'anders doet typen niets, en haalt een woord vervangen alleen het oude woord weg');
