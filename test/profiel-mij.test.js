@@ -127,6 +127,8 @@ test('met een profiel voor vrienden: zolang we het niet kennen vragen we niet om
     zetClientVoorTest({ from: () => { throw new TypeError('Load failed') }, rpc: async () => ({ data: [], error: null }) }); assert.doesNotMatch(kop(), /Vul je naam in/);
     await new Promise(r => setTimeout(r, 20)); assert.doesNotMatch(kop(), /Vul je naam in/, 'ook niet na een storing: misschien heb je er al een');
     zetClientVoorTest({ from: () => ({ select: () => ({ maybeSingle: async () => ({ data: { gebruikersnaam: 'laura', weergavenaam: 'Laura de Vries', openbaar: true, code: 'abcdefgh' }, error: null }) }) }), rpc: async () => ({ data: [], error: null }) });
+    await P.laadProfiel(); P.vergeetProfiel(); zetClientVoorTest({ from: () => { throw new TypeError('Load failed') }, rpc: async () => ({ data: [], error: null }) }); assert.match(kop(), /<b>Laura de Vries<\/b>/, 'de app opnieuw geopend zonder internet: je heet nog steeds zo');
+    zetClientVoorTest({ from: () => ({ select: () => ({ maybeSingle: async () => ({ data: { gebruikersnaam: 'laura', weergavenaam: 'Laura de Vries', openbaar: true, code: 'abcdefgh' }, error: null }) }) }), rpc: async () => ({ data: [], error: null }) });
     await P.laadProfiel(); assert.match(kop(), /<b>Laura de Vries<\/b>/); assert.match(venster(), /alleen jij je foto en je zin\. Je naam zien anderen ook/);
   } finally { flags.accounts = flags.vrienden = false; localStorage.removeItem('kb-account'); P.vergeetProfiel() }
 });

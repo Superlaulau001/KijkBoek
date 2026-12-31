@@ -59,6 +59,7 @@
     "filmsVan": "Films van {naam}",
     "reviewsVan": "Reviews van {naam}",
     "lijstenVan": "Lijsten van {naam}",
+    "lijstenMis": "Lijsten ophalen lukte niet",
     "geenVriend": "{naam} is geen vriend van je.",
     "prive": "De films van {naam} zijn privé."
   },
@@ -119,6 +120,7 @@
       "te-veel-open": "Je hebt al heel veel verzoeken openstaan. Wacht tot er een paar beantwoord zijn.",
       "geen-verzoek": "Dit verzoek bestaat niet meer.",
       "al-vrienden": "Jullie zijn intussen vrienden.",
+      "lijst-oud": "Je lijst liep achter. We halen hem opnieuw op.",
       "geschorst": "Je account is geschorst. Je kunt nu geen vriendschapsverzoeken sturen of accepteren.",
       "naam-of-code": "Er ging iets mis. Probeer het nog eens.",
       "code-vorm": "Een code heeft 8 tekens, bijvoorbeeld ABCD-EFGH.",

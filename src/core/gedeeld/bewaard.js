@@ -11,7 +11,7 @@ export const BEWAAR_MS = 30 * 864e5;
 const POST = 'kb-post-', SOC = 'kb-soc-', wie = () => onthoudenAccount()?.id || null;
 
 // ---------- de laatst bekende lijsten ----------
-/** deel: 'vrienden' | 'gesprekken' | 'activiteit' | 'naam'. Zonder account gebeurt er niets. */
+/** deel: 'vrienden' | 'gesprekken' | 'activiteit' | 'naam' en 'heet' (je eigen gebruikersnaam en naam). Zonder account gebeurt er niets. */
 export function bewaar(deel, data, nu = Date.now()) { const a = wie(); if (a) cacheSet(`${SOC}${deel}-${a}`, { at: nu, data }) }
 /** Wat we het laatst wisten, of undefined. */
 export function bewaard(deel, nu = Date.now()) {

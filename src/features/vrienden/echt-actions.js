@@ -20,7 +20,7 @@ registerSheet('vriendCode', drawVriendCode);
 registerSheet('geblokkeerden', d => drawGeblokkeerden(d, () => herteken(d)));
 registerSettingsPart('acties', () => (echtAan() ? blokInstellingen() : ''));
 // Iemands profiel of jullie relatie veranderde: wat daarover openstaat opnieuw tekenen, op dezelfde plek.
-const OVER_IEMAND = ['vriend', 'vanVriend', 'lijstVan', 'geblokkeerden', 'settings'];
+const OVER_IEMAND = ['vriend', 'vanVriend', 'lijstVan', 'persoonMenu', 'geblokkeerden', 'settings'];
 opWijziging(wat => { if (wat === 'persoon' && OVER_IEMAND.includes(topS()?.k)) keepTop() });
 
 /** Eén ding tegelijk met dezelfde persoon: een dubbeltik gaf 'Verzoek gestuurd' met daarna een fout. */

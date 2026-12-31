@@ -128,7 +128,7 @@ test('een lijst van de vorige keer bewijst niets: een gesprek dat er niet in sta
 });
 
 test('uitgelogd: alles weg. Een ander account ziet niets, en kan niets van jou versturen', async () => {
-  await laadProfiel(); await laadVrienden(); await C.laadGesprekken(); stuk = true; await C.stuur(G, { tekst: 'Van Anna' }); stuk = false; assert.equal(sleutels().length, 4);
+  await laadProfiel(); await laadVrienden(); await C.laadGesprekken(); stuk = true; await C.stuur(G, { tekst: 'Van Anna' }); stuk = false; assert.equal(sleutels().length, 5, 'vrienden, gesprekken, je gebruikersnaam, je naam en het bericht dat nog weg moet');
   account('acc-b'); assert.deepEqual([bekendeVrienden(), C.gesprekkenStand().lijst, mijne()], [undefined, [], []]); await C.verstuurWachtende(); assert.equal(server.length, 0);
   Bew.wisBewaardVanAnderen('acc-b'); assert.deepEqual(sleutels(), ['kb-post-acc-a'], 'jouw lijsten weg; een bericht dat nog weg moet blijft, net als films die nog niet verstuurd zijn');
   account('acc-a'); assert.deepEqual(mijne().map(b => b[0]), ['Van Anna']); Bew.wisBewaard('acc-a'); assert.deepEqual(sleutels(), []);

@@ -1,5 +1,5 @@
 // Je eigen profiel (fase 2, blok S1): ophalen, maken en wijzigen via Supabase (tabel profielen; functies uit migratie 7
-// en 8). Online-first: niets op het toestel bewaard, alleen het laatst opgehaalde profiel in het geheugen (per account).
+// en 8). Online-first: alleen het laatst opgehaalde profiel in het geheugen (per account). Op het toestel blijft alleen hoe je heet (bewaard.js).
 // Alle functies geven {ok:true, ...} of {fout:'<soort>'}; de schermen kiezen de tekst bij de soort.
 // Soorten van de server: naam-vorm, naam-bezet, naam-niet-toegestaan, naam-te-vroeg, al-profiel, geen-profiel,
 // weergavenaam, bio, verborgen (na meldingen verborgen: even niet te wijzigen). Verder: niet-beschikbaar (tabel nog niet op dit project), offline, server, onbekend.
@@ -25,7 +25,7 @@ export const opProfiel = fn => { luisteraars.push(fn) };
 function onthoud(van, p) {
   if (van !== wie()) return p;   // intussen is er een ander ingelogd
   const was = bekendProfiel(); geheugen = { van, profiel: p, op: Date.now() };
-  if (bewaard('naam') !== p?.gebruikersnaam) bewaar('naam', p?.gebruikersnaam);
+  for (const [deel, naam] of [['naam', p?.gebruikersnaam], ['heet', p?.weergavenaam]]) if (bewaard(deel) !== naam) bewaar(deel, naam);
   if (JSON.stringify(was) !== JSON.stringify(p)) for (const fn of luisteraars) { try { fn() } catch (e) { console.error('Profiel bijwerken:', e) } }
   return p;
 }
@@ -44,6 +44,9 @@ export const profielOpgehaald = () => (bekendProfiel() === undefined ? 0 : geheu
 
 /** Is dit jouw gebruikersnaam? Ook zonder verbinding: die naam blijft op het toestel. */
 export const isMijnNaam = naam => !!naam && (bekendProfiel() === undefined ? bewaard('naam') : bekendProfiel()?.gebruikersnaam) === naam;
+
+/** Hoe je heet voor je vrienden, of ''. Ook dat zonder verbinding. */
+export const mijnWeergavenaam = () => (bekendProfiel() === undefined ? bewaard('heet') : bekendProfiel()?.weergavenaam) || '';
 
 /** Je profiel ophalen. Veranderde jij intussen iets, dan kan dit het antwoord van ervóór zijn: dan nog eens vragen. → {ok, profiel (null = nog geen)} of {fout} */
 export const laadProfiel = bron => veilig(async (c, onthoud) => {

@@ -1,4 +1,5 @@
 /* Samen: twee cirkels, met wie je vergelijkt, en jullie cijfers op een lijn. Alleen variabelen uit src/styles/tokens.css. */
+.kopbalk .stwee + .kt .konder { white-space: normal; text-wrap: balance; }   /* op het smalste scherm past 'vrienden sinds dec 2026' niet op één regel */
 .stwee { flex: none; display: flex; } .stwee .av + .av { margin-left: -12px; box-shadow: 0 0 0 3px var(--kleur-achtergrond); }
 .cirkels { margin: 6px calc(-1 * var(--zij)) 0; } .cirkels svg { display: block; width: 100%; height: auto; font-family: inherit; }
 .cirkels text { fill: var(--avatar-tekst); font-size: 16px; font-weight: 500; text-anchor: middle; } .cirkels .cn { font-size: 44px; letter-spacing: var(--spatie-groot); font-family: var(--font-kop); font-weight: var(--gewicht-groot); }

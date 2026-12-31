@@ -8,7 +8,7 @@ import { normaliseerNaam } from '../../core/gedeeld/naam.js';
 
 export const VERS_MS = 120_000, FILMS_VERS_MS = 600_000;
 
-let cache = new Map();   // `${account}:${naam}` → {op, laadt, fout, profiel, docs, lijsten, filmsOp}
+let cache = new Map();   // `${account}:${naam}` → {op, laadt, fout, profiel, profielOp, docs, lijsten, filmsOp}
 const sleutel = naam => `${onthoudenAccount()?.id || ''}:${normaliseerNaam(naam)}`;
 
 /** Een rij van films_van → een filmrecord zoals in je eigen opslag (key, id, t, custom, rating, fav, watch, logs met rev). */
@@ -44,7 +44,7 @@ export function laadProfielVan(naam, klaar, { opnieuw = false } = {}) {
     const p = await haalProfiel(naam);
     if (p.fout) { Object.assign(c, { laadt: false, fout: p.fout }); return klaar() }
     const nogGoed = !opnieuw && c.docs && Date.now() - (c.filmsOp || 0) < FILMS_VERS_MS && zelfde(c.profiel, p.profiel);
-    c.profiel = p.profiel;
+    c.profiel = p.profiel; c.profielOp = Date.now();
     if (nogGoed) { c.laadt = false; return klaar() }
     if (!p.profiel || !p.profiel.films_zichtbaar) { Object.assign(c, { laadt: false, docs: null, lijsten: null }); return klaar() }
     klaar();   // kop en knoppen al tonen; films en lijsten volgen
@@ -69,6 +69,10 @@ export function reviewsVan(naam) {
 }
 /** De lijsten (nieuwste wijziging maakt niet uit: volgorde van de server). */
 export const lijstenVan = naam => gegevens(naam).lijsten || [];
+/** Zijn films zijn er wel, maar zijn lijsten kwamen niet mee: 'mis', of 'laadt' als we het nog eens proberen. Anders ''. */
+export function lijstenStand(naam) { const c = gegevens(naam); return !c.docs || c.lijsten ? '' : c.laadt ? 'laadt' : 'mis' }
+/** Wanneer zijn profiel binnenkwam (ms), 0 = nog niet. */
+export const profielOp = naam => gegevens(naam).profielOp || 0;
 
 /** Alleen voor tests. */
 export function vergeetAlles() { cache = new Map() }

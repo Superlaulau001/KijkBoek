@@ -161,6 +161,32 @@ test('een verzoek dat de ander intussen introk: de lijst opnieuw, zodat de knop 
   [antwoord.accepteer_vriend, antwoord.vrienden] = was;
 });
 
+// Accepteren en Weigeren bleven op zijn profiel staan: dat was van ervoor (keuring 29 december 2026, nummer 49)
+test('introk hij zijn verzoek terwijl je zijn profiel open hebt: daar gaan de knoppen ook weg', async () => {
+  const was = [antwoord.profiel_van, antwoord.accepteer_vriend, antwoord.vrienden]; antwoord.profiel_van = a => was[0](a).map(p => ({ ...p, relatie: a.naam === 'koen' ? 'binnen' : p.relatie }));
+  antwoord.vrienden = () => [...was[2](), mens('koen', 'binnen')]; B.opnieuw(); B.laadSamen('koen'); await wacht(30); assert.equal(B.persoon('koen').status, 'binnen');
+  antwoord.accepteer_vriend = () => ({ fout: 'geen-verzoek' }); antwoord.vrienden = was[2]; antwoord.profiel_van = was[0]; await wacht(5);
+  await B.accepteer('koen'); await wacht(); assert.equal(B.persoon('koen').status, null); assert.equal(B.samen('koen').relatie, null); assert.equal(B.samen('koen').stand, 'ok', 'zijn films blijven gewoon staan');
+  [antwoord.profiel_van, antwoord.accepteer_vriend, antwoord.vrienden] = was;
+});
+
+// 'Vrienden sinds …' en 'Dit profiel bestaat niet (meer).' stonden samen in beeld: hij blokkeerde je net, of heet nu anders
+test('bestaat zijn profiel niet meer terwijl de lijst hem een vriend noemt, dan is de lijst oud', async () => {
+  const was = [antwoord.profiel_van, antwoord.vrienden], { vergeetProfielVan } = await import('../src/features/vrienden/profielvan-logic.js'); B.opnieuw(); await wacht(); assert.equal(B.persoon('bo').vriend, true);
+  antwoord.profiel_van = () => []; antwoord.vrienden = () => was[1]().filter(p => p.gebruikersnaam !== 'bo'); vergeetProfielVan('bo'); vragen.length = 0;
+  B.laadSamen('bo'); await wacht(30); B.laadSamen('bo'); await wacht(30);   // het scherm tekent opnieuw, en vraagt er dan weer om
+  assert.deepEqual([B.samen('bo').stand, B.samen('bo').sinds, B.persoon('bo').vriend, keer('vrienden')], ['weg', null, false, 1], 'en niet steeds opnieuw');
+  [antwoord.profiel_van, antwoord.vrienden] = was; vergeetProfielVan('bo'); B.opnieuw(); await wacht();
+});
+
+// De rij 'Lijsten' ontbrak gewoon (nummer 50)
+test('lukken alleen zijn lijsten niet: dat zien we, en opnieuw proberen helpt', async () => {
+  const was = antwoord.lijsten_van, { vergeetProfielVan } = await import('../src/features/vrienden/profielvan-logic.js'); vergeetProfielVan('bo'); antwoord.lijsten_van = () => ({ fout: 'stuk' });
+  B.laadSamen('bo'); await wacht(30); let s = B.samen('bo'); assert.deepEqual([s.stand, s.lijstenStand, s.lijsten.length], ['ok', 'mis', 0]);
+  antwoord.lijsten_van = was; B.laadSamen('bo', { opnieuw: true }); assert.equal(B.samen('bo').lijstenStand, 'laadt', 'je ziet dat hij bezig is'); await wacht(30); s = B.samen('bo'); assert.deepEqual([s.lijstenStand, s.lijsten.length], ['', 1]);
+  antwoord.lijsten_van = () => ({ fout: 'stuk' }); B.laadSamen('bo', { opnieuw: true }); await wacht(30); s = B.samen('bo'); assert.deepEqual([s.lijstenStand, s.lijsten.length], ['', 1], 'wat we al hadden, blijft staan'); antwoord.lijsten_van = was;
+});
+
 test('trek je een verzoek in dat net een vriendschap werd, dan zie je dat ook meteen', async () => {
   const was = [antwoord.verwijder_vriend, antwoord.vrienden]; antwoord.verwijder_vriend = a => (a.verwacht ? { fout: 'al-vrienden' } : true); antwoord.vrienden = () => [mens('bo', 'vrienden'), mens('omar', 'vrienden')];
   vragen.length = 0; assert.equal((await B.intrekken('omar')).fout, 'al-vrienden'); await wacht(); assert.equal(keer('vrienden'), 1); assert.equal(B.persoon('omar').vriend, true);

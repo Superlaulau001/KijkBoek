@@ -2,7 +2,8 @@
 // opgehaalde lijsten staan in het geheugen (per account). Je vrienden blijven ook op het toestel, voor als er geen verbinding is (bewaard.js). Anderen zijn er alleen als gebruikersnaam
 // en weergavenaam; user_id's van anderen krijgt de app nooit.
 // Alle functies geven {ok:true, ...} of {fout:'<soort>'}. Soorten van de server: geen-profiel, niet-gevonden, jezelf,
-// geblokkeerd, te-veel-vandaag, te-veel-open, geen-verzoek, al-vrienden, naam-of-code, geschorst. Verder: niet-beschikbaar, offline, server, onbekend.
+// geblokkeerd, te-veel-vandaag, te-veel-open, geen-verzoek, al-vrienden, naam-of-code, geschorst. Verder: lijst-oud (er viel niets te doen: onze lijst loopt achter),
+// niet-beschikbaar, offline, server, onbekend.
 import { onthoudenAccount } from '../auth/index.js';
 import { bewaar, bewaard } from './bewaard.js';
 import { normaliseerNaam, leesCode } from './naam.js';
@@ -41,10 +42,11 @@ const haalLijst = (fn, deel, maak, bron) => veilig(async c => {
     if (v === versie) return { ok: true, lijst: zet(deel, lijst) };
   }
 }, bron);
-/** Iets doen met één persoon; bij(n) werkt daarna de lijsten in het geheugen bij. extra: wat de server verder moet weten. → {ok} of {fout} */
-const actie = (naam, fn, bij, extra) => veilig(async c => {
+/** Iets doen met één persoon; bij(n) werkt daarna de lijsten in het geheugen bij. extra: wat de server verder moet weten. niets: de fout als hij zegt dat er niets
+ *  veranderde. Dan deed je dit al op een ander toestel, of hij heet intussen anders: 'gelukt' zeggen klopt dan niet. → {ok} of {fout} */
+const actie = (naam, fn, bij, extra, niets = 'lijst-oud') => veilig(async c => {
   const n = normaliseerNaam(naam), van = wie();
-  of(await c.rpc(fn, { naam: n, ...extra }));
+  if (of(await c.rpc(fn, { naam: n, ...extra })) === false) return { fout: niets };
   if (van === wie()) { versie++; bij(n) }
   return { ok: true };
 });
@@ -98,7 +100,7 @@ export const accepteerVriend = naam => actie(naam, 'accepteer_vriend', n => { co
  * Ontvrienden: wat er ook is tussen jullie, het is weg. verwacht = een verzoek weigeren ('binnen') of intrekken ('verstuurd'): dan alleen als het dat nog is.
  * Zijn jullie intussen vrienden, dan blijft dat zo ('al-vrienden'). → {ok} of {fout}
  */
-export const verwijderVriend = (naam, verwacht) => actie(naam, 'verwijder_vriend', uitDeLijst, verwacht && { verwacht });
+export const verwijderVriend = (naam, verwacht) => (verwacht ? actie(naam, 'verwijder_vriend', uitDeLijst, { verwacht }, 'geen-verzoek') : actie(naam, 'verwijder_vriend', uitDeLijst));
 
 /** Blokkeren: ook de vriendschap of het verzoek tussen jullie verdwijnt. → {ok} of {fout} */
 export const blokkeer = (naam, weergavenaam) => actie(naam, 'blokkeer', n => {

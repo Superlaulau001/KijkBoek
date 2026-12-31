@@ -20,7 +20,7 @@ import { titelBij } from './alles-screen.js';
 import { standHtml, laadFout } from './stand.js';
 
 const tk = (k, v) => t('vrienden.sam.' + k, v);
-const maand = d => fmtDatum(new Date(d), { month: 'long', year: 'numeric' });
+const maand = d => fmtDatum(new Date(d), { month: 'short', year: 'numeric' });   // kort: 'vrienden sinds november 2026' past niet naast de twee gezichten
 const p1 = x => Math.round(x * 10) / 10 + '%';
 
 function kop(p, sinds) {
@@ -61,6 +61,8 @@ function zonderFilms(s, p) {
   return s.stand === 'prive' ? relatieHtml(p) + `<p class="vstand">${esc(tk('prive', { naam: p.naam }))}</p>` : standHtml(s, laadFout, 'samenOpnieuw');
 }
 const bioHtml = s => (s.bio ? `<p class="sbio">${esc(maskeer(s.bio))}</p>` : '');
+/** Zijn lijsten kwamen niet mee: dat zeggen we, anders lijkt het of hij er geen heeft. */
+const lijstenMis = stand => `<button data-act="samenOpnieuw"><span>${tk('lijstenMis')}</span><small>${t(stand === 'laadt' ? 'ui.laden' : 'vrienden.echt.opnieuw')}</small></button>`;
 const alleRij = (soort, n, id) => (n ? `<button data-alles="${soort}|${esc(id)}"><span>${tk(soort)}</span><small>${n}</small>${svg('chev', 2.2)}</button>` : '');
 
 export function drawSamen(d) {
@@ -68,7 +70,7 @@ export function drawSamen(d) {
   const s = samenStand(d.naam), p = s.persoon;
   if (s.stand !== 'ok') return openSheet(`${p ? kop(p, s.sinds) : kopBalk({ titel: '' })}${bioHtml(s)}${zonderFilms(s, p)}`, { kaal: true, tabs: true, smal: true });
   const { som } = s, naam = p.naam, x = $('.swie')?.scrollLeft || 0;
-  const alles = alleRij('films', s.ander.length, p.id) + alleRij('reviews', s.reviews.length, p.id) + alleRij('lijsten', s.lijsten.length, p.id);
+  const alles = alleRij('films', s.ander.length, p.id) + alleRij('reviews', s.reviews.length, p.id) + (s.lijstenStand ? lijstenMis(s.lijstenStand) : alleRij('lijsten', s.lijsten.length, p.id));
   openSheet(`${kop(p, s.sinds)}${bioHtml(s)}${relatieHtml(p)}${cirkelsHtml(som, p)}${p.vriend ? wieHtml(d) : ''}
     ${lijnen(tk('botsen'), som.botsen, p, false)}${lijnen(tk('eens'), som.eens, p, true)}
     ${p.vriend && som.kijken.length ? `${sectieKop(tk('kijken'), `<span>${tk('kijkenBij')}</span>`)}<div class="skijk">${som.kijken.map(id => film(id)).join('')}</div>

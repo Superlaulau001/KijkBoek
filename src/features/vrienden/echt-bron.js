@@ -4,6 +4,7 @@
 import { docOf } from '../../core/films.js';
 import { zodraLos } from '../../core/vinger.js';
 import { isMijnNaam } from '../../core/gedeeld/profiel.js';
+import { vriendenOpgehaald } from '../../core/gedeeld/vrienden.js';
 import { isGroep } from '../../core/gedeeld/chat.js';
 import * as L from './echt-logic.js';
 import * as A from './activiteit-logic.js';
@@ -37,7 +38,8 @@ export function toegang() { L.laadAlsNodig(wie, ververs()); return L.tabStand() 
 export const persoon = id => (id === WEG ? persoonVan({}) : persoonVan({ ...L.persoon(id), ...naamUitChat(id), ...naamUitProfiel(id) }));
 /** Staat iemand niet in je lijst, dan kennen we alleen zijn gebruikersnaam. In een groep zag je zijn echte naam: in de quizgroep zitten bijna alleen mensen die je niet kent. */
 const naamUitChat = id => { const weergavenaam = L.persoon(id).status ? null : C.naamUitGroep(id); return weergavenaam ? { weergavenaam } : {} };
-const naamUitProfiel = id => { const p = P.profielVanStand(id).profiel; return p ? { weergavenaam: p.weergavenaam, ...(L.persoon(id).status ? {} : { status: p.relatie === 'jezelf' ? null : p.relatie || null }) } : {} };
+/** Wat zijn profiel over jullie zegt, telt alleen als het nieuwer is dan de lijst: trok hij zijn verzoek in, dan staat hij daar niet meer in. */
+const naamUitProfiel = id => { const p = P.profielVanStand(id).profiel; return p ? { weergavenaam: p.weergavenaam, ...(L.persoon(id).status || P.profielOp(id) < vriendenOpgehaald() ? {} : { status: p.relatie === 'jezelf' ? null : p.relatie || null }) } : {} };
 /** Ben jij dit? */
 export const ben = isMijnNaam;
 
@@ -107,12 +109,13 @@ export function samen(id) {
   if (!s.compleet) return { ...basis, stand: s.fout ? 'fout' : 'laden', fout: s.fout };
   const docs = P.docsVan(id);
   const lijsten = [...P.lijstenVan(id)].sort((a, b) => (b.at || 0) - (a.at || 0)).map(lijstVorm);   // de nieuwste vooraan, net als die van jou
-  return { ...basis, stand: 'ok', fout: s.fout, laadt: s.laadt, ander: gezienVan(docs), kijklijst: pr.kijklijst_zichtbaar ? kijklijstVan(docs) : null, lijsten, reviews: P.reviewsVan(id).map(reviewUitProfiel) };
+  return { ...basis, stand: 'ok', fout: s.fout, laadt: s.laadt, lijstenStand: P.lijstenStand(id), ander: gezienVan(docs), kijklijst: pr.kijklijst_zichtbaar ? kijklijstVan(docs) : null, lijsten, reviews: P.reviewsVan(id).map(reviewUitProfiel) };
 }
-/** Weet zijn profiel iets anders over jullie dan de lijst (net gevraagd of geaccepteerd), dan is de lijst oud. */
+/** Weet zijn profiel iets anders over jullie dan de lijst (net gevraagd of geaccepteerd), dan is de lijst oud. Bestaat zijn profiel voor jou niet meer (hij blokkeerde
+ *  je, of heet nu anders), dan hoort hij daar ook niet in te staan. */
 function profielKlaar(id) {
-  const p = P.profielVanStand(id).profiel;
-  if (p && p.relatie !== 'jezelf' && (p.relatie || 'geen') !== (L.persoon(id).status || 'geen')) L.laadAlsNodig(wie, { opnieuw: true });
+  const s = P.profielVanStand(id), p = s.profiel, lijst = L.persoon(id).status || 'geen';
+  if (p ? p.relatie !== 'jezelf' && (p.relatie || 'geen') !== lijst : s.stand === 'weg' && lijst !== 'geen') L.laadAlsNodig(wie, { opnieuw: true });
   wie();
 }
 export const laadSamen = (id, opt) => P.laadProfielVan(id, () => profielKlaar(id), opt);
@@ -148,8 +151,8 @@ export function weerInternet() {
   wie();
 }
 
-/** Onze lijst loopt achter: het verzoek is er niet meer, jullie zijn al vrienden, of hij bestaat niet (meer). */
-const KLOPT_NIET = new Set(['geen-verzoek', 'al-vrienden', 'niet-gevonden']);
+/** Onze lijst loopt achter: het verzoek is er niet meer, jullie zijn al vrienden, hij bestaat niet (meer), of er viel niets te doen. */
+const KLOPT_NIET = new Set(['geen-verzoek', 'al-vrienden', 'niet-gevonden', 'lijst-oud']);
 /** Jullie relatie verandert: wat je van zijn profiel en activiteit mag zien ook, dus dat halen we opnieuw op. */
 async function relatie(id, werk) {
   const r = await werk;
@@ -168,7 +171,7 @@ export async function vraagMetCode(code) { const r = await L.vraagMetCode(code);
 /** (De)blokkeren: ook wat je in groepen van elkaar ziet verandert. */
 async function blokkade(id, werk) { const r = await relatie(id, werk); if (r.ok && C.chatAan()) { G.groepenVers(); C.groepenVers(); klaar() } return r }
 export const blokkeer = id => blokkade(id, L.blokkeerPersoon(id, persoon(id).naam));
-export const deblokkeer = id => blokkade(id, L.deblokkeerPersoon(id));
+export async function deblokkeer(id) { const r = await blokkade(id, L.deblokkeerPersoon(id)); if (KLOPT_NIET.has(r.fout)) L.laadBlok(wie); return r }
 
 export const openMet = id => C.openMet(id, persoon(id).naam);
 /** Bestaat het gesprek niet meer (de quizgroep ging net dicht, of je bent eruit gezet), of mag je er niet meer sturen, dan is onze lijst oud. Die zegt ook waarom. */

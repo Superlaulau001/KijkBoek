@@ -115,6 +115,14 @@ test('intrekken of weigeren terwijl jullie net vrienden werden: de vriendschap b
   c.db.rel.set('anna_b', 'verstuurd'); assert.ok((await L.trekIn('anna_b')).ok, 'een verzoek dat er nog is'); assert.equal(c.db.rel.has('anna_b'), false);
 });
 
+test('de server deed niets (onze lijst loopt achter): dan zeggen we ook niet dat het gelukt is', async () => {
+  const c = nepClient(); opnieuw(c); await V.laadVrienden(); await V.laadGeblokkeerden(); c.db.blok.add('dirk_d'); await V.laadGeblokkeerden();
+  c.db.rel.clear(); c.db.blok.clear();   // op je andere toestel deed je dit al, of ze heten intussen anders
+  assert.deepEqual(await L.ontvriend('bob_kijkt'), { fout: 'lijst-oud' }); assert.deepEqual(await V.deblokkeer('dirk_d'), { fout: 'lijst-oud' });
+  assert.deepEqual([V.relatieMet('bob_kijkt').status, V.bekendeGeblokkeerden().length], ['vrienden', 1], 'wat er nu echt is, moet de lijst zeggen');
+  assert.deepEqual(await L.weiger('carla_c'), { fout: 'geen-verzoek' }); assert.deepEqual(await L.trekIn('carla_c'), { fout: 'geen-verzoek' });
+});
+
 test('de lijst vertelt wie er vriend werd, en wie niet meer', async () => {
   const c = nepClient(); c.db.rel.set('dirk_d', 'verstuurd'); opnieuw(c);
   assert.deepEqual((await V.laadVrienden()).anders, [], 'de eerste keer valt er niets te vergelijken');
