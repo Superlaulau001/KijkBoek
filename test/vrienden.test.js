@@ -51,7 +51,11 @@ function nepClient({ profiel = true } = {}) {
         if (db.rel.get(args.naam) !== 'binnen') return serverFout('geen-verzoek');
         db.rel.set(args.naam, 'vrienden'); return { data: true, error: null };
       }
-      if (naam === 'verwijder_vriend') return { data: db.rel.delete(args.naam), error: null };
+      if (naam === 'verwijder_vriend') {   // verwacht: wat de app op het scherm had staan (migratie 51)
+        const nu = db.rel.get(args.naam);
+        if (args.verwacht && nu && nu !== args.verwacht) return serverFout(nu === 'vrienden' ? 'al-vrienden' : 'geen-verzoek');
+        return { data: db.rel.delete(args.naam), error: null };
+      }
       if (naam === 'blokkeer') { db.blok.add(args.naam); db.rel.delete(args.naam); return { data: true, error: null } }
       if (naam === 'deblokkeer') return { data: db.blok.delete(args.naam), error: null };
       if (naam === 'geblokkeerden') return { data: [...db.blok].map(n => ({ gebruikersnaam: n, weergavenaam: mensen[n], sinds: '2026-12-12T10:00:00Z' })), error: null };
@@ -99,6 +103,24 @@ test('accepteren, weigeren en ontvrienden werken de lijst meteen bij', async () 
   assert.deepEqual(await V.accepteerVriend('bob_kijkt'), { fout: 'geen-verzoek' }, 'al vrienden: geen verzoek');
   assert.ok((await V.verwijderVriend('bob_kijkt')).ok);
   assert.equal(V.relatieMet('bob_kijkt'), undefined);
+});
+
+test('intrekken of weigeren terwijl jullie net vrienden werden: de vriendschap blijft', async () => {
+  const c = nepClient(); c.db.rel.set('dirk_d', 'verstuurd'); opnieuw(c); await V.laadVrienden();
+  c.db.rel.set('dirk_d', 'vrienden'); c.db.rel.set('carla_c', 'vrienden');   // Dirk zei net ja, en Carla accepteerde je op je andere toestel
+  assert.deepEqual(await L.trekIn('dirk_d'), { fout: 'al-vrienden' }); assert.deepEqual(c.db.args.at(-1), { naam: 'dirk_d', verwacht: 'verstuurd' });
+  assert.deepEqual(await L.weiger('carla_c'), { fout: 'al-vrienden' }); assert.deepEqual(c.db.args.at(-1), { naam: 'carla_c', verwacht: 'binnen' });
+  assert.deepEqual([c.db.rel.get('dirk_d'), c.db.rel.get('carla_c')], ['vrienden', 'vrienden']);
+  assert.ok((await L.ontvriend('dirk_d')).ok, 'ontvrienden bedoel je wel'); assert.deepEqual(c.db.args.at(-1), { naam: 'dirk_d' }); assert.equal(c.db.rel.has('dirk_d'), false);
+  c.db.rel.set('anna_b', 'verstuurd'); assert.ok((await L.trekIn('anna_b')).ok, 'een verzoek dat er nog is'); assert.equal(c.db.rel.has('anna_b'), false);
+});
+
+test('de lijst vertelt wie er vriend werd, en wie niet meer', async () => {
+  const c = nepClient(); c.db.rel.set('dirk_d', 'verstuurd'); opnieuw(c);
+  assert.deepEqual((await V.laadVrienden()).anders, [], 'de eerste keer valt er niets te vergelijken');
+  c.db.rel.set('dirk_d', 'vrienden'); c.db.rel.delete('bob_kijkt'); c.db.rel.set('anna_b', 'binnen');
+  assert.deepEqual((await V.laadVrienden()).anders.sort(), ['bob_kijkt', 'dirk_d'], 'een nieuw verzoek telt niet: daardoor mag je niets anders zien');
+  assert.deepEqual((await V.laadVrienden()).anders, []);
 });
 
 test('blokkeren haalt iemand uit de lijst en zet hem bij de geblokkeerden; deblokkeren weer weg', async () => {

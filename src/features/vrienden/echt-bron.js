@@ -27,6 +27,9 @@ function meld(wat) { for (const f of luisteraars) { try { f(wat) } catch (e) { c
 const seintje = wat => { const f = () => meld(wat); return () => zodraLos(f) };   // niet opnieuw tekenen onder je vinger (core/vinger.js)
 const klaar = seintje(), film = seintje('film'), zoekKlaar = seintje('zoek'), wie = seintje('persoon');
 C.opWijziging(klaar); G.opWijziging(klaar); C.opGroep(G.groepVeranderd);
+// Live: iemand vroeg je, of zei ja. gemist: de verbinding was er even niet, dus misschien is er iets; dan halen we de lijst pas op als je kijkt.
+C.opVriend(gemist => { L.lijstOud(); if (!gemist || kijkt()) L.laadAlsNodig(wie) });
+L.opAnders(anders);
 
 // ---------- vragen ----------
 /** Mag je erin: 'geen-profiel' vult de hele tab. fout = de lijst is er, maar bijwerken lukte niet. */
@@ -145,20 +148,23 @@ export function weerInternet() {
   wie();
 }
 
+/** Onze lijst loopt achter: het verzoek is er niet meer, jullie zijn al vrienden, of hij bestaat niet (meer). */
+const KLOPT_NIET = new Set(['geen-verzoek', 'al-vrienden', 'niet-gevonden']);
 /** Jullie relatie verandert: wat je van zijn profiel en activiteit mag zien ook, dus dat halen we opnieuw op. */
 async function relatie(id, werk) {
   const r = await werk;
-  if (r.ok) anders(id); else if (r.fout === 'geen-verzoek' || r.fout === 'niet-gevonden') L.laadOpnieuw(wie);   // onze lijst klopt niet meer
+  if (r.ok) anders([id]); else if (KLOPT_NIET.has(r.fout)) { L.lijstOud(); L.laadAlsNodig(wie) }
   wie(); return r;
 }
-function anders(id) { P.vergeetProfielVan(id); A.vergeetActiviteitVan(id); vergeetOnder(); if (C.chatAan()) C.laadGesprekken({ opnieuw: true }) }
+function anders(ids) { for (const id of ids) { P.vergeetProfielVan(id); A.vergeetActiviteitVan(id) } vergeetOnder(); if (C.chatAan()) C.laadGesprekken({ opnieuw: true }) }
 /** Een verzoek sturen. Pas als jullie meteen vrienden zijn (hij vroeg jou al), verandert wat je mag zien. */
-export async function vraag(id) { const r = await L.vraag(id); if (r.persoon?.status === 'vrienden') anders(id); wie(); return r }
+export async function vraag(id) { const r = await L.vraag(id); if (r.persoon?.status === 'vrienden') anders([id]); wie(); return r }
 export const accepteer = id => relatie(id, L.accepteer(id));
-export const weiger = id => relatie(id, L.verwijder(id));
-export const intrekken = weiger, ontvriend = weiger;
+export const weiger = id => relatie(id, L.weiger(id));
+export const intrekken = id => relatie(id, L.trekIn(id));
+export const ontvriend = id => relatie(id, L.ontvriend(id));
 /** Een verzoek met iemands code. */
-export async function vraagMetCode(code) { const r = await L.vraagMetCode(code); if (r.persoon?.status === 'vrienden') anders(r.persoon.gebruikersnaam); wie(); return r }
+export async function vraagMetCode(code) { const r = await L.vraagMetCode(code); if (r.persoon?.status === 'vrienden') anders([r.persoon.gebruikersnaam]); wie(); return r }
 /** (De)blokkeren: ook wat je in groepen van elkaar ziet verandert. */
 async function blokkade(id, werk) { const r = await relatie(id, werk); if (r.ok && C.chatAan()) { G.groepenVers(); C.groepenVers(); klaar() } return r }
 export const blokkeer = id => blokkade(id, L.blokkeerPersoon(id, persoon(id).naam));

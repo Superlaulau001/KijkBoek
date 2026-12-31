@@ -1,7 +1,8 @@
 // De live verbinding voor chat (fase 2, blok S7; ontwerp hoofdstuk 4): één privé kanaal per gebruiker
 // ('gebruiker:<user_id>', Supabase Realtime Broadcast), alleen zolang de app voorop staat. De database stuurt daar een
-// seintje bij een nieuw, gelezen of verwijderd bericht: {g: gesprek, v: volgnr} (nooit tekst). Wie luistert, haalt het
-// bericht daarna zelf op. Live is alleen een versneller: bij terugkomen haalt de chat op wat er gemist is.
+// seintje bij een nieuw, gelezen of verwijderd bericht: {g: gesprek, v: volgnr} (nooit tekst). Ook als iemand je als vriend vraagt of ja zegt
+// ('vriend', zonder gesprek en zonder wie het was). Wie luistert, haalt het
+// bericht of de lijst daarna zelf op. Live is alleen een versneller: bij terugkomen haalt de chat op wat er gemist is.
 // Alleen jij mag je eigen kanaal lezen (policy op realtime.messages, migratie 13). Op de achtergrond, na uitloggen of
 // bij een ander account gaat het kanaal dicht. supabase-js verbindt zelf opnieuw na een storing, en houdt de
 // toegangssleutel van het kanaal bij als de sessie wordt ververst.
@@ -9,7 +10,7 @@ import { onthoudenAccount, supabase } from '../auth/index.js';
 import { gespreid } from '../geduld.js';
 import { opVoorgrond, opAchtergrond, isVoorgrond } from '../levensloop.js';
 
-const SOORTEN = new Set(['bericht', 'gelezen', 'verwijderd', 'verborgen', 'groep', 'quiz']);   // verborgen: door moderatie (S6); groep: naam of leden (S8); quiz: verzet of afgezegd
+const SOORTEN = new Set(['bericht', 'gelezen', 'verwijderd', 'verborgen', 'groep', 'quiz', 'vriend']);   // verborgen: door moderatie (S6); groep: naam of leden (S8); quiz: verzet of afgezegd
 /** Sluit de server het kanaal zelf, dan na zoveel ms opnieuw proberen, en elke keer dat het weer misgaat twee keer zo laat (tot maxMs). */
 export const LIVE = { opnieuwMs: 5000, maxMs: 60_000 };
 let kanaal = null, van = null, client = null, bijSein = null, bijVerbonden = null, aan = false, stand = 'uit', wacht = 0, timer = 0, viel = false;
@@ -20,7 +21,9 @@ export const liveStand = () => stand;
 /** Een seintje van de server → {soort, gesprek, volgnr}, of null als het er raar uitziet. */
 export function leesSein(m) {
   const p = m && m.payload;
-  if (!m || !SOORTEN.has(m.event) || !p || typeof p.g !== 'string') return null;
+  if (!m || !SOORTEN.has(m.event) || !p) return null;
+  if (m.event === 'vriend') return { soort: 'vriend', gesprek: null, volgnr: 0 };
+  if (typeof p.g !== 'string') return null;
   const v = Number(p.v);
   return Number.isFinite(v) ? { soort: m.event, gesprek: p.g, volgnr: v } : null;
 }

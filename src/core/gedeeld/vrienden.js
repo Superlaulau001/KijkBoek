@@ -2,13 +2,13 @@
 // opgehaalde lijsten staan in het geheugen (per account). Je vrienden blijven ook op het toestel, voor als er geen verbinding is (bewaard.js). Anderen zijn er alleen als gebruikersnaam
 // en weergavenaam; user_id's van anderen krijgt de app nooit.
 // Alle functies geven {ok:true, ...} of {fout:'<soort>'}. Soorten van de server: geen-profiel, niet-gevonden, jezelf,
-// geblokkeerd, te-veel-vandaag, te-veel-open, geen-verzoek, naam-of-code, geschorst. Verder: niet-beschikbaar, offline, server, onbekend.
+// geblokkeerd, te-veel-vandaag, te-veel-open, geen-verzoek, al-vrienden, naam-of-code, geschorst. Verder: niet-beschikbaar, offline, server, onbekend.
 import { onthoudenAccount } from '../auth/index.js';
 import { bewaar, bewaard } from './bewaard.js';
 import { normaliseerNaam, leesCode } from './naam.js';
 import { of, veilig as veiligMet } from './rpc.js';
 
-const VAN_SERVER = new Set(['geen-profiel', 'niet-gevonden', 'jezelf', 'geblokkeerd', 'te-veel-vandaag', 'te-veel-open', 'geen-verzoek', 'naam-of-code', 'geschorst']);
+const VAN_SERVER = new Set(['geen-profiel', 'niet-gevonden', 'jezelf', 'geblokkeerd', 'te-veel-vandaag', 'te-veel-open', 'geen-verzoek', 'al-vrienden', 'naam-of-code', 'geschorst']);
 const veilig = (fn, bron) => veiligMet(fn, VAN_SERVER, bron);
 
 /** Een persoon in de lijst: status 'vrienden', 'binnen' (verzoek aan jou) of 'verstuurd' (verzoek van jou). */
@@ -30,6 +30,8 @@ export const vriendenOpgehaald = () => mijn().op;
 export const bekendeGeblokkeerden = () => mijn().geblokkeerd;
 
 let versie = 0;   // gaat omhoog bij elke eigen actie (vragen, accepteren, blokkeren…)
+/** Onze lijst klopt niet meer (live zei het, of een verzoek bleek al weg): de volgende keer opnieuw, en een ronde die al loopt vraagt het nog eens. */
+export function vriendenOud() { versie++; mijn().op = 0 }
 /** Een lijst van de server. Deed jij intussen iets, dan kan dit het antwoord van ervóór zijn: dan nog eens vragen. */
 const haalLijst = (fn, deel, maak, bron) => veilig(async c => {
   const van = wie();
@@ -39,16 +41,22 @@ const haalLijst = (fn, deel, maak, bron) => veilig(async c => {
     if (v === versie) return { ok: true, lijst: zet(deel, lijst) };
   }
 }, bron);
-/** Iets doen met één persoon; bij(n) werkt daarna de lijsten in het geheugen bij. → {ok} of {fout} */
-const actie = (naam, fn, bij) => veilig(async c => {
+/** Iets doen met één persoon; bij(n) werkt daarna de lijsten in het geheugen bij. extra: wat de server verder moet weten. → {ok} of {fout} */
+const actie = (naam, fn, bij, extra) => veilig(async c => {
   const n = normaliseerNaam(naam), van = wie();
-  of(await c.rpc(fn, { naam: n }));
+  of(await c.rpc(fn, { naam: n, ...extra }));
   if (van === wie()) { versie++; bij(n) }
   return { ok: true };
 });
 
-/** Je vrienden en open verzoeken ophalen. → {ok, lijst} of {fout} */
-export const laadVrienden = bron => haalLijst('vrienden', 'vrienden', sorteer, bron);
+const isVriend = (lijst, naam) => lijst.some(p => p.gebruikersnaam === naam && p.status === 'vrienden');
+/** Je vrienden en open verzoeken ophalen. → {ok, lijst, anders: [namen van wie sinds de vorige lijst je vriend werd, of dat niet meer is]} of {fout} */
+export async function laadVrienden(bron) {
+  const van = wie(), voor = bekendeVrienden(), r = await haalLijst('vrienden', 'vrienden', sorteer, bron);
+  if (!r.ok) return r;
+  const namen = voor && wie() === van ? new Set([...voor, ...r.lijst].map(p => p.gebruikersnaam)) : [];
+  return { ...r, anders: [...namen].filter(n => isVriend(voor, n) !== isVriend(r.lijst, n)) };
+}
 /** Wie je hebt geblokkeerd (nieuwste eerst). → {ok, lijst} of {fout} */
 export const laadGeblokkeerden = bron => haalLijst('geblokkeerden', 'geblokkeerd', x => x, bron);
 
@@ -86,8 +94,11 @@ export function vraagVriend({ naam, code } = {}) {
 /** Een binnengekomen verzoek accepteren. → {ok} of {fout} */
 export const accepteerVriend = naam => actie(naam, 'accepteer_vriend', n => { const p = relatieMet(n); if (p) werkBij({ ...p, status: 'vrienden', sinds: new Date().toISOString() }) });
 
-/** Weigeren, intrekken of ontvrienden: wat er ook is tussen jullie, het is weg. → {ok} of {fout} */
-export const verwijderVriend = naam => actie(naam, 'verwijder_vriend', uitDeLijst);
+/**
+ * Ontvrienden: wat er ook is tussen jullie, het is weg. verwacht = een verzoek weigeren ('binnen') of intrekken ('verstuurd'): dan alleen als het dat nog is.
+ * Zijn jullie intussen vrienden, dan blijft dat zo ('al-vrienden'). → {ok} of {fout}
+ */
+export const verwijderVriend = (naam, verwacht) => actie(naam, 'verwijder_vriend', uitDeLijst, verwacht && { verwacht });
 
 /** Blokkeren: ook de vriendschap of het verzoek tussen jullie verdwijnt. → {ok} of {fout} */
 export const blokkeer = (naam, weergavenaam) => actie(naam, 'blokkeer', n => {

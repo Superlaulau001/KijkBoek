@@ -32,6 +32,9 @@ export const opGroep = fn => { bijGroep = fn };
 let bijQuiz = () => {};
 /** Wat er moet gebeuren als de filmquiz verzet of afgezegd is (quiz/index.js). */
 export const opQuizSein = fn => { bijQuiz = fn };
+let bijVriend = () => {};
+/** Wat er moet gebeuren als iemand je als vriend vraagt of ja zegt (vrienden/echt-bron.js). fn(true): de verbinding was er even niet, dus dat kunnen we gemist hebben. */
+export const opVriend = fn => { bijVriend = fn };
 /** Welk gesprek er nu open staat, en of je daarin terugbladert: startLive geeft het mee. */
 let openId = () => null, bladert = () => false;
 
@@ -231,8 +234,9 @@ export const startLive = ({ open, terug = () => false }) => { openId = open; bla
   opVerbonden: storing => { const bij = () => { if (chatAan()) { werkBij(open(), true); verstuurWachtende() } }; if (storing) straks('terug', bij, 1, DRUK.terug); else bij() }
 }) };
 
-/** Een seintje van de server: {soort: 'bericht' | 'gelezen' | 'verwijderd' | 'verborgen' | 'groep' | 'quiz', gesprek, volgnr}. */
+/** Een seintje van de server: {soort: 'bericht' | 'gelezen' | 'verwijderd' | 'verborgen' | 'groep' | 'quiz' | 'vriend', gesprek, volgnr}. */
 export function opSein({ soort, gesprek: id, volgnr }) {
+  if (soort === 'vriend') return bijVriend(false);
   const g = stand().g.get(id), net = !g?.info && isQuizgroep(id), druk = net || isDruk(g?.info);   // net: hij ging net open en onze lijst kent hem nog niet
   if (soort === 'quiz') { bijQuiz(id); if (g?.info) lijstRustig(); return }   // staat de chat al open, dan verandert ook daar iets (andere sluittijd, of jij bent eruit)
   if (soort === 'verwijderd' || soort === 'verborgen') {
@@ -254,6 +258,7 @@ export function opSein({ soort, gesprek: id, volgnr }) {
 /** Terug in de app of de verbinding staat weer: bijwerken wat er gemist kan zijn. open = id van het open gesprek; de andere zodra je ze opent.
  *  samen: dit gebeurt bij iedereen op hetzelfde moment (live viel weg en is er weer). Voor een grote groep dan niet allemaal tegelijk naar de server. */
 export function werkBij(open, samen = false) {
+  bijVriend(true);
   for (const g of stand().g.values()) g.oud ||= g.geladen;
   if (samen && stand().lijst?.some(isDruk)) planLijst(toeval(DRUK.berichten)); else laadGesprekken({ opnieuw: true });
   if (open) { if (samen && isDruk(infoVan(open))) berichtenStraks(gesprek(open)); else laadBerichten(open) }

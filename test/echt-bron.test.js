@@ -161,6 +161,37 @@ test('een verzoek dat de ander intussen introk: de lijst opnieuw, zodat de knop 
   [antwoord.accepteer_vriend, antwoord.vrienden] = was;
 });
 
+test('trek je een verzoek in dat net een vriendschap werd, dan zie je dat ook meteen', async () => {
+  const was = [antwoord.verwijder_vriend, antwoord.vrienden]; antwoord.verwijder_vriend = a => (a.verwacht ? { fout: 'al-vrienden' } : true); antwoord.vrienden = () => [mens('bo', 'vrienden'), mens('omar', 'vrienden')];
+  vragen.length = 0; assert.equal((await B.intrekken('omar')).fout, 'al-vrienden'); await wacht(); assert.equal(keer('vrienden'), 1); assert.equal(B.persoon('omar').vriend, true);
+  assert.equal(keer('gesprekken'), 1, 'je mag hem nu schrijven'); [antwoord.verwijder_vriend, antwoord.vrienden] = was;
+});
+
+test('live: een nieuw verzoek staat er meteen, en wie ja zegt hoort meteen bij je vrienden', async () => {
+  const C = await import('../src/features/chat/logic.js'), was = antwoord.vrienden, sein = () => C.opSein({ soort: 'vriend', gesprek: null, volgnr: 0 });
+  B.opnieuw(); await wacht(); B.laadSamen('omar'); await wacht(30); assert.equal(B.persoon('omar').vriend, false);
+  antwoord.vrienden = () => [...was(), mens('vera', 'binnen')]; vragen.length = 0; sein(); await wacht();
+  assert.deepEqual(B.verzoeken().map(p => p.id).sort(), ['isa', 'vera']); assert.deepEqual(vragen, ['vrienden'], 'alleen de lijst: aan de rest veranderde niets');
+  antwoord.vrienden = () => [...was().filter(p => p.gebruikersnaam !== 'omar'), mens('omar', 'vrienden')]; vragen.length = 0; sein(); await wacht();
+  assert.equal(B.persoon('omar').vriend, true); assert.equal(keer('gesprekken'), 1, 'je mag hem nu schrijven'); assert.notEqual(B.samen('omar').stand, 'ok', 'wat je van hem mag zien, haalt hij opnieuw op');
+  antwoord.vrienden = was; B.opnieuw(); await wacht();
+});
+
+test('live: een seintje terwijl de lijst al onderweg is of net mislukte, telt ook', async () => {
+  const C = await import('../src/features/chat/logic.js'), was = antwoord.vrienden, sein = () => C.opSein({ soort: 'vriend', gesprek: null, volgnr: 0 });
+  let n = 0; antwoord.vrienden = () => (++n === 1 ? was() : [...was(), mens('vera', 'binnen')]);
+  B.opnieuw(); while (!n) await wacht(0); sein(); await wacht(); assert.ok(B.verzoeken().some(p => p.id === 'vera'), 'niet het antwoord van ervoor');
+  antwoord.vrienden = () => ({ fout: 'stuk' }); B.opnieuw(); await wacht(); assert.ok(B.toegang().fout);
+  antwoord.vrienden = was; sein(); await wacht(); assert.equal(B.toegang().fout, null);
+});
+
+test('live viel even weg: de lijst opnieuw als je kijkt, anders pas zodra je weer kijkt', async () => {
+  const C = await import('../src/features/chat/logic.js'), { zetKijkt } = await import('../src/features/vrienden/kijkt.js');
+  B.vrienden(); await wacht(); zetKijkt(() => false); vragen.length = 0; C.werkBij(null, true); await wacht(); assert.equal(keer('vrienden'), 0);
+  zetKijkt(() => true); B.vrienden(); await wacht(); assert.equal(keer('vrienden'), 1); B.vrienden(); await wacht(); assert.equal(keer('vrienden'), 1, 'en niet nog eens');
+  C.werkBij(null, true); await wacht(); assert.equal(keer('vrienden'), 2);
+});
+
 test('activiteit: alleen van wie nu je vriend is, ook als er van iemand anders nog iets in het geheugen staat', async () => {
   B.opnieuw(); await wacht(); assert.ok(B.activiteiten().items.length > 0 && B.activiteiten().items.every(a => a.wie.id === 'milan'));
   const was = antwoord.vrienden; antwoord.vrienden = () => [mens('bo', 'vrienden')]; B.weerInternet(); B.chatsOpnieuw(); await wacht();

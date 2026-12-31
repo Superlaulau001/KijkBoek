@@ -7,7 +7,7 @@ import { bekendProfiel, laadProfiel } from '../../core/gedeeld/profiel.js';
 import { leesCode } from '../../core/gedeeld/naam.js';
 import { wachtend } from '../../core/gedeeld/wachtend.js';
 import {
-  bekendeVrienden, vriendenOpgehaald, laadVrienden, zoekMensen, relatieMet, vraagVriend, accepteerVriend,
+  bekendeVrienden, vriendenOpgehaald, vriendenOud, laadVrienden, zoekMensen, relatieMet, vraagVriend, accepteerVriend,
   verwijderVriend, blokkeer, deblokkeer, bekendeGeblokkeerden, laadGeblokkeerden
 } from '../../core/gedeeld/vrienden.js';
 
@@ -19,6 +19,9 @@ export const echtAan = () => !!(flags.vrienden && flags.accounts && onthoudenAcc
 
 let laadt = false, laadFout = null, standOp = 0;
 const wacht = wachtend(), blokWacht = wachtend();
+let bijAnders = () => {};
+/** Wat er moet gebeuren als de lijst vertelt dat iemand je vriend werd, of dat niet meer is (echt-bron.js). fn(namen) */
+export const opAnders = fn => { bijAnders = fn };
 
 /**
  * Wat de tab moet tonen. → {stand: 'laden' | 'fout' | 'geen-profiel' | 'ok', fout?, binnen?, verstuurd?, vrienden?}
@@ -54,10 +57,12 @@ export function laadAlsNodig(klaar, { opnieuw = false, eerste = false } = {}) {
   (async () => {
     const pr = !bekendProfiel() || opnieuw ? await laadProfiel() : { ok: true };   // ook zonder profiel: misschien maakte je het op een ander toestel
     const r = pr.fout ? pr : bekendProfiel() ? await laadVrienden() : { ok: true };
-    laadt = false; laadFout = r.fout || null; standOp = Date.now(); wacht.klaar();
+    laadt = false; laadFout = r.fout || null; standOp = Date.now(); if (r.anders?.length) bijAnders(r.anders); wacht.klaar();
   })();
 }
 export function laadOpnieuw(klaar) { laadFout = null; laadAlsNodig(klaar, { opnieuw: true }) }
+/** Er veranderde iets tussen jou en iemand, of dat kan: de volgende keer de lijst opnieuw, ook als hij van net is of net niet lukte. */
+export function lijstOud() { vriendenOud(); laadFout = null }
 
 let zoekTimer = 0, zoekNr = 0, zoekUit = { tekst: '', stand: 'leeg' };
 /** De laatste zoekopdracht en wat eruit kwam (de relatie volgt de lijst, ook na accepteren of blokkeren). */
@@ -101,8 +106,10 @@ export function vraagMetCode(code) {
   return vraagVriend({ code });
 }
 export const accepteer = naam => accepteerVriend(naam);
-/** Weigeren, intrekken en ontvrienden zijn op de server hetzelfde. */
-export const verwijder = naam => verwijderVriend(naam);
+/** Een verzoek weigeren of intrekken: zijn jullie intussen vrienden, dan 'al-vrienden' en blijft dat zo. */
+export const weiger = naam => verwijderVriend(naam, 'binnen');
+export const trekIn = naam => verwijderVriend(naam, 'verstuurd');
+export const ontvriend = naam => verwijderVriend(naam);
 /** Blokkeren; wie je blokkeert, verdwijnt ook uit de zoekresultaten die nog in beeld staan (de server vindt hem niet meer). */
 export async function blokkeerPersoon(naam, weergavenaam) {
   const r = await blokkeer(naam, weergavenaam);

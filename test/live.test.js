@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mem } from './hulp/browser.js';
 import { flags } from '../src/flags.js';
 import { zetClientVoorTest } from '../src/core/auth/supabase.js';
-import { zetLiveAan, zetLiveUit, controleerLive, liveStand, LIVE } from '../src/core/gedeeld/live.js';
+import { zetLiveAan, zetLiveUit, controleerLive, leesSein, liveStand, LIVE } from '../src/core/gedeeld/live.js';
 
 flags.accounts = flags.vrienden = flags.chat = true;
 const wacht = (ms = 5) => new Promise(r => setTimeout(r, ms));
@@ -59,4 +59,10 @@ test('een ander account: het oude kanaal dicht en een eigen kanaal; ook als dat 
   assert.deepEqual(kanalen, [], 'niet met het vorige account verbinden'); await controleerLive(); await wacht();
   assert.deepEqual(kanalen.map(k => k.naam), ['gebruiker:acc-c']);
   mem.delete('kb-account'); await controleerLive(); assert.deepEqual(kanalen, []); assert.equal(liveStand(), 'uit');
+});
+
+test('een seintje over vrienden gaat over geen enkel gesprek, en zegt niet wie het was', () => {
+  assert.deepEqual(leesSein({ event: 'vriend', payload: { g: null, v: 0 } }), { soort: 'vriend', gesprek: null, volgnr: 0 });
+  assert.equal(leesSein({ event: 'bericht', payload: { g: null, v: 4 } }), null, 'een bericht hoort altijd bij een gesprek');
+  assert.equal(leesSein({ event: 'iets-nieuws', payload: { g: null, v: 0 } }), null, 'van een nieuwere server');
 });

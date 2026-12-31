@@ -114,9 +114,10 @@ select is((select count(*)::int from public.zoek_profiel('bob')), 1, 'A vindt B 
 reset role;
 select is((select aantal from intern.verzoek_teller where user_id = 'aaaaaaaa-0000-4000-8000-000000000001'), 1,
   'A: alleen het eerste verzoek telde (dubbel, geblokkeerd en terugvragen niet)');
-select is((select aantal from intern.verzoek_teller where user_id = 'dddddddd-0000-4000-8000-000000000004'), null,
+select is(coalesce((select aantal from intern.verzoek_teller where user_id = 'dddddddd-0000-4000-8000-000000000004'), 0), 0,
   'D: verzoek via code telt niet mee');
-insert into intern.verzoek_teller (user_id, dag, aantal) values ('bbbbbbbb-0000-4000-8000-000000000002', (now() at time zone 'UTC')::date, 1000);
+insert into intern.verzoek_teller (user_id, dag, aantal) values ('bbbbbbbb-0000-4000-8000-000000000002', (now() at time zone 'UTC')::date, 1000)
+  on conflict (user_id) do update set aantal = excluded.aantal;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"bbbbbbbb-0000-4000-8000-000000000002","role":"authenticated"}';
 select throws_ok($$ select * from public.vraag_vriend('dirk_d') $$, 'P0001', 'te-veel-vandaag', 'B: na 1.000 verzoeken vandaag niet meer');
