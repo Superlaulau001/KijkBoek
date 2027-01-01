@@ -17,18 +17,21 @@ const TESTS = 'supabase/tests/database';
 
 let fout = false, totaal = 0;
 for (const f of readdirSync(TESTS).filter(f => f.endsWith('.test.sql') && f.includes(filter)).sort()) {
-  const db = await nieuweDb(map, { pgtap: true }), regels = [];   // elke test krijgt zijn eigen
   const sql = readFileSync(join(TESTS, f), 'utf8').replace(/ with schema extensions/g, '').replace(/rollback;\s*$/, 'commit;');
-  try {
-    for (const r of await db.exec(sql)) for (const rij of r.rows ?? []) for (const v of Object.values(rij)) if (typeof v === 'string') regels.push(...v.split('\n'));
-  } catch (e) { console.log(`✗ ${f}: fout: ${e.message}`); fout = true; await db.close(); continue }
-  await db.close();
-  const ok = regels.filter(r => /^ok \d+/.test(r)).length, mis = regels.filter(r => /^not ok \d+/.test(r));
-  const plan = regels.find(r => /^1\.\.\d+/.test(r)), uitleg = regels.filter(r => r.startsWith('#'));
-  const goed = !mis.length && !uitleg.length && !!plan;
-  totaal += ok; if (!goed) fout = true;
-  console.log(`${goed ? '✓' : '✗'} ${f}: ${ok} ok, ${mis.length} niet ok, plan ${plan || 'ontbreekt'}`);
-  if (!goed) console.log([...mis, ...uitleg].join('\n'));
+  // kijkt een test naar de live seintjes, dan moet hij ook goed gaan op een dag dat er op het testproject nog geen ruimte voor is (db-nieuw.mjs)
+  for (const seintjes of sql.includes('realtime.messages') ? [true, false] : [true]) {
+    const db = await nieuweDb(map, { pgtap: true, seintjes }), regels = [], naam = seintjes ? f : `${f}, zonder seintjes`;   // elke test krijgt zijn eigen
+    try {
+      for (const r of await db.exec(sql)) for (const rij of r.rows ?? []) for (const v of Object.values(rij)) if (typeof v === 'string') regels.push(...v.split('\n'));
+    } catch (e) { console.log(`✗ ${naam}: fout: ${e.message}`); fout = true; await db.close(); continue }
+    await db.close();
+    const ok = regels.filter(r => /^ok \d+/.test(r)).length, mis = regels.filter(r => /^not ok \d+/.test(r));
+    const plan = regels.find(r => /^1\.\.\d+/.test(r)), uitleg = regels.filter(r => r.startsWith('#'));
+    const goed = !mis.length && !uitleg.length && !!plan;
+    if (seintjes) totaal += ok; if (!goed) fout = true;
+    console.log(`${goed ? '✓' : '✗'} ${naam}: ${ok} ok, ${mis.length} niet ok, plan ${plan || 'ontbreekt'}`);
+    if (!goed) console.log([...mis, ...uitleg].join('\n'));
+  }
 }
 if (!filter) { const db = await nieuweDb(map); if (await controleer(db)) fout = true; await db.close() }   // blijven de apps die al bij mensen staan werken?
 console.log(fout ? 'Er ging iets mis.' : `Alles goed: ${totaal} tests.`);

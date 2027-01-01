@@ -17,6 +17,19 @@ begin
   insert into pg_temp.gezien select m.id from realtime.messages m where m.event = 'vriend' and m.id not in (select g.id from pg_temp.gezien g);
   return coalesce(uit, '');
 end $$;
+-- Zonder partitie van vandaag in realtime.messages komen er geen seintjes aan (zie chat.test.sql): dan slaan we alles over seintjes over, ook 'er kwam er geen'.
+create temp table rt (kan boolean) on commit drop;
+grant select on rt to authenticated;
+do $$ begin
+  begin
+    insert into realtime.messages (id, topic, extension, payload, event, private) values (gen_random_uuid(), 'kb:proef', 'broadcast', '{}', 'proef', true);
+    delete from realtime.messages where topic = 'kb:proef';
+    insert into rt values (true);
+  exception when others then insert into rt values (false);
+  end;
+end $$;
+create function pg_temp.sein_is(verwacht text, wat text) returns text language sql as $$
+  select case when (select kan from rt) then is(pg_temp.seintjes(), verwacht, wat) else skip('geen partitie voor vandaag in realtime.messages') end $$;
 insert into auth.users (id, email) select pg_temp.id(n), 'v' || n || '@test.invalid' from generate_series(1, 4) n;
 insert into public.profielen (user_id, gebruikersnaam, weergavenaam, code) values
   (pg_temp.id(1), 'laura_v', 'Laura', 'vvvv2222'), (pg_temp.id(2), 'sam_b', 'Sam', 'vvvv2223'), (pg_temp.id(3), 'pim_p', 'Pim', 'vvvv2224'), (pg_temp.id(4), 'noor_j', 'Noor', 'vvvv2225');
@@ -31,23 +44,23 @@ select ok(has_function_privilege('authenticated', 'public.verwijder_vriend(text,
 set local role authenticated;
 select pg_temp.als(1);
 select is((select status from public.vraag_vriend('sam_b')), 'verstuurd', 'A vraagt B');
-select is(pg_temp.seintjes(), '2', 'B krijgt een seintje, en niemand anders');
-select is((select status from public.vraag_vriend('sam_b')), 'verstuurd', 'nog eens vragen'); select is(pg_temp.seintjes(), '', 'geeft geen tweede seintje');
-select is((select payload from realtime.messages where event = 'vriend' limit 1), null, 'A kan het seintje van B niet lezen');
+select pg_temp.sein_is('2', 'B krijgt een seintje, en niemand anders');
+select is((select status from public.vraag_vriend('sam_b')), 'verstuurd', 'nog eens vragen'); select pg_temp.sein_is('', 'geeft geen tweede seintje');
+select case when (select kan from rt) then is((select payload from realtime.messages where event = 'vriend' limit 1), null, 'A kan het seintje van B niet lezen') else skip('geen partitie voor vandaag in realtime.messages') end;
 reset role;
-select ok((select bool_and(m.private and m.payload = '{"g": null, "v": 0}') from realtime.messages m where m.event = 'vriend'), 'er staat niets in over wie het was, en het kanaal is privé');
+select case when (select kan from rt) then ok((select bool_and(m.private and m.payload = '{"g": null, "v": 0}') from realtime.messages m where m.event = 'vriend'), 'er staat niets in over wie het was, en het kanaal is privé') else skip('geen partitie voor vandaag in realtime.messages') end;
 set local role authenticated;
-select pg_temp.als(2); select is(public.accepteer_vriend('laura_v'), true, 'B zegt ja'); select is(pg_temp.seintjes(), '1', 'dan krijgt A een seintje');
-select is((select status from public.vraag_vriend('laura_v')), 'vrienden', 'al vrienden'); select is(pg_temp.seintjes(), '', 'dan niets');
-select pg_temp.als(3); select is((select status from public.vraag_vriend(code => 'VVVV-2222')), 'verstuurd', 'C vraagt A met een code'); select is(pg_temp.seintjes(), '1', 'ook dan een seintje');
-select pg_temp.als(1); select is((select status from public.vraag_vriend('pim_p')), 'vrienden', 'A vraagt terug: meteen vrienden'); select is(pg_temp.seintjes(), '3', 'en C hoort het');
-select is(public.verwijder_vriend('pim_p'), true, 'ontvrienden'); select is(pg_temp.seintjes(), '', 'dat hoort de ander niet');
+select pg_temp.als(2); select is(public.accepteer_vriend('laura_v'), true, 'B zegt ja'); select pg_temp.sein_is('1', 'dan krijgt A een seintje');
+select is((select status from public.vraag_vriend('laura_v')), 'vrienden', 'al vrienden'); select pg_temp.sein_is('', 'dan niets');
+select pg_temp.als(3); select is((select status from public.vraag_vriend(code => 'VVVV-2222')), 'verstuurd', 'C vraagt A met een code'); select pg_temp.sein_is('1', 'ook dan een seintje');
+select pg_temp.als(1); select is((select status from public.vraag_vriend('pim_p')), 'vrienden', 'A vraagt terug: meteen vrienden'); select pg_temp.sein_is('3', 'en C hoort het');
+select is(public.verwijder_vriend('pim_p'), true, 'ontvrienden'); select pg_temp.sein_is('', 'dat hoort de ander niet');
 -- niet eindeloos: na 100 seintjes op een dag doet een verzoek het zonder
 reset role; update intern.verzoek_teller set seintjes = 99 where user_id = pg_temp.id(3); set local role authenticated;
-select pg_temp.als(3); select * from public.vraag_vriend('noor_j'); select is(pg_temp.seintjes(), '4', 'het honderdste seintje van vandaag');
-select public.verwijder_vriend('noor_j'); select is((select status from public.vraag_vriend('noor_j')), 'verstuurd', 'daarna gaat vragen gewoon door'); select is(pg_temp.seintjes(), '', 'maar zonder seintje');
+select pg_temp.als(3); select * from public.vraag_vriend('noor_j'); select pg_temp.sein_is('4', 'het honderdste seintje van vandaag');
+select public.verwijder_vriend('noor_j'); select is((select status from public.vraag_vriend('noor_j')), 'verstuurd', 'daarna gaat vragen gewoon door'); select pg_temp.sein_is('', 'maar zonder seintje');
 reset role; update intern.verzoek_teller set dag = dag - 1 where user_id = pg_temp.id(3); set local role authenticated;
-select public.verwijder_vriend('noor_j'); select * from public.vraag_vriend('noor_j'); select is(pg_temp.seintjes(), '4', 'een nieuwe dag begint opnieuw');
+select public.verwijder_vriend('noor_j'); select * from public.vraag_vriend('noor_j'); select pg_temp.sein_is('4', 'een nieuwe dag begint opnieuw');
 
 -- ---------- een verzoek dat intussen een vriendschap werd ----------
 select pg_temp.als(1);

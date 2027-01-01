@@ -15,6 +15,17 @@ create function pg_temp.met(n int) returns uuid language sql stable as $$ select
 create function pg_temp.gelezen_naar() returns text language sql security definer as $$
   select coalesce(string_agg(((right(m.topic, 12))::int)::text, ',' order by m.topic), '') from realtime.messages m where m.event = 'gelezen' $$;
 create function pg_temp.vergeet() returns void language sql security definer as $$ delete from realtime.messages where event = 'gelezen' $$;
+-- Zonder partitie van vandaag in realtime.messages komen er geen seintjes aan (zie chat.test.sql): dan slaan we die twee controles over.
+create temp table rt (kan boolean) on commit drop;
+grant select on rt to authenticated;
+do $$ begin
+  begin
+    insert into realtime.messages (id, topic, extension, payload, event, private) values (gen_random_uuid(), 'kb:proef', 'broadcast', '{}', 'proef', true);
+    delete from realtime.messages where topic = 'kb:proef';
+    insert into rt values (true);
+  exception when others then insert into rt values (false);
+  end;
+end $$;
 /* een gesprek zoals de app het krijgt: naam, laatste tekst, of het laatste verborgen is, ongelezen, of je kunt sturen, en of de ander alles las */
 create function pg_temp.rij(gesprek uuid) returns text language sql as $$
   select concat_ws('|', coalesce(x.gebruikersnaam, '-'), coalesce(x.weergavenaam, '-'), coalesce(x.laatste_tekst, '-'), x.laatste_verborgen, x.ongelezen, x.kan_sturen, x.ander_gelezen_tot >= x.laatste_volgnr) from public.gesprekken() x where x.id = gesprek $$;
@@ -48,14 +59,14 @@ select pg_temp.vergeet(); set local role authenticated;
 select pg_temp.als(1);
 select is(pg_temp.rij(pg_temp.met(2)), '-|-|terug van 2|f|1|f|f', 'B blokkeert haar ook, dus A ziet ook niet meer hoe hij heet; wel dat er nog iets te lezen is');
 select is(public.gelezen(pg_temp.met(2), 9999999), true, 'A leest het oude gesprek'); select is((select ongelezen from public.gesprekken() where id = pg_temp.met(2)), 0, 'voor haar is het gelezen');
-select is(pg_temp.gelezen_naar(), '1', 'het seintje gaat alleen naar haar eigen toestellen');
+select case when (select kan from rt) then is(pg_temp.gelezen_naar(), '1', 'het seintje gaat alleen naar haar eigen toestellen') else skip('geen partitie voor vandaag in realtime.messages') end;
 select pg_temp.als(2);
 select is(pg_temp.rij(pg_temp.met(2)), '-|-|terug van 2|f|1|f|f', 'B ziet haar nieuwe naam niet, en niet dat ze las');
 select is(pg_temp.lees(pg_temp.met(2)), '-:-:van anna:f / bob_b:Bob:terug van 2:f', 'ook niet bij de berichten; de tekst blijft staan');
 select is((select array_agg(coalesce(aan, '-')) from public.mijn_berichten()), array['-'], 'en niet in ''Mijn gegevens downloaden''');
 select is((select array_agg(gebruikersnaam || ':' || weergavenaam) from public.geblokkeerden()), array['anna_a:Anna'], 'in zijn eigen lijst staat ze zoals hij haar blokkeerde');
 select is((select count(*)::int from public.zoek_profiel('anna')), 0, 'zoeken vindt haar niet');
-select is(public.gelezen(pg_temp.met(2), 9999999), true, 'B leest ook'); select is(pg_temp.gelezen_naar(), '1,2', 'ook dat hoort alleen hijzelf');
+select is(public.gelezen(pg_temp.met(2), 9999999), true, 'B leest ook'); select case when (select kan from rt) then is(pg_temp.gelezen_naar(), '1,2', 'ook dat hoort alleen hijzelf') else skip('geen partitie voor vandaag in realtime.messages') end;
 select pg_temp.als(1); select is((select ander_gelezen_tot from public.gesprekken() where id = pg_temp.met(2)), 0::bigint, 'en A ziet het niet');
 
 -- ---------- deblokkeren ----------

@@ -69,8 +69,18 @@ alter table storage.buckets enable row level security; alter table storage.objec
 grant all on storage.buckets, storage.objects to anon, authenticated, service_role;
 `;
 
-/** map: de map met node_modules. pgtap: ook het pakket voor de databasetests laden. → een lege database met alle migraties erin */
-export async function nieuweDb(map, { pgtap = false } = {}) {
+// Op Supabase is er pas ruimte voor de live seintjes van vandaag als iemand vandaag de live dienst gebruikte. Zo niet, dan mislukt het invoegen, en realtime.send slikt dat.
+const ZONDER_SEINTJES = `
+create function realtime.geen_dag() returns trigger language plpgsql as $$ begin
+  raise exception 'no partition of relation "messages" found for row' using errcode = '23514'; end $$;
+create trigger geen_dag before insert on realtime.messages for each row execute function realtime.geen_dag();
+create or replace function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language plpgsql as $$ begin
+  insert into realtime.messages (payload, event, topic, private, extension) values (payload, event, topic, private, 'broadcast');
+exception when others then raise warning 'ErrorSendingBroadcastMessage: %', sqlerrm; end $$;`;
+
+/** map: de map met node_modules. pgtap: ook het pakket voor de databasetests laden. seintjes: false = een dag waarop de live dienst nog niet gebruikt is.
+ *  → een lege database met alle migraties erin */
+export async function nieuweDb(map, { pgtap = false, seintjes = true } = {}) {
   const haal = createRequire(join(resolve(map), 'package.json')), { PGlite } = haal('@electric-sql/pglite');
   const db = new PGlite(pgtap ? { extensions: { pgtap: haal('@electric-sql/pglite-pgtap').pgtap } } : {});
   await db.exec(NAGEBOOTST);
@@ -78,5 +88,6 @@ export async function nieuweDb(map, { pgtap = false } = {}) {
     const sql = readFileSync(join(MIGRATIES, f), 'utf8').replace(/^create extension if not exists pg_(cron|net).*;$/gim, '');
     try { await db.exec(sql) } catch (e) { throw new Error(`${f}: ${e.message}`) }
   }
+  if (!seintjes) await db.exec(ZONDER_SEINTJES);
   return db;
 }
