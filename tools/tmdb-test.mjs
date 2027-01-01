@@ -30,8 +30,9 @@ const sb = createClient(SUPABASE.url, SUPABASE.key, { auth: { persistSession: fa
 // ---------- zonder inloggen ----------
 check((await vraag([{ pad: '/movie/550' }])).status === 401, 'zonder sessie: 401');
 check((await vraag([{ pad: '/movie/550' }], SUPABASE.key)).status === 401, 'met alleen de publishable key: 401');
-const vl = await sb.from('app_vlaggen').select('naam,aan');
-check(!vl.error && vl.data.length >= 2 && vl.data.every(r => r.aan === false), 'app_vlaggen te lezen zonder inloggen, alles uit', JSON.stringify(vl.error || vl.data));
+// de twee noodschakelaars horen uit te staan; de andere vlaggen mogen aan (op het testproject staan vrienden, chat en de quiz aan: docs/quiz-live.md)
+const vl = await sb.from('app_vlaggen').select('naam,aan'), staatUit = naam => (vl.data || []).some(r => r.naam === naam && r.aan === false);
+check(!vl.error && staatUit('tmdbUit') && staatUit('min_versie'), 'app_vlaggen te lezen zonder inloggen, en beide noodschakelaars staan uit', JSON.stringify(vl.error || vl.data));
 
 // ---------- ingelogd ----------
 const { data: login, error: loginFout } = await sb.auth.signInWithPassword({ email: KB_A_EMAIL, password: KB_A_WW });
@@ -78,6 +79,6 @@ check((await vraag(Array.from({ length: 21 }, () => ({ pad: '/movie/550' })), to
 const cache = await sb.from('tmdb_cache').select('sleutel').limit(1);
 check(!!cache.error || (cache.data || []).length === 0, 'ingelogd: tmdb_cache niet te lezen');
 
-await sb.auth.signOut();
+await sb.auth.signOut({ scope: 'local' });   // alleen deze sessie: A blijft op zijn eigen toestellen ingelogd, en rls:test mag tegelijk draaien
 console.log(fout ? `\n${fout} controle(s) mislukt.` : '\nAlles in orde.');
 process.exit(fout ? 1 : 0);

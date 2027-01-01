@@ -75,6 +75,7 @@ Verbeteringen en taken die tijdens de herbouw opvallen, maar nu bewust niet word
 - Jaarlijks onderhoud: nieuwe Xcode/iOS-versie (Apple eist elk voorjaar een nieuwe SDK) en Capacitor bijwerken. Een herinnering, geen handwerk tussendoor.
 - Vóór elke App Store-build: `RELEASE=1 npm run regels`. Zou in de upload-workflow vanzelf moeten draaien. Voor de website is dat al zo: `npm run website:live` draait `RELEASE=website`.
 - ~~iOS-app: eigen postercache met datum.~~ Gebouwd: `core/posters.js` achter `flags.posterCacheNative` (aan). Nog op de iPhone testen: posters na een paar dagen ook offline te zien, en geen ontbrekende posters.
+- **Eén databasetest voor alle functies samen: niets in `public` werkt zonder account.** Nu staat dat per functie in de tests, dus bij een nieuwe functie kun je het vergeten. Op 1 januari 2027 klopte het op het testproject voor elke functie.
 
 ## Besluiten uit de TMDB-check (10 december)
 
