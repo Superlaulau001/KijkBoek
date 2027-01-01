@@ -119,7 +119,7 @@ Gekozen tijdens het bouwen, door Claude. Laurens mag ze omdraaien.
 - **Bovenaan Instellingen** opent je naam de pas, en de pen Profiel aanpassen.
 - **Een film kiezen** begint met je films met de meeste sterren. Een tik op een film op je pas haalt alleen het hartje weg: de film en je cijfer blijven.
 - **Jouw code** staat al op je eigen pas, net als in de schets. In het plaatje dat je deelt komt hij pas als vrienden aan staan (`flags.vrienden`), en de regel 'Jouw code' in Instellingen ook: tot dan kan niemand er iets mee.
-- **De kleur** heeft een eigen vlag (`flags.pasSync`) en migratie 58. Tot die op de server staat, blijft de kleur op je toestel.
+- **De kleur** heeft een eigen vlag (`flags.pasSync`) en migratie 58. Die staat sinds 1 januari 2027 op het testproject, nog niet op het echte. Tot dan blijft de kleur op je toestel.
 
 **Instellingen**
 

@@ -340,7 +340,7 @@ Ideeën voor als bibliotheken groot worden (duizenden films). Nu niet nodig; eer
 
 ## Filmpas en Instellingen (31 december 2026, 13.59)
 
-- **`flags.pasSync` aanzetten** zodra migratie 58 (`20261231200000_paskleur.sql`) op het echte project staat. Dat kan ook op afstand, via `app_vlaggen`. Tot dan staat de kleur van je pas alleen op je toestel. `RELEASE=1 npm run regels` houdt een App Store-build tegen zolang hij uit staat.
+- **`flags.pasSync` aanzetten** zodra migratie 58 (`20261231200000_paskleur.sql`) op het echte project staat (op het testproject sinds 1 januari 2027). Dat kan ook op afstand, via `app_vlaggen`. Tot dan staat de kleur van je pas alleen op je toestel. `RELEASE=1 npm run regels` houdt een App Store-build tegen zolang hij uit staat.
 - **`flags.adresWijzigen` aanzetten** zodra de mail met de code op de server staat: [adres-live.md](adres-live.md).
 - **De twee noodremmen opruimen.** Bevallen het nieuwe account en Instellingen, haal dan na een paar versies `flags.filmpas` en `flags.instellingenLijst` weg, met wat er alleen nog voor het oude scherm staat: `features/instellingen/screen.js`, het venster `services`, het oude formulier in `features/account/screen.js`, en de slots `rijen` en `acties` van `registerSettingsPart`.
 - **Al tijdens het typen horen dat een gebruikersnaam bezet is.** Nu hoor je dat meteen na de code uit je mail (keuze van Laurens). Eerder kan alleen met een migratie: de server geeft dat antwoord nu alleen aan wie is ingelogd. Er hoort dan ook een rem bij, anders kan iemand er namen mee verzamelen.
